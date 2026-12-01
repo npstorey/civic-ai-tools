@@ -323,9 +323,9 @@ frozen snapshots for cross-reference accuracy.</p>
 <h2 id="status-of-this-document">2. Status of This Document</h2>
 <p><strong>Status:</strong> v0.1 Working Draft — open for external
 review (review window to be scheduled) <strong>Spec name:</strong> Typed
-Standards Specification <strong>Version:</strong> v0.1.17 (patch
+Standards Specification <strong>Version:</strong> v0.1.18 (patch
 revision of the v0.1 Working Draft; tag:
-<code>v0.1.17-typed-standards-spec</code>) <strong>License:</strong> CC
+<code>v0.1.18-typed-standards-spec</code>) <strong>License:</strong> CC
 BY 4.0 (see §3; canonical citation form in Appendix A)
 <strong>Maintainer:</strong> Nathan Storey (current; see
 reviewer-orientation document for stewardship and contact details)
@@ -341,7 +341,7 @@ conversations with reviewer organizations have set expectations. Until
 then, the specification lives at HEAD of <code>main</code>. Reviewers
 and integrators embedding a version identifier cite against the
 <strong>current patch-revision tag</strong>
-(<code>v0.1.17-typed-standards-spec</code>), which names the precise
+(<code>v0.1.18-typed-standards-spec</code>), which names the precise
 revision of this document; the consolidation-milestone tag
 (<code>v0.2-typed-standards-rfc</code>) remains for citing the
 consolidation milestone itself, not the current text. The document’s own
@@ -445,6 +445,7 @@ attestation/*</li>
 <li>8.12 The attestation/* namespace</li>
 <li>8.13 Federation and discoverability</li>
 <li>8.14 The content/layout/v1 sub-type</li>
+<li>8.15 The content/host/v1 sub-type</li>
 </ul>
 <ol start="9" type="1">
 <li>Conformance</li>
@@ -837,9 +838,9 @@ assertions</strong> — nodes whose payloads do NOT carry
 AI-Assisted Analysis Producer Profile’s output and of the
 <code>scripted-recomputation</code> Producer Profile’s output, §8.7.5),
 <code>content/layout/v1</code> (built; §8.14),
+<code>content/host/v1</code> (built; §8.15),
 <code>content/claim/v1</code>, <code>content/question/v1</code>,
-<code>content/evidence/v1</code>, <code>content/host/v1</code>,
-<code>content/hostPolicy/v1</code>,
+<code>content/evidence/v1</code>, <code>content/hostPolicy/v1</code>,
 <code>content/hostTermsOfUse/v1</code>, <code>content/tool/v1</code>
 (reserved name-only).</li>
 <li><strong><code>attestation/*</code> namespace</strong>
@@ -1108,7 +1109,7 @@ this document and not yet in the existing drafts)</strong>.</p>
 
  subgraph TYPED[&quot;Two-family taxonomy — semantic distinction (per ADR-0009)&quot;]
  direction LR
- CONTENT[&quot;content/* family&lt;br/&gt;(standalone assertions —&lt;br/&gt;no targetNodeId on payload;&lt;br/&gt;&#39;content/analysis/v1&#39; and &#39;content/layout/v1&#39; = built;&lt;br/&gt;typed-content sub-types — claim / question / evidence — reserved;&lt;br/&gt;host / hostPolicy / hostTermsOfUse / tool sub-types reserved per Q22)&quot;]:::partial
+ CONTENT[&quot;content/* family&lt;br/&gt;(standalone assertions —&lt;br/&gt;no targetNodeId on payload;&lt;br/&gt;&#39;content/analysis/v1&#39;, &#39;content/layout/v1&#39; and &#39;content/host/v1&#39; = built;&lt;br/&gt;typed-content sub-types — claim / question / evidence — reserved;&lt;br/&gt;hostPolicy / hostTermsOfUse / tool sub-types reserved per Q22)&quot;]:::partial
  ATTESTATION[&quot;attestation/* family&lt;br/&gt;(assertions about another node —&lt;br/&gt;targetNodeId required on payload;&lt;br/&gt;v0.1 Q36 sub-type table ratified by ADR-0009 §7;&lt;br/&gt;operationalization per sub-type via downstream ADRs)&quot;]:::partial
  end
 
@@ -1234,12 +1235,15 @@ verification path.</p>
  Note over V,Rkr: No central authority.&lt;br/&gt;The verifier never trusts the publishing platform&lt;br/&gt;and never trusts the Typed Standards body.</code></pre>
 <p><strong>The decentralized-publishing / central-indexing
 split.</strong> Each publisher hosts its own packages and serves its own
-trust registry at a well-known path on its own domain. The reserved
-publisher registry at <code>typedstandards.org</code> indexes declared
-publishers (a directory function) but is not in the verification path: a
-verifier never queries <code>typedstandards.org</code> to verify a
-package, and the index has no authority to vouch for or reject any
-publisher’s content. This is the deliberate inversion of the
+trust registry at a well-known path on its own domain. The publisher
+index at <code>typedstandards.org</code> lists hosts that declare
+themselves (§8.15) but is not in the verification path: verifying a
+package (the §9.2 checks) needs nothing from
+<code>typedstandards.org</code>, no verifier reads the index, and the
+index has no authority to vouch for or reject any publisher’s content. A
+verifier may also read a curated recognition directory to say whether it
+recognizes a record’s publisher; that result is separate from the §9.2
+checks (§8.13). This is the deliberate inversion of the
 brand-mediated-trust model: trust is in the cryptography and the
 publisher’s identity binding, not in the standards body or any host.</p>
 <blockquote>
@@ -1356,10 +1360,11 @@ and its payload shape; the full table lives in §8.12 of this
 specification. Corresponding ratified <code>content/*</code> sub-types
 are <code>content/analysis/v1</code> (built — the legacy and datHere
 content shapes both map to it), <code>content/layout/v1</code> (built —
-a page layout, §8.14), <code>content/claim/v1</code> /
+a page layout, §8.14), <code>content/host/v1</code> (built — a host’s
+declaration of its own identity, §8.15), <code>content/claim/v1</code> /
 <code>content/question/v1</code> / <code>content/evidence/v1</code>
 (reserved name-only — promotion gated on first typed-content producer),
-<code>content/host/v1</code> / <code>content/hostPolicy/v1</code> /
+<code>content/hostPolicy/v1</code> /
 <code>content/hostTermsOfUse/v1</code> (reserved name-only per <a
 href="open-questions.md#q22--host-as-typeable-subject--host-self-attestation-shape">Q22</a>),
 and <code>content/tool/v1</code> (reserved name-only).</p>
@@ -5177,9 +5182,10 @@ per <a
 href="open-questions.md#q25--adversarial-evaluation-requirement-strength-on-publication-records">Q25</a>
 + <a
 href="open-questions.md#q26--valid-evaluator-definition-identity-binding--methodology-declaration">Q26</a>;
-the host self-attestation pattern (host endorsements +
-host-policy-required gating) lands when a host-self-attestation adopter
-blocks per <a
+a host’s declaration of its own identity is <code>content/host/v1</code>
+(§8.15), and the rest of the host self-attestation pattern (host
+endorsements + host-policy-required gating) lands when an adopter blocks
+per <a
 href="open-questions.md#q22--host-as-typeable-subject--host-self-attestation-shape">Q22</a>.
 The ratified Q36 sub-type table is the taxonomy backbone; individual
 sub-types operationalize on their own per-ADR timelines.</p>
@@ -5213,13 +5219,31 @@ a specific substrate, this section will gain normative content
 describing how packages propagate across registries; until then,
 single-registry deployments and hand-replication between registries are
 the only patterns the specification contemplates.</p>
-<p>The publisher-registry indexing function reserved at
-<code>typedstandards.org</code> is an <strong>indexing-only</strong>
-coordination surface: it names declared publishers but is not in the
-verification path (per §7.3). A verifier never queries
-<code>typedstandards.org</code> to verify a package; the index has no
+<p><strong>The publisher index and the recognition directory differ in
+kind</strong> (<a href="../adr/0040-content-host-node.md">ADR-0040</a>
+§E):</p>
+<ul>
+<li><strong>The publisher index</strong> at
+<code>typedstandards.org</code> is <strong>informational and
+self-declared</strong>. It is an <strong>indexing-only</strong>
+coordination surface: it lists a host that declares itself with a signed
+<code>content/host/v1</code> node, under the rules of §8.15.4, and is
+not in the verification path (§7.3). No verifier reads it, and it has no
 authority to vouch for or reject any publisher’s content. Inclusion in
-the index is informational.</p>
+the index is informational, and confers no recognition.</li>
+<li><strong>The recognition directory</strong> is <strong>curated and
+read by the verifier</strong>. An editor lists a publisher’s
+trust-registry origin with a display name, and a verifier may read the
+directory to say whether it recognizes a record’s publisher (<a
+href="open-questions.md#q47--host-directory--publisher-recognition-for-the-standalone-verifier">Q47</a>).
+The reference verifier fetches its directory from
+<code>typedstandards.org</code>. Recognition is a result separate from
+the §9.2 checks, and changes none of them.</li>
+</ul>
+<p>Verifying a package (the §9.2 checks) needs nothing from
+<code>typedstandards.org</code> and never reads the index. A verifier’s
+request to that site for the recognition directory is a request for
+recognition, not for verification.</p>
 <h3 id="the-contentlayoutv1-sub-type">8.14 The
 <code>content/layout/v1</code> sub-type</h3>
 <p>A <strong>layout</strong> is a <code>content/*</code> node that
@@ -5369,6 +5393,226 @@ check, so no §9.2 status reports a malformed layout. A verifier whose
 local sub-type registry lacks <code>content/layout/v1</code> reports
 <code>unknown_type</code> at check #12 and still verifies the envelope
 (§9.2).</p>
+<h3 id="the-contenthostv1-sub-type">8.15 The
+<code>content/host/v1</code> sub-type</h3>
+<p>A <strong>host declaration</strong> is a <code>content/*</code> node
+in which a host states its own identity: its origin, and, when it
+chooses, what it serves, where its policies are, and the indexes it asks
+to be listed in (<a
+href="../adr/0040-content-host-node.md">ADR-0040</a>). It is a
+standalone assertion, signed by the host with a key from its own trust
+registry (§8.3.3). An index such as the publisher index of §8.13 lists a
+host from its declaration, under the rules of §8.15.4.</p>
+<h4 id="the-host-payload">8.15.1 The host payload</h4>
+<p>The payload is at most nine fields at the canonical-JSON top level,
+beside the structural primitive (§7.4), and only
+<code>hostIdentifier</code> is required. A host node carries no
+<code>output</code>. Example payload, a declaration that asks to be
+listed:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;hostIdentifier&quot;</span><span class="fu">:</span> <span class="st">&quot;https://records.example.org&quot;</span><span class="fu">,</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;displayName&quot;</span><span class="fu">:</span> <span class="st">&quot;Example Records&quot;</span><span class="fu">,</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;listIn&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;https://typedstandards.org&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;recordsList&quot;</span><span class="fu">:</span> <span class="st">&quot;https://records.example.org/records.json&quot;</span><span class="fu">,</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;claimTypesServed&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;content/analysis/v1&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;filterPolicy&quot;</span><span class="fu">:</span> <span class="st">&quot;https://records.example.org/policy/filter&quot;</span><span class="fu">,</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;governance&quot;</span><span class="fu">:</span> <span class="st">&quot;https://records.example.org/policy/governance&quot;</span><span class="fu">,</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;retention&quot;</span><span class="fu">:</span> <span class="st">&quot;indefinite&quot;</span><span class="fu">,</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;requiresAdversarialEvalOnPublication&quot;</span><span class="fu">:</span> <span class="kw">false</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hostIdentifier</code></td>
+<td>string: an <code>https</code> origin</td>
+<td>yes</td>
+<td>The host’s identity: <code>https://</code>, then the host’s name in
+lower case (an internationalized name in its ASCII form), then
+<code>:</code> and the port only when the port is not 443. No path,
+query, fragment or trailing <code>/</code>.</td>
+</tr>
+<tr>
+<td><code>claimTypesServed</code></td>
+<td>array of strings</td>
+<td>no</td>
+<td>The <code>type</code> values of the nodes the host serves, such as
+<code>"content/analysis/v1"</code>.</td>
+</tr>
+<tr>
+<td><code>filterPolicy</code></td>
+<td>string</td>
+<td>no</td>
+<td>The address of the host’s filter policy: what it declines to
+serve.</td>
+</tr>
+<tr>
+<td><code>governance</code></td>
+<td>string</td>
+<td>no</td>
+<td>The address of the host’s governance and accountability
+documentation.</td>
+</tr>
+<tr>
+<td><code>retention</code></td>
+<td>string</td>
+<td>no</td>
+<td>How long the host keeps what it serves: <code>"indefinite"</code>,
+or a duration.</td>
+</tr>
+<tr>
+<td><code>requiresAdversarialEvalOnPublication</code></td>
+<td>boolean, or object: <code>required</code> (boolean),
+<code>minOverallScore</code> (number or <code>null</code>),
+<code>minEvaluatorBindingTier</code> (string or <code>null</code>)</td>
+<td>no</td>
+<td>Whether the host refuses to serve a publication attestation that has
+no conforming <code>attestation/evaluates/v1</code> for the same target
+(<a
+href="../adr/0015-adversarial-eval-publication-gate.md">ADR-0015</a>).
+The object adds a score floor and an evaluator binding-tier floor;
+<code>null</code> sets no floor on that axis.</td>
+</tr>
+<tr>
+<td><code>listIn</code></td>
+<td>non-empty array of strings, each an <code>https</code> origin</td>
+<td>no; required to be listed</td>
+<td>The indexes the host asks to be listed in, each named by its origin
+in the form <code>hostIdentifier</code> takes.</td>
+</tr>
+<tr>
+<td><code>displayName</code></td>
+<td>non-empty string</td>
+<td>no; required to be listed</td>
+<td>The name the host writes for an index to show. It is not the
+envelope’s <code>signer.displayName</code>.</td>
+</tr>
+<tr>
+<td><code>recordsList</code></td>
+<td>string</td>
+<td>no</td>
+<td>The address of the host’s list of its records, for an index to link
+to.</td>
+</tr>
+</tbody>
+</table>
+<p>A payload of <code>hostIdentifier</code> alone is a conformant
+declaration, which no index lists (§8.15.4).</p>
+<h4 id="conformance-requirements-for-contenthostv1-nodes">8.15.2
+Conformance requirements for content/host/v1 nodes</h4>
+<p>A conformant <code>content/host/v1</code> node:</p>
+<ul>
+<li>MUST satisfy the structural-primitive requirements per §8.1
+(envelope hash, content hash, content canonicalization, signature,
+optional timestamp + Rekor proof, <code>type</code>,
+<code>signer</code>, <code>metadata</code>).</li>
+<li>MUST carry <code>type</code> equal to
+<code>content/host/v1</code>.</li>
+<li>MUST NOT carry <code>targetNodeId</code> (§8.1.1): a host
+declaration is a standalone assertion, not an assertion about another
+node.</li>
+<li>MUST carry <code>hostIdentifier</code> in the form §8.15.1
+gives.</li>
+<li>MUST give each other payload field it carries the type the §8.15.1
+table gives.</li>
+<li>SHOULD use the default content-canonicalization rule
+(<code>https://typedstandards.org/canonicalization/legacy-json/v1</code>;
+§8.2, §12.3). With no <code>output</code>, that rule fingerprints the
+node’s canonical JSON with <code>contentHash</code> and the signature
+envelope omitted, as for an <code>attestation/*</code> node.</li>
+</ul>
+<h4 id="where-a-host-serves-its-declaration">8.15.3 Where a host serves
+its declaration</h4>
+<p>A host serves its declaration at
+<code>/.well-known/typed-host.json</code> on the origin
+<code>hostIdentifier</code> names. The file is the declaration’s
+commitment view (§8.8.1) with the package carried inline in
+<code>package</code>. The view names the host’s trust registry in
+<code>trustRegistryUrl</code>, and carries any lifecycle attestation of
+the declaration in <code>lifecycleAttestations</code> (§8.15.5). The
+path sits beside the trust registry’s
+<code>/.well-known/typed-publisher.json</code> (§8.3.3), and is not the
+recognition directory’s file (§8.13). §12.1 states its registration
+status.</p>
+<h4 id="listing-a-host-in-an-index">8.15.4 Listing a host in an
+index</h4>
+<p>An index that lists hosts from their declarations MUST NOT list a
+host unless every rule below holds at the check that lists it, and
+SHOULD state the rule that failed when it refuses one:</p>
+<ol type="1">
+<li><strong>Its own origin.</strong> The host’s origin is not one that
+tenants share by path. The index keeps a published list of domains whose
+sites share one origin among tenants told apart by path, starting with
+<code>github.io</code>, and refuses a host whose name is a listed domain
+or ends in <code>.</code> and a listed domain; the refusal tells the
+host to serve from a domain of its own. A host on a name that is not a
+public DNS name, such as an IP address or <code>localhost</code>, is
+refused too.</li>
+<li><strong>The fixed address.</strong> The declaration is fetched from
+<code>/.well-known/typed-host.json</code> on the host’s origin
+(§8.15.3), and from no other address, and its
+<code>hostIdentifier</code> is that origin.</li>
+<li><strong>The signature and the key.</strong> The declaration
+verifies: no §9.2 check rejects it, and check #5 reports its signing key
+<code>active</code> (§8.3.3) on the day of the check, in the trust
+registry the declaration names, fetched from that <code>https</code>
+address. That registry is served from the host’s own origin. A registry
+carried inside the declaration’s file is not read for this rule.</li>
+<li><strong>Consent and a name.</strong> <code>listIn</code> contains
+the index’s own origin, and <code>displayName</code> is present.</li>
+<li><strong>No timestamp or log entry is required.</strong> A timestamp
+and a transparency-log entry are not required to be listed. When the
+declaration carries either, it is checked (§9.2 checks #7 and #8), and
+one that fails refuses the declaration.</li>
+<li><strong>Not withdrawn.</strong> The declaration’s lifecycle status
+(§9.2 check #10) is <code>active</code>.</li>
+</ol>
+<p>An index takes the day it lists a host from its own check, never from
+the declaration or from a request that names the host. It links an
+address the declaration gives (<code>recordsList</code>,
+<code>filterPolicy</code>, <code>governance</code>) only when it is an
+<code>https</code> URL, and fetches none of them. It checks each listed
+host again. A host whose declaration or registry cannot be fetched stays
+listed and is marked, with the day of its last good check. A host whose
+declaration is withdrawn (rule 6) is no longer listed. What an index
+does with a listed host whose declaration is fetched and no longer meets
+rules 1 to 5, such as one whose signing key its registry no longer lists
+as active, is a rule the index publishes; this revision does not fix it.
+An index MAY remove a host for abuse, such as impersonation or malware,
+under a rule it publishes. One origin carries the declaration, the trust
+registry and the records, so a publisher whose registry sits on another
+origin cannot be listed under these rules.</p>
+<h4 id="withdrawing-a-declaration">8.15.5 Withdrawing a declaration</h4>
+<p>A host withdraws its declaration with an
+<code>attestation/withdraws/v1</code> whose <code>targetNodeId</code> is
+the declaration’s <code>nodeId</code>, signed under the declaration’s
+own key (§8.10.1) and carried in the declaration file’s
+<code>lifecycleAttestations</code>. At its next check an index no longer
+lists the host (§8.15.4 rule 6). To be listed again, a host signs a new
+declaration, which an index lists as a new listing.</p>
+<h4 id="verifier-expectations-for-contenthostv1-nodes">8.15.6 Verifier
+expectations for content/host/v1 nodes</h4>
+<p>A verifier resolves the type at §9.2 check #12 and verifies the
+node’s envelope as it does any node’s. This revision defines no payload
+check: the payload’s types are conformance requirements on the node
+(§8.15.2), not a §9.2 check, and the listing rules (§8.15.4) are an
+index’s, not a verifier’s. A verifier whose local sub-type registry
+lacks <code>content/host/v1</code> reports <code>unknown_type</code> at
+check #12 and still verifies the envelope (§9.2).</p>
 <hr />
 <h2 id="conformance">9. Conformance</h2>
 <blockquote>
@@ -6035,6 +6279,12 @@ not as an IANA-recognized path. Under the 2026-08-19 vocabulary
 settlement the legacy path is the exempt-frozen leg of the
 already-completed trust-registry rename (ruling D2; Appendix J) —
 recorded, not renamed again.</p>
+<p>§8.15.3 defines a second well-known path,
+<code>/.well-known/typed-host.json</code>, where a host serves its
+<code>content/host/v1</code> declaration (<a
+href="../adr/0040-content-host-node.md">ADR-0040</a>). It is not part of
+the provisional registration request above; a request for it follows the
+same procedure.</p>
 <p>Promotion to a permanent registration is deferred until a stable v1.0
 of this specification is published at a permanent URL and at least one
 external implementation has demonstrated conformance. Provisional status
@@ -6245,82 +6495,82 @@ example: typed claim</h3>
 <code>ts:TrendClaim</code> for noise complaints in Bushwick, 2024
 vs. 2025. The example is illustrative; it does NOT represent a real
 published package.</p>
-<div class="sourceCode" id="cb20"><pre
-class="sourceCode json"><code class="sourceCode json"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@context&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a> <span class="st">&quot;https://typedstandards.org/ns/ts#&quot;</span><span class="ot">,</span></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a> <span class="fu">{</span></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ex&quot;</span><span class="fu">:</span> <span class="st">&quot;https://example.gov/datasets/311/&quot;</span></span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a> <span class="fu">}</span></span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a> <span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@graph&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a> <span class="fu">{</span></span>
-<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@id&quot;</span><span class="fu">:</span> <span class="st">&quot;claim-001&quot;</span><span class="fu">,</span></span>
-<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:TrendClaim&quot;</span><span class="fu">,</span></span>
-<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;dcterms:identifier&quot;</span><span class="fu">:</span> <span class="st">&quot;claim-001&quot;</span><span class="fu">,</span></span>
-<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;dcterms:description&quot;</span><span class="fu">:</span> <span class="st">&quot;Noise complaints rose materially in Bushwick North between 2024 and 2025.&quot;</span><span class="fu">,</span></span>
-<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:subject&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;@id&quot;</span><span class="fu">:</span> <span class="st">&quot;ex:complaint-count&quot;</span> <span class="fu">},</span></span>
-<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:metric&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@id&quot;</span><span class="fu">:</span> <span class="st">&quot;ex:complaint-count&quot;</span><span class="fu">,</span></span>
-<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;schema:name&quot;</span><span class="fu">:</span> <span class="st">&quot;311 noise complaint count&quot;</span></span>
-<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
-<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:scope&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:Scope&quot;</span><span class="fu">,</span></span>
-<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:geographicScope&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:NeighborhoodTabulationArea&quot;</span><span class="fu">,</span></span>
-<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;dcterms:identifier&quot;</span><span class="fu">:</span> <span class="st">&quot;BK0801&quot;</span><span class="fu">,</span></span>
-<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;schema:name&quot;</span><span class="fu">:</span> <span class="st">&quot;Bushwick North&quot;</span></span>
-<span id="cb20-25"><a href="#cb20-25" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
-<span id="cb20-26"><a href="#cb20-26" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:temporalScope&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb20-27"><a href="#cb20-27" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;time:Interval&quot;</span><span class="fu">,</span></span>
-<span id="cb20-28"><a href="#cb20-28" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;time:hasBeginning&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;time:inXSDDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-01-01&quot;</span> <span class="fu">},</span></span>
-<span id="cb20-29"><a href="#cb20-29" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;time:hasEnd&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;time:inXSDDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2025-12-31&quot;</span> <span class="fu">}</span></span>
-<span id="cb20-30"><a href="#cb20-30" aria-hidden="true" tabindex="-1"></a> <span class="fu">}</span></span>
-<span id="cb20-31"><a href="#cb20-31" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
-<span id="cb20-32"><a href="#cb20-32" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:baselinePeriod&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb20-33"><a href="#cb20-33" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;time:hasBeginning&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;time:inXSDDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-01-01&quot;</span> <span class="fu">},</span></span>
-<span id="cb20-34"><a href="#cb20-34" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;time:hasEnd&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;time:inXSDDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-31&quot;</span> <span class="fu">}</span></span>
-<span id="cb20-35"><a href="#cb20-35" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
-<span id="cb20-36"><a href="#cb20-36" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:comparisonPeriod&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb20-37"><a href="#cb20-37" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;time:hasBeginning&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;time:inXSDDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2025-01-01&quot;</span> <span class="fu">},</span></span>
-<span id="cb20-38"><a href="#cb20-38" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;time:hasEnd&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;time:inXSDDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2025-12-31&quot;</span> <span class="fu">}</span></span>
-<span id="cb20-39"><a href="#cb20-39" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
-<span id="cb20-40"><a href="#cb20-40" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:direction&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:Increase&quot;</span><span class="fu">,</span></span>
-<span id="cb20-41"><a href="#cb20-41" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:magnitude&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb20-42"><a href="#cb20-42" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:Magnitude&quot;</span><span class="fu">,</span></span>
-<span id="cb20-43"><a href="#cb20-43" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:percentChange&quot;</span><span class="fu">:</span> <span class="fl">23.0</span><span class="fu">,</span></span>
-<span id="cb20-44"><a href="#cb20-44" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:absoluteChange&quot;</span><span class="fu">:</span> <span class="dv">1842</span></span>
-<span id="cb20-45"><a href="#cb20-45" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
-<span id="cb20-46"><a href="#cb20-46" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:confidence&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb20-47"><a href="#cb20-47" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:ConfidenceStatement&quot;</span><span class="fu">,</span></span>
-<span id="cb20-48"><a href="#cb20-48" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:method&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:FrequentistInterval&quot;</span><span class="fu">,</span></span>
-<span id="cb20-49"><a href="#cb20-49" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:level&quot;</span><span class="fu">:</span> <span class="fl">0.95</span><span class="fu">,</span></span>
-<span id="cb20-50"><a href="#cb20-50" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:lowerBound&quot;</span><span class="fu">:</span> <span class="fl">18.4</span><span class="fu">,</span></span>
-<span id="cb20-51"><a href="#cb20-51" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:upperBound&quot;</span><span class="fu">:</span> <span class="fl">27.6</span><span class="fu">,</span></span>
-<span id="cb20-52"><a href="#cb20-52" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:methodReference&quot;</span><span class="fu">:</span> <span class="st">&quot;trace.json#step-stat-test-3&quot;</span></span>
-<span id="cb20-53"><a href="#cb20-53" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
-<span id="cb20-54"><a href="#cb20-54" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;prov:wasDerivedFrom&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb20-55"><a href="#cb20-55" aria-hidden="true" tabindex="-1"></a> <span class="fu">{</span> <span class="dt">&quot;@id&quot;</span><span class="fu">:</span> <span class="st">&quot;source-analysis-nodeId#query-result-2&quot;</span> <span class="fu">}</span></span>
-<span id="cb20-56"><a href="#cb20-56" aria-hidden="true" tabindex="-1"></a> <span class="ot">]</span><span class="fu">,</span></span>
-<span id="cb20-57"><a href="#cb20-57" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:derivedVia&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb20-58"><a href="#cb20-58" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:AnalyticalDerivation&quot;</span><span class="fu">,</span></span>
-<span id="cb20-59"><a href="#cb20-59" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:traceReference&quot;</span><span class="fu">:</span> <span class="st">&quot;trace.json#step-claim-extraction-1&quot;</span><span class="fu">,</span></span>
-<span id="cb20-60"><a href="#cb20-60" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:translationModel&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb20-61"><a href="#cb20-61" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;schema:SoftwareApplication&quot;</span><span class="fu">,</span></span>
-<span id="cb20-62"><a href="#cb20-62" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;schema:name&quot;</span><span class="fu">:</span> <span class="st">&quot;claude-opus-4-7&quot;</span></span>
-<span id="cb20-63"><a href="#cb20-63" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
-<span id="cb20-64"><a href="#cb20-64" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:translationPrompt&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb20-65"><a href="#cb20-65" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@id&quot;</span><span class="fu">:</span> <span class="st">&quot;prompt.json#claim-extraction&quot;</span></span>
-<span id="cb20-66"><a href="#cb20-66" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
-<span id="cb20-67"><a href="#cb20-67" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:sourceOutputSpan&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb20-68"><a href="#cb20-68" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:outputFile&quot;</span><span class="fu">:</span> <span class="st">&quot;output.md&quot;</span><span class="fu">,</span></span>
-<span id="cb20-69"><a href="#cb20-69" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:byteRange&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">1240</span><span class="ot">,</span> <span class="dv">1487</span><span class="ot">]</span></span>
-<span id="cb20-70"><a href="#cb20-70" aria-hidden="true" tabindex="-1"></a> <span class="fu">}</span></span>
-<span id="cb20-71"><a href="#cb20-71" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
-<span id="cb20-72"><a href="#cb20-72" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:limitations&quot;</span><span class="fu">:</span> <span class="st">&quot;Excludes complaints recorded against addresses without geocoded NTA assignment (~3.1% of records).&quot;</span></span>
-<span id="cb20-73"><a href="#cb20-73" aria-hidden="true" tabindex="-1"></a> <span class="fu">}</span></span>
-<span id="cb20-74"><a href="#cb20-74" aria-hidden="true" tabindex="-1"></a> <span class="ot">]</span></span>
-<span id="cb20-75"><a href="#cb20-75" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@context&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a> <span class="st">&quot;https://typedstandards.org/ns/ts#&quot;</span><span class="ot">,</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a> <span class="fu">{</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ex&quot;</span><span class="fu">:</span> <span class="st">&quot;https://example.gov/datasets/311/&quot;</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a> <span class="fu">}</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a> <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@graph&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a> <span class="fu">{</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@id&quot;</span><span class="fu">:</span> <span class="st">&quot;claim-001&quot;</span><span class="fu">,</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:TrendClaim&quot;</span><span class="fu">,</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;dcterms:identifier&quot;</span><span class="fu">:</span> <span class="st">&quot;claim-001&quot;</span><span class="fu">,</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;dcterms:description&quot;</span><span class="fu">:</span> <span class="st">&quot;Noise complaints rose materially in Bushwick North between 2024 and 2025.&quot;</span><span class="fu">,</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:subject&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;@id&quot;</span><span class="fu">:</span> <span class="st">&quot;ex:complaint-count&quot;</span> <span class="fu">},</span></span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:metric&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@id&quot;</span><span class="fu">:</span> <span class="st">&quot;ex:complaint-count&quot;</span><span class="fu">,</span></span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;schema:name&quot;</span><span class="fu">:</span> <span class="st">&quot;311 noise complaint count&quot;</span></span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:scope&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:Scope&quot;</span><span class="fu">,</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:geographicScope&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:NeighborhoodTabulationArea&quot;</span><span class="fu">,</span></span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;dcterms:identifier&quot;</span><span class="fu">:</span> <span class="st">&quot;BK0801&quot;</span><span class="fu">,</span></span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;schema:name&quot;</span><span class="fu">:</span> <span class="st">&quot;Bushwick North&quot;</span></span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:temporalScope&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;time:Interval&quot;</span><span class="fu">,</span></span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;time:hasBeginning&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;time:inXSDDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-01-01&quot;</span> <span class="fu">},</span></span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;time:hasEnd&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;time:inXSDDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2025-12-31&quot;</span> <span class="fu">}</span></span>
+<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a> <span class="fu">}</span></span>
+<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
+<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:baselinePeriod&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;time:hasBeginning&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;time:inXSDDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-01-01&quot;</span> <span class="fu">},</span></span>
+<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;time:hasEnd&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;time:inXSDDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2024-12-31&quot;</span> <span class="fu">}</span></span>
+<span id="cb21-35"><a href="#cb21-35" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
+<span id="cb21-36"><a href="#cb21-36" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:comparisonPeriod&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb21-37"><a href="#cb21-37" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;time:hasBeginning&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;time:inXSDDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2025-01-01&quot;</span> <span class="fu">},</span></span>
+<span id="cb21-38"><a href="#cb21-38" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;time:hasEnd&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;time:inXSDDate&quot;</span><span class="fu">:</span> <span class="st">&quot;2025-12-31&quot;</span> <span class="fu">}</span></span>
+<span id="cb21-39"><a href="#cb21-39" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
+<span id="cb21-40"><a href="#cb21-40" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:direction&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:Increase&quot;</span><span class="fu">,</span></span>
+<span id="cb21-41"><a href="#cb21-41" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:magnitude&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb21-42"><a href="#cb21-42" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:Magnitude&quot;</span><span class="fu">,</span></span>
+<span id="cb21-43"><a href="#cb21-43" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:percentChange&quot;</span><span class="fu">:</span> <span class="fl">23.0</span><span class="fu">,</span></span>
+<span id="cb21-44"><a href="#cb21-44" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:absoluteChange&quot;</span><span class="fu">:</span> <span class="dv">1842</span></span>
+<span id="cb21-45"><a href="#cb21-45" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
+<span id="cb21-46"><a href="#cb21-46" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:confidence&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb21-47"><a href="#cb21-47" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:ConfidenceStatement&quot;</span><span class="fu">,</span></span>
+<span id="cb21-48"><a href="#cb21-48" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:method&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:FrequentistInterval&quot;</span><span class="fu">,</span></span>
+<span id="cb21-49"><a href="#cb21-49" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:level&quot;</span><span class="fu">:</span> <span class="fl">0.95</span><span class="fu">,</span></span>
+<span id="cb21-50"><a href="#cb21-50" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:lowerBound&quot;</span><span class="fu">:</span> <span class="fl">18.4</span><span class="fu">,</span></span>
+<span id="cb21-51"><a href="#cb21-51" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:upperBound&quot;</span><span class="fu">:</span> <span class="fl">27.6</span><span class="fu">,</span></span>
+<span id="cb21-52"><a href="#cb21-52" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:methodReference&quot;</span><span class="fu">:</span> <span class="st">&quot;trace.json#step-stat-test-3&quot;</span></span>
+<span id="cb21-53"><a href="#cb21-53" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
+<span id="cb21-54"><a href="#cb21-54" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;prov:wasDerivedFrom&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb21-55"><a href="#cb21-55" aria-hidden="true" tabindex="-1"></a> <span class="fu">{</span> <span class="dt">&quot;@id&quot;</span><span class="fu">:</span> <span class="st">&quot;source-analysis-nodeId#query-result-2&quot;</span> <span class="fu">}</span></span>
+<span id="cb21-56"><a href="#cb21-56" aria-hidden="true" tabindex="-1"></a> <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb21-57"><a href="#cb21-57" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:derivedVia&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb21-58"><a href="#cb21-58" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;ts:AnalyticalDerivation&quot;</span><span class="fu">,</span></span>
+<span id="cb21-59"><a href="#cb21-59" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:traceReference&quot;</span><span class="fu">:</span> <span class="st">&quot;trace.json#step-claim-extraction-1&quot;</span><span class="fu">,</span></span>
+<span id="cb21-60"><a href="#cb21-60" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:translationModel&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb21-61"><a href="#cb21-61" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@type&quot;</span><span class="fu">:</span> <span class="st">&quot;schema:SoftwareApplication&quot;</span><span class="fu">,</span></span>
+<span id="cb21-62"><a href="#cb21-62" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;schema:name&quot;</span><span class="fu">:</span> <span class="st">&quot;claude-opus-4-7&quot;</span></span>
+<span id="cb21-63"><a href="#cb21-63" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
+<span id="cb21-64"><a href="#cb21-64" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:translationPrompt&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb21-65"><a href="#cb21-65" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;@id&quot;</span><span class="fu">:</span> <span class="st">&quot;prompt.json#claim-extraction&quot;</span></span>
+<span id="cb21-66"><a href="#cb21-66" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
+<span id="cb21-67"><a href="#cb21-67" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:sourceOutputSpan&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb21-68"><a href="#cb21-68" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:outputFile&quot;</span><span class="fu">:</span> <span class="st">&quot;output.md&quot;</span><span class="fu">,</span></span>
+<span id="cb21-69"><a href="#cb21-69" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:byteRange&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">1240</span><span class="ot">,</span> <span class="dv">1487</span><span class="ot">]</span></span>
+<span id="cb21-70"><a href="#cb21-70" aria-hidden="true" tabindex="-1"></a> <span class="fu">}</span></span>
+<span id="cb21-71"><a href="#cb21-71" aria-hidden="true" tabindex="-1"></a> <span class="fu">},</span></span>
+<span id="cb21-72"><a href="#cb21-72" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;ts:limitations&quot;</span><span class="fu">:</span> <span class="st">&quot;Excludes complaints recorded against addresses without geocoded NTA assignment (~3.1% of records).&quot;</span></span>
+<span id="cb21-73"><a href="#cb21-73" aria-hidden="true" tabindex="-1"></a> <span class="fu">}</span></span>
+<span id="cb21-74"><a href="#cb21-74" aria-hidden="true" tabindex="-1"></a> <span class="ot">]</span></span>
+<span id="cb21-75"><a href="#cb21-75" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <p>The example carries both the core-required <code>ts:subject</code>
 (what the claim is about — here the same metric URI the TrendClaim’s
 <code>ts:metric</code> names; §8.11.4 required-properties table) and the
@@ -6688,6 +6938,17 @@ verify-core 0.15.3’s row pins revision 4;
 <code>@typedstandards/verify-core</code> 0.15.4, planned in <a
 href="https://github.com/npstorey/civic-ai-tools/issues/318">civic-ai-tools#318</a>,
 is to pin revision 5.</li>
+<li><strong>Status updated 2026-12-01 (v0.1.18):</strong>
+<code>content/host/v1</code> is specified at §8.15, with the rules an
+index applies to list a host (§8.15.4), and §8.13 states how the
+publisher index differs from the recognition directory. Later phases of
+<a
+href="https://github.com/npstorey/typedstandards/issues/188">npstorey/typedstandards#188</a>
+are to implement it: <code>@typedstandards/verify-core</code> to resolve
+its type, <code>@typedstandards/produce-core</code> to build the node,
+the reference CLI to sign a declaration and a withdrawal of one, and the
+publisher index at typedstandards.org to list hosts. At this revision
+none of them is released or built.</li>
 </ul>
 <h3 id="appendix-f.-open-questions-pointer">Appendix F. Open questions
 pointer</h3>
@@ -6727,6 +6988,57 @@ verification is demonstrated for the self-contained bundle per
 </ul>
 <h3 id="appendix-g.-revision-history">Appendix G. Revision history</h3>
 <ul>
+<li><strong>2026-12-01</strong> — Host declaration patch revision
+(v0.1.18; decision record <a
+href="../adr/0040-content-host-node.md">ADR-0040</a>, anchor <a
+href="https://github.com/npstorey/typedstandards/issues/188">npstorey/typedstandards#188</a>).
+<strong>(1)</strong> New <strong>§8.15</strong> ratifies
+<code>content/host/v1</code>, a <code>content/*</code> sub-type in which
+a host states its own identity. <code>hostIdentifier</code>, the host’s
+<code>https</code> origin with no path, is its one required field; the
+documented fields <code>claimTypesServed</code>,
+<code>filterPolicy</code>, <code>governance</code>,
+<code>retention</code> and
+<code>requiresAdversarialEvalOnPublication</code> are optional, with
+their names and types unchanged; <code>listIn</code>,
+<code>displayName</code> and <code>recordsList</code> are new optional
+fields, the first two required to be listed. §8.15.3 fixes where a host
+serves its declaration: <code>/.well-known/typed-host.json</code> on its
+own origin, as a commitment view with the package inline. §8.15.4 states
+the rules an index applies to list a host: not on an origin that tenants
+share by path, fetched from the fixed address, verified under a key
+active in a trust registry on the same origin, <code>listIn</code>
+naming the index and a <code>displayName</code> present, a timestamp and
+a transparency-log entry not required and checked when present, and not
+withdrawn. §8.15.5 states withdrawal, and §8.15.6 the verifier’s
+expectations (check #12 resolves the type; no payload check). The §4
+contents, the §6.2 glossary’s <code>content/*</code> entry, the §7.1
+diagram, §7.4’s Q36 paragraph and §8.12.4’s closing paragraph name it.
+<strong>(2)</strong> §8.13 states that the publisher index is
+informational and self-declared, and that the recognition directory is
+curated and read by the verifier. §7.3 and §8.13 no longer say that a
+verifier never queries <code>typedstandards.org</code>: verifying a
+package needs nothing from that site and never reads the index, and a
+verifier’s request there for the recognition directory is for
+recognition, not verification. <strong>(3)</strong> §12.1 states that
+<code>/.well-known/typed-host.json</code> is not part of the provisional
+registration request. Per §6.1 the changes correspond to <a
+href="../adr/0040-content-host-node.md">ADR-0040</a>; later phases of <a
+href="https://github.com/npstorey/typedstandards/issues/188">npstorey/typedstandards#188</a>
+are to implement part (1) in <code>@typedstandards/verify-core</code>,
+<code>@typedstandards/produce-core</code> and the reference CLI.
+<strong>Named under the Xanadu doctrine</strong> (§7.4): the motivating
+adopter is a self-declared publisher index on the specification’s own
+site, whose first declarations are the project’s own example host and
+the reference application’s host; ADR-0040 §I describes it. The
+<code>content/host/v1</code> half of <a
+href="open-questions.md#q22--host-as-typeable-subject--host-self-attestation-shape">Q22</a>
+is settled; <code>content/hostPolicy/v1</code> and
+<code>content/hostTermsOfUse/v1</code> stay reserved. No field is
+removed or retyped. Already-signed packages are byte-identical. Schema
+version unchanged (<code>0.1.0</code> per <a
+href="open-questions.md#q27--schema-version-bump-trigger-for-the-oes-spec">Q27</a>).
+The rendered HTML sidecar is regenerated from this revision.</li>
 <li><strong>2026-11-13</strong> — Guidance bundle revision patch
 revision (v0.1.17; decision records <a
 href="../adr/0038-civicaitools-v1-producer-profile-subtype.md">ADR-0038</a>
