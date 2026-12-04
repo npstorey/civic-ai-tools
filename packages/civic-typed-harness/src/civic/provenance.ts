@@ -28,6 +28,7 @@ import {
   CIVIC_VOCABULARY,
   CIVICAITOOLS_PLATFORM_AGENT,
   LOAD_OUTCOMES,
+  CIVIC_TERM_CITE_OUTCOME,
   CIVIC_TERM_COMPLETION_TOKENS,
   CIVIC_TERM_CONTENT_HASH,
   CIVIC_TERM_CROISSANT_METADATA_URL,
@@ -69,10 +70,10 @@ import {
 
 // The public surface capture/provenance.ts carried before the seam, re-exported
 // so the package entry exports the same names from here; the load span's
-// refusal (ADR-0033 amendment 2); the search span's (amendment 5); and the
-// present span's (amendment 6).
+// refusal (ADR-0033 amendment 2); the search span's (amendment 5); the
+// present span's (amendment 6); and the citing span's (amendment 7).
 export type { ProvenanceInput, ProvGraph, ProvNode } from '../capture/provenance.ts';
-export { LoadSpanError, SearchSpanError, PresentSpanError } from '../capture/provenance.ts';
+export { LoadSpanError, SearchSpanError, PresentSpanError, CitingSpanError } from '../capture/provenance.ts';
 
 /** Instance configuration for the graph build (config-not-constants). */
 export interface ProvenanceConfig {
@@ -151,6 +152,7 @@ const CIVIC_PROVENANCE_TERMS: ProvenanceTerms = {
   searchQuery: CIVIC_TERM_SEARCH_QUERY,
   searchHits: CIVIC_TERM_SEARCH_HITS,
   presentOutcome: CIVIC_TERM_PRESENT_OUTCOME,
+  citeOutcome: CIVIC_TERM_CITE_OUTCOME,
 };
 
 /**
@@ -187,6 +189,11 @@ const CIVIC_PROVENANCE_TERMS: ProvenanceTerms = {
  *   `accepted` or `refused`, or which carries `error: true`, `mcp.source`,
  *   `mcp.server.id`, `mcp.alias`, `mcp.pack_id` or `tool.upstream_name`
  *   (ADR-0033 amendment 6).
+ * @throws CitingSpanError for a citing span (`tool.operation_type`
+ *   `cite_values`) whose `tool.cite_outcome` is absent or not `accepted`,
+ *   `partly-accepted` or `refused`, or which carries `error: true`,
+ *   `mcp.source`, `mcp.server.id`, `mcp.alias`, `mcp.pack_id` or
+ *   `tool.upstream_name` (ADR-0033 amendment 7).
  */
 export function buildProvenanceGraph(
   trace: Record<string, unknown>,

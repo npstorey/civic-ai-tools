@@ -341,6 +341,33 @@ export type PresentOutcome = 'accepted' | 'refused';
 export const PRESENT_OUTCOMES: readonly PresentOutcome[] = ['accepted', 'refused'];
 
 /**
+ * `civic:citeOutcome` — how a `cite_values` call ended (ADR-0033 amendment
+ * 7; the name is drafted): one of {@link CITE_OUTCOMES}, verbatim from the
+ * span's `tool.cite_outcome`. A citing span is a tool span whose
+ * `tool.operation_type` is `cite_values`: the producer's own step in which
+ * the model names where each value it cites stands (a call, a row and a
+ * column) and the producer reads the value from a result the run already
+ * holds. No source saw it, so its activity is associated with the platform
+ * agent and states no `civic:sourceId`. Stated on that activity, after every
+ * earlier key, and on no other node. A citing span whose outcome is absent or
+ * another value is refused when the graph is built.
+ */
+export const CIVIC_TERM_CITE_OUTCOME = 'civic:citeOutcome';
+
+/** How a `cite_values` call ended, over the locations it named taken
+ *  together (ADR-0033 amendment 7; the values are drafted): `accepted`, the
+ *  producer read a value at every one; `partly-accepted`, at one or more and
+ *  not every one; `refused`, at none (every location refused, or none it could
+ *  read). None says which locations were read, nor the numbers given: the
+ *  locations are the call's arguments, and what was read is the record's
+ *  `org.civicaitools.cited-values` extension's. */
+export type CiteOutcome = 'accepted' | 'partly-accepted' | 'refused';
+
+/** The three outcomes, in that order. A citing span carrying any other value,
+ *  or none, is refused when the graph is built. */
+export const CITE_OUTCOMES: readonly CiteOutcome[] = ['accepted', 'partly-accepted', 'refused'];
+
+/**
  * One era of the civic vocabulary: the two literals plus the emitters bound
  * to them. The vocabulary is not deployment configuration (a deployment does
  * not choose its own term set); this seam exists only so a prior-era package

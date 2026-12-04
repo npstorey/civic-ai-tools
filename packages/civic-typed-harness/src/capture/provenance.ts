@@ -37,9 +37,10 @@ import type { OTelTrace, OTelAttribute } from './trace.ts';
 import { isLoadSpan, LoadSpanError } from './load-span.ts';
 import { isSearchSpan, readSearchSpan, SearchSpanError } from './search-span.ts';
 import { isPresentSpan, readPresentSpan, PresentSpanError } from './present-span.ts';
+import { isCitingSpan, readCitingSpan, CitingSpanError } from './citing-span.ts';
 
 export type { ProvGraph, ProvNode };
-export { LoadSpanError, SearchSpanError, PresentSpanError };
+export { LoadSpanError, SearchSpanError, PresentSpanError, CitingSpanError };
 
 /** Package-level inputs to the graph build. */
 export interface ProvenanceInput {
@@ -138,6 +139,12 @@ export interface ProvenanceTerms {
    *  amendment 6). Optional, as are the search's terms: given no name for the
    *  term, the builder emits no key for it. */
   readonly presentOutcome?: string;
+  /** Whether the producer read a value at every location a `cite_values`
+   *  call named, `accepted`, at some and not all, `partly-accepted`, or at
+   *  none, `refused` (ADR-0033 amendment 7). Optional, as is the present
+   *  step's term: given no name for the term, the builder emits no key for
+   *  it. */
+  readonly citeOutcome?: string;
 }
 
 /** One source the builder can name as an agent. Structural: a format-group
@@ -187,7 +194,10 @@ export interface ProvenanceBuildConfig {
    *  is checked without a config value too: its outcome is `accepted` or
    *  `refused`, and it carries no failure and no source, server, alias, pack
    *  or wire-name attribute, or it is refused with `PresentSpanError`
-   *  (ADR-0033 amendment 6). */
+   *  (ADR-0033 amendment 6). So is a citing span: its outcome is `accepted`,
+   *  `partly-accepted` or `refused`, and it carries no failure and no source,
+   *  server, alias, pack or wire-name attribute, or it is refused with
+   *  `CitingSpanError` (ADR-0033 amendment 7). */
   loadOutcomes: readonly string[];
 }
 
@@ -346,7 +356,8 @@ export function buildProvenanceGraphWith(
   // The ONE resolution of a span's source, used for its agent node, its
   // attribution and its `civic:sourceId` alike. A load span has none
   // (ADR-0033 amendment 2), nor has a search span (amendment 5), nor a
-  // present span (amendment 6): no source answers any of them.
+  // present span (amendment 6), nor a citing span (amendment 7): no source
+  // answers any of them.
   function sourceOfSpan(attributes: OTelAttribute[]): string {
     const tagged = getAttr(attributes, 'mcp.source');
     if (tagged) return tagged;
@@ -395,6 +406,17 @@ export function buildProvenanceGraphWith(
     // and never states a failure, a source, a server or a pack for it.
     if (isPresentSpan(span.attributes)) {
       readPresentSpan(span.spanId, span.attributes);
+      continue;
+    }
+    // A CITING SPAN (ADR-0033 amendment 7) is a tool span whose
+    // `tool.operation_type` is `cite_values`: the producer's own step in which
+    // the model names where the values it cites stand and the producer reads
+    // them from results the run already holds. No source saw it, so it is read
+    // as a load span is. Its outcome is checked here, before any node is
+    // built, so a graph never states a cite_values call without saying how it
+    // ended, and never states a failure, a source, a server or a pack for it.
+    if (isCitingSpan(span.attributes)) {
+      readCitingSpan(span.spanId, span.attributes);
       continue;
     }
     sourcesInTrace.add(sourceOfSpan(span.attributes));
@@ -539,10 +561,16 @@ export function buildProvenanceGraphWith(
     const present = isPresentSpan(span.attributes)
       ? readPresentSpan(span.spanId, span.attributes)
       : undefined;
-    // A call the instance's own loop answered (a load, a search or a present
-    // step): no source answered it, so its activity is the platform agent's
-    // and states no source, and it mints no data response.
-    const answeredByInstance = loadOutcome !== undefined || search !== undefined || present !== undefined;
+    // A citing span: the outcome, read on a citing span only and checked
+    // above (ADR-0033 amendment 7).
+    const citing = isCitingSpan(span.attributes)
+      ? readCitingSpan(span.spanId, span.attributes)
+      : undefined;
+    // A call the instance's own loop answered (a load, a search, a present
+    // step or a citing step): no source answered it, so its activity is the
+    // platform agent's and states no source, and it mints no data response.
+    const answeredByInstance = loadOutcome !== undefined || search !== undefined || present !== undefined
+      || citing !== undefined;
 
     // Query entity (tool arguments). Find the most recent inference span
     // before this tool call to link as generator.
@@ -565,8 +593,8 @@ export function buildProvenanceGraphWith(
       }),
     );
 
-    // Data response entity — never for a load, a search or a present span,
-    // none of which reached a source's data.
+    // Data response entity — never for a load, a search, a present or a
+    // citing span, none of which reached a source's data.
     if (responseHash && !answeredByInstance) {
       const dataUrn = vocab.urn(packageId, 'data', responseHash);
       dataResponseUrns.push(dataUrn);
@@ -709,6 +737,9 @@ export function buildProvenanceGraphWith(
         // A present span's outcome (ADR-0033 amendment 6), last; no other
         // span carries the key, so no earlier key list moves.
         ...(present !== undefined && terms.presentOutcome !== undefined ? { [terms.presentOutcome]: present.outcome } : {}),
+        // A citing span's outcome (ADR-0033 amendment 7), last; no other
+        // span carries the key, so no earlier key list moves.
+        ...(citing !== undefined && terms.citeOutcome !== undefined ? { [terms.citeOutcome]: citing.outcome } : {}),
       }),
     );
   }
