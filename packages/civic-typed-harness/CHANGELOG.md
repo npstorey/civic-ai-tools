@@ -3,7 +3,7 @@
 Factual record of what changed per published version. Section references are
 to the Typed Standards specification unless noted otherwise.
 
-## 0.17.0 — 2026-12-05
+## 0.17.0 — 2026-12-04
 
 - **The citing span** ([ADR-0033](../../docs/adr/0033-composed-harness-record-fields.md)
   amendment 7; every name was drafted, then ruled as drafted in
