@@ -16,8 +16,9 @@
 // source's, a server's or a pack's attribute is refused: no source, server or
 // pack took part in it.
 //
-// The names (the operation type, the attribute and its three values) are
-// drafted for the seat's read (ADR-0033 amendment 7).
+// The names (the operation type, the attribute and its three values) were
+// drafted, then ruled as drafted in npstorey/civic-ai-tools-website#837,
+// comment 7398226809 (ADR-0033 amendment 7).
 //
 // The harness does not check the locations against the run's results: the
 // results are not in the trace, and reading them is the producer's step. Nor

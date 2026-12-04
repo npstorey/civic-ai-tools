@@ -3,10 +3,11 @@
 Factual record of what changed per published version. Section references are
 to the Typed Standards specification unless noted otherwise.
 
-## Unreleased
+## 0.17.0 — 2026-12-04
 
 - **The citing span** ([ADR-0033](../../docs/adr/0033-composed-harness-record-fields.md)
-  amendment 7; every name drafted): a tool span whose `tool.operation_type`
+  amendment 7; every name was drafted, then ruled as drafted in
+  npstorey/civic-ai-tools-website#837, comment 7398226809): a tool span whose `tool.operation_type`
   is `cite_values`, the producer's own step in which the model names where
   each value it cites stands (a call, a row and a column) and the producer
   reads the value from a result the run already holds, is read as a load

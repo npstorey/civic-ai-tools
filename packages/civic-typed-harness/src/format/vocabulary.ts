@@ -342,7 +342,9 @@ export const PRESENT_OUTCOMES: readonly PresentOutcome[] = ['accepted', 'refused
 
 /**
  * `civic:citeOutcome` — how a `cite_values` call ended (ADR-0033 amendment
- * 7; the name is drafted): one of {@link CITE_OUTCOMES}, verbatim from the
+ * 7; the name was drafted, then ruled as drafted in
+ * npstorey/civic-ai-tools-website#837, comment 7398226809): one of
+ * {@link CITE_OUTCOMES}, verbatim from the
  * span's `tool.cite_outcome`. A citing span is a tool span whose
  * `tool.operation_type` is `cite_values`: the producer's own step in which
  * the model names where each value it cites stands (a call, a row and a
@@ -355,7 +357,9 @@ export const PRESENT_OUTCOMES: readonly PresentOutcome[] = ['accepted', 'refused
 export const CIVIC_TERM_CITE_OUTCOME = 'civic:citeOutcome';
 
 /** How a `cite_values` call ended, over the locations it named taken
- *  together (ADR-0033 amendment 7; the values are drafted): `accepted`, the
+ *  together (ADR-0033 amendment 7; the values were drafted, then ruled as
+ *  drafted in npstorey/civic-ai-tools-website#837, comment 7398226809):
+ *  `accepted`, the
  *  producer read a value at every one; `partly-accepted`, at one or more and
  *  not every one; `refused`, at none (every location refused, or none it could
  *  read). None says which locations were read, nor the numbers given: the
