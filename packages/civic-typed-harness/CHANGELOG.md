@@ -3,6 +3,35 @@
 Factual record of what changed per published version. Section references are
 to the Typed Standards specification unless noted otherwise.
 
+## Unreleased
+
+- **The citing span** ([ADR-0033](../../docs/adr/0033-composed-harness-record-fields.md)
+  amendment 7; every name drafted): a tool span whose `tool.operation_type`
+  is `cite_values`, the producer's own step in which the model names where
+  each value it cites stands (a call, a row and a column) and the producer
+  reads the value from a result the run already holds, is read as a load
+  span, a search span and a present span are read. The graph mints no source
+  agent and no data-response entity for it, even when it carries
+  `tool.response_hash`; `buildDataSources` mints no entry for it and skips it
+  in place, so the calls after it keep their own spans. Its tool-call
+  activity is associated with the platform agent and states no
+  `civic:sourceId`. Until this change such a span was resolved like a
+  source's call, so an untagged step was credited to an agent named
+  `unknown`, and a step tagged with an aggregate source minted that source's
+  `dataSources[]` entry.
+- **`civic:citeOutcome`** (`CIVIC_TERM_CITE_OUTCOME`), on a citing span's
+  activity, after every earlier key: `accepted`, `partly-accepted` or
+  `refused` (`CITE_OUTCOMES`, `CiteOutcome`), verbatim from
+  `tool.cite_outcome`, over the call's locations taken together.
+  `ProvenanceTerms` names it as an optional member.
+- **`CitingSpanError`** (exported) refuses, when the graph is built, a
+  citing span whose outcome is absent, not a string, or none of the three,
+  or that carries `error: true`, `mcp.source`, `mcp.server.id`,
+  `mcp.alias`, `mcp.pack_id` or `tool.upstream_name`. `error: false` is not
+  refused.
+- A trace with no citing span gives the graph and `dataSources[]` 0.16.0
+  gives; no golden fixture moves.
+
 ## 0.16.0 — 2026-11-25
 
 - **The present span** ([ADR-0033](../../docs/adr/0033-composed-harness-record-fields.md)
