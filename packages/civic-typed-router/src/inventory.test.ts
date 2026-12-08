@@ -29,6 +29,14 @@
 //         with pins that leave out a tool it calls. The Socrata kind holds a
 //         pack's `api` to its filter. A1.3: `basePins[0]` is the capture's.
 //         A1.6: `routesByApi` over the file.
+//   S6a   (hub issue 346, router 0.13.0) A1-7: the code list mirrors the file
+//         by `id`, not by length. Each entry of `CIVIC_MANIFEST` is held to
+//         the loaded entry with the same `id`, in the file's order; an entry
+//         the code list does not hold is not compared here; every read of
+//         the file names its entry by `sourceId` or `id`, never by position;
+//         and `CIVIC_INVENTORY` names the version the code list was last held
+//         to, which the file may have moved past. The goldens hold over the
+//         code list's entries as loaded.
 //
 // The file is read here, by the test; the loader and the kinds read no file.
 
@@ -67,6 +75,7 @@ import {
   mcpToolSchemaSha256,
   routesByApi,
 } from './index.ts';
+import { HUNDRED, hundredInventory } from './__fixtures__/hundred-inventory.mjs';
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(SRC, '__fixtures__');
@@ -75,10 +84,32 @@ const INVENTORY_PATH = join(REPO, 'inventory', 'civic-inventory.json');
 
 const readInventory = (): InventoryDocument => JSON.parse(readFileSync(INVENTORY_PATH, 'utf8'));
 const FILE = readInventory();
-const LOADED: CivicManifest = manifestFromInventory(FILE, CIVIC_KINDS);
+
+/** The code list's `id`s, in its order. */
+const CODE_IDS: readonly string[] = CIVIC_MANIFEST.map((entry) => entry.id);
+/** The entry of `doc` with `sourceId`, by name (a copy's, to change it). */
+const entryIn = (doc: InventoryDocument, sourceId: string): InventoryDocument['entries'][number] => {
+  const entry = doc.entries.find((e) => e.sourceId === sourceId);
+  assert.ok(entry, `the inventory holds ${sourceId}`);
+  return entry;
+};
+/** The entries of `doc` the code list holds, by `id`, in the file's order. */
+const codeEntries = (doc: InventoryDocument): InventoryDocument['entries'] => doc.entries.filter((e) => CODE_IDS.includes(e.id));
+/** The code list's entries of a loaded manifest: for each entry of
+ *  `CIVIC_MANIFEST`, the loaded entry with the same `id`, in the code list's
+ *  order (S6a A1-7). An entry the manifest lacks is left out. */
+const codeListOf = (manifest: CivicManifest): CivicManifest =>
+  CIVIC_MANIFEST.flatMap((code) => manifest.filter((entry) => entry.id === code.id));
+
+/** The whole file, loaded. */
+const ALL_LOADED: CivicManifest = manifestFromInventory(FILE, CIVIC_KINDS);
+/** The code list's entries, as loaded from the file. */
+const LOADED: CivicManifest = codeListOf(ALL_LOADED);
 const LOADED_ROUTER = createCivicRouter(LOADED);
 /** The Socrata server entry's full id: how a pack names it as its base. */
-const SOCRATA_ID = FILE.entries[0]!.id;
+const SOCRATA_ID = entryIn(FILE, 'socrata').id;
+/** City Record's pack as the file states it. */
+const FILE_PACK = (): InventoryPackEntry => entryIn(FILE, 'nyc-record') as InventoryPackEntry;
 
 // --- A0.3: the mirror ------------------------------------------------------------------
 
@@ -101,16 +132,19 @@ const DATA_FIELDS = [
 ] as const;
 
 /** Every way `manifest` differs from `CIVIC_MANIFEST` in the mirror's terms,
- *  as `<sourceId>.<field>` (or the order), in manifest order. */
+ *  as `<sourceId>.<field>` (or the order), in the code list's order. Each
+ *  entry of the code list is held to the manifest's entry with the same
+ *  `id` (S6a A1-7); the manifest's other entries are not compared, and its
+ *  entries of the code list must stand in the code list's order. */
 function mirrorDifferences(manifest: CivicManifest): string[] {
   const out: string[] = [];
-  const order = manifest.map((entry) => entry.sourceId);
+  const order = manifest.filter((entry) => CODE_IDS.includes(entry.id)).map((entry) => entry.sourceId);
   const expectedOrder = CIVIC_MANIFEST.map((entry) => entry.sourceId);
   if (JSON.stringify(order) !== JSON.stringify(expectedOrder)) out.push(`order: ${order.join(', ')} is not ${expectedOrder.join(', ')}`);
-  for (const entry of manifest) {
-    const code = CIVIC_MANIFEST.find((e) => e.sourceId === entry.sourceId);
-    if (!code) {
-      out.push(`${entry.sourceId}: not in CIVIC_MANIFEST`);
+  for (const code of CIVIC_MANIFEST) {
+    const entry = manifest.find((e) => e.id === code.id);
+    if (!entry) {
+      out.push(`${code.sourceId}: no entry of the manifest has its id`);
       continue;
     }
     for (const field of DATA_FIELDS) {
@@ -147,24 +181,27 @@ async function packGuidance(manifest: CivicManifest): Promise<Record<string, str
   return out;
 }
 
-test('A0.3: the loaded entries are CIVIC_MANIFEST, field for field, in its order', () => {
-  assert.equal(LOADED.length, 8);
-  assert.deepEqual(mirrorDifferences(LOADED), []);
-  // The file's order is the manifest's.
+test('A0.3, A1-7: each entry of CIVIC_MANIFEST is the loaded entry with the same id, field for field, and the file holds them in its order', () => {
+  // The code list is eight (today's eight, the fallback for a consumer that
+  // passes no inventory); the file may hold more. Each is found by its id.
+  assert.equal(CIVIC_MANIFEST.length, 8);
+  assert.equal(LOADED.length, CIVIC_MANIFEST.length, 'the file holds an entry with each id of the code list');
+  assert.deepEqual(mirrorDifferences(ALL_LOADED), []);
+  // The file's entries of the code list stand in its order.
   assert.deepEqual(
-    FILE.entries.map((e) => e.sourceId),
+    codeEntries(FILE).map((e) => e.sourceId),
     CIVIC_MANIFEST.map((e) => e.sourceId),
   );
-  // Every entry is a server but City Record, a pack over the Socrata server,
-  // named by its base's id (version 4's Boston pack over the hosted CKAN
-  // server is retired in version 5).
+  // Every entry of the code list is a server but City Record, a pack over the
+  // Socrata server, named by its base's id (version 4's Boston pack over the
+  // hosted CKAN server is retired in version 5).
   assert.equal(SOCRATA_ID, 'socrata-mcp-server@https://github.com/npstorey/socrata-mcp-server');
   assert.deepEqual(
-    FILE.entries.map((e) => (e.kind === 'pack' ? `${e.sourceId} pack over ${e.base}` : e.kind)),
+    codeEntries(FILE).map((e) => (e.kind === 'pack' ? `${e.sourceId} pack over ${e.base}` : e.kind)),
     ['server', 'server', 'server', 'server', 'server', `nyc-record pack over ${SOCRATA_ID}`, 'server', 'server'],
   );
   // The loaded pack's base is the base's sourceId, the dispatch map's key.
-  assert.equal(LOADED[5]!.base, 'socrata');
+  assert.equal(LOADED.find((e) => e.sourceId === 'nyc-record')!.base, 'socrata');
 });
 
 test("B2: the pack's guidance, as the loader builds it, is the mirror's text", async () => {
@@ -173,18 +210,21 @@ test("B2: the pack's guidance, as the loader builds it, is the mirror's text", a
 });
 
 test('B9, A1.5: the loader sets pack ({ version, hash, basePins }) on a pack from the file, equal to the mirror, and on no server entry', () => {
+  // The loader keeps the file's order, so ALL_LOADED[i] is FILE.entries[i]'s.
   for (const [i, item] of FILE.entries.entries()) {
-    const entry = LOADED[i]!;
+    const entry = ALL_LOADED[i]!;
+    assert.equal(entry.id, item.id);
+    const mirror = CIVIC_MANIFEST.find((e) => e.id === item.id);
     if (item.kind === 'pack') {
       assert.deepEqual(entry.pack, { version: item.version, hash: item.hash, basePins: item.basePins }, `${entry.sourceId}: pack is the file's version, hash and pins`);
-      assert.deepEqual(CIVIC_MANIFEST[i]!.pack, entry.pack, `${entry.sourceId}: the mirror carries the same`);
+      if (mirror) assert.deepEqual(mirror.pack, entry.pack, `${entry.sourceId}: the mirror carries the same`);
       assert.equal(entry.pack!.hash, packHash(item), `${entry.sourceId}: the hash is the pack's packHash`);
     } else {
       assert.equal(Object.hasOwn(entry, 'pack'), false, `${entry.sourceId}: a server entry carries no pack`);
-      assert.equal(Object.hasOwn(CIVIC_MANIFEST[i]!, 'pack'), false, `${entry.sourceId}: nor does its mirror`);
+      if (mirror) assert.equal(Object.hasOwn(mirror, 'pack'), false, `${entry.sourceId}: nor does its mirror`);
     }
   }
-  const pack = FILE.entries[5] as InventoryPackEntry;
+  const pack = FILE_PACK();
   assert.deepEqual(NYC_RECORD_ENTRY.pack, { version: '1.1', hash: pack.hash, basePins: pack.basePins });
   assert.equal(NYC_RECORD_ENTRY.pack!.basePins.length, 1);
 });
@@ -192,7 +232,7 @@ test('B9, A1.5: the loader sets pack ({ version, hash, basePins }) on a pack fro
 test("B2 decoy: the file with the pack's filter (and its api) moved by one character fails on nyc-record's tools", () => {
   const moved = (keepToolsRef: boolean): InventoryDocument => {
     const copy = readInventory();
-    const pack = copy.entries[5] as unknown as Record<string, unknown> & { filter: Record<string, string>; api: Record<string, string> };
+    const pack = entryIn(copy, 'nyc-record') as unknown as Record<string, unknown> & { filter: Record<string, string>; api: Record<string, string> };
     pack.filter.dataset_id = 'dg92-zbpy';
     pack.api.dataset = 'dg92-zbpy';
     if (!keepToolsRef) delete pack.toolsRef;
@@ -214,7 +254,7 @@ test("B2 decoy: the file with the pack's filter (and its api) moved by one chara
 test('F-E decoy: manifestFromInventory refuses a pack whose stated hash is not its packHash, or that states none, naming its alias', () => {
   const refused = (change: (pack: Record<string, unknown>) => void, pattern: RegExp) => {
     const copy = readInventory();
-    change(copy.entries[5] as unknown as Record<string, unknown>);
+    change(entryIn(copy, 'nyc-record') as unknown as Record<string, unknown>);
     assert.throws(
       () => manifestFromInventory(copy, CIVIC_KINDS),
       (error: unknown) => error instanceof InventoryLoadError && error.alias === 'nyc_record' && error.field === 'hash' && pattern.test(error.message),
@@ -225,8 +265,8 @@ test('F-E decoy: manifestFromInventory refuses a pack whose stated hash is not i
   refused((pack) => delete pack.hash, /: nyc_record: hash: is missing/);
   // The provenance and the tools' reference are outside the hash.
   const copy = readInventory();
-  (copy.entries[5] as unknown as { provenance: { by: string } }).provenance.by += ' (edited)';
-  assert.equal(manifestFromInventory(copy, CIVIC_KINDS).length, 8);
+  (entryIn(copy, 'nyc-record') as unknown as { provenance: { by: string } }).provenance.by += ' (edited)';
+  assert.equal(manifestFromInventory(copy, CIVIC_KINDS).length, FILE.entries.length);
 });
 
 /** 0.7.0's switch for City Record, spelled so that no line of this package's
@@ -269,8 +309,8 @@ test("the router keys every pack of CIVIC_MANIFEST by its base's address, and of
 });
 
 test("A0.3: each entry's tools hash to its toolsRef.sha256 (toolsSha256), with its routing list", () => {
-  for (const [i, item] of FILE.entries.entries()) {
-    const entry = CIVIC_MANIFEST[i]!;
+  for (const entry of CIVIC_MANIFEST) {
+    const item = FILE.entries.find((e) => e.id === entry.id)!;
     assert.equal(toolsSha256(entry.tools), item.toolsRef!.sha256, `${entry.sourceId}: toolsRef.sha256`);
     assert.deepEqual(item.toolsRef!.toolNames, entry.toolNames, `${entry.sourceId}: toolsRef.toolNames`);
   }
@@ -280,7 +320,7 @@ test("A0.3: the tools' hash is S1's definition: each server entry's toolsRef.sha
   const seven: { entries: { sourceId: string; toolsRef: { sha256: string } }[] } = JSON.parse(
     readFileSync(join(REPO, 'benchmark', 'inventories', '7.json'), 'utf8'),
   );
-  for (const item of FILE.entries) {
+  for (const item of codeEntries(FILE)) {
     const s1 = seven.entries.find((e) => e.sourceId === item.sourceId);
     // The hosted CKAN server (version 4) is newer than S1's seven.
     if (s1 === undefined && item.sourceId === 'ckan-server') continue;
@@ -291,35 +331,47 @@ test("A0.3: the tools' hash is S1's definition: each server entry's toolsRef.sha
   }
 });
 
-test('A0.3: CIVIC_INVENTORY names the file: its id, its version and its hash, which is the .sha256 file and the canonicalJson SHA-256 of the parsed file', () => {
+/** `a` before `b` (< 0), the same (0) or after (> 0), for two `YYYY-MM-DD.N`
+ *  versions: by date, then by counter. */
+const compareVersions = (a: string, b: string): number => {
+  const [dateA, counterA] = a.split('.') as [string, string];
+  const [dateB, counterB] = b.split('.') as [string, string];
+  return dateA === dateB ? Number(counterA) - Number(counterB) : dateA < dateB ? -1 : 1;
+};
+
+test('A0.3, A1-7: CIVIC_INVENTORY names the version the code list was last held to: the file\'s id, a version no later than the file\'s, and at the file\'s own version its hash; the .sha256 is the canonicalJson SHA-256 of the parsed file', () => {
   const recorded = readFileSync(`${INVENTORY_PATH}.sha256`, 'utf8');
   assert.match(recorded, /^[0-9a-f]{64}\n$/);
-  assert.equal(CIVIC_INVENTORY.hash, recorded.trim());
-  assert.equal(CIVIC_INVENTORY.hash, sha256Hex(canonicalJson(FILE)));
+  assert.equal(recorded.trim(), sha256Hex(canonicalJson(FILE)));
   assert.equal(CIVIC_INVENTORY.id, FILE.id);
-  assert.equal(CIVIC_INVENTORY.version, FILE.version);
   assert.match(CIVIC_INVENTORY.version, /^\d{4}-\d{2}-\d{2}\.\d+$/);
+  assert.match(CIVIC_INVENTORY.hash, /^[0-9a-f]{64}$/);
+  assert.ok(compareVersions(CIVIC_INVENTORY.version, FILE.version) <= 0, `CIVIC_INVENTORY's ${CIVIC_INVENTORY.version} is not after the file's ${FILE.version}`);
+  // While the file is the version the code list was last held to, the two name one hash.
+  if (CIVIC_INVENTORY.version === FILE.version) assert.equal(CIVIC_INVENTORY.hash, recorded.trim());
+  assert.ok(compareVersions('2026-11-18.1', '2026-11-18.2') < 0 && compareVersions('2026-12-08.1', '2026-11-18.9') > 0 && compareVersions('2026-12-08.1', '2026-12-08.1') === 0);
 });
 
 test('A0.3 decoy: the file with two entries swapped fails on order', () => {
   const swapped = readInventory();
   const entries = [...swapped.entries];
-  [entries[1], entries[2]] = [entries[2]!, entries[1]!];
+  const [a, b] = [entries.findIndex((e) => e.sourceId === 'data-commons'), entries.findIndex((e) => e.sourceId === 'boston-opencontext')];
+  [entries[a], entries[b]] = [entries[b]!, entries[a]!];
   const differences = mirrorDifferences(manifestFromInventory({ ...swapped, entries }, CIVIC_KINDS));
   assert.equal(differences.length, 1, differences.join('; '));
   assert.match(differences[0]!, /^order: socrata, boston-opencontext, data-commons, /);
 });
 
 test('A0.3 decoy: one hosting variant, consent default or publisher changed in the file fails, naming the entry and the field', () => {
-  const cases: [number, (e: Record<string, unknown>) => void, string][] = [
-    [3, (e) => ((e.hostings as { outbound: string[] }[])[0]!.outbound = ['example.org']), 'nyc-charter.hostings'],
-    [4, (e) => (e.consentDefault = 'on'), 'nyc-checkbook.consentDefault'],
-    [2, (e) => (e.publisher = 'Someone else'), 'boston-opencontext.publisher'],
-    [1, (e) => ((e.prompt as Record<string, string>).lockMention = 'Data Commons!'), 'data-commons.prompt.lockMention'],
+  const cases: [string, (e: Record<string, unknown>) => void, string][] = [
+    ['nyc-charter', (e) => ((e.hostings as { outbound: string[] }[])[0]!.outbound = ['example.org']), 'nyc-charter.hostings'],
+    ['nyc-checkbook', (e) => (e.consentDefault = 'on'), 'nyc-checkbook.consentDefault'],
+    ['boston-opencontext', (e) => (e.publisher = 'Someone else'), 'boston-opencontext.publisher'],
+    ['data-commons', (e) => ((e.prompt as Record<string, string>).lockMention = 'Data Commons!'), 'data-commons.prompt.lockMention'],
   ];
-  for (const [i, change, named] of cases) {
+  for (const [sourceId, change, named] of cases) {
     const copy = readInventory();
-    change(copy.entries[i] as unknown as Record<string, unknown>);
+    change(entryIn(copy, sourceId) as unknown as Record<string, unknown>);
     assert.deepEqual(mirrorDifferences(manifestFromInventory(copy, CIVIC_KINDS)), [named]);
   }
 });
@@ -574,9 +626,9 @@ test("A0.2: harnessDefinition over the loaded manifest gives civicRouter's hash,
 
 test('A0.2 decoy: the file with one description changed by one character fails the goldens, naming the entry and the field', async () => {
   const copy = readInventory();
-  const entry = copy.entries[0] as { description: string };
+  const entry = entryIn(copy, 'socrata') as { description: string };
   entry.description = `${entry.description.slice(0, -1)}!`;
-  const router = createCivicRouter(manifestFromInventory(copy, CIVIC_KINDS));
+  const router = createCivicRouter(codeListOf(manifestFromInventory(copy, CIVIC_KINDS)));
   const failures = await goldenFailures(router);
   assert.ok(failures.includes('in-loop fixture in-loop-one-source.json'), `the goldens bite: ${failures.join(', ')}`);
   await assert.rejects(assertGoldens(router), /the manifest differs from CIVIC_MANIFEST at: socrata\.description$/);
@@ -584,20 +636,20 @@ test('A0.2 decoy: the file with one description changed by one character fails t
 
 // --- The loader's refusals -------------------------------------------------------------
 
-test('manifestFromInventory refuses, naming the alias and the field: an unknown kind or serverType, tools that differ from toolsRef, a source a kind has no code for', () => {
-  const refused = (change: (entries: Record<string, unknown>[]) => void, pattern: RegExp) => {
+test('manifestFromInventory refuses, naming the alias and the field: an unknown kind or serverType, tools that differ from toolsRef', () => {
+  const refused = (sourceId: string, change: (entry: Record<string, unknown>) => void, pattern: RegExp) => {
     const copy = readInventory();
-    change(copy.entries as unknown as Record<string, unknown>[]);
+    change(entryIn(copy, sourceId) as unknown as Record<string, unknown>);
     assert.throws(() => manifestFromInventory(copy, CIVIC_KINDS), (error: unknown) => error instanceof InventoryLoadError && pattern.test(error.message));
   };
-  refused((e) => (e[0]!.kind = 'widget'), /: socrata: kind: "widget" is neither/);
-  refused((e) => (e[1]!.serverType = 'arcgis'), /: data_commons: serverType: no kind for "arcgis"/);
-  refused((e) => ((e[2]!.toolsRef as { sha256: string }).sha256 = '0'.repeat(64)), /: boston_opencontext: toolsRef\.sha256: is 0{64}; the kind's schemas hash to 5942af35/);
-  refused((e) => (e[3]!.toolsRef as { toolNames: string[] }).toolNames.pop(), /: nyc_charter: toolsRef\.toolNames: names /);
-  refused((e) => (e[4]!.sourceId = 'nyc-checkbook-2'), /: nyc_checkbook: sourceId: the npm-package kind has no code for "nyc-checkbook-2"/);
-  refused((e) => ((e[6]!.hostings as { version: string }[])[0]!.version = '2.5.0'), /: nys_legislation: hostings: the mirror is @betanyc\/nys-openlegislation-mcp@2\.4\.0's tools\/list/);
-  refused((e) => (e[0]!.guidanceRef = { kind: 'none' }), /: socrata: guidanceRef\.kind: is "none"; this source's guidance is prompt/);
-  refused((e) => ((e[1]!.prompt as Record<string, unknown>).preambleEntry = 'text'), /: data_commons: prompt\.preambleEntry: /);
+  refused('socrata', (e) => (e.kind = 'widget'), /: socrata: kind: "widget" is neither/);
+  refused('data-commons', (e) => (e.serverType = 'arcgis'), /: data_commons: serverType: no kind for "arcgis"/);
+  refused('boston-opencontext', (e) => ((e.toolsRef as { sha256: string }).sha256 = '0'.repeat(64)), /: boston_opencontext: toolsRef\.sha256: is 0{64}; the kind's schemas hash to 5942af35/);
+  refused('nyc-charter', (e) => (e.toolsRef as { toolNames: string[] }).toolNames.pop(), /: nyc_charter: toolsRef\.toolNames: names /);
+  // A source a kind has no code for is held since 0.13.0, not refused (S6a A1-3, `loader-at-scale.test.ts`).
+  refused('nys-legislation', (e) => ((e.hostings as { version: string }[])[0]!.version = '2.5.0'), /: nys_legislation: hostings: the mirror is @betanyc\/nys-openlegislation-mcp@2\.4\.0's tools\/list/);
+  refused('socrata', (e) => (e.guidanceRef = { kind: 'none' }), /: socrata: guidanceRef\.kind: is "none"; this source's guidance is prompt/);
+  refused('data-commons', (e) => ((e.prompt as Record<string, unknown>).preambleEntry = 'text'), /: data_commons: prompt\.preambleEntry: /);
 });
 
 // --- A0.5: the pack kind ----------------------------------------------------------------
@@ -640,10 +692,10 @@ function packEntry(filter: Record<string, string>, extra: Partial<InventoryPackE
   return { ...entry, hash: packHash(entry) };
 }
 
-/** The file's eight, then `packs`. */
+/** The file's entries of the code list (the eight), then `packs`. */
 const withPacks = (...packs: InventoryPackEntry[]): InventoryDocument => {
   const file = readInventory();
-  return { ...file, entries: [...file.entries, ...packs] };
+  return { ...file, entries: [...codeEntries(file), ...packs] };
 };
 
 const EVERY_SOURCE = readMcpEnv({
@@ -834,7 +886,7 @@ test("A0.5 decoys: a pack whose base names no entry, a pack, or a kind with no p
     withPacks(packEntry({ portal: PORTAL }, { alias: 'other_pack', sourceId: 'other-pack', id: 'other-pack@example' }), packEntry({ portal: PORTAL }, { base: 'other-pack@example' })),
     /city_record: base: "other-pack@example" is a pack/,
   );
-  const dataCommonsId = FILE.entries[1]!.id;
+  const dataCommonsId = entryIn(FILE, 'data-commons').id;
   refuses(withPacks(packEntry({ portal: PORTAL }, { base: dataCommonsId })), /city_record: base: the kind of ".+" \(mcp-remote\) takes no pack/);
   refuses(withPacks(packEntry({ portal: PORTAL, where: 'x' })), /city_record: filter\.where: a Socrata pack fixes only portal and dataset_id/);
   refuses(withPacks(packEntry({ dataset_id: DATASET })), /city_record: filter\.portal: a Socrata pack fixes its portal/);
@@ -863,7 +915,7 @@ test('the loaded manifest holds no entry of CIVIC_MANIFEST itself: every entry i
 // --- S2-C (hub #317): the route-identity conventions --------------------------------
 
 test("A1.5: the pack's base is the Socrata entry's id in the file and the mirror; its manifest base is socrata; its two names are S2-B's owed words", () => {
-  const pack = FILE.entries[5] as InventoryPackEntry;
+  const pack = FILE_PACK();
   assert.equal(pack.base, SOCRATA_ID);
   assert.equal(NYC_RECORD_ENTRY.base, 'socrata');
   assert.equal(pack.displayName, 'NYC City Record');
@@ -888,7 +940,7 @@ test("A1.5: the pack's base is the Socrata entry's id in the file and the mirror
 test("A1.3: basePins[0] is the capture's serverInfo and the hashes of its get_data and fetch; the Socrata entry's toolsRef.fixture names the capture", () => {
   const capture: { initialize: { serverInfo: { name: string; version: string } }; tools: McpListedTool[] } = JSON.parse(readFileSync(join(FIXTURES, 'socrata-tools.json'), 'utf8'));
   const tool = (name: string) => capture.tools.find((t) => t.name === name)!;
-  const pack = FILE.entries[5] as InventoryPackEntry;
+  const pack = FILE_PACK();
   assert.deepEqual(pack.basePins, [
     {
       serverName: capture.initialize.serverInfo.name,
@@ -896,12 +948,13 @@ test("A1.3: basePins[0] is the capture's serverInfo and the hashes of its get_da
       tools: { get_data: mcpToolSchemaSha256(tool('get_data')), fetch: mcpToolSchemaSha256(tool('fetch')) },
     },
   ]);
-  assert.equal(FILE.entries[0]!.toolsRef!.fixture, 'packages/civic-typed-router/src/__fixtures__/socrata-tools.json');
+  assert.equal(entryIn(FILE, 'socrata').toolsRef!.fixture, 'packages/civic-typed-router/src/__fixtures__/socrata-tools.json');
 });
 
 test('A1.6: routesByApi over the file groups socrata with nyc-record, and (since version 4) Boston OpenContext with the CKAN server, and leaves the rest alone; no router code calls it', () => {
   // Version 4 also grouped the Boston pack with both; version 5 retires it.
-  assert.deepEqual(routesByApi(FILE), [
+  // Over the code list's entries of the file: a later version's packs join the socrata group.
+  assert.deepEqual(routesByApi({ entries: codeEntries(FILE) }), [
     { api: { platform: 'socrata' }, sourceIds: ['socrata', 'nyc-record'] },
     { api: { platform: 'ckan' }, sourceIds: ['boston-opencontext', 'ckan-server'] },
   ]);
@@ -909,23 +962,24 @@ test('A1.6: routesByApi over the file groups socrata with nyc-record, and (since
 
 test('A1.5: manifestFromInventory refuses a second id, naming the entry and the first holder', () => {
   const copy = readInventory();
-  (copy.entries[4] as { id: string }).id = copy.entries[2]!.id;
+  const bostonId = entryIn(copy, 'boston-opencontext').id;
+  (entryIn(copy, 'nyc-checkbook') as { id: string }).id = bostonId;
   assert.throws(
     () => manifestFromInventory(copy, CIVIC_KINDS),
     (error: unknown) =>
       error instanceof InventoryLoadError &&
       error.alias === 'nyc_checkbook' &&
       error.field === 'id' &&
-      error.message === `manifestFromInventory: nyc_checkbook: id: "${copy.entries[2]!.id}" is also boston_opencontext's id; an id is unique in the file`,
+      error.message === `manifestFromInventory: nyc_checkbook: id: "${bostonId}" is also boston_opencontext's id; an id is unique in the file`,
   );
   // A pack's id counts too.
-  assert.throws(() => manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET }, { id: FILE.entries[5]!.id, alias: 'other', sourceId: 'other' })), CIVIC_KINDS), /: other: id: .* is also nyc_record's id/);
+  assert.throws(() => manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET }, { id: FILE_PACK().id, alias: 'other', sourceId: 'other' })), CIVIC_KINDS), /: other: id: .* is also nyc_record's id/);
 });
 
 /** The file with the pack changed by `change`, its hash restated. */
 const packChanged = (change: (pack: Record<string, unknown>) => void): InventoryDocument => {
   const copy = readInventory();
-  const pack = copy.entries[5] as unknown as Record<string, unknown>;
+  const pack = entryIn(copy, 'nyc-record') as unknown as Record<string, unknown>;
   change(pack);
   pack.hash = packHash(pack as unknown as InventoryPackEntry);
   return copy;
@@ -945,7 +999,7 @@ test("A1.5: manifestFromInventory refuses a base naming no server's id, by name;
 test('A1.5: manifestFromInventory refuses a pack with no basePins, a malformed pin, a pin that leaves out a tool the pack calls, and one naming a tool the base lacks', () => {
   refusedPack(packChanged((p) => delete p.basePins), 'basePins', /is missing or empty/);
   refusedPack(packChanged((p) => (p.basePins = [])), 'basePins', /is missing or empty/);
-  const pin = () => structuredClone((FILE.entries[5] as InventoryPackEntry).basePins![0]!) as unknown as Record<string, unknown> & { tools: Record<string, string> };
+  const pin = () => structuredClone(FILE_PACK().basePins![0]!) as unknown as Record<string, unknown> & { tools: Record<string, string> };
   refusedPack(packChanged((p) => (p.basePins = [{ ...pin(), serverVersion: '' }])), 'basePins[0].serverVersion', /not a non-empty string/);
   refusedPack(packChanged((p) => (p.basePins = [{ ...pin(), capture: 'x.json' }])), 'basePins[0].capture', /serverName, serverVersion and tools only/);
   refusedPack(packChanged((p) => (p.basePins = [{ ...pin(), tools: { ...pin().tools, fetch: 'F'.repeat(64) } }])), 'basePins[0].tools.fetch', /64 lowercase hex/);
@@ -955,7 +1009,7 @@ test('A1.5: manifestFromInventory refuses a pack with no basePins, a malformed p
   refusedPack(packChanged((p) => (p.basePins = [pin(), { ...pin(), tools: { ...pin().tools, query: 'd'.repeat(64) } }])), 'basePins[1].tools.query', /is not a tool of the base/);
   // A pin may also name search, a base tool this dataset pack does not call; two pins load.
   const both = packChanged((p) => (p.basePins = [pin(), { ...pin(), serverVersion: '0.9.3', tools: { ...pin().tools, search: 'e'.repeat(64) } }]));
-  assert.equal(manifestFromInventory(both, CIVIC_KINDS)[5]!.pack!.basePins.length, 2);
+  assert.equal(manifestFromInventory(both, CIVIC_KINDS).find((e) => e.sourceId === 'nyc-record')!.pack!.basePins.length, 2);
 });
 
 test("A1.5: the Socrata kind holds a pack's api to its filter: platform socrata, host its portal, dataset its dataset_id", () => {
@@ -965,7 +1019,7 @@ test("A1.5: the Socrata kind holds a pack's api to its filter: platform socrata,
   refusedPack(packChanged((p) => ((p.api as Record<string, string>).platform = 'ckan')), 'api.platform', /is "ckan"/);
   refusedPack(packChanged((p) => delete p.api), 'api', /is missing/);
   // A portal-only pack states no dataset.
-  assert.equal(manifestFromInventory(withPacks(packEntry({ portal: PORTAL })), CIVIC_KINDS).length, 9);
+  assert.equal(manifestFromInventory(withPacks(packEntry({ portal: PORTAL })), CIVIC_KINDS).length, CIVIC_MANIFEST.length + 1);
   assert.throws(() => manifestFromInventory(withPacks(packEntry({ portal: PORTAL }, { api: { platform: 'socrata', host: PORTAL, dataset: DATASET } })), CIVIC_KINDS), /city_record: api\.dataset: is "dg92-zbpx"; the filter fixes no dataset_id/);
 });
 
@@ -979,6 +1033,43 @@ test("A1.7 (G0-C1 = A): the Data Commons entry's id is the endpoint form in the 
   assert.match(item.freshnessSource!, /datacommonsorg\/mixer/);
   assert.deepEqual(item.api, { platform: 'data-commons', host: 'api.datacommons.org' });
   // A space in an id is carried as it is: the loaded router accepts it and offers the source by its alias.
-  assert.equal(LOADED_ROUTER.manifest[1]!.id, item.id);
+  assert.equal(LOADED_ROUTER.manifest.find((e) => e.sourceId === 'data-commons')!.id, item.id);
   assert.equal(LOADED_ROUTER.sourceForAliasedName('data_commons__get_observations')?.sourceId, 'data-commons');
+});
+
+// --- S6a A1-7 (hub issue 346): a hundred-entry version --------------------------------
+
+/** A hundred-entry version: the file's entries of the code list, then
+ *  portal-only Socrata packs (`__fixtures__/hundred-inventory.mjs`). */
+const HUNDRED_DOC: InventoryDocument = hundredInventory({
+  file: FILE,
+  codeIds: CODE_IDS,
+  router: { packHash, mcpToolSchemaSha256 },
+  capture: JSON.parse(readFileSync(join(FIXTURES, 'socrata-tools.json'), 'utf8')),
+});
+
+test("A1-7: a hundred-entry version loads; each entry of the code list is its entry with the same id, field for field; the goldens hold over those entries; and each of its packs is read as City Record is", async () => {
+  assert.equal(HUNDRED, 100);
+  assert.equal(HUNDRED_DOC.entries.length, HUNDRED);
+  const all = manifestFromInventory(HUNDRED_DOC, CIVIC_KINDS);
+  assert.equal(all.length, HUNDRED);
+  assert.deepEqual(mirrorDifferences(all), []);
+  await assertGoldens(createCivicRouter(codeListOf(all)));
+
+  const router = createCivicRouter(all);
+  const u = 'https://socrata-mcp.example.org';
+  const set = readMcpEnv({ SOCRATA_MCP_URL: u });
+  const lockedTo = (portal: string): McpRegistryEnv => ({ ...EVERY_SOURCE, lockedPortal: portal });
+  const packs = HUNDRED_DOC.entries.filter((e): e is InventoryPackEntry => e.kind === 'pack');
+  assert.equal(packs.length, HUNDRED - CIVIC_MANIFEST.length + 1, "City Record and the generated packs");
+  for (const pack of packs) {
+    const portal = pack.filter.portal!;
+    const another = portal === 'data.cityofchicago.org' ? 'data.cityofnewyork.us' : 'data.cityofchicago.org';
+    const row = (configured: McpRegistryEnv) => router.sourcesOffered(configured).find((s) => s.sourceId === pack.sourceId)?.reason;
+    assert.equal(row(set), 'configured', `${pack.sourceId}: offered`);
+    assert.equal(router.configuredSources(set)[pack.sourceId], u, `${pack.sourceId}: keyed by the Socrata address`);
+    assert.equal(row(lockedTo(portal)), 'configured', `${pack.sourceId}: locked to its own portal`);
+    assert.equal(row(lockedTo(another)), 'not-configured', `${pack.sourceId}: locked to another portal`);
+    assert.equal(Object.hasOwn(router.configuredSources(lockedTo(another)), pack.sourceId), false, `${pack.sourceId}: no key under another portal's lock`);
+  }
 });

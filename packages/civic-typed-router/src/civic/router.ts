@@ -285,6 +285,9 @@ export interface CivicRouter {
 
   /** Every source's offered-reason, in manifest order: what a record states. */
   sourcesOffered(configured: McpRegistryEnv, selection?: SourceSelection): SourceOffered[];
+  /** A typed stub (S6a A1's red tree): what selection reads for this
+   *  router's manifest. Here, the free `configuredSources`. */
+  configuredSources(configured: McpRegistryEnv): ConfiguredAddresses;
 
   // --- The aliased view (ADR-0032) ------------------------------------------------
 
@@ -572,6 +575,10 @@ export function createCivicRouter(manifest: CivicManifest = CIVIC_MANIFEST): Civ
     sourcesOffered(configured, selection) {
       const { entries, addresses } = offerInputs(configured);
       return sourcesOffered(entries, addresses, selection);
+    },
+
+    configuredSources(configured) {
+      return configuredSources(configured);
     },
 
     dispatchMap: map,

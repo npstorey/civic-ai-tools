@@ -166,6 +166,12 @@ export function inventoryProblems({ inventory, sha256Text, schema, changelog, ro
   return problems;
 }
 
+/** A stub (S6a A1's red tree): the fix prints one line for each entry the
+ *  router's loader holds. */
+export function heldLines() {
+  return [];
+}
+
 /** The repository's own inputs. */
 export function readInputs(root = REPO) {
   const read = (path) => readFileSync(join(root, path), 'utf8');

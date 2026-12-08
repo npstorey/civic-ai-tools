@@ -30,7 +30,7 @@
 import type { BasePin } from './base-pins.ts';
 import { canonicalJson } from './canonical-json.ts';
 import { sha256Hex } from './sha256.ts';
-import type { FunctionToolSchema, ManifestEntry } from './types.ts';
+import type { FunctionToolSchema, Manifest, ManifestEntry } from './types.ts';
 
 // --- The tools' hash -----------------------------------------------------------------
 
@@ -378,4 +378,24 @@ export function manifestFromInventory<E extends ManifestEntry<never>>(inventory:
     checkBasePinsOf(alias, pack, code.toolNames, code.baseToolNames ?? (base.entry as { toolNames: readonly string[] }).toolNames);
     return packManifestEntry(pack, base.entry, code);
   });
+}
+
+// --- Held entries ---------------------------------------------------------------------
+
+/** One entry the loader held, by its names and why. */
+export interface HeldEntry {
+  readonly id: string;
+  readonly sourceId: string;
+  readonly alias: string;
+  /** The field the hold is about (`sourceId` for an entry its kind has no
+   *  code for). */
+  readonly field: string;
+  readonly reason: string;
+}
+
+/** A typed stub (S6a A1's red tree): the fix lists the entries the loader
+ *  held. This loader holds none. */
+export function heldEntries(manifest: Manifest<unknown>): HeldEntry[] {
+  void manifest;
+  return [];
 }

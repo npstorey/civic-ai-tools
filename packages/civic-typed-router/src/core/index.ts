@@ -6,6 +6,8 @@ export type {
   ConfiguredAddresses,
   ConsentDefault,
   ContainerVariant,
+  EntryHold,
+  EntryPlace,
   FunctionDefinition,
   FunctionToolSchema,
   GuidanceEntry,
@@ -82,6 +84,7 @@ export { apiContains, routesByApi, type ApiRouteGroup, type ApiStatement } from 
 export { mcpToolSchemaSha256, mcpToolSchemaText, schemaWithoutAnnotations, type McpListedTool } from './mcp-tool-schema.ts';
 export { sha256, sha256Hex } from './sha256.ts';
 export {
+  heldEntries,
   InventoryLoadError,
   manifestFromInventory,
   packHash,
@@ -89,6 +92,7 @@ export {
   type EntryCode,
   type EntryKind,
   type EntryKinds,
+  type HeldEntry,
   type InventoryDataField,
   type InventoryDocument,
   type InventoryEntry,

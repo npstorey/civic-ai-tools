@@ -128,17 +128,18 @@ test('A1 (R1, K1): with CKAN_MCP_URL set, selected or not, the offered tools inc
 
 // --- R2 ------------------------------------------------------------------------
 
-test('A2 (R2): boston-ckan is in neither CIVIC_MANIFEST nor the inventory; the inventory is version 5, its .sha256 the canonicalJson SHA-256 of the file and CIVIC_INVENTORY.hash; its CHANGELOG line states the retirement', () => {
+test('A2 (R2): boston-ckan is in neither CIVIC_MANIFEST nor the inventory; the inventory is version 5 or later, its .sha256 the canonicalJson SHA-256 of the file; its CHANGELOG line states the retirement', () => {
   assert.equal(CIVIC_MANIFEST.some((e) => e.sourceId === 'boston-ckan' || e.id === PACK_ID), false, 'not in CIVIC_MANIFEST');
   assert.equal(FILE.entries.some((e) => e.sourceId === 'boston-ckan' || e.id === PACK_ID), false, 'not in the inventory');
   assert.equal(manifestFromInventory(FILE, CIVIC_KINDS).some((e) => e.sourceId === 'boston-ckan'), false, 'not in the loaded manifest');
-  assert.equal(FILE.version, VERSION_5);
-  assert.equal(CIVIC_INVENTORY.version, VERSION_5);
+  // Version 5 or a later one (S6a A1 writes version 6, schema 4; CIVIC_INVENTORY
+  // names the version the code list was last held to, src/inventory.test.ts).
+  assert.ok(FILE.version >= VERSION_5 && CIVIC_INVENTORY.version >= VERSION_5, `${FILE.version}, ${CIVIC_INVENTORY.version}`);
   const hash = sha256Hex(canonicalJson(FILE));
   assert.equal(readText('inventory', 'civic-inventory.json.sha256')?.trim(), hash, 'the .sha256 file');
-  assert.equal(CIVIC_INVENTORY.hash, hash, 'CIVIC_INVENTORY');
+  if (CIVIC_INVENTORY.version === FILE.version) assert.equal(CIVIC_INVENTORY.hash, hash, 'CIVIC_INVENTORY');
   const lines = (readText('inventory', 'CHANGELOG.md') ?? '').split('\n').filter((l) => /^- `\d{4}-\d{2}-\d{2}\.\d+`: /.test(l));
-  assert.equal(lines.length, 5, 'five versions');
+  assert.ok(lines.length >= 5, 'five versions or more');
   const line = lines[4]!;
   assert.ok(line.startsWith(`- \`${VERSION_5}\`: `), 'the fifth line is this version');
   assert.match(line, /`boston-ckan`[^.]*retired/, 'the pack is retired');

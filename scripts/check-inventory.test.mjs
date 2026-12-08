@@ -8,7 +8,8 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { inventoryProblems, nonStrings, PATHS, readInputs, REPO } from './check-inventory.mjs';
+import { heldLines, inventoryProblems, nonStrings, PATHS, readInputs, REPO } from './check-inventory.mjs';
+import { HUNDRED, hundredInventory } from '../packages/civic-typed-router/src/__fixtures__/hundred-inventory.mjs';
 
 const router = await import('@typedstandards/civic-typed-router');
 const inputs = () => ({ ...readInputs(), router });
@@ -175,11 +176,12 @@ const withPack = (given, change) => {
   pack.hash = router.packHash(pack);
 };
 
-test('A1.1: the repository inventory is civic-inventory/3: eight entries since version 5, each with its api; the pack over the Socrata entry by id, pinned, derived from the dedicated server, with the owed names', () => {
+test('A1.1: the repository inventory holds the eight of version 5 (civic-inventory/4 since version 6), each with its api; the pack over the Socrata entry by id, pinned, derived from the dedicated server, with the owed names', () => {
   const { inventory } = inputs();
-  assert.equal(inventory.schema, 'civic-inventory/3');
-  assert.equal(inventory.entries.length, 8);
-  assert.deepEqual(Object.fromEntries(inventory.entries.map((e) => [e.sourceId, e.api])), API);
+  assert.equal(inventory.schema, 'civic-inventory/4');
+  const eight = inventory.entries.filter((e) => Object.hasOwn(API, e.sourceId));
+  assert.equal(eight.length, 8);
+  assert.deepEqual(Object.fromEntries(eight.map((e) => [e.sourceId, e.api])), API);
   const pack = inventory.entries[PACK()];
   assert.equal(inventory.entries[0].id, SOCRATA_ID);
   assert.equal(pack.base, SOCRATA_ID);
@@ -242,7 +244,7 @@ test('decoy (A1.1): a server entry with no tools that no pack names fails the em
   assert.ok(!named.some((p) => p.startsWith('tools: ')), named.join('\n'));
 });
 
-test('decoy (A1.1): a version-2 file fails schema 3 by name', () => {
+test('decoy (A1.1): a version-2 file fails the schema by name', () => {
   const problems = problemsWith((given) => {
     const v2 = given.inventory;
     v2.schema = 'civic-inventory/2';
@@ -341,4 +343,82 @@ test("decoy (version 5): the CKAN server entry naming six of the seven fails the
 test('decoy (version 5): the CKAN server entry with no tools, and no pack naming it, fails the empty-tools rule (rule 8) by name', () => {
   const problems = problemsWith((given) => (given.inventory.entries[CKAN_SERVER()].toolsRef.toolNames = []));
   assert.ok(problems.includes('tools: ckan: toolsRef.toolNames is empty, and no pack names this entry as its base'), problems.join('\n'));
+});
+
+
+// S6a A1 (hub issue 346): schema 4, inventory version 6, and a hundred-entry
+// version. Each decoy fails by its rule's name.
+
+test('S6a A1: version 6 is schema 4: its eight entries carry no generated column and no read; a version-5 file (schema 3) fails the schema by name', () => {
+  const { inventory } = inputs();
+  assert.equal(inventory.schema, 'civic-inventory/4');
+  assert.equal(inputs().schema.$id, 'civic-inventory/4');
+  for (const entry of inventory.entries.filter((e) => Object.hasOwn(API, e.sourceId))) {
+    assert.equal(Object.hasOwn(entry, 'generated'), false, `${entry.sourceId}: no generated column`);
+    assert.equal(Object.hasOwn(entry.provenance, 'read'), false, `${entry.sourceId}: no read`);
+  }
+  const v5 = problemsWith((given) => (given.inventory.schema = 'civic-inventory/3'));
+  assert.ok(v5.some((p) => p.startsWith('schema: .schema should be equal to constant')), v5.join('\n'));
+});
+
+test("S6a A1: schema 4 admits an entry's generated columns and a read, and the pack's hash leaves the generated columns out", () => {
+  const generated = { refreshedOn: '2026-12-08', from: 'portal-catalog', sourceUrl: 'https://data.cityofnewyork.us/api/catalog/v1', datasetCount: '2900', status: 'active' };
+  const read = [{ by: 'a curator', readOn: '2026-12-08', changed: ['displayName', 'place.names'] }];
+  const problems = problemsWith((given) => {
+    const pack = given.inventory.entries[PACK()];
+    pack.generated = generated;
+    pack.provenance.read = read;
+    given.inventory.entries[0].generated = { refreshedOn: '2026-12-08', from: 'registry', sourceUrl: 'https://registry.example.org', latestVersion: '0.9.3', remotes: ['https://mcp.example.org/mcp'] };
+    given.sha256Text = `${router.sha256Hex(router.canonicalJson(given.inventory))}\n`;
+  });
+  assert.deepEqual(problems, [], 'the stated hash still holds: generated is outside it');
+  const pack = structuredClone(inputs().inventory.entries[PACK()]);
+  const before = router.packHash(pack);
+  pack.generated = generated;
+  assert.equal(router.packHash(pack), before);
+  // A generated column outside its form fails the schema by name.
+  const count = problemsWith((given) => (given.inventory.entries[PACK()].generated = { ...generated, datasetCount: '02900' }));
+  assert.ok(count.some((p) => p.startsWith(`schema: .entries[${PACK()}].generated.datasetCount should match pattern`)), count.join('\n'));
+  const extra = problemsWith((given) => (given.inventory.entries[PACK()].generated = { ...generated, description: 'a curated line' }));
+  assert.ok(extra.some((p) => p.startsWith(`schema: .entries[${PACK()}].generated should NOT have additional properties`)), extra.join('\n'));
+});
+
+test('decoy (rule 9): a read that names a generated column, the provenance or the hash fails by name; one naming curated columns passes', () => {
+  for (const name of ['generated', 'generated.datasetCount', 'provenance.by', 'hash']) {
+    const problems = problemsWith((given) => (given.inventory.entries[PACK()].provenance.read = [{ by: 'a curator', readOn: '2026-12-08', changed: ['description', name] }]));
+    assert.ok(problems.includes(`read: nyc_record: provenance.read[0].changed names ${JSON.stringify(name)}, which is not a curated column`), `${name}: ${problems.join('\n')}`);
+  }
+  const curated = problemsWith((given) => (given.inventory.entries[PACK()].provenance.read = [{ by: 'a curator', readOn: '2026-12-08', changed: ['description', 'place.names'] }, { by: 'the owner', readOn: '2026-12-09', changed: [] }]));
+  assert.ok(!curated.some((p) => p.startsWith('read: ')), curated.join('\n'));
+  const missing = problemsWith((given) => (given.inventory.entries[PACK()].provenance.read = [{ by: 'a curator', readOn: '2026-12-08' }]));
+  assert.ok(missing.some((p) => p.startsWith(`schema: .entries[${PACK()}].provenance.read[0] should have required property 'changed'`)), missing.join('\n'));
+});
+
+test('S6a A1-3: a server entry its kind has no code for passes the check, held; heldLines names it, and the repository inventory holds none', () => {
+  assert.deepEqual(heldLines(inputs()), []);
+  const given = inputs();
+  const held = { ...structuredClone(given.inventory.entries[1]), id: 'held-remote@https://example.org/mcp', alias: 'held_remote', sourceId: 'held-remote' };
+  given.inventory.entries.push(held);
+  given.sha256Text = `${router.sha256Hex(router.canonicalJson(given.inventory))}\n`;
+  assert.deepEqual(inventoryProblems(given), []);
+  assert.deepEqual(heldLines(given), ['held: held_remote (held-remote): sourceId: the mcp-remote kind has no code for "held-remote" (it knows data-commons, boston-opencontext); the router offers it nowhere']);
+});
+
+test("S6a A1-7: a hundred-entry version (the eight, then portal-only Socrata packs) passes every rule: the schema, strings only, its hash, its version and changelog line, the packs' hashes, the load, uniqueness and the empty-tools rule", () => {
+  const given = inputs();
+  const doc = hundredInventory({
+    file: given.inventory,
+    codeIds: router.CIVIC_MANIFEST.map((e) => e.id),
+    router,
+    capture: CAPTURE,
+  });
+  assert.equal(doc.entries.length, HUNDRED);
+  const problems = inventoryProblems({
+    ...given,
+    inventory: doc,
+    sha256Text: `${router.sha256Hex(router.canonicalJson(doc))}\n`,
+    changelog: `${given.changelog}- \`${doc.version}\`: a hundred-entry test version.\n`,
+  });
+  assert.deepEqual(problems, []);
+  assert.deepEqual(heldLines({ ...given, inventory: doc }), []);
 });
