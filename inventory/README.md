@@ -3,9 +3,12 @@
 `civic-inventory.json` is the source of truth for the sources the civic router offers: one versioned, hashed file of
 entries, each a source's identity, routing lines, configuration, hosting variants with their logging postures, and its
 tools by name and hash. The router builds a manifest from it by entry kind (`manifestFromInventory(inventory, kinds)`
-in `@typedstandards/civic-typed-router`); the router's own `CIVIC_MANIFEST` stays code and is held equal to this file
-by the router's tests (hub #309, G0-5 A). Version `2026-11-18.1` (version 5, router 0.12.0, schema `civic-inventory/3`)
-holds the router's eight sources in `CIVIC_MANIFEST`'s order: seven `server` entries, among them the hosted CKAN server
+in `@typedstandards/civic-typed-router`); the router's own `CIVIC_MANIFEST` stays code, today's eight, each entry held
+to this file's entry with the same `id` by the router's tests (hub #309, G0-5 A; by `id`, not by the file's length,
+since router 0.13.0), and the router's `CIVIC_INVENTORY` names the version it was last held to. Version `2026-12-08.1`
+(version 6, router 0.13.0, schema `civic-inventory/4`) holds version 5's eight entries with no entry's data changed
+(S6a A1, hub issue 346). Version `2026-11-18.1` (version 5, router 0.12.0, schema `civic-inventory/3`)
+held the router's eight sources in `CIVIC_MANIFEST`'s order: seven `server` entries, among them the hosted CKAN server
 (`ckan-server`), which offers seven of its own tools, and City Record (`nyc-record`) as a `pack` over the Socrata
 server, named by its base's `id` and pinned (CKAN-2 P2, hub issue 329). Version 4, `2026-11-13.1`, added the hosted
 CKAN server with no tools of its own and Analyze Boston (`boston-ckan`) as a pack over it, which version 5 retires (the
@@ -14,16 +17,16 @@ pack; version 1, `2026-11-06.1`, held the seven as `server` entries.
 
 | File | What it is |
 |---|---|
-| `civic-inventory.json` | The inventory, `civic-inventory/3` |
+| `civic-inventory.json` | The inventory, `civic-inventory/4` |
 | `civic-inventory.json.sha256` | Its hash (below), one line |
-| `schema.json` | The schema, `$id: civic-inventory/3` (JSON Schema draft-07) |
+| `schema.json` | The schema, `$id: civic-inventory/4` (JSON Schema draft-07) |
 | `CHANGELOG.md` | One line per version |
 
 ## The format and the hash
 
 `{ schema, id, version, note?, entries }`, each entry a `server` or a `pack` (`schema.json`; the sources-at-scale
 design §3.2). Every value is a string, an array or an object: the router's `canonicalJson`, which hashes the file,
-refuses numbers, booleans and null, so a field with nothing to say is left out. No entry of versions 1 to 5 has a value of
+refuses numbers, booleans and null, so a field with nothing to say is left out. No entry of versions 1 to 6 has a value of
 another type (each was checked: the router's entries carry none in the fields the file states, and the tool schemas,
 which do hold booleans and numbers, are referenced by hash, never carried).
 
@@ -37,10 +40,14 @@ which do hold booleans and numbers, are referenced by hash, never carried).
 - **The release.** Each version is served raw at the hub tag `civic-inventory/<version>`, its own tag family (the
   bundle's pattern, ADR-0038 §5), so a reader resolves a cited version by its tag and checks its hash.
 - **Curation.** One editor merges; an entry arrives by pull request with its `provenance`. Every column of versions 1
-  to 5 is curated (a person read and dated it): no entry is a portal pack (City Record, and Analyze Boston in version
+  to 6 is curated (a person read and dated it): no entry is a portal pack (City Record, and Analyze Boston in version
   4, are packs written by hand), so
   no column is generated from a catalog, and the refresh script for generated columns lands with the first portal packs
-  (S6).
+  (S6). From schema 4 the two column classes are named in the file (design §3.3): an entry's generated columns, which
+  that script refreshes from a portal's catalog or a server's registry entry and no person edits, are its `generated`
+  member and nothing else; every other member is curated. Each read of an entry is recorded in `provenance.read`: who
+  read it, the date, and which curated members the read changed (none, an empty list). A read names no generated
+  column (`check:inventory`).
 - **Logging postures** keep ADR-0036's rule: a posture is stated by the manifest (`statedBy: manifest`) only where a
   holder's statement was read, with its `statementUrl` and `readOn` date; where the instance decides the holder, the
   entry names it by role (`statedBy: instance`). The schema requires both fields of a stated posture.
@@ -91,7 +98,8 @@ the major moves when a recipe changes. The version `1`, released before this rul
 **A server entry** is the router's manifest entry as data: `id`, `alias`, `sourceId`, `displayName`, `description`,
 `freshness`, `freshnessSource`, `configuration`, `hostings`, `consentDefault`, `publisher`, and the prompt frame's
 strings (`prompt.citation`, `prompt.lockMention`); then the design's columns, `serverType`, `place`, `categories`,
-`authentication`, `provenance`, `toolsRef` and `guidanceRef`. `serverType` names the entry's kind: the code the router
+`authentication`, `provenance`, `toolsRef` and `guidanceRef`; and, from schema 4, `generated` where a script refreshes
+any column of it. `serverType` names the entry's kind: the code the router
 supplies for it (the tool schemas as a code mirror of the server's own `tools/list`, `toolsFor`, the guidance entry,
 the preamble entry where a source has its own, the portal lock). A kind is code; a new instance of a known kind is
 data.
@@ -107,9 +115,9 @@ alone). In version 4, over the hosted CKAN server, a filter fixed `server_url` o
 called six of the server's tools, each with `server_url` an `enum` of that one value; since version 5 the server
 offers its own tools, `server_url` open in each, and its kind takes no pack. A pack's own text is its **`guidance`** member (a `guidanceRef` object of kind `inline`, or `none`), held to its
 `blockSha256`. Its **`version`** is the pack's own, and its **`hash`** is required: the SHA-256 of the router's
-`canonicalJson` of the entry with `hash`, `provenance` and `toolsRef` removed (the router's `packHash`), so it moves
-when the pack's identity, filter, routing lines, prompt strings, place, categories or guidance move, and not when its
-provenance note is edited. `check:inventory` and the router's loader each refuse a pack whose `hash` is not that
+`canonicalJson` of the entry with `hash`, `provenance`, `toolsRef` and (from schema 4) `generated` removed (the router's
+`packHash`), so it moves when the pack's identity, filter, routing lines, prompt strings, place, categories or guidance
+move, and not when its provenance note is edited or its generated columns are refreshed. `check:inventory` and the router's loader each refuse a pack whose `hash` is not that
 value; the loader carries them on the pack's manifest entry as `pack: { version, hash, basePins }`, and a record
 credits the pack as `<version>+<the hash's first twelve characters>`. The hash covers `base`, `basePins`, `api` and
 `derivedFrom`. A pack has no `configuration` of its own, and the router
@@ -118,6 +126,27 @@ the dataset `dg92-zbpx` on `data.cityofnewyork.us`, with seven query recipes as 
 named "NYC City Record"). Version 4 adds the Boston pack over the hosted CKAN server, version `1.0`: six tools with
 `server_url` fixed to `https://data.boston.gov`, the hub's Boston guidance rewritten for them as its guidance. Version
 5 retires it: a record that names it reads through the router's `retiredPack`, by the pack's `id` or `sourceId`.
+
+## Against civic-inventory/3
+
+`/4` (version 6) keeps `/3`'s vocabulary, its hash definitions and every entry of version 5, and differs as follows.
+
+**Added:**
+- `generated`, optional on a server entry and a pack: the entry's generated columns, `{ refreshedOn, from, sourceUrl,
+  datasetCount?, status?, latestVersion?, remotes? }`, `from` one of `portal-catalog` and `registry` (design §3.3: a
+  portal's dataset count and status; a registry entry's latest version and remotes). A dataset count is a string of
+  digits: the router's `canonicalJson` refuses numbers. Outside a pack's hash.
+- `provenance.read`, optional: a list of reads, each `{ by, readOn, changed }`, `changed` the names of the curated
+  members the read changed (a nested member as a dotted path, `place.names`), possibly none.
+
+**Changed:**
+- The schema's `schema` member is `civic-inventory/4`.
+- A pack's hash leaves out `generated` as it leaves out `provenance`: every pack of version 5 hashes as it did.
+
+**What the router reads.** Its loader (router 0.13.0) carries each entry's `place` and `api` onto its manifest entry,
+reads neither `generated` nor `provenance`, and holds a server entry whose kind has no code for its `sourceId`: the
+entry loads, is never offered, and is listed by the router's `heldEntries`. Schema 4 adds no posture member (G0-4 = A
+on hub issue 346): a portal pack's logging posture is its base's.
 
 ## Against civic-inventory/2
 
@@ -219,6 +248,8 @@ the repository named:
 against `schema.json` (ajv 6.15.0), holds only strings, arrays and objects, has a `.sha256` equal to its
 `canonicalJson` SHA-256, a `YYYY-MM-DD.N` version (a calendar date, a counter with no leading zero) with a
 `CHANGELOG.md` line, a `hash` on every pack equal to its `packHash`, an `id`, a `sourceId` and an `alias` each unique
-across the entries, no server entry with no tools that no pack names as its base, and loads with the router's
-`manifestFromInventory(file, CIVIC_KINDS)`. Its self-test, `check:inventory:self-test`, runs it on the file and on
-decoys.
+across the entries, no server entry with no tools that no pack names as its base, no read (`provenance.read`) naming a
+generated column, the provenance or the hash, and loads with the router's `manifestFromInventory(file, CIVIC_KINDS)`.
+For each entry the loader holds, it prints a `check-inventory: held: ...` line before its sentence. Its self-test,
+`check:inventory:self-test`, runs it on the file, on decoys, and on a hundred-entry version (the eight and 92
+synthetic portal-only Socrata packs, `packages/civic-typed-router/src/__fixtures__/hundred-inventory.mjs`).

@@ -2,6 +2,49 @@
 
 Factual record of what changed per published version.
 
+## Unreleased
+
+The loader and the schema for an inventory of a hundred (S6a A1, hub issue
+346); the inventory moves to version 6 (`2026-12-08.1`, schema
+`civic-inventory/4`, version 5's eight entries with no entry's data
+changed). For `CIVIC_MANIFEST` and `civicRouter` every output is 0.12.0's:
+`configuredSources`, `configuredAddresses` and `socrataPacksOutsideLock`
+are unchanged, and every golden holds. What moves: `CIVIC_INVENTORY` names
+version 6; a manifest entry the loader builds carries `place` and `api`.
+
+- **A loaded Socrata pack is read as City Record is.** A router reads its
+  own manifest for its packs: each keyed by its base's address, and a
+  Socrata pack's portal read from its `api.host` for the one-portal lock.
+  New exports: **`manifestConfiguredSources(manifest, configured)`**,
+  **`manifestPacksOutsideLock(manifest, lockedPortal)`** and
+  **`socrataPackPortal(entry)`**, and the router method
+  **`configuredSources(configured)`**, what selection reads for that
+  router. The code list's City Record, which carries no `api`, keeps its
+  portal from the table.
+- **Held entries.** A server entry whose kind has no code for its
+  `sourceId` is held, not refused: `ManifestEntry` gains **`held`**
+  (**`EntryHold`**: `field`, `reason`), the entry has no tools, is never
+  offered (`isEntryOffered` is `false`: `not-configured` in
+  `sourcesOffered`), is in no list the model reads, and is left out of the
+  search's index. **`heldEntries(manifest)`** (**`HeldEntry`**) lists them.
+  Each kind's code now returns a held code where it threw; `EntryKind`'s
+  contract says so. A `serverType` with no kind still throws; a pack whose
+  base is held is refused.
+- **`place` and `api` on a loaded entry.** `ManifestEntry` gains
+  **`place`** (**`EntryPlace`**) and **`api`** (`ApiStatement`), set by
+  `manifestFromInventory` from the file on every entry that states them;
+  `InventoryDataField` gains both. `CIVIC_MANIFEST`'s entries carry neither.
+- **`packHash`** leaves out `generated` (schema 4's generated columns) as it
+  leaves out `provenance`; a pack with no `generated` member hashes as
+  before.
+- **The mirror test** holds each entry of `CIVIC_MANIFEST` to the file's
+  entry with the same `id`, not to the file's length, and every test reads
+  the file by `sourceId` or `id`; `CIVIC_INVENTORY` names the version the
+  code list was last held to, which the file may move past. A
+  hundred-entry version (`src/__fixtures__/hundred-inventory.mjs`, a test
+  input: the eight and 92 synthetic portal-only Socrata packs) loads, and
+  the suite passes with it at the inventory's path.
+
 ## 0.12.0 — 2026-11-18
 
 The hosted CKAN server offers seven of its own tools, and Analyze Boston,

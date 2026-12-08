@@ -58,8 +58,8 @@
 //
 // The one-portal lock and a Socrata pack (0.10.0; G0-6 on hub #318). When the
 // configuration's `lockedPortal` names a Socrata portal other than a Socrata
-// pack's own (`socrataPacksOutsideLock`, `./env.ts`), the pack is not
-// configured: `configuredAddresses` gives it no address, and, since a pack
+// pack's own (`manifestPacksOutsideLock` since 0.13.0, `./env.ts`), the pack is not
+// configured: the router's `configuredSources` gives it no address, and, since a pack
 // takes its base's configuration and Socrata's is required, selection reads
 // it as optional for that call (`offerInputs`). So it is `not-configured` in
 // `sourcesOffered`, and absent from every output selection builds, and no
@@ -82,6 +82,22 @@
 // the whole manifest, so no score moves. An entry with no tool names that no
 // pack names as its base (a fork's, or the benchmark's registry entries) is
 // listed as before.
+//
+// Loaded packs (0.13.0; S6a A1, hub issue 346). Selection reads the router's
+// own manifest for its packs, not a table: each pack is keyed by its base's
+// address (`manifestConfiguredSources`), and a Socrata pack's portal is the
+// `api.host` its loaded entry carries (`manifestPacksOutsideLock`), so a pack
+// loaded from an inventory is read as City Record is, in every
+// configuration. The code list's City Record, which carries no `api`, keeps
+// its portal from `./env.ts`'s table. `configuredSources(configured)` on the
+// router states what selection reads. Over `CIVIC_MANIFEST` every output is
+// 0.12.0's.
+//
+// Held entries (0.13.0). An entry the loader held (`held`: a server entry
+// whose kind has no code for it) is never offered, so it is `not-configured`
+// in `sourcesOffered` and absent from every list a record states as offered;
+// it is in no list the model reads, and the search's index leaves it out, so
+// no other score moves when one is held.
 
 import {
   aliasedTools,
@@ -125,7 +141,7 @@ import { BOSTON_OPENCONTEXT_ENTRY } from './boston.ts';
 import { CKAN_SERVER_ENTRY } from './ckan.ts';
 import type { CivicManifest, CivicManifestEntry, InstructionsFetcher, PromptFetcher } from './context.ts';
 import { DATA_COMMONS_ENTRY } from './data-commons.ts';
-import { configuredSources, socrataPacksOutsideLock, type McpRegistryEnv } from './env.ts';
+import { manifestConfiguredSources, manifestPacksOutsideLock, type McpRegistryEnv } from './env.ts';
 import { NYC_CHARTER_ENTRY } from './nyc-charter.ts';
 import { NYC_CHECKBOOK_ENTRY } from './nyc-checkbook.ts';
 import { NYC_RECORD_ENTRY } from './nyc-record.ts';
@@ -159,12 +175,12 @@ export const CIVIC_MANIFEST: CivicManifest = [
 /** Whether the model reads `entry` in any list, in a manifest whose packs
  *  name `packBases` as their bases (since 0.11.0): a pack's base with no
  *  tool names (in 0.11.0, the hosted CKAN server) is left out of every list the
- *  model reads and kept in every list a record states (Q2). Every other
- *  entry is read. */
+ *  model reads and kept in every list a record states (Q2). A held entry
+ *  (since 0.13.0) is read in no list. Every other entry is read. */
 const modelReadsIn =
   (packBases: ReadonlySet<string>) =>
   (entry: CivicManifestEntry): boolean =>
-    entry.toolNames.length > 0 || !packBases.has(entry.sourceId);
+    entry.held === undefined && (entry.toolNames.length > 0 || !packBases.has(entry.sourceId));
 
 /** The domain a civic router's harness definition states. */
 export const CIVIC_DOMAIN = 'civic';
@@ -285,8 +301,12 @@ export interface CivicRouter {
 
   /** Every source's offered-reason, in manifest order: what a record states. */
   sourcesOffered(configured: McpRegistryEnv, selection?: SourceSelection): SourceOffered[];
-  /** A typed stub (S6a A1's red tree): what selection reads for this
-   *  router's manifest. Here, the free `configuredSources`. */
+  /** What selection reads for this router's manifest (since 0.13.0): each
+   *  source's configured address, and a hosted source's switch while it is
+   *  on, keyed by source id; each pack of the manifest keyed by its base's
+   *  address unless the configuration's one-portal lock leaves it
+   *  unconfigured (`manifestConfiguredSources`). For `civicRouter` it is
+   *  `configuredSources(configured)`, key for key. */
   configuredSources(configured: McpRegistryEnv): ConfiguredAddresses;
 
   // --- The aliased view (ADR-0032) ------------------------------------------------
@@ -413,7 +433,7 @@ export function createCivicRouter(manifest: CivicManifest = CIVIC_MANIFEST): Civ
 
   /**
    * What selection reads for `configured`: the manifest and the configured
-   * sources (`configuredSources`). With a one-portal lock, the configuration's
+   * sources (`manifestConfiguredSources`). With a one-portal lock, the configuration's
    * `lockedPortal` or `lockedPortal` here (the lock text's argument), each
    * Socrata pack outside it is `removed`: it has no configured source, and
    * the manifest selection reads holds it as optional, so it is
@@ -426,9 +446,9 @@ export function createCivicRouter(manifest: CivicManifest = CIVIC_MANIFEST): Civ
     configured: McpRegistryEnv,
     lockedPortal?: string,
   ): { entries: CivicManifest; addresses: ConfiguredAddresses; removed: ReadonlySet<string> } => {
-    const outside = [...socrataPacksOutsideLock(configured.lockedPortal), ...socrataPacksOutsideLock(lockedPortal)];
+    const outside = [...manifestPacksOutsideLock(manifest, configured.lockedPortal), ...manifestPacksOutsideLock(manifest, lockedPortal)];
     const removed = new Set(manifest.filter((entry) => outside.includes(entry.sourceId)).map((entry) => entry.sourceId));
-    const sources = configuredSources(configured);
+    const sources = manifestConfiguredSources(manifest, configured);
     if (removed.size === 0) return { entries: manifest, addresses: sources, removed };
     return {
       entries: manifest.map((entry) =>
@@ -523,8 +543,9 @@ export function createCivicRouter(manifest: CivicManifest = CIVIC_MANIFEST): Civ
     return offeredEntries(entries, addresses, selection).map((entry) => entry.sourceId);
   };
 
-  /** The search's index: the whole manifest, in its order (0.10.0). */
-  const searchIndex = createSearchIndex(manifest);
+  /** The search's index: the whole manifest, in its order (0.10.0), less any
+   *  entry the loader held (0.13.0). */
+  const searchIndex = createSearchIndex(manifest.filter((entry) => entry.held === undefined));
 
   /** The directory set: the sources `selection` offers that the model reads
    *  (an entry with tool names), in manifest order. */
@@ -578,7 +599,7 @@ export function createCivicRouter(manifest: CivicManifest = CIVIC_MANIFEST): Civ
     },
 
     configuredSources(configured) {
-      return configuredSources(configured);
+      return manifestConfiguredSources(manifest, configured);
     },
 
     dispatchMap: map,
