@@ -6,6 +6,7 @@
 // imports nothing from there and nothing from any package (`boundary.test.ts`).
 
 import type { BasePin } from './base-pins.ts';
+import type { ApiStatement } from './routes-by-api.ts';
 
 /** A JSON-schema object, structurally. The router never interprets one; it
  *  hands the object to the model as it is. */
@@ -266,6 +267,42 @@ export interface ManifestEntry<Context = unknown> {
    *  reading the inventory. Carried, never read by the router (since
    *  0.8.0). */
   readonly pack?: { readonly version: string; readonly hash: string; readonly basePins: readonly BasePin[] };
+  /** The source's place, as its inventory entry states it (since 0.13.0):
+   *  set by the loader (`manifestFromInventory`) on every entry whose
+   *  inventory entry states one, server and pack alike; absent on an entry
+   *  written in code (`CIVIC_MANIFEST`'s). Carried, never read by the
+   *  router. */
+  readonly place?: EntryPlace;
+  /** The API the source reads, as its inventory entry states it (since
+   *  0.13.0; ADR-0039's `api`): set by the loader on every entry whose
+   *  inventory entry states one. For a Socrata pack the Socrata kind holds it
+   *  to the pack's filter (`host` its portal), and the router reads the
+   *  pack's portal from it for the one-portal lock. Absent on an entry
+   *  written in code. */
+  readonly api?: ApiStatement;
+  /** Set on an entry the loader holds (since 0.13.0): a server entry whose
+   *  kind has no code for it. A held entry has no tools and no guidance; it
+   *  is never offered (`not-configured` in `sourcesOffered`, whatever the
+   *  configuration and the selection), and it is in no list the model reads,
+   *  nor in the search's index. `heldEntries` lists them. */
+  readonly held?: EntryHold;
+}
+
+/** A place, as an inventory entry states it (`civic-inventory` `place`). */
+export interface EntryPlace {
+  /** An ISO 3166-1 alpha-2 code, `multiple` or `unstated`. */
+  readonly country: string;
+  /** `federal`, `state`, `local`, `international`, `multiple` or `unstated`. */
+  readonly level: string;
+  readonly names: readonly string[];
+  readonly portalDomain?: string;
+}
+
+/** Why the loader holds an entry: the field it is about and the reason, as
+ *  an `InventoryLoadError` would have named them. */
+export interface EntryHold {
+  readonly field: string;
+  readonly reason: string;
 }
 
 /** An ordered list of sources. The order is the order the prompt and the

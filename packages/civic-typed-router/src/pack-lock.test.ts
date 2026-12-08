@@ -26,6 +26,7 @@ import { dirname, join } from 'node:path';
 
 import {
   CIVIC_KINDS,
+  CIVIC_MANIFEST,
   civicRouter,
   configuredAddresses,
   createCivicRouter,
@@ -40,10 +41,16 @@ import {
 const SRC = dirname(fileURLToPath(import.meta.url));
 const REPO = join(SRC, '..', '..', '..');
 const FILE = JSON.parse(readFileSync(join(REPO, 'inventory', 'civic-inventory.json'), 'utf8')) as InventoryDocument;
-const LOADED_ROUTER = createCivicRouter(manifestFromInventory(FILE, CIVIC_KINDS));
+/** The whole file, loaded: every pack it holds (S6a A1-7: a later version may hold a hundred). */
+const ALL_LOADED = manifestFromInventory(FILE, CIVIC_KINDS);
+/** The router over the code list's entries as loaded from the file, by `id`
+ *  (S6a A1-7): the outputs below compare it with `civicRouter`. */
+const LOADED_ROUTER = createCivicRouter(CIVIC_MANIFEST.flatMap((code) => ALL_LOADED.filter((entry) => entry.id === code.id)));
+/** The router over the whole file. */
+const FILE_ROUTER = createCivicRouter(ALL_LOADED);
 const ROUTERS: [string, CivicRouter][] = [
   ['civicRouter', civicRouter],
-  ['the router over the inventory file', LOADED_ROUTER],
+  ['the router over the inventory file (the code list\'s entries)', LOADED_ROUTER],
 ];
 
 const TODAY = '2026-11-13';
@@ -180,9 +187,10 @@ test('A6: every Socrata pack the inventory file holds keeps its offer under a lo
   const packs = FILE.entries.filter((entry) => 'base' in entry && entry.base === socrataId) as unknown as { sourceId: string; filter: { portal: string } }[];
   assert.ok(packs.length >= 1, 'the file holds a Socrata pack');
   for (const pack of packs) {
-    const reasonUnder = (portal: string) => LOADED_ROUTER.sourcesOffered(locked(EVERY_SOURCE, portal)).find((s) => s.sourceId === pack.sourceId)?.reason;
+    const reasonUnder = (portal: string) => FILE_ROUTER.sourcesOffered(locked(EVERY_SOURCE, portal)).find((s) => s.sourceId === pack.sourceId)?.reason;
+    const another = pack.filter.portal === CHICAGO ? 'data.cityofnewyork.us' : CHICAGO;
     assert.equal(reasonUnder(pack.filter.portal), 'configured', `${pack.sourceId}: locked to its own portal`);
     assert.equal(reasonUnder(pack.filter.portal.toUpperCase()), 'configured', `${pack.sourceId}: locked to its own portal, upper case`);
-    assert.equal(reasonUnder(CHICAGO), 'not-configured', `${pack.sourceId}: locked to another portal`);
+    assert.equal(reasonUnder(another), 'not-configured', `${pack.sourceId}: locked to another portal`);
   }
 });

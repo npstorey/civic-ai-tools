@@ -245,7 +245,8 @@ test('AS: the seven, bare and aliased, are the committed golden byte for byte', 
 
 test("the entry's identity and data: id, alias ckan, last in the manifest, serverType ckan, api any CKAN portal, guidance embedded, its prompt strings, its words the module's; Boston OpenContext keeps boston_opencontext and no entry holds boston", () => {
   const server = fileEntry(FILE, 'ckan-server') as Record<string, unknown>;
-  assert.deepEqual(FILE.entries.at(-1)?.sourceId, 'ckan-server');
+  // Last of the code list's entries in the file (a later version may add entries after it).
+  assert.deepEqual(FILE.entries.filter((e) => CIVIC_MANIFEST.some((code) => code.id === e.id)).at(-1)?.sourceId, 'ckan-server');
   assert.deepEqual(CIVIC_MANIFEST.at(-1)?.sourceId, 'ckan-server');
   assert.deepEqual([server.alias, server.serverType, server.api, server.guidanceRef], ['ckan', 'ckan', { platform: 'ckan' }, { kind: 'embedded' }]);
   assert.deepEqual(server.prompt, { citation: CKAN_SERVER_WORDS.citation, lockMention: CKAN_SERVER_WORDS.lockMention });

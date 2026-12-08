@@ -2,14 +2,16 @@
 // `serverType`, and the identity of the inventory `CIVIC_MANIFEST` mirrors.
 //
 // The hub's `inventory/civic-inventory.json` (`civic-inventory/3` since
-// version 3, router 0.9.0) is the source of truth for the sources' data
-// (G0-5 A on hub #309): six servers and, since version 2 (router 0.8.0), City
-// Record as a pack over the Socrata server; in version 4 (router 0.11.0),
-// nine, with the hosted CKAN server and the Boston pack over it; since
-// version 5 (router 0.12.0), eight: the Boston pack is retired
-// (`./retired.ts`) and the hosted CKAN server offers its own tools.
-// `CIVIC_MANIFEST` stays code and is held equal to the file by
-// `src/inventory.test.ts`; `CIVIC_INVENTORY` names the file it equals. This
+// version 3, router 0.9.0; `civic-inventory/4` since version 6, router
+// 0.13.0) is the source of truth for the sources' data (G0-5 A on hub #309):
+// six servers and, since version 2 (router 0.8.0), City Record as a pack
+// over the Socrata server; in version 4 (router 0.11.0), nine, with the
+// hosted CKAN server and the Boston pack over it; since version 5 (router
+// 0.12.0), eight: the Boston pack is retired (`./retired.ts`) and the hosted
+// CKAN server offers its own tools. `CIVIC_MANIFEST` stays code, today's
+// eight, the fallback for a consumer that passes no inventory: each entry is
+// held to the file's entry with the same `id` by `src/inventory.test.ts`,
+// and `CIVIC_INVENTORY` names the version it was last held to. This
 // module reads no file: a consumer reads the inventory and passes the parsed
 // document to `manifestFromInventory(inventory, CIVIC_KINDS)`.
 //
@@ -30,8 +32,12 @@
 //     `server_url` open in each, with this package's guidance, and takes no
 //     pack.
 //
-// Each kind holds code for the sources it knows, by `sourceId`, and refuses
-// any other: a new server is code until its tools and guidance are data.
+// Each kind holds code for the sources it knows, by `sourceId`. Through
+// 0.12.0 it refused any other; since 0.13.0 it returns the entry's code held
+// (`held`, no tools, no guidance), so the loader loads the inventory and the
+// router offers the entry nowhere (`heldEntries` lists it). A new server is
+// still code until its tools and guidance are data; a new instance of a
+// known kind that needs no code (a Socrata pack) is data.
 
 import { BARE_VIEW } from '../core/alias.ts';
 import { InventoryLoadError, type EntryCode, type EntryKind, type EntryKinds, type InventoryPackEntry, type InventoryServerEntry, type PackCode } from '../core/inventory.ts';
@@ -47,14 +53,18 @@ import { NYS_LEGISLATION_ENTRY } from './nys-legislation.ts';
 import { lockedFetch, lockedGetData, lockedSearch } from './portal-lock.ts';
 import { SOCRATA_ENTRY, SOCRATA_TOOL_NAMES, socrataTools } from './socrata.ts';
 
-/** The inventory `CIVIC_MANIFEST` mirrors: the hub's
- *  `inventory/civic-inventory.json`, its version, and its hash (the router's
- *  `canonicalJson` SHA-256 of the parsed file, as its `.sha256` file states
- *  it). Released raw at the hub tag `civic-inventory/<version>`. */
+/** The inventory version `CIVIC_MANIFEST` was last held to: the hub's
+ *  `inventory/civic-inventory.json` at that version, and its hash (the
+ *  router's `canonicalJson` SHA-256 of the parsed file, as its `.sha256`
+ *  file states it). Released raw at the hub tag `civic-inventory/<version>`.
+ *  Since 0.13.0 the file may move past it: each entry of the code list is
+ *  held to the file's entry with the same `id`, and a later version that
+ *  adds entries (a hundred) needs no router release. Version 6,
+ *  `2026-12-08.1`, is version 5's eight under schema `civic-inventory/4`. */
 export const CIVIC_INVENTORY = Object.freeze({
   id: 'civic',
-  version: '2026-11-18.1',
-  hash: '17b320f22b2ff430787f9e9cb641747b7d40e283a77a01fd1ed2852401e2c982',
+  version: '2026-12-08.1',
+  hash: 'e1dba364dc1fceb21d69644fe1680347cbb4cf352d175aa7ecaa4fdc90a2cb36',
 });
 
 /** What the civic inventory's entries carry for the prompt frame: strings
@@ -97,12 +107,21 @@ function codeFrom(source: CivicManifestEntry, entry: InventoryServerEntry, guida
   };
 }
 
-function knownSource(table: Readonly<Record<string, CivicManifestEntry>>, serverType: string, entry: InventoryServerEntry): CivicManifestEntry {
-  const source = Object.hasOwn(table, entry.sourceId) ? table[entry.sourceId] : undefined;
-  if (!source) {
-    throw new InventoryLoadError(entry.alias, 'sourceId', `the ${serverType} kind has no code for "${entry.sourceId}" (it knows ${Object.keys(table).join(', ')})`);
-  }
-  return source;
+/** The code of the source `entry` names, or `undefined` when the kind has
+ *  none for it. */
+function knownSource(table: Readonly<Record<string, CivicManifestEntry>>, entry: InventoryServerEntry): CivicManifestEntry | undefined {
+  return Object.hasOwn(table, entry.sourceId) ? table[entry.sourceId] : undefined;
+}
+
+/** The code of a server entry its kind has no code for (since 0.13.0): held,
+ *  with no tools and no guidance. The reason is the message the loader threw
+ *  through 0.12.0. */
+function heldCode(table: Readonly<Record<string, CivicManifestEntry>>, serverType: string, entry: InventoryServerEntry): EntryCode<CivicManifestEntry> {
+  return {
+    tools: [],
+    guidance: NO_GUIDANCE,
+    held: { field: 'sourceId', reason: `the ${serverType} kind has no code for "${entry.sourceId}" (it knows ${Object.keys(table).join(', ')})` },
+  };
 }
 
 /** Hold an entry's `guidanceRef.kind` to the origin of the kind's guidance:
@@ -305,7 +324,8 @@ function mirroredPackage(source: CivicManifestEntry): string {
 
 const npmPackageKind: EntryKind<CivicManifestEntry> = {
   server(entry) {
-    const source = knownSource(PACKAGE_SOURCES, 'npm-package', entry);
+    const source = knownSource(PACKAGE_SOURCES, entry);
+    if (!source) return heldCode(PACKAGE_SOURCES, 'npm-package', entry);
     // The mirror is one package version's `tools/list`: an entry that pins
     // another version needs its own capture first.
     const variant = (entry.hostings ?? []).find((v) => v.kind === 'npm-package');
@@ -320,7 +340,8 @@ const npmPackageKind: EntryKind<CivicManifestEntry> = {
 
 const remoteKind: EntryKind<CivicManifestEntry> = {
   server(entry) {
-    return codeFrom(knownSource(REMOTE_SOURCES, 'mcp-remote', entry), entry, 'embedded');
+    const source = knownSource(REMOTE_SOURCES, entry);
+    return source ? codeFrom(source, entry, 'embedded') : heldCode(REMOTE_SOURCES, 'mcp-remote', entry);
   },
 };
 
@@ -332,7 +353,8 @@ const CKAN_SOURCES: Readonly<Record<string, CivicManifestEntry>> = Object.freeze
  *  with the Boston pack). */
 const ckanKind: EntryKind<CivicManifestEntry> = {
   server(entry) {
-    return codeFrom(knownSource(CKAN_SOURCES, 'ckan', entry), entry, 'embedded');
+    const source = knownSource(CKAN_SOURCES, entry);
+    return source ? codeFrom(source, entry, 'embedded') : heldCode(CKAN_SOURCES, 'ckan', entry);
   },
 };
 
@@ -340,7 +362,8 @@ const ckanKind: EntryKind<CivicManifestEntry> = {
 export function civicKinds(options: CivicKindsOptions = {}): EntryKinds<CivicManifestEntry> {
   const socrataKind: EntryKind<CivicManifestEntry> = {
     server(entry) {
-      return codeFrom(knownSource(SOCRATA_SOURCES, 'socrata', entry), entry, 'prompt');
+      const source = knownSource(SOCRATA_SOURCES, entry);
+      return source ? codeFrom(source, entry, 'prompt') : heldCode(SOCRATA_SOURCES, 'socrata', entry);
     },
     pack: socrataPack(options),
   };

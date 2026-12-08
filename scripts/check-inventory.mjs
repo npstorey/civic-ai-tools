@@ -5,8 +5,8 @@
  * `inventory/civic-inventory.json` is the source of truth for the router's
  * sources. This check holds it to what makes it citable:
  *
- *   1. it validates against `inventory/schema.json` (`civic-inventory/3`),
- *      with ajv 6.15.0, the root devDependency;
+ *   1. it validates against `inventory/schema.json` (`civic-inventory/4`
+ *      since inventory version 6), with ajv 6.15.0, the root devDependency;
  *   2. every value in it is a string, an array or an object: the router's
  *      `canonicalJson`, which defines its hash, refuses numbers, booleans and
  *      null;
@@ -28,7 +28,16 @@
  *   7. `id`, `sourceId` and `alias` are each unique across the entries
  *      (hub #317, S2-C);
  *   8. a server entry's `toolsRef.toolNames` is empty only when some pack
- *      names that entry as its base (hub #314's item 5; S2-C).
+ *      names that entry as its base (hub #314's item 5; S2-C);
+ *   9. a read (`provenance.read`, schema 4) names no generated column: no
+ *      name in its `changed` is `generated`, `provenance` or `hash`, or a
+ *      member of one (S6a A1, hub issue 346; design §3.3's two column
+ *      classes).
+ *
+ * An entry the router's loader holds (a server entry whose kind has no code
+ * for it, since router 0.13.0) passes rule 6: the command prints one
+ * `check-inventory: held: ...` line for each, before its sentence, so a
+ * mistyped `sourceId` is seen.
  *
  * Hermetic: four file reads and one local import, no network. The router is
  * the package `npm ci` builds (`packages/civic-typed-router/dist`).
@@ -157,6 +166,20 @@ export function inventoryProblems({ inventory, sha256Text, schema, changelog, ro
     }
   }
 
+  for (const [i, entry] of entries.entries()) {
+    const reads = entry?.provenance?.read;
+    if (!Array.isArray(reads)) continue;
+    const label = typeof entry.alias === 'string' ? entry.alias : `entries[${i}]`;
+    reads.forEach((read, j) => {
+      for (const name of Array.isArray(read?.changed) ? read.changed : []) {
+        const member = typeof name === 'string' ? name.split('.')[0] : undefined;
+        if (NOT_CURATED.includes(member)) {
+          problems.push(`read: ${label}: provenance.read[${j}].changed names ${JSON.stringify(name)}, which is not a curated column`);
+        }
+      }
+    });
+  }
+
   try {
     router.createCivicRouter(router.manifestFromInventory(inventory, router.CIVIC_KINDS));
   } catch (error) {
@@ -164,6 +187,22 @@ export function inventoryProblems({ inventory, sha256Text, schema, changelog, ro
   }
 
   return problems;
+}
+
+/** The members a read cannot change (rule 9): the generated columns, the
+ *  provenance itself, and a pack's hash. */
+const NOT_CURATED = ['generated', 'provenance', 'hash'];
+
+/** The entries the router's loader holds, one line each (`[]` when none),
+ *  for an inventory that loads. */
+export function heldLines({ inventory, router }) {
+  let manifest;
+  try {
+    manifest = router.manifestFromInventory(inventory, router.CIVIC_KINDS);
+  } catch {
+    return [];
+  }
+  return router.heldEntries(manifest).map((held) => `held: ${held.alias} (${held.sourceId}): ${held.field}: ${held.reason}; the router offers it nowhere`);
 }
 
 /** The repository's own inputs. */
@@ -179,12 +218,14 @@ export function readInputs(root = REPO) {
 
 async function main() {
   const router = await import('@typedstandards/civic-typed-router');
-  const problems = inventoryProblems({ ...readInputs(), router });
+  const inputs = readInputs();
+  const problems = inventoryProblems({ ...inputs, router });
   if (problems.length > 0) {
     for (const problem of problems) console.error(`check-inventory: ${problem}`);
     console.error(`Inventory check FAILED: ${problems.length} problem(s).`);
     process.exit(1);
   }
+  for (const line of heldLines({ ...inputs, router })) console.log(`check-inventory: ${line}`);
   console.log('Inventory check passed.');
 }
 

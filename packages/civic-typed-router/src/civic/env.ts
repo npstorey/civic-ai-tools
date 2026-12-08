@@ -40,7 +40,7 @@
 // one-portal lock names a Socrata portal and leaves the CKAN server
 // configured.
 
-import type { ConfiguredAddresses } from '../core/types.ts';
+import type { ConfiguredAddresses, Manifest, ManifestEntry } from '../core/types.ts';
 
 /** The configuration variable names. */
 export const SOCRATA_ADDRESS_VARIABLE = 'SOCRATA_MCP_URL';
@@ -206,4 +206,63 @@ export function configuredSources(configured: McpRegistryEnv): ConfiguredAddress
     ...(configured.nycCheckbookHosting === HOSTING_SANDBOX ? { 'nyc-checkbook': HOSTING_SANDBOX } : {}),
     ...(configured.nysLegislationHosting === HOSTING_SANDBOX ? { 'nys-legislation': HOSTING_SANDBOX } : {}),
   };
+}
+
+// --- A manifest's packs (since 0.13.0) ----------------------------------------------
+//
+// The two tables above name City Record alone. A router built over a loaded
+// inventory reads each pack of its manifest instead: its base from the
+// entry's `base`, and a Socrata pack's portal from the entry's `api` (the
+// loader carries the file's `api`, which the Socrata kind holds to the
+// pack's `filter.portal`). The code list's City Record carries no `api`, so
+// its portal is its row of the table above. With the manifest
+// `CIVIC_MANIFEST`, every value below is the free functions' above, key for
+// key.
+
+/** A pack's Socrata portal, as a router reads it (since 0.13.0): the `host`
+ *  of its `api` when that `api`'s platform is `socrata` (a loaded pack);
+ *  for an entry with no `api` (the code list's City Record), its row of the
+ *  table of Socrata pack portals. `undefined` for an entry that is not a
+ *  pack, or not a Socrata pack. */
+export function socrataPackPortal(entry: Pick<ManifestEntry<unknown>, 'sourceId' | 'base' | 'api'>): string | undefined {
+  if (entry.base === undefined) return undefined;
+  if (entry.api !== undefined) return entry.api.platform === 'socrata' ? entry.api.host : undefined;
+  return Object.hasOwn(SOCRATA_PACK_PORTALS, entry.sourceId) ? SOCRATA_PACK_PORTALS[entry.sourceId] : undefined;
+}
+
+/** The Socrata packs of `manifest` a one-portal lock leaves unconfigured, by
+ *  source id, in manifest order (since 0.13.0): each whose portal
+ *  (`socrataPackPortal`) is not `lockedPortal`, compared trimmed and
+ *  lower-cased. None when `lockedPortal` is absent, or empty or blank after
+ *  trimming. With the manifest `CIVIC_MANIFEST` it is
+ *  `socrataPacksOutsideLock(lockedPortal)`. */
+export function manifestPacksOutsideLock(manifest: Manifest<unknown>, lockedPortal: string | undefined): string[] {
+  if (typeof lockedPortal !== 'string') return [];
+  const lock = normalizePortal(lockedPortal);
+  if (lock === '') return [];
+  return manifest.flatMap((entry) => {
+    const portal = socrataPackPortal(entry);
+    return portal !== undefined && normalizePortal(portal) !== lock ? [entry.sourceId] : [];
+  });
+}
+
+/** What selection reads for a router over `manifest` (since 0.13.0):
+ *  `configuredSources(configured)`, with each pack of the manifest keyed by
+ *  its base's address (`configuredAddresses`' value for the base) when the
+ *  base has one and the pack is not outside the configuration's
+ *  `lockedPortal` (`manifestPacksOutsideLock`), and given no key otherwise.
+ *  A key the free function gives an entry the manifest does not hold is left
+ *  as it is. With the manifest `CIVIC_MANIFEST` it is
+ *  `configuredSources(configured)`, key for key and in its order. */
+export function manifestConfiguredSources(manifest: Manifest<unknown>, configured: McpRegistryEnv): ConfiguredAddresses {
+  const sources: Record<string, string | undefined> = { ...configuredSources(configured) };
+  const bases = configuredAddresses(configured);
+  const outside = new Set(manifestPacksOutsideLock(manifest, configured.lockedPortal));
+  for (const entry of manifest) {
+    if (entry.base === undefined) continue;
+    const address = Object.hasOwn(bases, entry.base) ? bases[entry.base] : undefined;
+    if (address !== undefined && !outside.has(entry.sourceId)) sources[entry.sourceId] = address;
+    else delete sources[entry.sourceId];
+  }
+  return sources;
 }

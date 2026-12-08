@@ -1,8 +1,8 @@
 {
-  "schema": "civic-inventory/3",
+  "schema": "civic-inventory/4",
   "id": "civic",
-  "version": "2026-11-18.1",
-  "note": "The router's eight sources, in CIVIC_MANIFEST's order: seven server entries and City Record as a pack over the Socrata server. The hosted CKAN server offers seven of its own tools; Analyze Boston, a pack over it in version 4, is retired (the router's RETIRED_PACKS). The router keeps CIVIC_MANIFEST as code, held equal to this file by its tests (G0-5 A).",
+  "version": "2026-12-08.1",
+  "note": "The router's eight sources, in CIVIC_MANIFEST's order: seven server entries and City Record as a pack over the Socrata server; version 5's entries under schema civic-inventory/4, no entry's data changed. The hosted CKAN server offers seven of its own tools; Analyze Boston, a pack over it in version 4, is retired (the router's RETIRED_PACKS). The router keeps CIVIC_MANIFEST as code, each entry held to this file's entry with the same id by its tests (G0-5 A); CIVIC_INVENTORY names the version it was last held to.",
   "entries": [
     {
       "kind": "server",

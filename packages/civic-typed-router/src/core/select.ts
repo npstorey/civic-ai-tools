@@ -21,8 +21,10 @@ export function configuredAddress(addresses: ConfiguredAddresses, sourceId: stri
 }
 
 /** Whether a run is offered this source: always, unless it is optional and
- *  has no configured address (for a hosted source, its switch is off). */
+ *  has no configured address (for a hosted source, its switch is off), or
+ *  the loader held it (since 0.13.0: never offered). */
 export function isEntryOffered(entry: ManifestEntry<unknown>, addresses: ConfiguredAddresses): boolean {
+  if (entry.held !== undefined) return false;
   if (entry.configuration.requirement !== 'optional') return true;
   return configuredAddress(addresses, entry.sourceId) !== undefined;
 }

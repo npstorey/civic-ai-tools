@@ -24,13 +24,19 @@
 //
 // Every entry's `id` is unique in the file; the loader refuses a second.
 //
+// Since 0.13.0 the loader also carries each entry's `place` and `api` from
+// the file onto its manifest entry, and holds a server entry whose kind has
+// no code for it: the kind returns the entry's code with `held` set, and the
+// loader builds it with no tools, the router offers it nowhere, and
+// `heldEntries` lists it. A `serverType` with no kind still throws.
+//
 // Pure: it reads no file, no environment, no clock and no network. The
 // consumer reads the file and hands the parsed document in.
 
 import type { BasePin } from './base-pins.ts';
 import { canonicalJson } from './canonical-json.ts';
 import { sha256Hex } from './sha256.ts';
-import type { FunctionToolSchema, ManifestEntry } from './types.ts';
+import type { FunctionToolSchema, Manifest, ManifestEntry } from './types.ts';
 
 // --- The tools' hash -----------------------------------------------------------------
 
@@ -128,7 +134,9 @@ export type InventoryDataField =
   | 'consentDefault'
   | 'publisher'
   | 'base'
-  | 'pack';
+  | 'pack'
+  | 'place'
+  | 'api';
 
 /** The code half of an entry: everything but its data fields. For a civic
  *  entry: `tools`, `toolsFor`, `guidance`, `prompt` and `portalLock`. */
@@ -146,7 +154,9 @@ export interface PackCode<E extends ManifestEntry<never>> {
 }
 
 /** One kind: the code for a server entry of its `serverType`, and for a pack
- *  over one. Each throws for an entry it has no code for. */
+ *  over one. A kind with no code for a server entry returns its code with
+ *  `held` set (since 0.13.0; before, it threw), and `tools` empty: the
+ *  loader holds the entry. A pack it cannot build throws. */
 export interface EntryKind<E extends ManifestEntry<never>> {
   server(entry: InventoryServerEntry): EntryCode<E>;
   /** Absent: the kind takes no pack. `base` is the base's manifest entry as
@@ -205,19 +215,32 @@ function identityOf(entry: InventoryEntry) {
   };
 }
 
+/** The data members the loader carries onto a manifest entry as the file
+ *  states them, beside its identity (since 0.13.0): `place` and `api`,
+ *  each only when the entry states it. */
+function placeAndApiOf(entry: InventoryEntry) {
+  return {
+    ...(entry.place !== undefined ? { place: entry.place } : {}),
+    ...(entry.api !== undefined ? { api: entry.api } : {}),
+  };
+}
+
 const labelOf = (entry: { readonly alias?: unknown }, i: number): string =>
   typeof entry.alias === 'string' && entry.alias !== '' ? entry.alias : `entries[${i}]`;
 
 /** The members a pack's hash does not cover: the hash itself, the
- *  provenance note and the built tools' reference. */
-const UNHASHED_PACK_MEMBERS: readonly string[] = ['hash', 'provenance', 'toolsRef'];
+ *  provenance note, the built tools' reference and (since schema 4) the
+ *  generated columns, which a script refreshes from a catalog. */
+const UNHASHED_PACK_MEMBERS: readonly string[] = ['hash', 'provenance', 'toolsRef', 'generated'];
 
 /**
  * A pack's hash (G0-B6 on hub #309): the lowercase hex SHA-256 of the
  * router's `canonicalJson` of the pack's inventory entry with `hash`,
- * `provenance` and `toolsRef` removed. It moves when the pack's identity,
- * filter, routing lines, text or guidance moves, and not when its provenance
- * note is edited. Throws `CanonicalJsonError` for an entry holding a number,
+ * `provenance`, `toolsRef` and (since schema 4) `generated` removed. It
+ * moves when the pack's identity, filter, routing lines, text or guidance
+ * moves, and not when its provenance note is edited or its generated columns
+ * are refreshed. For an entry with no `generated` member it is the value
+ * schema 3 defined. Throws `CanonicalJsonError` for an entry holding a number,
  * a boolean or null.
  */
 export function packHash(entry: InventoryPackEntry): string {
@@ -295,8 +318,13 @@ function checkBasePinsOf(alias: string, pack: InventoryPackEntry, toolNames: rea
 /**
  * The manifest `inventory` describes, in its order, built with `kinds`.
  *
+ * A server entry whose kind has no code for it is held, not refused (since
+ * 0.13.0): its manifest entry carries `held` and no tools. Every entry's
+ * `place` and `api` are carried as the file states them.
+ *
  * Throws `InventoryLoadError`, naming the entry's alias and the field, for an
- * entry of an unknown `kind`, a server whose `serverType` has no kind, tools
+ * entry of an unknown `kind`, a server whose `serverType` has no kind, a pack
+ * whose base is held, tools
  * whose names or hash differ from its `toolsRef`, a pack with no `hash` or
  * whose `hash` is not its `packHash`, an `id` a second entry states, a pack
  * whose `base` names no server entry's `id`, names a pack, or names a server
@@ -332,8 +360,10 @@ export function manifestFromInventory<E extends ManifestEntry<never>>(inventory:
     if (!kind) throw new InventoryLoadError(alias, 'serverType', `no kind for "${item.serverType}"`);
     if (!item.toolsRef || !Array.isArray(item.toolsRef.toolNames)) throw new InventoryLoadError(alias, 'toolsRef', 'is missing, or names no tools');
     const code = kind.server(item);
-    const toolNames = [...item.toolsRef.toolNames];
-    checkTools(alias, (code as { tools: readonly FunctionToolSchema[] }).tools, toolNames, item.toolsRef);
+    // A held entry (its kind has no code for it) has no tools to check.
+    const held = (code as { held?: unknown }).held !== undefined;
+    const toolNames = held ? [] : [...item.toolsRef.toolNames];
+    if (!held) checkTools(alias, (code as { tools: readonly FunctionToolSchema[] }).tools, toolNames, item.toolsRef);
     const entry = {
       ...identityOf(item),
       configuration: item.configuration,
@@ -342,6 +372,7 @@ export function manifestFromInventory<E extends ManifestEntry<never>>(inventory:
       consentDefault: item.consentDefault,
       ...(item.publisher !== undefined ? { publisher: item.publisher } : {}),
       ...code,
+      ...placeAndApiOf(item),
     } as unknown as E;
     servers.set(item.id, { entry, serverType: item.serverType });
     return entry;
@@ -367,6 +398,7 @@ export function manifestFromInventory<E extends ManifestEntry<never>>(inventory:
             : `"${pack.base}" names no server entry's id`,
       );
     }
+    if (base.entry.held !== undefined) throw new InventoryLoadError(alias, 'base', `"${pack.base}" is held (${base.entry.held.reason}); a pack's base is a server the router has code for`);
     const kind = kindOf(base.serverType);
     if (!kind?.pack) throw new InventoryLoadError(alias, 'base', `the kind of "${pack.base}" (${base.serverType}) takes no pack`);
     const code = kind.pack(pack, base.entry);
@@ -376,6 +408,29 @@ export function manifestFromInventory<E extends ManifestEntry<never>>(inventory:
       throw new InventoryLoadError(alias, 'toolNames', "the pack's routing list is not its schemas' set");
     }
     checkBasePinsOf(alias, pack, code.toolNames, code.baseToolNames ?? (base.entry as { toolNames: readonly string[] }).toolNames);
-    return packManifestEntry(pack, base.entry, code);
+    return { ...packManifestEntry(pack, base.entry, code), ...placeAndApiOf(pack) } as unknown as E;
   });
+}
+
+// --- Held entries ---------------------------------------------------------------------
+
+/** One entry the loader held, by its names and why. */
+export interface HeldEntry {
+  readonly id: string;
+  readonly sourceId: string;
+  readonly alias: string;
+  /** The field the hold is about (`sourceId` for an entry its kind has no
+   *  code for). */
+  readonly field: string;
+  readonly reason: string;
+}
+
+/** The entries of `manifest` the loader held (since 0.13.0), in manifest
+ *  order: how a consumer sees that an entry was loaded but is not offered,
+ *  so that a mistyped `sourceId` is visible rather than silent. Empty when
+ *  none is held. */
+export function heldEntries(manifest: Manifest<unknown>): HeldEntry[] {
+  return manifest.flatMap((entry) =>
+    entry.held === undefined ? [] : [{ id: entry.id, sourceId: entry.sourceId, alias: entry.alias, field: entry.held.field, reason: entry.held.reason }],
+  );
 }
