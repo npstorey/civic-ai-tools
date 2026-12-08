@@ -3,9 +3,9 @@
 // read from this repository, against the revision it states.
 //
 // WHAT IT PINS (civic-ai-tools#293; sprint anchors civic-ai-tools#294, P1,
-// civic-ai-tools#309, S2-A P1, civic-ai-tools#317, S2-C P2, and
-// civic-ai-tools#318, S3-A P2).
-//   - The header: revision 5, the day its bytes were written, and its URL at
+// civic-ai-tools#309, S2-A P1, civic-ai-tools#317, S2-C P2,
+// civic-ai-tools#318, S3-A P2, and civic-ai-tools-website#837, CV-1 CV1b).
+//   - The header: revision 6, the day its bytes were written, and its URL at
 //     the spec tag the merge kit sets.
 //   - The words a host derives where reached sources are shown: the chooser
 //     sentence and the per-load reasons, which state no question put or
@@ -52,10 +52,24 @@
 //     and reader-picked words; that every attribute the harness refuses on a
 //     search span is named in trace.searchSpan.operationType's values, and that
 //     a call stopped at the limit is given no words of a search that ran.
-//   - The field set: the 48 field ids and the 7 never-carried ids. A revision
+//   - Revision 6 (ADR-0033 amendment 7; ADR-0038's amendment of 2026-12-08):
+//     the twelve entries it adds (the cited-values list and its seven fields,
+//     the trace attribute for the answer text as the model wrote it, the
+//     citing span's two attributes and the graph's one term), each with the
+//     seven members, an absence rule and the class ruled for it (CV1a-9 = A
+//     for the nine from the design note; the present step's classes for the
+//     three step rows); the never-carried entry for the text as written; the
+//     list's reader sentence, which says the site set each cited value into
+//     the answer text; that every attribute the harness refuses on a citing
+//     span is named in trace.citingSpan.operationType's values, and that its
+//     outcomes are the harness's own; and the five entries that named the
+//     tools offered, the operation types, the bare tool names and the calls
+//     no source answered, which name cite_values.
+//   - The field set: the 60 field ids and the 8 never-carried ids. A revision
 //     that adds or removes a field moves this list: revision 3 added four,
-//     revision 4 two and revision 5 eight, each with an absence rule (ADR-0038
-//     section 2); the assertion fails on one fewer and on one more.
+//     revision 4 two, revision 5 eight and revision 6 twelve, each with an
+//     absence rule (ADR-0038 section 2); the assertion fails on one fewer and
+//     on one more.
 //   - The digest: `bundle.md`'s SHA-256 row and the ADR-0038 text name the
 //     file's own SHA-256, and `bundle.md`'s URL row names the file's URL.
 //
@@ -78,6 +92,8 @@ import {
   COMPOSITION_EXTENSION_KEY,
   DATHERE_CONTENT_PROFILE,
   ENVIRONMENT_EXTENSION_KEY,
+  CITE_OUTCOMES,
+  CIVIC_TERM_CITE_OUTCOME,
   hash,
   extractRunAttributes,
   deriveDatHereEnvelopeFields,
@@ -91,12 +107,12 @@ const ADR_0038_PATH = join(REPO_ROOT, 'docs', 'adr', '0038-civicaitools-v1-produ
 
 // --- The revision -------------------------------------------------------------------------
 
-const REVISION = 5;
+const REVISION = 6;
 /** ADR-0038 §5: the day the revision's bytes were written. */
-const REVISION_DATE = '2026-11-13';
+const REVISION_DATE = '2026-12-08';
 /** The raw address at the tag the merge kit sets on this revision's merge commit. */
 const REVISION_URL =
-  'https://raw.githubusercontent.com/npstorey/civic-ai-tools/v0.1.17-typed-standards-spec/docs/profiles/ai-assisted-analysis/civicaitools-v1/bundle.json';
+  'https://raw.githubusercontent.com/npstorey/civic-ai-tools/v0.1.19-typed-standards-spec/docs/profiles/ai-assisted-analysis/civicaitools-v1/bundle.json';
 
 // --- The words ----------------------------------------------------------------------------
 
@@ -283,20 +299,23 @@ const FIELD_IDS = [
   'composition.components.reportedName', 'composition.components.reportedVersion', 'composition.flowsStatement',
   'composition.routing', 'composition.definitionHash', 'composition.considered', 'composition.routingConfiguration',
   'environment.toolDefinitions', 'notebook.execution', 'notebook.summary', 'notebook.provenance',
+  'citedValues.values', 'citedValues.values.n', 'citedValues.values.value', 'citedValues.values.shown',
+  'citedValues.values.call', 'citedValues.values.row', 'citedValues.values.column', 'citedValues.values.places',
   'trace.loadSpan.operationType', 'trace.loadSpan.loadOutcome', 'trace.loadSpan.loadAsked',
   'trace.searchSpan.operationType', 'trace.searchSpan.searchOutcome', 'trace.searchSpan.searchQuery',
-  'trace.searchSpan.searchHits', 'civic.failed', 'civic.failureKind', 'civic.contentHash', 'civic.serverUrl',
+  'trace.searchSpan.searchHits', 'trace.citingSpan.operationType', 'trace.citingSpan.citeOutcome',
+  'trace.synthesisSpan.outputWrittenHash', 'civic.failed', 'civic.failureKind', 'civic.contentHash', 'civic.serverUrl',
   'civic.sourceId', 'civic.url', 'civic.promptTokens', 'civic.completionTokens', 'civic.toolName',
   'civic.operationType', 'civic.datasetId', 'civic.portalDomain', 'civic.datasetUrl', 'civic.croissantMetadataUrl',
   'civic.responseRows', 'civic.durationMs', 'civic.upstreamToolName', 'civic.sourceAlias', 'civic.serverId',
   'civic.packId', 'civic.loadOutcome', 'civic.loadAsked', 'civic.searchOutcome', 'civic.searchQuery',
-  'civic.searchHits', 'skillMetadata.skillText', 'skillMetadata.systemPromptHash',
+  'civic.searchHits', 'civic.citeOutcome', 'skillMetadata.skillText', 'skillMetadata.systemPromptHash',
 ];
 /** The four entries revision 3 added (ADR-0033 amendment 3). */
 const REVISION_3_ADDED = ['composition.considered', 'trace.loadSpan.loadAsked', 'civic.packId', 'civic.loadAsked'];
 const NEVER_CARRIED_IDS = [
   'consent.who', 'consent.when', 'consent.account', 'consent.perSourceStates', 'consent.flowsVersionRow',
-  'consent.sessionCookie', 'flowsStatement.text',
+  'consent.sessionCookie', 'flowsStatement.text', 'citedValues.writtenText',
 ];
 
 // --- Readers ------------------------------------------------------------------------------
@@ -344,7 +363,7 @@ function bundleMdRow(label: string): string {
 
 // --- Criterion 1: the header --------------------------------------------------------------
 
-test('civicaitools-v1 bundle: the header states revision 5, the day its bytes were written, and its URL at the v0.1.17 spec tag', () => {
+test('civicaitools-v1 bundle: the header states revision 6, the day its bytes were written, and its URL at the v0.1.19 spec tag', () => {
   const bundle = readBundle();
   assert.equal(bundle.revision, REVISION);
   assert.equal(bundle.date, REVISION_DATE);
@@ -669,18 +688,18 @@ function assertFieldSet(bundle: Bundle): void {
   }
 }
 
-test('civicaitools-v1 bundle: the 48 field ids and the 7 never-carried ids', () => {
-  assert.equal(FIELD_IDS.length, 48);
-  assert.equal(NEVER_CARRIED_IDS.length, 7);
+test('civicaitools-v1 bundle: the 60 field ids and the 8 never-carried ids', () => {
+  assert.equal(FIELD_IDS.length, 60);
+  assert.equal(NEVER_CARRIED_IDS.length, 8);
   assertFieldSet(readBundle());
 });
 
-test('civicaitools-v1 bundle: the field-set assertion fails on 47 fields and on 49 (decoy)', () => {
+test('civicaitools-v1 bundle: the field-set assertion fails on 59 fields and on 61 (decoy)', () => {
   const bundle = readBundle();
   const fewer = { ...bundle, fields: bundle.fields.filter((f) => f.id !== 'civic.packId') };
   const more = { ...bundle, fields: [...bundle.fields, { ...bundle.fields[0]!, id: 'composition.extra' }] };
-  assert.equal(fewer.fields.length, 47);
-  assert.equal(more.fields.length, 49);
+  assert.equal(fewer.fields.length, 59);
+  assert.equal(more.fields.length, 61);
   assert.throws(() => assertFieldSet(fewer), assert.AssertionError);
   assert.throws(() => assertFieldSet(more), assert.AssertionError);
 });
@@ -757,4 +776,122 @@ test('civicaitools-v1 bundle: the reader-picked words, and the composition and t
   assert.ok(field('composition.components').values.startsWith('One entry per source the run composed, in manifest order'));
   assert.ok(field('environment.toolDefinitions').values.includes('find_source when the run offered the model a search'));
   assert.ok(field('composition.routing').values.includes('never by the method picker'));
+});
+
+// --- Revision 6: the cited values, the citing span and the text as the model wrote it ----
+
+/** The extension key the seat ruled (CV1a-1 = A, website #837 comment 7397730050). */
+const CITED_VALUES_KEY = 'org.civicaitools.cited-values';
+
+/** The twelve entries revision 6 added, with the class ruled for each: CV1a-9 = A for the nine of the design note
+ *  (comment 7397730050), and the present step's classes for the citing span's three (comment 7500060526). */
+const REVISION_6_ADDED: Record<string, BundleField['class']> = {
+  'citedValues.values': 'may-show',
+  'citedValues.values.n': 'may-show',
+  'citedValues.values.value': 'may-show',
+  'citedValues.values.shown': 'may-show',
+  'citedValues.values.call': 'may-show',
+  'citedValues.values.row': 'may-show',
+  'citedValues.values.column': 'may-show',
+  'citedValues.values.places': 'may-show',
+  'trace.citingSpan.operationType': 'shows',
+  'trace.citingSpan.citeOutcome': 'may-show',
+  'trace.synthesisSpan.outputWrittenHash': 'may-show',
+  'civic.citeOutcome': 'may-show',
+};
+
+/** The list's reader lines (the anchor's CV1 criterion, in "value" by the owner's W1 = B). */
+const LIST_ONE =
+  'The site that ran this question set the 1 cited value listed here into the answer text, from the data a source returned.';
+const LIST_MANY =
+  'The site that ran this question set each of the {count} cited values listed here into the answer text, from the data a source returned.';
+
+/** The citing step's line and its outcome lines (the owner's rulings, comments 7496431087 and 7519280098). */
+const CITING_STEP_LINE =
+  'The model asked to cite values from the data already returned. The site that ran this question answered the ' +
+  "model's request itself, and no source took part in it.";
+const CITE_OUTCOME_WORDS: Record<string, string> = {
+  accepted: 'The site that ran this question read every value the model named.',
+  'partly-accepted': 'The site that ran this question read some of the values the model named, and could not read the rest.',
+  refused: "The site that ran this question could not read a value from the model's request.",
+};
+
+/** The fields of the list share one absence: absent wherever the list itself is. */
+const LIST_FIELD_ABSENT = 'Absent wherever the list itself is absent (see citedValues.values).';
+
+test('civicaitools-v1 bundle: each entry revision 6 added carries the seven members, an absence rule and its ruled class', () => {
+  for (const [id, cls] of Object.entries(REVISION_6_ADDED)) {
+    const entry = field(id);
+    assert.deepEqual(Object.keys(entry), ['id', 'path', 'values', 'absent', 'carriedBy', 'sentence', 'class'], id);
+    assert.equal(entry.class, cls, id);
+    assert.ok(entry.absent.length > 0 && entry.carriedBy.length > 0 && entry.sentence.length > 0, id);
+  }
+  const listPath = `extensions["${CITED_VALUES_KEY}"].values[]`;
+  assert.equal(field('citedValues.values').path, listPath);
+  for (const member of ['n', 'value', 'shown', 'call', 'row', 'column']) {
+    assert.equal(field(`citedValues.values.${member}`).path, `${listPath}.${member}`, member);
+  }
+  assert.equal(field('citedValues.values.places').path, `${listPath}.places[]`);
+  assert.ok(field('trace.citingSpan.operationType').path.endsWith('attributes[key="tool.operation_type"]'));
+  assert.ok(field('trace.citingSpan.citeOutcome').path.endsWith('attributes[key="tool.cite_outcome"]'));
+  assert.ok(field('trace.synthesisSpan.outputWrittenHash').path.endsWith('spans[name="synthesis"].attributes[key="output.written_hash"]'));
+  assert.ok(field('civic.citeOutcome').path.endsWith(`["${CIVIC_TERM_CITE_OUTCOME}"]`));
+});
+
+test('civicaitools-v1 bundle: with no cited value the list is absent, never empty, and each of its fields is absent with it', () => {
+  const list = field('citedValues.values');
+  assert.ok(list.absent.startsWith('When the answer has no cited value, this list is absent: it is never present and empty.'));
+  assert.ok(list.absent.includes(`The ${CITED_VALUES_KEY} key is absent too wherever it would hold no member.`));
+  for (const id of Object.keys(REVISION_6_ADDED).filter((each) => each.startsWith('citedValues.values.'))) {
+    assert.ok(field(id).absent.endsWith(LIST_FIELD_ABSENT), id);
+  }
+  // The trace attribute follows another condition: an answer with no cited value can carry it.
+  assert.ok(field('trace.synthesisSpan.outputWrittenHash').absent.startsWith('Absent when the site changed nothing in the model\'s text.'));
+});
+
+test('civicaitools-v1 bundle: the list\'s reader sentence says the site set each cited value into the answer text', () => {
+  const sentence = field('citedValues.values').sentence;
+  assert.ok(sentence.includes(`For one entry: '${LIST_ONE}'`), 'one entry');
+  assert.ok(sentence.includes(`For more: '${LIST_MANY}'`), 'more');
+  assert.ok(sentence.includes('{count} is the number of entries of this list, as the host writes numbers.'));
+  assert.ok(!sentence.includes('figure'), 'the bundle says "value" (W1 = B)');
+});
+
+test('civicaitools-v1 bundle: the citing span names every attribute the harness refuses, and its outcomes are the harness\'s own', () => {
+  const values = field('trace.citingSpan.operationType').values;
+  assert.ok(values.startsWith('cite_values on a citing span'));
+  for (const words of ['error: true', 'mcp.source', 'mcp.server.id', 'mcp.alias', 'mcp.pack_id', 'tool.upstream_name', '(CitingSpanError)']) {
+    assert.ok(values.includes(words), words);
+  }
+  assert.ok(field('trace.citingSpan.operationType').sentence.endsWith(`it may say: '${CITING_STEP_LINE}'`));
+  const outcome = field('trace.citingSpan.citeOutcome');
+  assert.ok(outcome.values.startsWith(`One of ${CITE_OUTCOMES.slice(0, -1).join(', ')} or ${CITE_OUTCOMES.at(-1)}, on a citing span`));
+  for (const each of CITE_OUTCOMES) {
+    assert.ok(outcome.sentence.includes(`${each}: '${CITE_OUTCOME_WORDS[each]}'`), each);
+  }
+  assert.ok(field('civic.citeOutcome').values.startsWith(`One of ${CITE_OUTCOMES.slice(0, -1).join(', ')} or ${CITE_OUTCOMES.at(-1)}`));
+});
+
+test('civicaitools-v1 bundle: the text as the model wrote it is never carried, and the conditional result entry is left out', () => {
+  const bundle = readBundle();
+  const written = bundle.neverCarried.find((n) => n.id === 'citedValues.writtenText');
+  assert.ok(written, 'the never-carried list has citedValues.writtenText');
+  assert.equal(written.fact, 'The answer text as the model wrote it, on a record whose answer text the site changed.');
+  assert.ok(written.rule.startsWith('Never enters such a record.'));
+  assert.ok(written.rule.includes('(see trace.synthesisSpan.outputWrittenHash)'));
+  // F_CV1a_11 = A: CV1a-11's option B stays open, so citedValues.result stays out.
+  assert.equal(bundle.neverCarried.some((n) => n.id === 'citedValues.result'), false);
+  assert.equal(bundle.fields.some((f) => f.id === 'citedValues.result'), false);
+});
+
+test('civicaitools-v1 bundle: the entries that named the tools offered, the operation types, the bare names and the calls no source answered name cite_values', () => {
+  const tools = field('environment.toolDefinitions').values;
+  assert.ok(tools.includes("and, in a run that offers the citing step, cite_values, which the producer adds itself, not the router)"));
+  assert.ok(tools.includes('cite_values in the array states that the step was offered, not that the model called it'));
+  assert.ok(field('trace.loadSpan.operationType').values.includes('(query, search, metadata, find_source, cite_values, ...)'));
+  assert.ok(field('trace.loadSpan.operationType').values.includes('cite_values marks a citing span (see trace.citingSpan.operationType)'));
+  assert.ok(field('civic.operationType').values.includes('find_source, cite_values, unknown'));
+  assert.ok(field('civic.toolName').values.includes('(load_source, find_source, cite_values)'));
+  assert.ok(field('civic.sourceId').values.includes('The activity of a load span, a search span or a citing span states none'));
+  assert.ok(field('civic.sourceId').absent.includes('(a load, a find_source call or a citing call)'));
 });
