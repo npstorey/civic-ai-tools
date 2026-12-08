@@ -323,9 +323,9 @@ frozen snapshots for cross-reference accuracy.</p>
 <h2 id="status-of-this-document">2. Status of This Document</h2>
 <p><strong>Status:</strong> v0.1 Working Draft — open for external
 review (review window to be scheduled) <strong>Spec name:</strong> Typed
-Standards Specification <strong>Version:</strong> v0.1.18 (patch
+Standards Specification <strong>Version:</strong> v0.1.19 (patch
 revision of the v0.1 Working Draft; tag:
-<code>v0.1.18-typed-standards-spec</code>) <strong>License:</strong> CC
+<code>v0.1.19-typed-standards-spec</code>) <strong>License:</strong> CC
 BY 4.0 (see §3; canonical citation form in Appendix A)
 <strong>Maintainer:</strong> Nathan Storey (current; see
 reviewer-orientation document for stewardship and contact details)
@@ -341,7 +341,7 @@ conversations with reviewer organizations have set expectations. Until
 then, the specification lives at HEAD of <code>main</code>. Reviewers
 and integrators embedding a version identifier cite against the
 <strong>current patch-revision tag</strong>
-(<code>v0.1.18-typed-standards-spec</code>), which names the precise
+(<code>v0.1.19-typed-standards-spec</code>), which names the precise
 revision of this document; the consolidation-milestone tag
 (<code>v0.2-typed-standards-rfc</code>) remains for citing the
 consolidation milestone itself, not the current text. The document’s own
@@ -6949,6 +6949,34 @@ its type, <code>@typedstandards/produce-core</code> to build the node,
 the reference CLI to sign a declaration and a withdrawal of one, and the
 publisher index at typedstandards.org to list hosts. At this revision
 none of them is released or built.</li>
+<li><strong>Status updated 2026-12-08 (v0.1.19):</strong> the subtype’s
+guidance bundle is at revision 6, at this revision’s tag (SHA-256
+<code>e1f6ddf5255f7cc9b172ac9077457df93624f37c2224b7a0a61d82fc0f128a19</code>;
+<a
+href="../adr/0038-civicaitools-v1-producer-profile-subtype.md">ADR-0038</a>,
+amendment of 2026-12-08). It adds entries for the extension
+<code>org.civicaitools.cited-values</code>, which a record whose answer
+cites values read from the run’s results carries (<code>values</code>
+and its seven fields), the citing span’s attributes
+<code>tool.operation_type</code> <code>cite_values</code> and
+<code>tool.cite_outcome</code> and the graph term
+<code>civic:citeOutcome</code> (<a
+href="../adr/0033-composed-harness-record-fields.md">ADR-0033</a>,
+amendment 7), and the synthesis span’s <code>output.written_hash</code>.
+<code>@typedstandards/civic-typed-harness</code> 0.17.0 is published: it
+reads the citing span apart and states <code>civic:citeOutcome</code>,
+and copies the producer’s extension through. The reference
+implementation’s citing step, which writes the extension, the citing
+span and <code>output.written_hash</code>, is planned in <a
+href="https://github.com/npstorey/civic-ai-tools-website/issues/837">civic-ai-tools-website#837</a>.
+The v0.1.17 line’s last sentence no longer holds:
+<code>@typedstandards/verify-core</code> 0.15.4 and 0.16.0 are
+published, and their row pins revision 5. 0.16.0 also resolves
+<code>content/host/v1</code>, so the v0.1.18 line’s last sentence no
+longer holds for verify-core. The next
+<code>@typedstandards/verify-core</code> release, planned in <a
+href="https://github.com/npstorey/civic-ai-tools-website/issues/837">civic-ai-tools-website#837</a>,
+is to pin revision 6.</li>
 </ul>
 <h3 id="appendix-f.-open-questions-pointer">Appendix F. Open questions
 pointer</h3>
@@ -6988,6 +7016,48 @@ verification is demonstrated for the self-contained bundle per
 </ul>
 <h3 id="appendix-g.-revision-history">Appendix G. Revision history</h3>
 <ul>
+<li><strong>2026-12-08</strong> — Guidance bundle revision patch
+revision (v0.1.19; decision records <a
+href="../adr/0038-civicaitools-v1-producer-profile-subtype.md">ADR-0038</a>
+and its amendment of 2026-12-08, and <a
+href="../adr/0033-composed-harness-record-fields.md">ADR-0033</a>
+amendment 7; anchor <a
+href="https://github.com/npstorey/civic-ai-tools-website/issues/837">civic-ai-tools-website#837</a>).
+The <code>ai-assisted-analysis/civicaitools-v1</code> guidance bundle
+moves to revision 6, at this revision’s tag, SHA-256
+<code>e1f6ddf5255f7cc9b172ac9077457df93624f37c2224b7a0a61d82fc0f128a19</code>.
+It adds twelve entries, each with an absence rule: the extension
+<code>org.civicaitools.cited-values</code>’s <code>values</code> (the
+values of the answer cited to a result a source returned, each one cell
+read by code and set into the answer text) and its seven fields
+<code>n</code>, <code>value</code>, <code>shown</code>,
+<code>call</code>, <code>row</code>, <code>column</code> and
+<code>places</code>, all absent when the answer has no cited value; the
+citing span’s <code>tool.operation_type</code> <code>cite_values</code>,
+the step the producer answers itself, and
+<code>tool.cite_outcome</code>; the graph term
+<code>civic:citeOutcome</code>; and the synthesis span’s
+<code>output.written_hash</code>, the hash of the answer text as the
+model wrote it, on a record whose answer text the site changed. It adds
+one never-carried entry: that text. It names <code>cite_values</code>
+where the tools offered, the operation types, the bare tool names and
+the calls no source answered are stated, and corrects the statement that
+the tools offered are the router’s output alone. The words were ruled on
+the anchor by the owner and the program seat, after a research check and
+a words check. No field is removed or retyped, and the subtype name does
+not change (ADR-0038 §2, as its amendment reads it). This document’s
+normative text is unchanged: an extension needs no specification change,
+a cited value is not a typed claim and uses no reserved name (<a
+href="open-questions.md#q5--claimsjsonld-and-upstream-evidencejson-implementation-timing">Q5</a>
+stays open), and §8.6’s subtype row names the bundle by its path, which
+does not move. Appendix E gains a status line. The reference verifier’s
+row is to pin revision 6 in the next
+<code>@typedstandards/verify-core</code> release, planned in <a
+href="https://github.com/npstorey/civic-ai-tools-website/issues/837">civic-ai-tools-website#837</a>.
+Already-signed packages are byte-identical. Schema version unchanged
+(<code>0.1.0</code> per <a
+href="open-questions.md#q27--schema-version-bump-trigger-for-the-oes-spec">Q27</a>).
+The rendered HTML sidecar is regenerated from this revision.</li>
 <li><strong>2026-12-01</strong> — Host declaration patch revision
 (v0.1.18; decision record <a
 href="../adr/0040-content-host-node.md">ADR-0040</a>, anchor <a
