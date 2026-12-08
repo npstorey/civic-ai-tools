@@ -26,7 +26,11 @@
 // node is built: no source, server or pack took part in it.
 //
 // Every name above (the operation type, the outcome attribute and its three
-// values, the term) is DRAFTED for the seat's read at its GO.
+// values, the term) is RULED: the seat ruled them as drafted at its GO
+// (anchor comment 7398226809, ADR-0033 amendment 7), and ruled the tool the
+// citing step offers the model `cite_values`, the operation type's own name,
+// a bare name (comment 7464358204). The guidance bundle's revision 6 states
+// them (hub ADR-0038's amendment of 2026-12-08).
 //
 // THE BASE (harness 0.16.0, hub 119f5114). No attribute of the step is read,
 // and a `cite_values` span is resolved to a source like any other tool span:
