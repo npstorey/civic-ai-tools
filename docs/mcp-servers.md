@@ -99,6 +99,7 @@ A directory of MCP servers for accessing civic and public data. Servers marked *
 |--------|------------|-----------|------------|--------|-------|
 | [GovCon MCP](https://glama.ai/mcp/servers/ezbiz-services/gov-con) | SAM.gov + USAspending + FPDS | stdio | [@ezbiz-services](https://github.com/ezbiz-services) | Active | Contracts, agency spending, competitor analysis, small business set-asides. |
 | [GovTribe MCP](https://blog.govtribe.com/govtribe-mcp-server-connect-govtribe-to-your-ai-tools) | GovTribe platform | stdio | [@GovTribe](https://github.com/GovTribe) | Active | Commercial. Opportunities, awards, IDVs, contract vehicles, vendors, forecasts. |
+| [BidAuthor Public GovCon MCP](https://github.com/Sapelo-AI/bidauthor-govcon-mcp) | SAM.gov, federal/state/local/school/utility procurement portals, bid tabulations, contract awards, and 48 CFR FAR/DFARS | http | [@Sapelo-AI](https://github.com/Sapelo-AI) | Active | Hosted zero-auth Streamable HTTP endpoint at https://api.bidauthor.com/mcp/public (16 read-only tools covering open federal and SLED bids, bid tabulations, contract awards, contractor profiles, recompetes, set-asides, federal contract vehicles, PSC codes, and FAR/DFARS references). Public benchmark datasets are published under CC BY 4.0 at https://bidauthor.com/research-data. |
 
 ## International Government Servers
 
@@ -237,7 +238,7 @@ Servers ranked by value to civic-ai-tools users, considering data breadth, quali
 
 ### Integration Notes
 
-- **53 of the 74 servers listed are stdio-only** — they work with Claude Code, Cursor, and VS Code Copilot out of the box, but not with web applications. The other 21 document an HTTP or SSE transport; see the Transport column above for which.
+- **53 of the 75 servers listed are stdio-only** — they work with Claude Code, Cursor, and VS Code Copilot out of the box, but not with web applications. The other 22 document an HTTP or SSE transport; see the Transport column above for which.
 - Adding a new server to civic-ai-tools requires: (1) adding it to `claude_desktop_config.json`, (2) writing a skill guidance doc in `docs/skills/`, and (3) testing with representative queries.
 - In the reference web app, each source's tools reach the model as `<alias>__<upstream name>` (`socrata__get_data`); the call to the server keeps the server's own name. See [ADR-0032](adr/0032-tool-naming-across-sources.md).
 - The **us-gov-open-data-mcp** server's modular loading pattern is worth studying — it lets users enable only the APIs they need, avoiding tool overload.
