@@ -32,7 +32,10 @@
  *   9. a read (`provenance.read`, schema 4) names no generated column: no
  *      name in its `changed` is `generated`, `provenance` or `hash`, or a
  *      member of one (S6a A1, hub issue 346; design §3.3's two column
- *      classes).
+ *      classes);
+ *  10. no entry states `authentication.kind: reader-sign-in`: the schema
+ *      names the kind, and the inventory holds no entry that asks a reader to
+ *      sign in (S6a A2, hub issue 346, criterion A2-4).
  *
  * An entry the router's loader holds (a server entry whose kind has no code
  * for it, since router 0.13.0) passes rule 6: the command prints one
@@ -178,6 +181,12 @@ export function inventoryProblems({ inventory, sha256Text, schema, changelog, ro
         }
       }
     });
+  }
+
+  for (const [i, entry] of entries.entries()) {
+    if (entry?.authentication?.kind !== 'reader-sign-in') continue;
+    const label = typeof entry.alias === 'string' ? entry.alias : `entries[${i}]`;
+    problems.push(`authentication: ${label}: states authentication.kind "reader-sign-in"; the inventory holds no entry that asks a reader to sign in (hub issue 346, A2-4)`);
   }
 
   try {

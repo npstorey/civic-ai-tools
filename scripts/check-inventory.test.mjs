@@ -10,6 +10,12 @@ import { join } from 'node:path';
 
 import { heldLines, inventoryProblems, nonStrings, PATHS, readInputs, REPO } from './check-inventory.mjs';
 import { HUNDRED, hundredInventory } from '../packages/civic-typed-router/src/__fixtures__/hundred-inventory.mjs';
+// The inventory's two tools (S6a A2, hub issue 346), and the tests over the
+// version they write: they run with this self-test, `check:inventory:self-test`,
+// the gate CI runs for the inventory.
+import './inventory-live-check.test.mjs';
+import './inventory-portal-packs.test.mjs';
+import './inventory-version.test.mjs';
 
 const router = await import('@typedstandards/civic-typed-router');
 const inputs = () => ({ ...readInputs(), router });
@@ -23,10 +29,12 @@ test('the repository inventory passes', () => {
   assert.deepEqual(inventoryProblems(inputs()), []);
 });
 
-test('the command prints its sentence and exits 0', () => {
+test('the command prints a line for each entry the loader holds, then its sentence, and exits 0', () => {
   const run = spawnSync(process.execPath, [join(REPO, 'scripts', 'check-inventory.mjs')], { cwd: REPO, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
-  assert.equal(run.stdout, 'Inventory check passed.\n');
+  const held = heldLines(inputs());
+  assert.ok(held.length > 0, 'a control: version 7 holds an entry the loader holds');
+  assert.equal(run.stdout, `${held.map((line) => `check-inventory: ${line}\n`).join('')}Inventory check passed.\n`);
 });
 
 test('the walk finds a number, a boolean and a null', () => {
@@ -109,13 +117,15 @@ test('decoy (F3): a version whose date is not a calendar date fails by name', ()
 /** The repository inventory's packs, by position. */
 const packIndexes = () => inputs().inventory.entries.flatMap((entry, i) => (entry.kind === 'pack' ? [i] : []));
 
-test('the repository inventory holds a pack, and its stated hash is the canonicalJson SHA-256 of the entry less hash, provenance and toolsRef', () => {
+test('the repository inventory holds packs, and each stated hash is the canonicalJson SHA-256 of the entry less hash, provenance, toolsRef and generated', () => {
   const { inventory } = inputs();
   const indexes = packIndexes();
   assert.ok(indexes.length > 0, 'a pack to check');
   for (const i of indexes) {
-    const { hash, provenance, toolsRef, ...covered } = inventory.entries[i];
-    assert.ok(provenance !== undefined && toolsRef !== undefined, 'the members the hash leaves out are present');
+    const { hash, provenance, toolsRef, generated, ...covered } = inventory.entries[i];
+    assert.ok(provenance !== undefined, 'the provenance, which the hash leaves out, is present');
+    // A hand-written pack names its tools; a portal pack (version 7) carries its generated columns instead.
+    assert.ok(provenance.from === 'portal-catalog' ? generated !== undefined && toolsRef === undefined : toolsRef !== undefined, `${inventory.entries[i].alias}: toolsRef or generated`);
     assert.equal(hash, router.sha256Hex(router.canonicalJson(covered)));
     assert.equal(hash, router.packHash(inventory.entries[i]));
   }
@@ -286,10 +296,10 @@ const SEVEN = [
 const CKAN_SERVER = () => inputs().inventory.entries.findIndex((entry) => entry.sourceId === 'ckan-server');
 const ckanLoad = (problems, rest) => problems.some((p) => p.startsWith(`load: manifestFromInventory: ${rest}`));
 
-test("A8: version 5 holds the CKAN server last, offering the seven (its capture named, the hash of the router's schemas), its guidance embedded, and no Boston pack", () => {
+test("A8: version 5 holds the CKAN server last of the eight (version 7 too), offering the seven (its capture named, the hash of the router's schemas), its guidance embedded, and no Boston pack", () => {
   const { inventory } = inputs();
   assert.match(inventory.version, /^\d{4}-\d{2}-\d{2}\.1$/);
-  const server = inventory.entries.at(-1);
+  const server = inventory.entries.filter((e) => Object.hasOwn(API, e.sourceId)).at(-1);
   assert.deepEqual([server.kind, server.sourceId, server.serverType, server.alias], ['server', 'ckan-server', 'ckan', 'ckan']);
   assert.equal(server.id, CKAN_SERVER_ID);
   assert.deepEqual(server.toolsRef, {
@@ -394,14 +404,15 @@ test('decoy (rule 9): a read that names a generated column, the provenance or th
   assert.ok(missing.some((p) => p.startsWith(`schema: .entries[${PACK()}].provenance.read[0] should have required property 'changed'`)), missing.join('\n'));
 });
 
-test('S6a A1-3: a server entry its kind has no code for passes the check, held; heldLines names it, and the repository inventory holds none', () => {
-  assert.deepEqual(heldLines(inputs()), []);
+test("S6a A1-3: a server entry its kind has no code for passes the check, held; heldLines names it after the repository inventory's own (version 7: City Record's dedicated server)", () => {
+  const own = heldLines(inputs());
+  assert.deepEqual(own.map((line) => line.split(':')[1].trim()), ['nyc_record_server (nyc-record-server)']);
   const given = inputs();
   const held = { ...structuredClone(given.inventory.entries[1]), id: 'held-remote@https://example.org/mcp', alias: 'held_remote', sourceId: 'held-remote' };
   given.inventory.entries.push(held);
   given.sha256Text = `${router.sha256Hex(router.canonicalJson(given.inventory))}\n`;
   assert.deepEqual(inventoryProblems(given), []);
-  assert.deepEqual(heldLines(given), ['held: held_remote (held-remote): sourceId: the mcp-remote kind has no code for "held-remote" (it knows data-commons, boston-opencontext); the router offers it nowhere']);
+  assert.deepEqual(heldLines(given), [...own, 'held: held_remote (held-remote): sourceId: the mcp-remote kind has no code for "held-remote" (it knows data-commons, boston-opencontext); the router offers it nowhere']);
 });
 
 test("S6a A1-7: a hundred-entry version (the eight, then portal-only Socrata packs) passes every rule: the schema, strings only, its hash, its version and changelog line, the packs' hashes, the load, uniqueness and the empty-tools rule", () => {
@@ -421,4 +432,100 @@ test("S6a A1-7: a hundred-entry version (the eight, then portal-only Socrata pac
   });
   assert.deepEqual(problems, []);
   assert.deepEqual(heldLines({ ...given, inventory: doc }), []);
+});
+
+
+// S6a A2 (hub issue 346): A2-4, no entry a reader signs in to. The schema
+// names the kind (civic-inventory/4's authentication.kind enum), so the
+// refusal is the check's own rule.
+
+test("decoy (A2-4): an entry stating authentication.kind reader-sign-in fails by name; the schema admits the kind, so the rule is the check's; the repository inventory states none", () => {
+  const problems = problemsWith((given) => (given.inventory.entries[1].authentication = { kind: 'reader-sign-in' }));
+  assert.ok(
+    problems.includes('authentication: data_commons: states authentication.kind "reader-sign-in"; the inventory holds no entry that asks a reader to sign in (hub issue 346, A2-4)'),
+    problems.join('\n'),
+  );
+  assert.ok(!problems.some((p) => p.startsWith('schema: ')), `the schema admits it: ${problems.join('\n')}`);
+  const kinds = inputs().inventory.entries.map((entry) => entry.authentication?.kind ?? 'unstated');
+  assert.ok(kinds.includes('instance-key'), `a control: the file states a kind (${kinds.join(', ')})`);
+  assert.ok(!kinds.includes('reader-sign-in'), kinds.join(', '));
+});
+
+
+// S6a A2 (hub issue 346): City Record's dedicated server, written in schema 4
+// as a held entry (inventory/sources/nyc-record-server.json), tested here in a
+// copy of the repository file; A2b's version carries it.
+
+const HELD_PATH = 'inventory/sources/nyc-record-server.json';
+const HELD = () => JSON.parse(readFileSync(join(REPO, HELD_PATH), 'utf8'));
+/** The repository inputs holding the held server: the file as it is when it
+ *  holds it (A2b's version), else the file with it after the entries, the
+ *  hash restated. */
+const withHeld = () => {
+  const given = inputs();
+  const held = HELD();
+  const found = given.inventory.entries.find((entry) => entry.id === held.id);
+  if (found) {
+    assert.deepEqual(found, held, 'the file holds the held server as its file states it');
+    return given;
+  }
+  given.inventory.entries.push(held);
+  given.sha256Text = `${router.sha256Hex(router.canonicalJson(given.inventory))}\n`;
+  return given;
+};
+const HELD_LINE = 'held: nyc_record_server (nyc-record-server): sourceId: the npm-package kind has no code for "nyc-record-server" (it knows nyc-charter, nyc-checkbook, nys-legislation); the router offers it nowhere';
+
+test("S6a A2: City Record's dedicated server keeps version 1's id, which the pack's derivedFrom names, takes sourceId nyc-record-server and alias nyc_record_server, and states an api", () => {
+  const held = HELD();
+  const pack = inputs().inventory.entries.find((entry) => entry.sourceId === 'nyc-record');
+  assert.equal(held.kind, 'server');
+  assert.equal(held.id, '@betanyc/nyc-record-mcp@https://github.com/BetaNYC/nyc-record-mcp');
+  assert.equal(held.id, pack.derivedFrom[0].id);
+  assert.deepEqual([held.sourceId, held.alias, held.serverType], ['nyc-record-server', 'nyc_record_server', 'npm-package']);
+  assert.deepEqual(held.api, { platform: 'socrata', host: 'data.cityofnewyork.us', dataset: 'dg92-zbpx' });
+  assert.deepEqual(held.configuration, { addressVariable: 'NYC_RECORD_HOSTING', requirement: 'optional' });
+  assert.equal(held.consentDefault, 'on');
+  assert.deepEqual(held.guidanceRef, { kind: 'none' });
+  assert.equal(held.toolsRef.toolNames.length, 7);
+  assert.equal(held.toolsRef.sha256, '29d8a4a27d67db62324b36a36bb8325a92c68c63fd2236ed5aff11494efae147');
+  assert.equal(held.toolsRef.fixture, 'packages/civic-typed-router/src/__fixtures__/nyc-record-tools.json');
+  assert.ok(readFileSync(join(REPO, held.toolsRef.fixture), 'utf8').length > 0, 'the capture is still in the router fixtures');
+  for (const member of ['id', 'sourceId', 'alias']) {
+    const others = withHeld().inventory.entries.filter((entry) => entry.id !== held.id);
+    assert.ok(!others.some((entry) => entry[member] === held[member]), `${member} is held by no other entry`);
+  }
+});
+
+test("S6a A2: in a copy of the file, the held server passes every rule, schema 4 included, and the check prints its held line", () => {
+  const given = withHeld();
+  assert.deepEqual(inventoryProblems(given), []);
+  assert.deepEqual(heldLines(given), [HELD_LINE]);
+  const manifest = router.manifestFromInventory(given.inventory, router.CIVIC_KINDS);
+  assert.deepEqual(router.heldEntries(manifest).map((h) => h.sourceId), ['nyc-record-server']);
+});
+
+test('S6a A2: the held server is not-configured in sourcesOffered in every configuration A1 uses, NYC_RECORD_HOSTING set included, and isSourceOffered is false', () => {
+  const loaded = router.createCivicRouter(router.manifestFromInventory(withHeld().inventory, router.CIVIC_KINDS));
+  const configurations = {
+    unset: {},
+    socrata: { SOCRATA_MCP_URL: 'https://socrata-mcp.example.org' },
+    'every source': {
+      SOCRATA_MCP_URL: 'https://socrata-mcp.example.org',
+      BOSTON_OPENCONTEXT_MCP_URL: 'https://boston-mcp.example.org/mcp',
+      NYC_CHARTER_HOSTING: 'sandbox',
+      NYC_CHECKBOOK_HOSTING: 'sandbox',
+      NYS_LEGISLATION_HOSTING: 'sandbox',
+    },
+    ckan: { CKAN_MCP_URL: 'https://ckan.example.org/mcp', SOCRATA_MCP_URL: 'https://socrata-mcp.example.org' },
+    'NYC_RECORD_HOSTING set': { SOCRATA_MCP_URL: 'https://socrata-mcp.example.org', NYC_RECORD_HOSTING: 'sandbox' },
+    'NYC_RECORD_HOSTING alone': { NYC_RECORD_HOSTING: 'sandbox' },
+  };
+  for (const [name, env] of Object.entries(configurations)) {
+    const configured = router.readMcpEnv(env);
+    for (const selection of [undefined, ['nyc-record-server'], ['nyc-record-server', 'socrata']]) {
+      const row = loaded.sourcesOffered(configured, selection).find((r) => r.sourceId === 'nyc-record-server');
+      assert.deepEqual(row, { sourceId: 'nyc-record-server', alias: 'nyc_record_server', reason: 'not-configured' }, `${name}, ${JSON.stringify(selection)}`);
+    }
+    assert.equal(loaded.isSourceOffered(configured, 'nyc-record-server'), false, name);
+  }
 });

@@ -1,0 +1,1535 @@
+{
+  "form": "civic-inventory-live-check/1",
+  "script": "scripts/inventory-live-check.mjs",
+  "request": "GET https://<domain>/api/catalog/v1?limit=10&offset=0&search_context=<domain>, Accept: application/json, text/plain, */*; no redirect followed, no credential sent (the Socrata server's catalog read at v0.9.2, src/tools/socrata-tools.ts:50-65)",
+  "pass": "status 200 and a JSON body with a results list and a whole-number resultSetSize of 1 or more (the count)",
+  "directory": {
+    "sha256": "97f6131d3a434e643cb24d9038864a72cacf8ff44961894c3dffe0d5ac2397e9",
+    "gitBlob": "719cf64d65ce5cdb719a769ba34b8e5ef2bd6e89",
+    "rows": "364",
+    "domains": "217"
+  },
+  "startedAt": "2026-12-10T12:57:33.594Z",
+  "endedAt": "2026-12-10T12:58:52.776Z",
+  "summary": {
+    "answered": "163",
+    "refused": "54"
+  },
+  "results": [
+    {
+      "domain": "agtransport.usda.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "454"
+    },
+    {
+      "domain": "alpharetta.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "67"
+    },
+    {
+      "domain": "atlanta.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "11"
+    },
+    {
+      "domain": "auditor-ca.demo.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "32"
+    },
+    {
+      "domain": "bloomington.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "365"
+    },
+    {
+      "domain": "bridgeportct.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "35"
+    },
+    {
+      "domain": "bronx.lehman.cuny.edu",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "3517"
+    },
+    {
+      "domain": "bythenumbers.sco.ca.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "179"
+    },
+    {
+      "domain": "capecoral.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "8"
+    },
+    {
+      "domain": "carsoncity.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "21"
+    },
+    {
+      "domain": "chattadata.org",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-UND_ERR_CONNECT_TIMEOUT"
+    },
+    {
+      "domain": "chicago.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "2047"
+    },
+    {
+      "domain": "chronicdata.cdc.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1500"
+    },
+    {
+      "domain": "citydata.mesaaz.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1173"
+    },
+    {
+      "domain": "cityofchicago-v2.demo.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "2053"
+    },
+    {
+      "domain": "cityoflaramie.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "5"
+    },
+    {
+      "domain": "clatsop.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "8"
+    },
+    {
+      "domain": "controllerdata.lacity.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "345"
+    },
+    {
+      "domain": "cookcounty.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "167"
+    },
+    {
+      "domain": "corstat.coronaca.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "299"
+    },
+    {
+      "domain": "covid19.buffalony.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "100"
+    },
+    {
+      "domain": "cthru.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "52"
+    },
+    {
+      "domain": "dallasopendata.com",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "dashboard.plano.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "138"
+    },
+    {
+      "domain": "data-cosm.hub.arcgis.com",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.albanyny.gov",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-ENOTFOUND"
+    },
+    {
+      "domain": "data.americorps.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "551"
+    },
+    {
+      "domain": "data.auburnwa.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "54"
+    },
+    {
+      "domain": "data.austintexas.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "3658"
+    },
+    {
+      "domain": "data.bayareametro.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "3437"
+    },
+    {
+      "domain": "data.bellevuewa.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.bloomington.in.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "365"
+    },
+    {
+      "domain": "data.brla.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "499"
+    },
+    {
+      "domain": "data.bts.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "589"
+    },
+    {
+      "domain": "data.buffalony.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "2612"
+    },
+    {
+      "domain": "data.cambridgema.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "460"
+    },
+    {
+      "domain": "data.cdc.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1500"
+    },
+    {
+      "domain": "data.chattlibrary.org",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-UND_ERR_CONNECT_TIMEOUT"
+    },
+    {
+      "domain": "data.cincinnati-oh.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "140"
+    },
+    {
+      "domain": "data.cityofberkeley.info",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "65"
+    },
+    {
+      "domain": "data.cityofchicago.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "2047"
+    },
+    {
+      "domain": "data.cityofevanston.org",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.cityofgainesville.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "201"
+    },
+    {
+      "domain": "data.cityofnewyork.us",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "3045"
+    },
+    {
+      "domain": "data.cityoforlando.net",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "76"
+    },
+    {
+      "domain": "data.colorado.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1804"
+    },
+    {
+      "domain": "data.coloradosprings.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "16"
+    },
+    {
+      "domain": "data.countyofriverside.us",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "45"
+    },
+    {
+      "domain": "data.cstx.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "41"
+    },
+    {
+      "domain": "data.ct.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1742"
+    },
+    {
+      "domain": "data.culvercity.org",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "301",
+      "reason": "redirect",
+      "redirectHost": "cleargov.com"
+    },
+    {
+      "domain": "data.datacenterresearch.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "47"
+    },
+    {
+      "domain": "data.debtwatch.treasurer.ca.gov",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-ENOTFOUND"
+    },
+    {
+      "domain": "data.delaware.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "357"
+    },
+    {
+      "domain": "data.drpt.virginia.gov",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-ENOTFOUND"
+    },
+    {
+      "domain": "data.dumfriesva.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "125"
+    },
+    {
+      "domain": "data.edd.ca.gov",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-ENOTFOUND"
+    },
+    {
+      "domain": "data.energystar.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "89"
+    },
+    {
+      "domain": "data.everettwa.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "332"
+    },
+    {
+      "domain": "data.fortworthtexas.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.framinghamma.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "43"
+    },
+    {
+      "domain": "data.ftb.ca.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.fultoncountyga.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "2228"
+    },
+    {
+      "domain": "data.grandrapidsmi.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.hartford.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.honolulu.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "95"
+    },
+    {
+      "domain": "data.internal.drpt.virginia.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.iowa.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.kcmo.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "371"
+    },
+    {
+      "domain": "data.kingcounty.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "538"
+    },
+    {
+      "domain": "data.lacity.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1272"
+    },
+    {
+      "domain": "data.littlerock.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.macoupincountyil.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "61"
+    },
+    {
+      "domain": "data.marincounty.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "89"
+    },
+    {
+      "domain": "data.maryland.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.memphistn.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.mesaaz.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1214"
+    },
+    {
+      "domain": "data.michigan.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.mmcp.ms.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "78"
+    },
+    {
+      "domain": "data.mo.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "699"
+    },
+    {
+      "domain": "data.modestogov.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "162"
+    },
+    {
+      "domain": "data.montgomerycountymd.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "959"
+    },
+    {
+      "domain": "data.montgomeryschoolsmd.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "212"
+    },
+    {
+      "domain": "data.myneighborhooddata.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "226"
+    },
+    {
+      "domain": "data.napacounty.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "244"
+    },
+    {
+      "domain": "data.nasa.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.nashville.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.nj.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "624"
+    },
+    {
+      "domain": "data.nola.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "299"
+    },
+    {
+      "domain": "data.norfolk.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "226"
+    },
+    {
+      "domain": "data.ny.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "5406"
+    },
+    {
+      "domain": "data.oaklandca.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "739"
+    },
+    {
+      "domain": "data.oce.pr.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "50"
+    },
+    {
+      "domain": "data.ohiocourtofclaims.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "30"
+    },
+    {
+      "domain": "data.ojp.usdoj.gov",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-ENOTFOUND"
+    },
+    {
+      "domain": "data.orcities.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "67"
+    },
+    {
+      "domain": "data.oregon.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1412"
+    },
+    {
+      "domain": "data.oxnard.org",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "301",
+      "reason": "redirect",
+      "redirectHost": "oxnardca.opengov.com"
+    },
+    {
+      "domain": "data.pa.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "813"
+    },
+    {
+      "domain": "data.permits.performance.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "37"
+    },
+    {
+      "domain": "data.princegeorgescountymd.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "258"
+    },
+    {
+      "domain": "data.providenceri.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "330"
+    },
+    {
+      "domain": "data.qac.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1"
+    },
+    {
+      "domain": "data.readingpa.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "53"
+    },
+    {
+      "domain": "data.redmond.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.richmondgov.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "57"
+    },
+    {
+      "domain": "data.roseville.ca.us",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "206"
+    },
+    {
+      "domain": "data.sandiegocounty.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "624"
+    },
+    {
+      "domain": "data.sccgov.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1856"
+    },
+    {
+      "domain": "data.seattle.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "692"
+    },
+    {
+      "domain": "data.sf.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1231"
+    },
+    {
+      "domain": "data.smcgov.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1467"
+    },
+    {
+      "domain": "data.somervillema.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "55"
+    },
+    {
+      "domain": "data.sonomacounty.ca.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "139"
+    },
+    {
+      "domain": "data.stocktonca.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "68"
+    },
+    {
+      "domain": "data.sustainablesm.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "326"
+    },
+    {
+      "domain": "data.texas.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1490"
+    },
+    {
+      "domain": "data.tompsc.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "35"
+    },
+    {
+      "domain": "data.transportation.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1900"
+    },
+    {
+      "domain": "data.tuscaloosa.com",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.urbanaillinois.us",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-ENOTFOUND"
+    },
+    {
+      "domain": "data.usaid.gov",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-ENOTFOUND"
+    },
+    {
+      "domain": "data.va.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "2225"
+    },
+    {
+      "domain": "data.vermont.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "273"
+    },
+    {
+      "domain": "data.virginia.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "data.wa.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "2190"
+    },
+    {
+      "domain": "data.waterpointdata.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "38"
+    },
+    {
+      "domain": "data.wcad.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "97"
+    },
+    {
+      "domain": "data.weho.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "74"
+    },
+    {
+      "domain": "datacatalog.cookcountyil.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "976"
+    },
+    {
+      "domain": "datadiscovery.nlm.nih.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "147"
+    },
+    {
+      "domain": "datahub.austintexas.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "2165"
+    },
+    {
+      "domain": "datahub.smcgov.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1379"
+    },
+    {
+      "domain": "datahub.usac.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "77"
+    },
+    {
+      "domain": "datahub.va.gov",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+    },
+    {
+      "domain": "datainsights.encinitasca.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "224"
+    },
+    {
+      "domain": "dedhamma.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "8"
+    },
+    {
+      "domain": "dubuque.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "8"
+    },
+    {
+      "domain": "educationtocareer.data.mass.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "236"
+    },
+    {
+      "domain": "fiscalfocus.pittsburghpa.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "195"
+    },
+    {
+      "domain": "fortlauderdale.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "197"
+    },
+    {
+      "domain": "fusioncenter.nhit.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "157"
+    },
+    {
+      "domain": "future.michigan.gov",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-DEPTH_ZERO_SELF_SIGNED_CERT"
+    },
+    {
+      "domain": "gainesville-govstat.demo.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "368"
+    },
+    {
+      "domain": "hagerstownmd.finance.socrata.com",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "301",
+      "reason": "redirect",
+      "redirectHost": "hagerstownmd.finance.socrata.com"
+    },
+    {
+      "domain": "health.data.ny.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "614"
+    },
+    {
+      "domain": "healthdata.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "10000"
+    },
+    {
+      "domain": "healthdata.nj.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "142"
+    },
+    {
+      "domain": "healthdata.tn.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "804"
+    },
+    {
+      "domain": "healthstat.dph.sbcounty.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "hicscdata.hawaii.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "59"
+    },
+    {
+      "domain": "hidot-contracts.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "8"
+    },
+    {
+      "domain": "highways.hidot.hawaii.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1688"
+    },
+    {
+      "domain": "impact.stlouisco.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "103"
+    },
+    {
+      "domain": "indio.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "11"
+    },
+    {
+      "domain": "internal.agtransport.usda.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "200",
+      "count": "0",
+      "reason": "empty"
+    },
+    {
+      "domain": "internal.chattadata.org",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-ENOTFOUND"
+    },
+    {
+      "domain": "internal.open.piercecountywa.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "2539"
+    },
+    {
+      "domain": "kirklandwa.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "6"
+    },
+    {
+      "domain": "ksopendata.ksrevenue.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "200",
+      "count": "0",
+      "reason": "empty"
+    },
+    {
+      "domain": "lrstat.littlerock.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "metroairports.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "34"
+    },
+    {
+      "domain": "mi-treasury.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "228"
+    },
+    {
+      "domain": "michigan-data.demo.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "47"
+    },
+    {
+      "domain": "mischooldata.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "42"
+    },
+    {
+      "domain": "moreno-valley.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1"
+    },
+    {
+      "domain": "mtp.maryland.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "301",
+      "reason": "redirect",
+      "redirectHost": "mtp.maryland.gov"
+    },
+    {
+      "domain": "mydata.iowa.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "norfolk-performance.demo.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "10"
+    },
+    {
+      "domain": "nvof-open.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "16"
+    },
+    {
+      "domain": "open-data-demo.mtc.ca.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "3437"
+    },
+    {
+      "domain": "open.piercecountywa.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "2583"
+    },
+    {
+      "domain": "opencheckbook.delaware.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "301",
+      "reason": "redirect",
+      "redirectHost": "opencheckbook.delaware.gov"
+    },
+    {
+      "domain": "opendata.cityofhenderson.com",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "302",
+      "reason": "redirect",
+      "redirectHost": "gis-hendersonnv.opendata.arcgis.com"
+    },
+    {
+      "domain": "opendata.cityofmesquite.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "6"
+    },
+    {
+      "domain": "opendata.clermontauditor.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "427"
+    },
+    {
+      "domain": "opendata.fcc.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "100"
+    },
+    {
+      "domain": "opendata.fcgov.com",
+      "verdict": "refused",
+      "attempts": "2",
+      "status": "503",
+      "reason": "http-503"
+    },
+    {
+      "domain": "opendata.howardcountymd.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "601"
+    },
+    {
+      "domain": "opendata.maryland.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "4970"
+    },
+    {
+      "domain": "opendata.nassaucountyny.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "60"
+    },
+    {
+      "domain": "opendata.ramseycounty.us",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "301",
+      "reason": "redirect",
+      "redirectHost": "opendata.ramseycountymn.gov"
+    },
+    {
+      "domain": "opendata.ramseycountymn.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "2398"
+    },
+    {
+      "domain": "opendata.sandag.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1957"
+    },
+    {
+      "domain": "opendata.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "189"
+    },
+    {
+      "domain": "opendata.usac.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "77"
+    },
+    {
+      "domain": "opendata.utah.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "opendata.zerofatalitiesnv.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "6"
+    },
+    {
+      "domain": "parkeronline.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "49"
+    },
+    {
+      "domain": "performance.ci.janesville.wi.us",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "227"
+    },
+    {
+      "domain": "performance.cityofcamas.us",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "481"
+    },
+    {
+      "domain": "performance.commerce.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "performance.cookcountyil.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "42"
+    },
+    {
+      "domain": "performance.franklintn.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "88"
+    },
+    {
+      "domain": "performance.fultoncountyga.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "2675"
+    },
+    {
+      "domain": "performance.princegeorgescountymd.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "966"
+    },
+    {
+      "domain": "performance.providenceri.gov",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-ENOTFOUND"
+    },
+    {
+      "domain": "performance.seattle.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "302",
+      "reason": "redirect",
+      "redirectHost": "www.seattle.gov"
+    },
+    {
+      "domain": "performance.smcgov.org",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "3599"
+    },
+    {
+      "domain": "permitting.prestage.dynamo.works",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "timeout"
+    },
+    {
+      "domain": "perspectives.dnrec.delaware.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "301",
+      "reason": "redirect",
+      "redirectHost": "dnrec.delaware.gov"
+    },
+    {
+      "domain": "pivcide.pr",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-ENOTFOUND"
+    },
+    {
+      "domain": "policedata.coloradosprings.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "47"
+    },
+    {
+      "domain": "policeview.johnscreekga.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "43"
+    },
+    {
+      "domain": "publicreporting.cftc.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "22"
+    },
+    {
+      "domain": "results.iowa.gov",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "404",
+      "reason": "http-404"
+    },
+    {
+      "domain": "sharefulton.fultoncountyga.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "1985"
+    },
+    {
+      "domain": "siouxfalls.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "31"
+    },
+    {
+      "domain": "springfield.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "108"
+    },
+    {
+      "domain": "stat.stpete.org",
+      "verdict": "refused",
+      "attempts": "1",
+      "status": "301",
+      "reason": "redirect",
+      "redirectHost": "www.stpete.org"
+    },
+    {
+      "domain": "stateofalaska.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "68"
+    },
+    {
+      "domain": "stutsman.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "17"
+    },
+    {
+      "domain": "transparencyarchive.michigan.gov",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "142"
+    },
+    {
+      "domain": "transparentrichmond.org",
+      "verdict": "refused",
+      "attempts": "2",
+      "reason": "network-ENOTFOUND"
+    },
+    {
+      "domain": "vdh-richmondcity.demo.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "15"
+    },
+    {
+      "domain": "washoe.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "9"
+    },
+    {
+      "domain": "wicomicocountymd.data.socrata.com",
+      "verdict": "answered",
+      "attempts": "1",
+      "status": "200",
+      "count": "4"
+    }
+  ]
+}
