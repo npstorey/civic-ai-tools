@@ -2,7 +2,9 @@
 // the hundred entries the generator writes from the portal directory, the
 // live check's log and the seed. Criteria A2-1, A2-2, A2-3, A2-5, A2-6 and
 // A2-7, read from the file itself; the generator's and the live check's own
-// tests are in their test files, against stubs. No network.
+// tests are in their test files, against stubs. No network. Version 8
+// (S6a's curated revision) keeps version 7's entries and moves two curated
+// freshness lines, so these tests hold over it with the seed's new version.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -124,7 +126,7 @@ test('A2-1: the file and its .sha256 are what the seed generates from the direct
   assert.equal(`${first.sha256}\n`, readFileSync(join(REPO, 'inventory/civic-inventory.json.sha256'), 'utf8'));
   const check = spawnSync(process.execPath, [join(REPO, 'scripts/inventory-portal-packs.mjs'), '--seed', SEED, '--check'], { cwd: REPO, encoding: 'utf8' });
   assert.equal(check.status, 0, check.stderr);
-  assert.match(check.stdout, /the version 2026-12-10\.1 is what the seed generates \(100 entries, 91 portal packs\)\./);
+  assert.match(check.stdout, /the version 2026-12-10\.2 is what the seed generates \(100 entries, 91 portal packs\)\./);
 });
 
 test("the seed's exclusion rules (F4 = A; flags 2 and 3 = A): each leaves out the domains it lists, each with a reason; one host per catalog keeps the host it names; none left out has a pack", () => {

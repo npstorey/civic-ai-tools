@@ -368,6 +368,10 @@ function loadSources() {
   const socrataCountry = socrataActive.filter((row) => row.country !== '');
   const ckanActive = ckan.filter((row) => row.status === 'active');
   const byId = new Map(CIVIC_MANIFEST.map((e) => [e.sourceId, e]));
+  // A Socrata pack's freshness line is the frozen copy's (router 0.6.0), not the
+  // live router's: inventory version 8 (S6a's curated revision, hub issue 346)
+  // corrected the live line, and the synthetic inventories stay as built.
+  const socrataFreshness = readSeven().entries.find((entry) => entry.sourceId === 'socrata').freshness;
 
   // THE ALIAS UNIVERSE: every member any size could draw, so an alias is a
   // function of its key alone (rules.mjs, aliasFor, rule 2).
@@ -388,7 +392,7 @@ function loadSources() {
     const b = /^[0-9]/.test(m.base) ? `_${m.base}` : m.base;
     return aliasFor(key, m.base, { shared: counts.get(b) > 1 || reserved.has(b), max: maxAliasFor(longestTool) });
   };
-  return { socrata, ckan, socrataActive, socrataCountry, ckanActive, registry, r5, byId, aliasOf };
+  return { socrata, ckan, socrataActive, socrataCountry, ckanActive, registry, r5, byId, socrataFreshness, aliasOf };
 }
 
 const longest = (names) => Math.max(0, ...names.map((n) => n.length));
@@ -410,7 +414,7 @@ function socrataPack(row, src) {
     place: { country: countryCode(row.country), level: row.government_level, names: placeNames(row), portalDomain: portal },
     categories: PORTAL_CATEGORIES,
     description: packDescription(row, { platform: 'Socrata', tools: "the Socrata server's" }),
-    freshness: base.freshness,
+    freshness: src.socrataFreshness,
     provenance: {
       addedOn: ADDED_ON_P1,
       from: 'portal-catalog',

@@ -8,7 +8,7 @@ to this file's entry with the same `id` by the router's tests (hub #309, G0-5 A;
 since router 0.13.0), and the router's `CIVIC_INVENTORY` names the version it was last held to. Version `2026-12-10.1`
 (version 7, schema `civic-inventory/4`, no router release) holds a hundred entries: version 6's eight unchanged, City
 Record's dedicated server as a held server entry, and 91 Socrata portal packs generated from the portal directory
-("Portal packs", below; S6a A2, hub issue 346). Version `2026-12-08.1`
+("Portal packs", below; S6a A2, hub issue 346). Version `2026-12-10.2` (version 8) corrects two curated freshness lines, the Socrata server's and City Record's pack's (now 1.2), and changes nothing else. Version `2026-12-08.1`
 (version 6, router 0.13.0, schema `civic-inventory/4`) holds version 5's eight entries with no entry's data changed
 (S6a A1, hub issue 346). Version `2026-11-18.1` (version 5, router 0.12.0, schema `civic-inventory/3`)
 held the router's eight sources in `CIVIC_MANIFEST`'s order: seven `server` entries, among them the hosted CKAN server

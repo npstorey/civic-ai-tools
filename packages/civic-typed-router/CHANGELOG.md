@@ -2,6 +2,29 @@
 
 Factual record of what changed per published version.
 
+## Unreleased
+
+Two freshness lines of `CIVIC_MANIFEST` corrected to what the Socrata
+server reuses (S6a's curated revision, hub issue 346); the inventory moves
+to version 8 (`2026-12-10.2`). The Socrata server keeps only what `fetch`
+returns, a row fetched by its ID, for five minutes (socrata-mcp-server
+0.9.2, `src/utils/cache.ts`, `documentCache`).
+
+- **Socrata's `freshness`** no longer says a dataset's metadata may be
+  reused: "Live: queries reach the portal when they are made (a row fetched
+  by its ID may be reused for up to five minutes); each dataset updates on
+  its publisher's schedule."
+- **City Record's `freshness`** no longer says every call queries the
+  dataset: "Live: queries reach data.cityofnewyork.us when they are made (a
+  row fetched by its ID may be reused for up to five minutes); the City
+  Record Online dataset is updated daily." Its `freshnessSource` adds that
+  the reuse is its base's. Its hashed entry moved, so the pack's `version`
+  is `1.2` and its `hash` moves with it (ADR-0039); a record credits it as
+  `1.2+e36b7ef89aad`.
+- **`CIVIC_INVENTORY`** names version 8 and its hash.
+- The directory the selection model reads carries both lines, so the
+  in-loop fixture moves by them alone; no other golden moves.
+
 ## 0.13.0 — 2026-12-10
 
 The loader and the schema for an inventory of a hundred (S6a A1, hub issue

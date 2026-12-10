@@ -623,7 +623,7 @@ export const SOCRATA_ENTRY: CivicManifestEntry = {
   description:
     "Socrata open data portals: records that cities and states publish, such as 311 requests, building permits, inspections, crime, housing violations, payroll, licenses and transit ridership. Covers NYC, Chicago, SF, Seattle, LA, state portals such as data.ny.gov, and hundreds of other portals. Cannot reach Boston's city data, and returns only the datasets each portal's publisher posts, so it is not the source for census demographics.",
   freshness:
-    "Live: queries reach the portal when they are made (a dataset's metadata or a single record may be reused for up to five minutes); each dataset updates on its publisher's schedule.",
+    "Live: queries reach the portal when they are made (a row fetched by its ID may be reused for up to five minutes); each dataset updates on its publisher's schedule.",
   freshnessSource:
     'socrata-mcp-server at 3163601 (0.9.2), the hosted Socrata server: get_data sends its catalog, query and metrics requests to the portal on each call (src/tools/socrata-tools.ts); fetch keeps a result for five minutes (src/utils/cache.ts, documentCache).',
   configuration: {

@@ -225,7 +225,7 @@ test('B9, A1.5: the loader sets pack ({ version, hash, basePins }) on a pack fro
     }
   }
   const pack = FILE_PACK();
-  assert.deepEqual(NYC_RECORD_ENTRY.pack, { version: '1.1', hash: pack.hash, basePins: pack.basePins });
+  assert.deepEqual(NYC_RECORD_ENTRY.pack, { version: '1.2', hash: pack.hash, basePins: pack.basePins });
   assert.equal(NYC_RECORD_ENTRY.pack!.basePins.length, 1);
 });
 
@@ -922,8 +922,9 @@ test("A1.5: the pack's base is the Socrata entry's id in the file and the mirror
   assert.equal((pack.prompt as { lockMention: string }).lockMention, 'City Record for New York City notices');
   assert.equal(NYC_RECORD_ENTRY.displayName, 'NYC City Record');
   assert.equal(NYC_RECORD_ENTRY.prompt?.lockMention, 'City Record for New York City notices');
-  // The pack's version under ADR-0039's form, and derivedFrom holding version 2's provenance pin.
-  assert.equal(pack.version, '1.1');
+  // The pack's version under ADR-0039's form (1.2 since inventory version 8, whose
+  // freshness lines moved its hashed entry), and derivedFrom holding version 2's provenance pin.
+  assert.equal(pack.version, '1.2');
   assert.deepEqual(pack.derivedFrom, [
     {
       id: '@betanyc/nyc-record-mcp@https://github.com/BetaNYC/nyc-record-mcp',
@@ -934,7 +935,8 @@ test("A1.5: the pack's base is the Socrata entry's id in the file and the mirror
       sourceUrl: 'https://www.npmjs.com/package/@betanyc/nyc-record-mcp/v/1.1.0',
     },
   ]);
-  assert.deepEqual(Object.keys(pack.provenance as object), ['addedOn', 'from', 'by', 'sourceUrl']);
+  // No file, commit or fileSha256 (schema 3); since version 8, the curated revision's read.
+  assert.deepEqual(Object.keys(pack.provenance as object), ['addedOn', 'from', 'by', 'sourceUrl', 'read']);
 });
 
 test("A1.3: basePins[0] is the capture's serverInfo and the hashes of its get_data and fetch; the Socrata entry's toolsRef.fixture names the capture", () => {
