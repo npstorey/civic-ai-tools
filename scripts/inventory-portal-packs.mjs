@@ -14,13 +14,18 @@
  *      every domain the directory gives;
  *   4. the seed (`inventory/sources/version-seed.json`): the version, the date,
  *      the number of entries, the directory's and the log's paths and hashes,
- *      the held entries' files, and the reads.
+ *      the held entries' files, the domains it excludes and why, and the reads.
  *
  * Deterministic: the same inputs give the same bytes. Nothing here reads a
  * clock, a network or an environment variable.
  *
  * THE CUT. The domains are the directory's United States rows marked `active`
- * (the live check's `candidates`). A domain passes when its log result passes
+ * (the live check's `candidates`). The seed's `exclude`, where it has one, is
+ * a list of rules, each stated in words, that leave some out: each rule lists
+ * the domains it leaves out, each with its reason (`excluded`). A rule with a
+ * `pattern` (a regular expression) must list exactly the domains the pattern
+ * finds; a rule with `keeps` names, for each domain it leaves out, the host
+ * kept in its place. A domain left in passes when its log result passes
  * (`passes`: it answered, with a count of 1 or more). Passing domains are
  * ranked by the log's count, largest first, and ties by domain in code-point
  * order. Packs are taken in rank order until the version holds the seed's
@@ -51,7 +56,15 @@
  * `freshness`, `prompt.citation`, `prompt.lockMention`, `place.names`,
  * `place.level`, `categories`). The pack's `provenance.read` records each read
  * with `changed`, the members whose value the read moved, in code-point order.
- * A read naming a domain the cut did not take is refused.
+ * A read naming a domain the cut did not take is refused. Where a row's own
+ * text cannot be trusted (`readsRequired`), a read must set the member.
+ *
+ * THE PLACE LINE. After the reads, a pack's description ends with its place,
+ * from its `place` members (`placeLine`): the country in words, a local pack's
+ * state, or for a place tied to no one country the body or region its names
+ * hold; a place the description already names is left out. It is drawn from
+ * curated members (the owner's ruling on hub issue 346: one rule for every
+ * place the schema admits), never from a generated value.
  *
  * Usage, from the repository root:
  *   node scripts/inventory-portal-packs.mjs --seed <seed.json> [--out <dir>] [--check] [--table <file.tsv>]
@@ -137,17 +150,118 @@ export function placeNames(row) {
 
 // --- The template ----------------------------------------------------------------------
 
+/** An owner as running text names it: "the" before a government's form
+ *  ("City and County of", "City of", "Town of", "Village of", "County of",
+ *  "State of", "Commonwealth of", "Borough of", "Township of", "Parish of",
+ *  "Municipality of", "District of", "Government of": the forms
+ *  GOVERNMENT_PREFIX lists, less "Province", "Region" and "Republic"), and a leading "The"
+ *  lower-cased; any other owner as given. */
+export function ownerPhrase(owner) {
+  if (/^The\s/.test(owner)) return `the${owner.slice(3)}`;
+  if (/^(?:City and County|City|Town|Village|County|State|Commonwealth|Borough|Township|Parish|Municipality|District|Government) of\s/.test(owner)) return `the ${owner}`;
+  return owner;
+}
+
 /** The pack's routing lines from its row: directory fields only. */
 export function templateLines(row) {
   const domain = row.id;
   const name = row.name.trim();
-  const owner = row.owner_name.trim();
+  const owner = ownerPhrase(row.owner_name.trim());
   return {
     displayName: name,
     description: `Open data that ${owner} publishes on its Socrata portal, ${name} (${domain}): the portal's catalog of datasets, searched and queried with the portal fixed to ${domain}. Covers this one portal only.`,
-    freshness: `Live: every call queries ${domain} when it is made; each dataset updates on its publisher's schedule.`,
+    freshness: `Live: queries reach ${domain} when they are made (a row fetched by its ID may be reused for up to five minutes); each dataset updates on its publisher's schedule.`,
     citation: `the dataset ID on ${domain} (for ${name})`,
   };
+}
+
+/**
+ * The members a row's template text cannot be trusted for, each with why: a
+ * read of the row must set each of them (the template guards).
+ *   - a `name` holding " | " (a page title, not a portal's name): `displayName`;
+ *   - an `owner_name` beginning "Unknown": `description`;
+ *   - an `owner_type` of Academy or Business, or an owner beginning "State of"
+ *     that the row marks `local`: `place.level`.
+ */
+export function readsRequired(row) {
+  const required = [];
+  if (row.name.includes(' | ')) required.push(['displayName', 'its name holds " | "']);
+  if (/^Unknown/.test(row.owner_name.trim())) required.push(['description', 'its owner_name begins "Unknown"']);
+  if (row.owner_type === 'Academy' || row.owner_type === 'Business') required.push(['place.level', `its owner_type is ${row.owner_type}`]);
+  else if (/^State of\s/.test(row.owner_name.trim()) && row.government_level === 'local') required.push(['place.level', 'its owner begins "State of" and the row marks it local']);
+  return required;
+}
+
+/** Each country a pack's `place.country` may name, in words. The place line
+ *  refuses a country this table does not hold. */
+export const COUNTRIES = Object.freeze({
+  AU: 'Australia',
+  CA: 'Canada',
+  CO: 'Colombia',
+  ES: 'Spain',
+  GB: 'United Kingdom',
+  IT: 'Italy',
+  NL: 'Netherlands',
+  NZ: 'New Zealand',
+  US: 'United States',
+});
+
+/** The states of a country, by name, where the place line names a local
+ *  pack's state: the state is the member of `place.names` this list holds. */
+export const STATES = Object.freeze({
+  US: Object.freeze(
+    'Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|District of Columbia|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|Puerto Rico|Guam|U.S. Virgin Islands|American Samoa|Northern Mariana Islands'.split('|'),
+  ),
+});
+
+/** The words the place line writes for a state whose name alone is also a
+ *  city's ("New York", New York City; "Washington", Washington, D.C.), as the
+ *  state's own portals name it. `place.names` keeps the state's name. */
+export const STATE_WORDS = Object.freeze({
+  US: Object.freeze({ 'New York': 'New York State', Washington: 'Washington State' }),
+});
+
+const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The place line: the sentence a pack's description ends with, naming its
+ * place from its `place` members, or '' when the description already names
+ * all of it.
+ *   - Tied to no one country (`country` multiple, or `level` international):
+ *     "Place: <the first of place.names>, tied to no one country."
+ *   - A `country` of unstated is refused, as a country `COUNTRIES` does not
+ *     hold is refused.
+ *   - Otherwise: "Place: [<state>, ]<country>.", the state for a local pack
+ *     only (the member of place.names that is one of the country's states,
+ *     in the words `STATE_WORDS` gives where it gives any), and the country
+ *     from `COUNTRIES`.
+ * A place the description already names is left out: a state written ", X",
+ * "State of X", "Commonwealth of X" or "X State"; a country or region by its
+ * words.
+ */
+export function placeLine(place, description) {
+  const said = (pattern) => new RegExp(pattern, 'u').test(description);
+  if (place.country === 'multiple' || place.level === 'international') {
+    const region = place.names?.[0];
+    if (typeof region !== 'string' || region === '') throw new Error(`${GENERATOR}: a place tied to no one country needs a body or region in place.names`);
+    return said(`\\b${escapeRe(region)}\\b`) ? '' : `Place: ${region}, tied to no one country.`;
+  }
+  if (place.country === 'unstated') throw new Error(`${GENERATOR}: the place line refuses the country "unstated": state the country's code, or "multiple" for a place tied to no one country`);
+  const country = COUNTRIES[place.country];
+  if (country === undefined) throw new Error(`${GENERATOR}: the place line has no name for the country ${JSON.stringify(place.country)}; add it to COUNTRIES`);
+  const parts = [];
+  if (place.level === 'local') {
+    const state = place.names.find((name) => (STATES[place.country] ?? []).includes(name));
+    if (state !== undefined && !said(`(?:, |\\bState of |\\bCommonwealth of )${escapeRe(state)}\\b|\\b${escapeRe(state)} State\\b`)) parts.push(STATE_WORDS[place.country]?.[state] ?? state);
+  }
+  if (!said(`\\b${escapeRe(country)}\\b`)) parts.push(country);
+  return parts.length > 0 ? `Place: ${parts.join(', ')}.` : '';
+}
+
+/** `pack` with its place line ended onto its description. */
+export function withPlaceLine(pack) {
+  const line = placeLine(pack.place, pack.description);
+  return line === '' ? pack : { ...pack, description: `${pack.description} ${line}` };
 }
 
 /** One pack from its row, before any read: every member but `hash`. */
@@ -241,6 +355,72 @@ export function checkSeed(seed) {
   if (typeof seed.log?.path !== 'string' || typeof seed.log.sha256 !== 'string' || !SHA256.test(seed.log.sha256)) fail('log is not { path, sha256 }');
   if (!Array.isArray(seed.held) || !seed.held.every((p) => typeof p === 'string')) fail('held is not a list of paths');
   if (seed.reads === null || typeof seed.reads !== 'object' || Array.isArray(seed.reads)) fail('reads is not an object');
+  if (seed.exclude !== undefined) {
+    const text = (v) => typeof v === 'string' && v !== '';
+    const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+    if (!Array.isArray(seed.exclude) || seed.exclude.length === 0) fail('exclude is not a non-empty list of rules');
+    const names = new Set();
+    seed.exclude.forEach((x, i) => {
+      const at = `exclude[${i}]`;
+      if (!object(x) || !text(x.name) || !text(x.rule)) fail(`${at} is not { name, rule, pattern?, domains, keeps? }`);
+      if (names.has(x.name)) fail(`${at}.name ${JSON.stringify(x.name)} names an earlier rule`);
+      names.add(x.name);
+      if (x.pattern !== undefined) {
+        if (!text(x.pattern)) fail(`${at}.pattern is not a non-empty string`);
+        try {
+          new RegExp(x.pattern, 'u');
+        } catch {
+          fail(`${at}.pattern is not a regular expression`);
+        }
+      }
+      if (!object(x.domains) || Object.keys(x.domains).length === 0 || !Object.values(x.domains).every(text)) {
+        fail(`${at}.domains is not an object of domains, each with its reason`);
+      }
+      if (x.keeps !== undefined) {
+        const listed = Object.keys(x.domains).sort(byCodePoint);
+        if (!object(x.keeps) || !Object.values(x.keeps).every(text) || JSON.stringify(Object.keys(x.keeps).sort(byCodePoint)) !== JSON.stringify(listed)) {
+          fail(`${at}.keeps does not name, for each listed domain, the host kept in its place`);
+        }
+      }
+    });
+  }
+}
+
+/**
+ * The domains the seed's `exclude` rules leave out, each with its reason.
+ * Every listed domain is one of `domains`; no domain is listed by two rules;
+ * a rule with a `pattern` lists exactly the domains the pattern finds; a rule
+ * with `keeps` names, for each domain it leaves out, the host kept in its
+ * place, which is one of `domains` and left out by no rule.
+ */
+export function excluded(seed, domains) {
+  const left = new Map();
+  if (seed.exclude === undefined) return left;
+  for (const x of seed.exclude) {
+    const listed = Object.keys(x.domains);
+    const unknown = listed.filter((domain) => !domains.includes(domain));
+    if (unknown.length > 0) throw new Error(`${GENERATOR}: the seed's rule ${x.name} excludes ${unknown.join(', ')}, which the directory does not list`);
+    if (x.pattern !== undefined) {
+      const pattern = new RegExp(x.pattern, 'u');
+      const found = domains.filter((domain) => pattern.test(domain));
+      const unlisted = found.filter((domain) => !listed.includes(domain));
+      const unfound = listed.filter((domain) => !found.includes(domain));
+      if (unlisted.length > 0 || unfound.length > 0) {
+        throw new Error(`${GENERATOR}: the seed's rule ${x.name}: its pattern and its domains differ: the pattern finds ${unlisted.join(', ') || 'none'} unlisted; it does not find ${unfound.join(', ') || 'none'} listed`);
+      }
+    }
+    for (const domain of listed) {
+      if (left.has(domain)) throw new Error(`${GENERATOR}: the seed excludes ${domain} by two rules`);
+      left.set(domain, x.domains[domain]);
+    }
+  }
+  for (const x of seed.exclude) {
+    for (const [domain, kept] of Object.entries(x.keeps ?? {})) {
+      if (!domains.includes(kept)) throw new Error(`${GENERATOR}: the seed's rule ${x.name} keeps ${kept} in place of ${domain}, and the directory does not list ${kept}`);
+      if (left.has(kept)) throw new Error(`${GENERATOR}: the seed's rule ${x.name} keeps ${kept} in place of ${domain}, and a rule excludes ${kept}`);
+    }
+  }
+  return left;
 }
 
 /**
@@ -288,8 +468,9 @@ export function generateVersion({ inventory, directoryBytes, logBytes, seed, hel
     tools: Object.fromEntries(socrata.toolsRef.toolNames.map((name) => [name, router.mcpToolSchemaSha256(tool(name))])),
   };
 
+  const left = excluded(seed, domains);
   const ranked = domains
-    .filter((domain) => passes(resultOf.get(domain)))
+    .filter((domain) => !left.has(domain) && passes(resultOf.get(domain)))
     .sort((a, b) => {
       const ca = BigInt(resultOf.get(a).count);
       const cb = BigInt(resultOf.get(b).count);
@@ -307,7 +488,13 @@ export function generateVersion({ inventory, directoryBytes, logBytes, seed, hel
   const refreshedOn = log.startedAt.slice(0, 10);
   const packs = taken.map((domain) => {
     const draft = templatePack(rowOf.get(domain), { socrata, pin, result: resultOf.get(domain), addedOn: seed.addedOn, refreshedOn, directory: seed.directory });
-    const read = applyReads(draft, seed.reads[domain] ?? [], domain);
+    const reads = seed.reads[domain] ?? [];
+    for (const [member, why] of readsRequired(rowOf.get(domain))) {
+      if (!reads.some((r) => Object.hasOwn(r?.set ?? {}, member))) {
+        throw new Error(`${GENERATOR}: ${domain}: ${why}, so a read must set ${member}, and none does`);
+      }
+    }
+    const read = withPlaceLine(applyReads(draft, reads, domain));
     const { provenance, generated, ...covered } = read;
     return { ...covered, hash: router.packHash(read), provenance, generated };
   });
@@ -335,7 +522,7 @@ export function generateVersion({ inventory, directoryBytes, logBytes, seed, hel
       directoryCount: String(row.dataset_count),
       logCount: result.count ?? '',
       verdict: passes(result) ? 'answered' : `refused: ${result.reason ?? result.verdict}`,
-      taken: taken.includes(domain) ? 'taken' : '',
+      taken: taken.includes(domain) ? 'taken' : left.has(domain) ? `excluded: ${left.get(domain)}` : '',
     }));
   return { doc, sha256: router.sha256Hex(router.canonicalJson(doc)), ranking, taken };
 }
