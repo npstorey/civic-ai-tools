@@ -10,6 +10,10 @@ import { join } from 'node:path';
 
 import { heldLines, inventoryProblems, nonStrings, PATHS, readInputs, REPO } from './check-inventory.mjs';
 import { HUNDRED, hundredInventory } from '../packages/civic-typed-router/src/__fixtures__/hundred-inventory.mjs';
+// The inventory's two tools (S6a A2, hub issue 346): their tests run with this
+// self-test, `check:inventory:self-test`, the gate CI runs for the inventory.
+import './inventory-live-check.test.mjs';
+import './inventory-portal-packs.test.mjs';
 
 const router = await import('@typedstandards/civic-typed-router');
 const inputs = () => ({ ...readInputs(), router });
@@ -438,4 +442,83 @@ test("decoy (A2-4): an entry stating authentication.kind reader-sign-in fails by
   const kinds = inputs().inventory.entries.map((entry) => entry.authentication?.kind ?? 'unstated');
   assert.ok(kinds.includes('instance-key'), `a control: the file states a kind (${kinds.join(', ')})`);
   assert.ok(!kinds.includes('reader-sign-in'), kinds.join(', '));
+});
+
+
+// S6a A2 (hub issue 346): City Record's dedicated server, written in schema 4
+// as a held entry (inventory/sources/nyc-record-server.json), tested here in a
+// copy of the repository file; A2b's version carries it.
+
+const HELD_PATH = 'inventory/sources/nyc-record-server.json';
+const HELD = () => JSON.parse(readFileSync(join(REPO, HELD_PATH), 'utf8'));
+/** The repository inputs holding the held server: the file as it is when it
+ *  holds it (A2b's version), else the file with it after the entries, the
+ *  hash restated. */
+const withHeld = () => {
+  const given = inputs();
+  const held = HELD();
+  const found = given.inventory.entries.find((entry) => entry.id === held.id);
+  if (found) {
+    assert.deepEqual(found, held, 'the file holds the held server as its file states it');
+    return given;
+  }
+  given.inventory.entries.push(held);
+  given.sha256Text = `${router.sha256Hex(router.canonicalJson(given.inventory))}\n`;
+  return given;
+};
+const HELD_LINE = 'held: nyc_record_server (nyc-record-server): sourceId: the npm-package kind has no code for "nyc-record-server" (it knows nyc-charter, nyc-checkbook, nys-legislation); the router offers it nowhere';
+
+test("S6a A2: City Record's dedicated server keeps version 1's id, which the pack's derivedFrom names, takes sourceId nyc-record-server and alias nyc_record_server, and states an api", () => {
+  const held = HELD();
+  const pack = inputs().inventory.entries.find((entry) => entry.sourceId === 'nyc-record');
+  assert.equal(held.kind, 'server');
+  assert.equal(held.id, '@betanyc/nyc-record-mcp@https://github.com/BetaNYC/nyc-record-mcp');
+  assert.equal(held.id, pack.derivedFrom[0].id);
+  assert.deepEqual([held.sourceId, held.alias, held.serverType], ['nyc-record-server', 'nyc_record_server', 'npm-package']);
+  assert.deepEqual(held.api, { platform: 'socrata', host: 'data.cityofnewyork.us', dataset: 'dg92-zbpx' });
+  assert.deepEqual(held.configuration, { addressVariable: 'NYC_RECORD_HOSTING', requirement: 'optional' });
+  assert.equal(held.consentDefault, 'on');
+  assert.deepEqual(held.guidanceRef, { kind: 'none' });
+  assert.equal(held.toolsRef.toolNames.length, 7);
+  assert.equal(held.toolsRef.sha256, '29d8a4a27d67db62324b36a36bb8325a92c68c63fd2236ed5aff11494efae147');
+  assert.equal(held.toolsRef.fixture, 'packages/civic-typed-router/src/__fixtures__/nyc-record-tools.json');
+  assert.ok(readFileSync(join(REPO, held.toolsRef.fixture), 'utf8').length > 0, 'the capture is still in the router fixtures');
+  for (const member of ['id', 'sourceId', 'alias']) {
+    const others = withHeld().inventory.entries.filter((entry) => entry.id !== held.id);
+    assert.ok(!others.some((entry) => entry[member] === held[member]), `${member} is held by no other entry`);
+  }
+});
+
+test("S6a A2: in a copy of the file, the held server passes every rule, schema 4 included, and the check prints its held line", () => {
+  const given = withHeld();
+  assert.deepEqual(inventoryProblems(given), []);
+  assert.deepEqual(heldLines(given), [HELD_LINE]);
+  const manifest = router.manifestFromInventory(given.inventory, router.CIVIC_KINDS);
+  assert.deepEqual(router.heldEntries(manifest).map((h) => h.sourceId), ['nyc-record-server']);
+});
+
+test('S6a A2: the held server is not-configured in sourcesOffered in every configuration A1 uses, NYC_RECORD_HOSTING set included, and isSourceOffered is false', () => {
+  const loaded = router.createCivicRouter(router.manifestFromInventory(withHeld().inventory, router.CIVIC_KINDS));
+  const configurations = {
+    unset: {},
+    socrata: { SOCRATA_MCP_URL: 'https://socrata-mcp.example.org' },
+    'every source': {
+      SOCRATA_MCP_URL: 'https://socrata-mcp.example.org',
+      BOSTON_OPENCONTEXT_MCP_URL: 'https://boston-mcp.example.org/mcp',
+      NYC_CHARTER_HOSTING: 'sandbox',
+      NYC_CHECKBOOK_HOSTING: 'sandbox',
+      NYS_LEGISLATION_HOSTING: 'sandbox',
+    },
+    ckan: { CKAN_MCP_URL: 'https://ckan.example.org/mcp', SOCRATA_MCP_URL: 'https://socrata-mcp.example.org' },
+    'NYC_RECORD_HOSTING set': { SOCRATA_MCP_URL: 'https://socrata-mcp.example.org', NYC_RECORD_HOSTING: 'sandbox' },
+    'NYC_RECORD_HOSTING alone': { NYC_RECORD_HOSTING: 'sandbox' },
+  };
+  for (const [name, env] of Object.entries(configurations)) {
+    const configured = router.readMcpEnv(env);
+    for (const selection of [undefined, ['nyc-record-server'], ['nyc-record-server', 'socrata']]) {
+      const row = loaded.sourcesOffered(configured, selection).find((r) => r.sourceId === 'nyc-record-server');
+      assert.deepEqual(row, { sourceId: 'nyc-record-server', alias: 'nyc_record_server', reason: 'not-configured' }, `${name}, ${JSON.stringify(selection)}`);
+    }
+    assert.equal(loaded.isSourceOffered(configured, 'nyc-record-server'), false, name);
+  }
 });
