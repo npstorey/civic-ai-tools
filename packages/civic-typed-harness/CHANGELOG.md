@@ -3,7 +3,7 @@
 Factual record of what changed per published version. Section references are
 to the Typed Standards specification unless noted otherwise.
 
-## Unreleased
+## 0.17.1 — 2026-12-10
 
 - **Dependency range widened** (anchor npstorey/civic-ai-tools-website#837):
   `@typedstandards/produce-core` `^0.9.0` → `^0.9.0 || ^0.10.0`, and the
