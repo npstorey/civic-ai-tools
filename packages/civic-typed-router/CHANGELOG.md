@@ -2,7 +2,7 @@
 
 Factual record of what changed per published version.
 
-## Unreleased
+## 0.13.0 — 2026-12-10
 
 The loader and the schema for an inventory of a hundred (S6a A1, hub issue
 346); the inventory moves to version 6 (`2026-12-08.1`, schema
