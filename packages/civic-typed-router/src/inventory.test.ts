@@ -1073,3 +1073,38 @@ test("A1-7: a hundred-entry version loads; each entry of the code list is its en
     assert.equal(Object.hasOwn(router.configuredSources(lockedTo(another)), pack.sourceId), false, `${pack.sourceId}: no key under another portal's lock`);
   }
 });
+
+// --- S6a, the curated revision (hub issue 346): two freshness lines --------------------
+//
+// The Socrata server reuses only what `fetch` returns: a row fetched by its ID,
+// for five minutes (socrata-mcp-server 0.9.2, src/utils/cache.ts, documentCache).
+// The Socrata entry's line no longer says a dataset's metadata is reused, and
+// City Record's pack, a pack over that server, no longer says every call
+// queries the dataset. Each line is pinned in the file and in the code list.
+
+/** The Socrata entry's line: the portal packs' template line, "the portal" for the domain. */
+const SOCRATA_FRESHNESS = "Live: queries reach the portal when they are made (a row fetched by its ID may be reused for up to five minutes); each dataset updates on its publisher's schedule.";
+/** City Record's pack's line: the template line with its domain, then the dataset's cadence. */
+const NYC_RECORD_FRESHNESS = 'Live: queries reach data.cityofnewyork.us when they are made (a row fetched by its ID may be reused for up to five minutes); the City Record Online dataset is updated daily.';
+/** City Record's pack's freshnessSource: the publisher's cadence, then the base's reuse. */
+const NYC_RECORD_FRESHNESS_SOURCE =
+  "The publisher's README for version 1.1.0, \"Data source\" (github.com/BetaNYC/nyc-record-mcp): the City Record Online dataset on NYC Open Data \"is updated daily and includes notices published in the official City Record since 2015\". The reuse is its base's: the Socrata server's fetch keeps a result for five minutes (socrata-mcp-server 0.9.2 at commit 3163601, src/utils/cache.ts, documentCache).";
+
+test("the curated revision: the file's Socrata entry states that only a row fetched by its ID is reused", () => {
+  assert.equal(entryIn(FILE, 'socrata').freshness, SOCRATA_FRESHNESS);
+});
+
+test("the curated revision: the code list's Socrata entry carries the file's line", () => {
+  assert.equal(CIVIC_MANIFEST.find((e) => e.sourceId === 'socrata')!.freshness, SOCRATA_FRESHNESS);
+});
+
+test("the curated revision: the file's City Record pack states its base's reuse, in its freshness and its freshnessSource", () => {
+  const pack = FILE_PACK();
+  assert.equal(pack.freshness, NYC_RECORD_FRESHNESS);
+  assert.equal(pack.freshnessSource, NYC_RECORD_FRESHNESS_SOURCE);
+});
+
+test("the curated revision: the code list's City Record pack carries the file's two lines", () => {
+  assert.equal(NYC_RECORD_ENTRY.freshness, NYC_RECORD_FRESHNESS);
+  assert.equal(NYC_RECORD_ENTRY.freshnessSource, NYC_RECORD_FRESHNESS_SOURCE);
+});
