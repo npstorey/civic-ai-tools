@@ -269,8 +269,11 @@ for (const [serverType, from, knows] of HELD_CASES) {
     const entry = manifest.find((e) => e.sourceId === held.sourceId)!;
     assert.deepEqual(entry.held, { field: 'sourceId', reason: `the ${serverType} kind has no code for "${held.sourceId}" (it knows ${knows})` });
     assert.deepEqual([entry.toolNames, entry.tools], [[], []], 'no tools');
-    assert.deepEqual(heldEntries(manifest), [{ id: held.id, sourceId: held.sourceId, alias: held.alias, field: 'sourceId', reason: entry.held!.reason }]);
-    assert.deepEqual(heldEntries(manifest.filter((e) => e !== entry)), [], 'the file alone holds none');
+    // The file may hold entries of its own (inventory version 7 holds City Record's dedicated server): the held
+    // entries are the file's, then the test's.
+    const fileHeld = heldEntries(manifestFromInventory(FILE, CIVIC_KINDS));
+    assert.deepEqual(heldEntries(manifest), [...fileHeld, { id: held.id, sourceId: held.sourceId, alias: held.alias, field: 'sourceId', reason: entry.held!.reason }]);
+    assert.deepEqual(heldEntries(manifest.filter((e) => e !== entry)), fileHeld, "without the test's entry, the file's own");
 
     const router = createCivicRouter(manifest);
     const without = createCivicRouter(manifest.filter((e) => e !== entry));

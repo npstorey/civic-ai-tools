@@ -5,7 +5,10 @@ entries, each a source's identity, routing lines, configuration, hosting variant
 tools by name and hash. The router builds a manifest from it by entry kind (`manifestFromInventory(inventory, kinds)`
 in `@typedstandards/civic-typed-router`); the router's own `CIVIC_MANIFEST` stays code, today's eight, each entry held
 to this file's entry with the same `id` by the router's tests (hub #309, G0-5 A; by `id`, not by the file's length,
-since router 0.13.0), and the router's `CIVIC_INVENTORY` names the version it was last held to. Version `2026-12-08.1`
+since router 0.13.0), and the router's `CIVIC_INVENTORY` names the version it was last held to. Version `2026-12-10.1`
+(version 7, schema `civic-inventory/4`, no router release) holds a hundred entries: version 6's eight unchanged, City
+Record's dedicated server as a held server entry, and 91 Socrata portal packs generated from the portal directory
+("Portal packs", below; S6a A2, hub issue 346). Version `2026-12-08.1`
 (version 6, router 0.13.0, schema `civic-inventory/4`) holds version 5's eight entries with no entry's data changed
 (S6a A1, hub issue 346). Version `2026-11-18.1` (version 5, router 0.12.0, schema `civic-inventory/3`)
 held the router's eight sources in `CIVIC_MANIFEST`'s order: seven `server` entries, among them the hosted CKAN server
@@ -21,12 +24,13 @@ pack; version 1, `2026-11-06.1`, held the seven as `server` entries.
 | `civic-inventory.json.sha256` | Its hash (below), one line |
 | `schema.json` | The schema, `$id: civic-inventory/4` (JSON Schema draft-07) |
 | `CHANGELOG.md` | One line per version |
+| `sources/` | The generator's inputs: the portal directory, the live check's log, the seed and the held entry ("Portal packs", below) |
 
 ## The format and the hash
 
 `{ schema, id, version, note?, entries }`, each entry a `server` or a `pack` (`schema.json`; the sources-at-scale
 design §3.2). Every value is a string, an array or an object: the router's `canonicalJson`, which hashes the file,
-refuses numbers, booleans and null, so a field with nothing to say is left out. No entry of versions 1 to 6 has a value of
+refuses numbers, booleans and null, so a field with nothing to say is left out. No entry of versions 1 to 7 has a value of
 another type (each was checked: the router's entries carry none in the fields the file states, and the tool schemas,
 which do hold booleans and numbers, are referenced by hash, never carried).
 
@@ -40,11 +44,13 @@ which do hold booleans and numbers, are referenced by hash, never carried).
 - **The release.** Each version is served raw at the hub tag `civic-inventory/<version>`, its own tag family (the
   bundle's pattern, ADR-0038 §5), so a reader resolves a cited version by its tag and checks its hash.
 - **Curation.** One editor merges; an entry arrives by pull request with its `provenance`. Every column of versions 1
-  to 6 is curated (a person read and dated it): no entry is a portal pack (City Record, and Analyze Boston in version
-  4, are packs written by hand), so
-  no column is generated from a catalog, and the refresh script for generated columns lands with the first portal packs
-  (S6). From schema 4 the two column classes are named in the file (design §3.3): an entry's generated columns, which
-  that script refreshes from a portal's catalog or a server's registry entry and no person edits, are its `generated`
+  to 6 is curated (a person read and dated it): no entry of those versions is a portal pack (City Record, and Analyze
+  Boston in version 4, are packs written by hand), so no column of theirs is generated from a catalog. Version 7 holds
+  the first portal packs, written by the generator ("Portal packs", below): their generated columns come from the live
+  check's log, and a refresh is a new run of the generator over a new log; their curated columns come from the
+  template and the reads the seed records. From schema 4 the two column classes are named in the file (design §3.3): an
+  entry's generated columns, which a script refreshes from a portal's catalog or a server's registry entry and no
+  person edits, are its `generated`
   member and nothing else; every other member is curated. Each read of an entry is recorded in `provenance.read`: who
   read it, the date, and which curated members the read changed (none, an empty list). A read names no generated
   column (`check:inventory`).
@@ -126,6 +132,74 @@ the dataset `dg92-zbpx` on `data.cityofnewyork.us`, with seven query recipes as 
 named "NYC City Record"). Version 4 adds the Boston pack over the hosted CKAN server, version `1.0`: six tools with
 `server_url` fixed to `https://data.boston.gov`, the hub's Boston guidance rewritten for them as its guidance. Version
 5 retires it: a record that names it reads through the router's `retiredPack`, by the pack's `id` or `sourceId`.
+
+## Portal packs (version 7)
+
+`scripts/inventory-portal-packs.mjs` writes the version from four inputs and nothing else: this file's curated entries,
+and the three files below; it reads no clock, network or environment variable. A rebuild from the same inputs is
+byte-equal, and `--check` fails when the file and its `.sha256` are not what the seed generates.
+
+| File | What it is |
+|---|---|
+| `sources/socrata-portals.json` | The portal directory: the website's `data/portals/socrata.json` at `d040fb7161f4`, byte-equal (blob `719cf64d65ce`), 364 rows |
+| `sources/live-check.log.json` | The live check's log (`scripts/inventory-live-check.mjs`, run once from a terminal that reaches the portals): one catalog request to each of the directory's 217 United States portals marked `active`, and its answer |
+| `sources/version-seed.json` | The seed: the version, the date, the number of entries, the two files' hashes, the held entries, the exclusion rules and each domain they leave out, and the reads |
+| `sources/nyc-record-server.json` | City Record's dedicated server, the held entry |
+
+**The cut.** The directory's United States rows marked `active`, less the domains the seed's exclusion rules leave out.
+Each rule is stated in words and lists each domain it leaves out with its reason; the generator refuses a listed domain
+the directory does not hold, or one that two rules list. Version 7 states three:
+
+- **Not a public production portal:** a host named as a demonstration, internal or pre-staging host, or a host not on
+  Socrata. Its pattern must find exactly the domains it lists. 13 domains, 8 of which answered.
+- **One host per catalog:** where two hosts serve one catalog (the live check's count and the directory's count are each
+  the same for both), the government's own domain is kept over its platform-hosted address, and an agency's general
+  catalog over its topic catalog. Each host left out names the host kept (`keeps`), which must be in the directory and
+  left out by no rule. 3 domains, all of which answered.
+- **The platform vendor's own catalog:** not a government's or a public agency's portal. 1 domain, which answered.
+
+A domain passes when it answered the live check with a count of 1 or more. Passing domains are ranked by the log's
+count, largest first, ties by domain in code-point order, and taken until the file holds the seed's number of entries:
+the curated entries, then the held entries, then the packs. In version 7, 151 domains pass, and the first 91 are taken.
+
+**The template.** A pack's routing lines (`displayName`, `description`, `freshness`, `prompt.citation`) are drawn from
+its directory row's `name`, `owner_name` and `id`, and the description's place line from its `place` (below), never
+from a generated value. `sourceId` is the domain with
+each `.` written `-`; `alias` is the domain with each `.` and `-` written `_` (past 32 characters, its first 23, `_`
+and 8 hex characters of the domain's SHA-256); `id` is `<sourceId>@https://<domain>`. `filter` is `{ portal }`, `api`
+`{ platform: socrata, host }`, and the one base pin is read from the Socrata entry's capture. `place` is the row's
+country and `government_level`, its names by the benchmark's place-name rule, and its `portalDomain`; `categories` are
+the Socrata entry's. The description writes "the" before an owner in a government's form ("the City of Austin", "the
+Town of Dumfries": City and County, City, Town, Village, County, State, Commonwealth, Borough, Township, Parish,
+Municipality, District or Government, each followed by "of"). The freshness line is "Live: queries reach <domain> when
+they are made (a row fetched by its ID may be reused for up to five minutes); each dataset updates on its publisher's
+schedule." At the server version the base pin names (0.9.2), the server keeps a row fetched by its ID for five minutes
+and reads a dataset's metadata from the portal on each request.
+
+**The read.** An agent reads every generated row and corrects what the template gets wrong: `displayName`,
+`description`, `freshness`, `prompt.citation`, `prompt.lockMention`, `place.names`, `place.level` and `categories`, and
+no other member. Each read is written in the seed; the pack's `provenance.read` records who read it, when, and which
+members the read changed. Where a row's own text cannot be trusted, the generator refuses to write the pack unless a
+read sets the member: a `name` holding " | " (`displayName`), an `owner_name` beginning "Unknown" (`description`), and an
+`owner_type` of Academy or Business, or a "State of" owner the row marks local (`place.level`).
+
+**The place line.** After the reads, each pack's description ends with its place, from its `place` members: "Place:
+Texas, United States." for a local pack (its state, the member of `place.names` that is one of its country's states,
+then its country); "Place: United States." for a state or federal pack; "Place: European Union, tied to no one
+country." for a place tied to no one country (`place.country` `multiple`, or level `international`), from the first of
+its names. Two states whose names are also cities' are written as their own portals write them, "New York State" and
+"Washington State"; `place.names` keeps "New York" and "Washington". A place the description already names is left
+out. A country the generator's table does not hold is refused, so a portal outside the United States needs no template
+change; the country `unstated` is refused too. The line is drawn from curated members, never from a generated value.
+In version 7 every local pack's state was added to its `place.names` by its read.
+
+**`generated`.** `{ refreshedOn, from: portal-catalog, sourceUrl, datasetCount, status }`: the log's start date, the
+catalog request, the log's count and the directory's status. `datasetCount` is the catalog search's `resultSetSize` for
+the portal with `search_context` set to its domain. It counts every asset the portal's catalog search returns, which
+can include asset types other than datasets and assets that other domains share into the portal's catalog, so it is
+not the directory's `dataset_count` and is often larger. Version 7's log holds one count of exactly 10000
+(`healthdata.gov`, whose directory count is 0). Whether 10000 is the most the search reports is not measured, so that
+count reads as 10000 or more; the portal ranks first either way, since the next count is 5406.
 
 ## Against civic-inventory/3
 

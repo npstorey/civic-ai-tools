@@ -62,7 +62,7 @@
     "spending-contracts"
   ],
   "provenance": {
-    "addedOn": "2026-12-08",
+    "addedOn": "2026-12-10",
     "from": "hand",
     "by": "City Record's dedicated server, returned as a held entry (S6a A2, hub issue 346): the server entry of inventory version 2026-11-06.1 (schema civic-inventory/2), its id kept, which City Record's pack names in its derivedFrom; the sourceId nyc-record-server and the alias nyc_record_server, since the pack holds nyc-record and nyc_record; and the api member, which version 1's entry lacked: the dataset the server reads, City Record Online (dg92-zbpx on data.cityofnewyork.us), as its description, its hosting's outbound host and the pack's guidance state it. Every other member is version 1's as it stood, the logging statement's readOn included; toolsRef names version 1's capture and hash, which the loader does not check for a held entry. The npm-package kind has no code for nyc-record-server, so the router's loader holds it and no instance offers it.",
     "sourceUrl": "https://www.npmjs.com/package/@betanyc/nyc-record-mcp/v/1.1.0"

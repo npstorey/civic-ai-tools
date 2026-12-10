@@ -1,0 +1,1589 @@
+{
+  "form": "civic-inventory-version-seed/1",
+  "version": "2026-12-10.1",
+  "addedOn": "2026-12-10",
+  "entries": "100",
+  "note": "Version 7 (S6a A2, hub issue 346): version 6's eight entries unchanged; City Record's dedicated server as a held server entry, offered by no configuration; and 91 Socrata portal packs generated from the portal directory and the live check (scripts/inventory-portal-packs.mjs over inventory/sources/version-seed.json), each read and its read recorded in provenance.read. No instance offers the new entries yet.",
+  "directory": {
+    "path": "inventory/sources/socrata-portals.json",
+    "file": "data/portals/socrata.json",
+    "commit": "d040fb7161f45fb5b0dfe6459858cebc21fdc8d6",
+    "gitBlob": "719cf64d65ce5cdb719a769ba34b8e5ef2bd6e89"
+  },
+  "log": {
+    "path": "inventory/sources/live-check.log.json",
+    "sha256": "46e81e543a5613d107454a9ae45d04a23c943605bf6b4b962eb73c6e6d459ece"
+  },
+  "held": [
+    "inventory/sources/nyc-record-server.json"
+  ],
+  "exclude": [
+    {
+      "name": "not-public-production",
+      "rule": "A domain is left out of the cut when its host is not a public production Socrata portal: when one of its labels, or a hyphen-separated part of one, is demo (a demonstration host), internal (an internal host) or prestage (a pre-staging host), or when the host is not on Socrata (an ArcGIS host). The pattern finds them; each is listed with its reason (hub issue 346, F4 = A).",
+      "pattern": "(^|[.-])(demo|internal|prestage)([.-]|$)|\\.arcgis\\.com$",
+      "domains": {
+        "auditor-ca.demo.socrata.com": "demo: a Socrata demonstration host (demo.socrata.com)",
+        "cityofchicago-v2.demo.socrata.com": "demo: a Socrata demonstration host (demo.socrata.com)",
+        "data-cosm.hub.arcgis.com": "not on Socrata: an ArcGIS Hub host (hub.arcgis.com)",
+        "data.internal.drpt.virginia.gov": "internal: its host names an internal label (internal)",
+        "gainesville-govstat.demo.socrata.com": "demo: a Socrata demonstration host (demo.socrata.com)",
+        "internal.agtransport.usda.gov": "internal: its host names an internal label (internal)",
+        "internal.chattadata.org": "internal: its host names an internal label (internal)",
+        "internal.open.piercecountywa.gov": "internal: its host names an internal label (internal)",
+        "michigan-data.demo.socrata.com": "demo: a Socrata demonstration host (demo.socrata.com)",
+        "norfolk-performance.demo.socrata.com": "demo: a Socrata demonstration host (demo.socrata.com)",
+        "open-data-demo.mtc.ca.gov": "demo: its host names a demonstration copy (open-data-demo)",
+        "permitting.prestage.dynamo.works": "pre-staging: its host names a pre-staging label (prestage)",
+        "vdh-richmondcity.demo.socrata.com": "demo: a Socrata demonstration host (demo.socrata.com)"
+      }
+    },
+    {
+      "name": "one-host-per-catalog",
+      "rule": "Where two hosts serve one catalog, one is kept and the other left out of the cut: the government's own domain is kept over its platform-hosted address, and an agency's general catalog over its topic catalog. Two hosts read as one catalog when the live check's count and the directory's count are each the same for both. Each host left out names the host kept (hub issue 346, flag 2 = A).",
+      "domains": {
+        "bloomington.data.socrata.com": "one catalog: the same catalog as data.bloomington.in.gov (live count 365 and directory count 202 on both); the city's own domain is kept",
+        "chicago.socrata.com": "one catalog: the same catalog as data.cityofchicago.org (live count 2047 and directory count 919 on both); the city's own domain is kept",
+        "chronicdata.cdc.gov": "one catalog: the same catalog as data.cdc.gov (live count 1500 and directory count 1084 on both); the agency's general catalog is kept"
+      },
+      "keeps": {
+        "bloomington.data.socrata.com": "data.bloomington.in.gov",
+        "chicago.socrata.com": "data.cityofchicago.org",
+        "chronicdata.cdc.gov": "data.cdc.gov"
+      }
+    },
+    {
+      "name": "platform-vendor-catalog",
+      "rule": "The platform vendor's own catalog is left out of the cut: it is not a government's or a public agency's portal (hub issue 346, flag 3 = A).",
+      "domains": {
+        "opendata.socrata.com": "vendor catalog: the platform vendor's own catalog (its directory owner is Socrata, a business), not a government portal"
+      }
+    }
+  ],
+  "reads": {
+    "healthdata.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "HealthData.gov (U.S. Department of Health and Human Services)",
+          "description": "Open data that the U.S. Department of Health and Human Services publishes on its Socrata portal, HealthData.gov (U.S. Department of Health and Human Services) (healthdata.gov): the portal's catalog of datasets, searched and queried with the portal fixed to healthdata.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on healthdata.gov (for HealthData.gov (U.S. Department of Health and Human Services))",
+          "place.names": [
+            "United States",
+            "U.S."
+          ],
+          "categories": [
+            "health"
+          ]
+        }
+      }
+    ],
+    "data.ny.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "New York State",
+            "New York"
+          ],
+          "categories": [
+            "budget-finance",
+            "economy-labor",
+            "education",
+            "environment",
+            "health",
+            "public-safety",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "opendata.maryland.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Maryland Open Data",
+          "description": "Open data that the State of Maryland publishes on its Socrata portal, Maryland Open Data (opendata.maryland.gov): the portal's catalog of datasets, searched and queried with the portal fixed to opendata.maryland.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on opendata.maryland.gov (for Maryland Open Data)",
+          "place.level": "state",
+          "categories": [
+            "budget-finance",
+            "economy-labor",
+            "education",
+            "environment",
+            "health",
+            "public-safety",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "data.austintexas.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Austin",
+            "City of Austin",
+            "Texas"
+          ]
+        }
+      }
+    ],
+    "performance.smcgov.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "San Mateo County",
+            "County of San Mateo",
+            "California"
+          ],
+          "categories": [
+            "budget-finance",
+            "government-operations"
+          ]
+        }
+      }
+    ],
+    "bronx.lehman.cuny.edu": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Bronx Information Portal (Lehman College)",
+          "description": "Open data that Lehman College, City University of New York publishes on its Socrata portal, Bronx Information Portal (Lehman College) (bronx.lehman.cuny.edu): the portal's catalog of datasets, searched and queried with the portal fixed to bronx.lehman.cuny.edu. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on bronx.lehman.cuny.edu (for Bronx Information Portal (Lehman College))",
+          "place.names": [
+            "Bronx",
+            "The Bronx",
+            "New York City",
+            "New York"
+          ],
+          "place.level": "local",
+          "categories": [
+            "demographics",
+            "economy-labor",
+            "education",
+            "health",
+            "housing"
+          ]
+        }
+      }
+    ],
+    "data.bayareametro.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the Metropolitan Transportation Commission publishes on its Socrata portal, Bay Area Metro Open Data (data.bayareametro.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.bayareametro.gov. Covers this one portal only.",
+          "place.names": [
+            "San Francisco Bay Area",
+            "Bay Area",
+            "California"
+          ],
+          "place.level": "local",
+          "categories": [
+            "demographics",
+            "economy-labor",
+            "housing",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "data.cityofnewyork.us": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "New York City",
+            "NYC",
+            "City of New York",
+            "New York"
+          ]
+        }
+      }
+    ],
+    "performance.fultoncountyga.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Fulton County Performance",
+          "description": "Open data that Fulton County, Georgia publishes on its Socrata portal, Fulton County Performance (performance.fultoncountyga.gov): the portal's catalog of datasets, searched and queried with the portal fixed to performance.fultoncountyga.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on performance.fultoncountyga.gov (for Fulton County Performance)",
+          "place.names": [
+            "Fulton County",
+            "Fulton County, Georgia",
+            "Georgia"
+          ],
+          "categories": [
+            "budget-finance",
+            "government-operations"
+          ]
+        }
+      }
+    ],
+    "data.buffalony.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "OpenData Buffalo",
+          "description": "Open data that the City of Buffalo publishes on its Socrata portal, OpenData Buffalo (data.buffalony.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.buffalony.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.buffalony.gov (for OpenData Buffalo)",
+          "place.names": [
+            "Buffalo",
+            "City of Buffalo",
+            "New York"
+          ]
+        }
+      }
+    ],
+    "open.piercecountywa.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that Pierce County, Washington publishes on its Socrata portal, Open Pierce County (open.piercecountywa.gov): the portal's catalog of datasets, searched and queried with the portal fixed to open.piercecountywa.gov. Covers this one portal only.",
+          "place.names": [
+            "Pierce County",
+            "Pierce County, Washington",
+            "Washington"
+          ]
+        }
+      }
+    ],
+    "opendata.ramseycountymn.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Ramsey County, Minnesota Open Data",
+          "description": "Open data that Ramsey County, Minnesota publishes on its Socrata portal, Ramsey County, Minnesota Open Data (opendata.ramseycountymn.gov): the portal's catalog of datasets, searched and queried with the portal fixed to opendata.ramseycountymn.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on opendata.ramseycountymn.gov (for Ramsey County, Minnesota Open Data)",
+          "place.names": [
+            "Ramsey County",
+            "Ramsey County, Minnesota",
+            "Minnesota"
+          ]
+        }
+      }
+    ],
+    "data.fultoncountyga.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Fulton County, Georgia Open Data",
+          "description": "Open data that Fulton County, Georgia publishes on its Socrata portal, Fulton County, Georgia Open Data (data.fultoncountyga.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.fultoncountyga.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.fultoncountyga.gov (for Fulton County, Georgia Open Data)",
+          "place.names": [
+            "Fulton County",
+            "Fulton County, Georgia",
+            "Georgia"
+          ]
+        }
+      }
+    ],
+    "data.va.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Department of Veterans Affairs Open Data Portal",
+          "description": "Open data that the U.S. Department of Veterans Affairs publishes on its Socrata portal, Department of Veterans Affairs Open Data Portal (data.va.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.va.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.va.gov (for Department of Veterans Affairs Open Data Portal)",
+          "place.names": [
+            "United States",
+            "U.S."
+          ],
+          "categories": [
+            "budget-finance",
+            "government-operations",
+            "health"
+          ]
+        }
+      }
+    ],
+    "data.wa.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Washington State",
+            "Washington"
+          ],
+          "categories": [
+            "budget-finance",
+            "economy-labor",
+            "education",
+            "environment",
+            "health",
+            "public-safety",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "datahub.austintexas.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "City of Austin Data Hub",
+          "description": "Open data that the City of Austin publishes on its Socrata portal, City of Austin Data Hub (datahub.austintexas.gov): the portal's catalog of datasets, searched and queried with the portal fixed to datahub.austintexas.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on datahub.austintexas.gov (for City of Austin Data Hub)",
+          "place.names": [
+            "Austin",
+            "City of Austin",
+            "Texas"
+          ]
+        }
+      }
+    ],
+    "data.cityofchicago.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Chicago Open Data",
+          "description": "Open data that the City of Chicago publishes on its Socrata portal, Chicago Open Data (data.cityofchicago.org): the portal's catalog of datasets, searched and queried with the portal fixed to data.cityofchicago.org. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.cityofchicago.org (for Chicago Open Data)",
+          "place.names": [
+            "Chicago",
+            "City of Chicago",
+            "Illinois"
+          ]
+        }
+      }
+    ],
+    "sharefulton.fultoncountyga.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Fulton County Board of Health Open Data",
+          "description": "Open data that the Fulton County Board of Health publishes on its Socrata portal, Fulton County Board of Health Open Data (sharefulton.fultoncountyga.gov): the portal's catalog of datasets, searched and queried with the portal fixed to sharefulton.fultoncountyga.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on sharefulton.fultoncountyga.gov (for Fulton County Board of Health Open Data)",
+          "place.names": [
+            "Fulton County",
+            "Fulton County, Georgia",
+            "Georgia"
+          ],
+          "categories": [
+            "health"
+          ]
+        }
+      }
+    ],
+    "opendata.sandag.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the San Diego Association of Governments (SANDAG) publishes on its Socrata portal, SANDAG Open Data Portal (opendata.sandag.org): the portal's catalog of datasets, searched and queried with the portal fixed to opendata.sandag.org. Covers this one portal only.",
+          "place.names": [
+            "San Diego region",
+            "San Diego County",
+            "California"
+          ],
+          "place.level": "local",
+          "categories": [
+            "demographics",
+            "economy-labor",
+            "environment",
+            "housing",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "data.transportation.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "U.S. Department of Transportation Open Data Portal",
+          "description": "Open data that the U.S. Department of Transportation publishes on its Socrata portal, U.S. Department of Transportation Open Data Portal (data.transportation.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.transportation.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.transportation.gov (for U.S. Department of Transportation Open Data Portal)",
+          "place.names": [
+            "United States",
+            "U.S."
+          ],
+          "categories": [
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "data.sccgov.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Santa Clara County",
+            "County of Santa Clara",
+            "California"
+          ]
+        }
+      }
+    ],
+    "data.colorado.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Colorado",
+            "State of Colorado"
+          ],
+          "categories": [
+            "budget-finance",
+            "economy-labor",
+            "education",
+            "environment",
+            "health",
+            "public-safety",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "data.ct.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "categories": [
+            "budget-finance",
+            "economy-labor",
+            "education",
+            "environment",
+            "health",
+            "public-safety",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "highways.hidot.hawaii.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the Hawaii Department of Transportation publishes on its Socrata portal, State of Hawaii Department of Transportation (highways.hidot.hawaii.gov): the portal's catalog of datasets, searched and queried with the portal fixed to highways.hidot.hawaii.gov. Covers this one portal only.",
+          "place.names": [
+            "Hawaii",
+            "State of Hawaii"
+          ],
+          "categories": [
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "data.cdc.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "CDC Data",
+          "description": "Open data that the Centers for Disease Control and Prevention publishes on its Socrata portal, CDC Data (data.cdc.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.cdc.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.cdc.gov (for CDC Data)",
+          "place.names": [
+            "United States",
+            "U.S."
+          ],
+          "categories": [
+            "health"
+          ]
+        }
+      }
+    ],
+    "data.texas.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "categories": [
+            "budget-finance",
+            "economy-labor",
+            "education",
+            "environment",
+            "health",
+            "public-safety",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "data.smcgov.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "San Mateo County, CA Open Data",
+          "description": "Open data that San Mateo County, California publishes on its Socrata portal, San Mateo County, CA Open Data (data.smcgov.org): the portal's catalog of datasets, searched and queried with the portal fixed to data.smcgov.org. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.smcgov.org (for San Mateo County, CA Open Data)",
+          "place.names": [
+            "San Mateo County",
+            "County of San Mateo",
+            "California"
+          ]
+        }
+      }
+    ],
+    "data.oregon.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "categories": [
+            "budget-finance",
+            "economy-labor",
+            "education",
+            "environment",
+            "health",
+            "public-safety",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "datahub.smcgov.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "San Mateo County",
+            "County of San Mateo",
+            "California"
+          ]
+        }
+      }
+    ],
+    "data.lacity.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Los Angeles",
+            "City of Los Angeles",
+            "California"
+          ]
+        }
+      }
+    ],
+    "data.sf.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the City and County of San Francisco publishes on its Socrata portal, San Francisco Open Data Portal (data.sf.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.sf.gov. Covers this one portal only.",
+          "place.names": [
+            "San Francisco",
+            "City and County of San Francisco",
+            "California"
+          ]
+        }
+      }
+    ],
+    "data.mesaaz.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the City of Mesa, Arizona publishes on its Socrata portal, City of Mesa GIS Data Portal (data.mesaaz.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.mesaaz.gov. Covers this one portal only.",
+          "place.names": [
+            "Mesa",
+            "Mesa, Arizona",
+            "Arizona"
+          ],
+          "categories": [
+            "311-service-requests",
+            "permits-licensing",
+            "inspections",
+            "public-safety",
+            "housing",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "citydata.mesaaz.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the City of Mesa, Arizona publishes on its Socrata portal, City of Mesa Internal Performance Portal (citydata.mesaaz.gov): the portal's catalog of datasets, searched and queried with the portal fixed to citydata.mesaaz.gov. Covers this one portal only.",
+          "place.names": [
+            "Mesa",
+            "Mesa, Arizona",
+            "Arizona"
+          ],
+          "categories": [
+            "budget-finance",
+            "government-operations"
+          ]
+        }
+      }
+    ],
+    "datacatalog.cookcountyil.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that Cook County, Illinois publishes on its Socrata portal, Cook County Government Open Data (datacatalog.cookcountyil.gov): the portal's catalog of datasets, searched and queried with the portal fixed to datacatalog.cookcountyil.gov. Covers this one portal only.",
+          "place.names": [
+            "Cook County",
+            "Cook County, Illinois",
+            "Illinois"
+          ]
+        }
+      }
+    ],
+    "performance.princegeorgescountymd.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Prince George's CountyStat",
+          "description": "Open data that Prince George's County, Maryland publishes on its Socrata portal, Prince George's CountyStat (performance.princegeorgescountymd.gov): the portal's catalog of datasets, searched and queried with the portal fixed to performance.princegeorgescountymd.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on performance.princegeorgescountymd.gov (for Prince George's CountyStat)",
+          "place.names": [
+            "Prince George's County",
+            "Prince George's County, Maryland",
+            "Maryland"
+          ],
+          "categories": [
+            "budget-finance",
+            "government-operations"
+          ]
+        }
+      }
+    ],
+    "data.montgomerycountymd.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Montgomery County, MD Open Data",
+          "description": "Open data that Montgomery County, Maryland publishes on its Socrata portal, Montgomery County, MD Open Data (data.montgomerycountymd.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.montgomerycountymd.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.montgomerycountymd.gov (for Montgomery County, MD Open Data)",
+          "place.names": [
+            "Montgomery County",
+            "Montgomery County, Maryland",
+            "Maryland"
+          ]
+        }
+      }
+    ],
+    "data.pa.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the Commonwealth of Pennsylvania publishes on its Socrata portal, Open Data Pennsylvania (data.pa.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.pa.gov. Covers this one portal only.",
+          "place.names": [
+            "Pennsylvania",
+            "Commonwealth of Pennsylvania"
+          ],
+          "categories": [
+            "budget-finance",
+            "economy-labor",
+            "education",
+            "environment",
+            "health",
+            "public-safety",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "healthdata.tn.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "TDH Health Data (Tennessee Department of Health)",
+          "description": "Open data that the Tennessee Department of Health publishes on its Socrata portal, TDH Health Data (Tennessee Department of Health) (healthdata.tn.gov): the portal's catalog of datasets, searched and queried with the portal fixed to healthdata.tn.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on healthdata.tn.gov (for TDH Health Data (Tennessee Department of Health))",
+          "place.names": [
+            "Tennessee",
+            "State of Tennessee"
+          ],
+          "categories": [
+            "health"
+          ]
+        }
+      }
+    ],
+    "data.oaklandca.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Oakland",
+            "City of Oakland",
+            "California"
+          ]
+        }
+      }
+    ],
+    "data.mo.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "State of Missouri Open Data Portal",
+          "description": "Open data that the State of Missouri publishes on its Socrata portal, State of Missouri Open Data Portal (data.mo.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.mo.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.mo.gov (for State of Missouri Open Data Portal)",
+          "categories": [
+            "budget-finance",
+            "economy-labor",
+            "education",
+            "environment",
+            "health",
+            "public-safety",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "data.seattle.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "City of Seattle",
+            "Seattle",
+            "Washington"
+          ]
+        }
+      }
+    ],
+    "data.nj.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "New Jersey",
+            "State of New Jersey"
+          ],
+          "categories": [
+            "budget-finance",
+            "economy-labor",
+            "education",
+            "environment",
+            "health",
+            "public-safety",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "data.sandiegocounty.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "San Diego County",
+            "County of San Diego",
+            "California"
+          ]
+        }
+      }
+    ],
+    "health.data.ny.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the New York State Department of Health publishes on its Socrata portal, Health Data NY (health.data.ny.gov): the portal's catalog of datasets, searched and queried with the portal fixed to health.data.ny.gov. Covers this one portal only.",
+          "place.names": [
+            "New York State",
+            "New York"
+          ],
+          "categories": [
+            "health"
+          ]
+        }
+      }
+    ],
+    "opendata.howardcountymd.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Howard County Open Data Portal",
+          "description": "Open data that Howard County, Maryland publishes on its Socrata portal, Howard County Open Data Portal (opendata.howardcountymd.gov): the portal's catalog of datasets, searched and queried with the portal fixed to opendata.howardcountymd.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on opendata.howardcountymd.gov (for Howard County Open Data Portal)",
+          "place.names": [
+            "Howard County",
+            "Howard County, Maryland",
+            "Maryland"
+          ]
+        }
+      }
+    ],
+    "data.bts.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the Bureau of Transportation Statistics (BTS) publishes on its Socrata portal, BTS Data Inventory (data.bts.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.bts.gov. Covers this one portal only.",
+          "place.names": [
+            "United States",
+            "U.S."
+          ],
+          "categories": [
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "data.americorps.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "AmeriCorps Open Data",
+          "description": "Open data that AmeriCorps publishes on its Socrata portal, AmeriCorps Open Data (data.americorps.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.americorps.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.americorps.gov (for AmeriCorps Open Data)",
+          "place.names": [
+            "United States",
+            "U.S."
+          ],
+          "categories": [
+            "government-operations",
+            "spending-contracts"
+          ]
+        }
+      }
+    ],
+    "data.kingcounty.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that King County, Washington publishes on its Socrata portal, King County Open Data (data.kingcounty.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.kingcounty.gov. Covers this one portal only.",
+          "place.names": [
+            "King County",
+            "King County, Washington",
+            "Washington"
+          ]
+        }
+      }
+    ],
+    "data.brla.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the City of Baton Rouge and Parish of East Baton Rouge publishes on its Socrata portal, Open Data Baton Rouge (data.brla.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.brla.gov. Covers this one portal only.",
+          "place.names": [
+            "Baton Rouge",
+            "East Baton Rouge Parish",
+            "Louisiana"
+          ]
+        }
+      }
+    ],
+    "performance.cityofcamas.us": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Camas",
+            "Camas, Washington",
+            "Washington"
+          ]
+        }
+      }
+    ],
+    "data.cambridgema.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the City of Cambridge, Massachusetts publishes on its Socrata portal, City of Cambridge, MA Open Data Catalog (data.cambridgema.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.cambridgema.gov. Covers this one portal only.",
+          "place.names": [
+            "Cambridge",
+            "Cambridge, Massachusetts",
+            "Massachusetts"
+          ]
+        }
+      }
+    ],
+    "agtransport.usda.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the U.S. Department of Agriculture (USDA) publishes on its Socrata portal, Agricultural Transportation Open Data Platform (agtransport.usda.gov): the portal's catalog of datasets, searched and queried with the portal fixed to agtransport.usda.gov. Covers this one portal only.",
+          "place.names": [
+            "United States",
+            "U.S."
+          ],
+          "categories": [
+            "economy-labor",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "opendata.clermontauditor.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the Clermont County Auditor publishes on its Socrata portal, Clermont County Open Data (opendata.clermontauditor.org): the portal's catalog of datasets, searched and queried with the portal fixed to opendata.clermontauditor.org. Covers this one portal only.",
+          "place.names": [
+            "Clermont County",
+            "Clermont County, Ohio",
+            "Ohio"
+          ],
+          "categories": [
+            "budget-finance",
+            "property-land"
+          ]
+        }
+      }
+    ],
+    "data.kcmo.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Kansas City",
+            "Kansas City, Missouri",
+            "Missouri"
+          ]
+        }
+      }
+    ],
+    "data.bloomington.in.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Bloomington",
+            "Bloomington, Indiana",
+            "Indiana"
+          ]
+        }
+      }
+    ],
+    "data.delaware.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Delaware Open Data Portal",
+          "description": "Open data that the State of Delaware publishes on its Socrata portal, Delaware Open Data Portal (data.delaware.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.delaware.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.delaware.gov (for Delaware Open Data Portal)",
+          "categories": [
+            "budget-finance",
+            "economy-labor",
+            "education",
+            "environment",
+            "health",
+            "public-safety",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "controllerdata.lacity.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Los Angeles City Controller Data",
+          "description": "Open data that the Los Angeles City Controller publishes on its Socrata portal, Los Angeles City Controller Data (controllerdata.lacity.org): the portal's catalog of datasets, searched and queried with the portal fixed to controllerdata.lacity.org. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on controllerdata.lacity.org (for Los Angeles City Controller Data)",
+          "place.names": [
+            "Los Angeles",
+            "City of Los Angeles",
+            "California"
+          ],
+          "categories": [
+            "budget-finance",
+            "payroll-workforce",
+            "spending-contracts"
+          ]
+        }
+      }
+    ],
+    "data.everettwa.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the City of Everett, Washington publishes on its Socrata portal, Everett Open Data Portal (data.everettwa.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.everettwa.gov. Covers this one portal only.",
+          "place.names": [
+            "Everett",
+            "Everett, Washington",
+            "Washington"
+          ]
+        }
+      }
+    ],
+    "data.providenceri.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Providence",
+            "Providence, Rhode Island",
+            "Rhode Island"
+          ]
+        }
+      }
+    ],
+    "data.sustainablesm.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Santa Monica",
+            "City of Santa Monica",
+            "California"
+          ],
+          "categories": [
+            "environment"
+          ]
+        }
+      }
+    ],
+    "corstat.coronaca.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Corona Open Performance",
+          "description": "Open data that the City of Corona, California publishes on its Socrata portal, Corona Open Performance (corstat.coronaca.gov): the portal's catalog of datasets, searched and queried with the portal fixed to corstat.coronaca.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on corstat.coronaca.gov (for Corona Open Performance)",
+          "place.names": [
+            "Corona",
+            "Corona, California",
+            "California"
+          ],
+          "categories": [
+            "budget-finance",
+            "government-operations"
+          ]
+        }
+      }
+    ],
+    "data.nola.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "New Orleans, LA Open Data",
+          "description": "Open data that the City of New Orleans publishes on its Socrata portal, New Orleans, LA Open Data (data.nola.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.nola.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.nola.gov (for New Orleans, LA Open Data)",
+          "place.names": [
+            "New Orleans",
+            "City of New Orleans",
+            "Louisiana"
+          ]
+        }
+      }
+    ],
+    "data.vermont.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "categories": [
+            "budget-finance",
+            "economy-labor",
+            "education",
+            "environment",
+            "health",
+            "public-safety",
+            "transportation"
+          ]
+        }
+      }
+    ],
+    "data.princegeorgescountymd.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Prince George's County, MD Open Data (OpenPGC)",
+          "description": "Open data that Prince George's County, Maryland publishes on its Socrata portal, Prince George's County, MD Open Data (OpenPGC) (data.princegeorgescountymd.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.princegeorgescountymd.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.princegeorgescountymd.gov (for Prince George's County, MD Open Data (OpenPGC))",
+          "place.names": [
+            "Prince George's County",
+            "Prince George's County, Maryland",
+            "Maryland"
+          ]
+        }
+      }
+    ],
+    "data.napacounty.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the Napa County Health and Human Services Agency publishes on its Socrata portal, Napa County HHSA Open Data Portal (data.napacounty.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.napacounty.gov. Covers this one portal only.",
+          "place.names": [
+            "Napa County",
+            "Napa County, California",
+            "California"
+          ],
+          "categories": [
+            "health"
+          ]
+        }
+      }
+    ],
+    "educationtocareer.data.mass.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Massachusetts",
+            "Commonwealth of Massachusetts"
+          ],
+          "categories": [
+            "economy-labor",
+            "education"
+          ]
+        }
+      }
+    ],
+    "mi-treasury.data.socrata.com": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the Michigan Department of Treasury publishes on its Socrata portal, MICommunity Financial Dashboard (mi-treasury.data.socrata.com): the portal's catalog of datasets, searched and queried with the portal fixed to mi-treasury.data.socrata.com. Covers this one portal only.",
+          "place.names": [
+            "Michigan",
+            "State of Michigan"
+          ],
+          "categories": [
+            "budget-finance"
+          ]
+        }
+      }
+    ],
+    "performance.ci.janesville.wi.us": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Janesville",
+            "Janesville, Wisconsin",
+            "Wisconsin"
+          ]
+        }
+      }
+    ],
+    "data.myneighborhooddata.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the USC Price Center for Social Innovation publishes on its Socrata portal, Neighborhood Data for Social Change (data.myneighborhooddata.org): the portal's catalog of datasets, searched and queried with the portal fixed to data.myneighborhooddata.org. Covers this one portal only.",
+          "place.names": [
+            "Los Angeles",
+            "Los Angeles County",
+            "California"
+          ],
+          "place.level": "local",
+          "categories": [
+            "demographics",
+            "economy-labor",
+            "education",
+            "health",
+            "housing"
+          ]
+        }
+      }
+    ],
+    "data.norfolk.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "City of Norfolk Open Data",
+          "description": "Open data that the City of Norfolk, Virginia publishes on its Socrata portal, City of Norfolk Open Data (data.norfolk.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.norfolk.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.norfolk.gov (for City of Norfolk Open Data)",
+          "place.names": [
+            "Norfolk",
+            "Norfolk, Virginia",
+            "Virginia"
+          ]
+        }
+      }
+    ],
+    "datainsights.encinitasca.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Encinitas",
+            "Encinitas, California",
+            "California"
+          ]
+        }
+      }
+    ],
+    "data.montgomeryschoolsmd.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Montgomery County",
+            "Montgomery County, Maryland",
+            "Maryland"
+          ],
+          "categories": [
+            "education"
+          ]
+        }
+      }
+    ],
+    "data.roseville.ca.us": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Roseville",
+            "Roseville, California",
+            "California"
+          ]
+        }
+      }
+    ],
+    "data.cityofgainesville.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Gainesville",
+            "Gainesville, Florida",
+            "Florida"
+          ]
+        }
+      }
+    ],
+    "fortlauderdale.data.socrata.com": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Fort Lauderdale Police Department Performance Management",
+          "description": "Open data that the Fort Lauderdale Police Department publishes on its Socrata portal, Fort Lauderdale Police Department Performance Management (fortlauderdale.data.socrata.com): the portal's catalog of datasets, searched and queried with the portal fixed to fortlauderdale.data.socrata.com. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on fortlauderdale.data.socrata.com (for Fort Lauderdale Police Department Performance Management)",
+          "place.names": [
+            "Fort Lauderdale",
+            "City of Fort Lauderdale",
+            "Florida"
+          ],
+          "categories": [
+            "public-safety"
+          ]
+        }
+      }
+    ],
+    "fiscalfocus.pittsburghpa.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Pittsburgh",
+            "City of Pittsburgh",
+            "Pennsylvania"
+          ],
+          "categories": [
+            "budget-finance",
+            "payroll-workforce",
+            "spending-contracts"
+          ]
+        }
+      }
+    ],
+    "bythenumbers.sco.ca.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the California State Controller's Office publishes on its Socrata portal, By The Numbers - CA Local Government Financial Data (bythenumbers.sco.ca.gov): the portal's catalog of datasets, searched and queried with the portal fixed to bythenumbers.sco.ca.gov. Covers this one portal only.",
+          "place.names": [
+            "California",
+            "State of California"
+          ],
+          "categories": [
+            "budget-finance",
+            "payroll-workforce",
+            "spending-contracts"
+          ]
+        }
+      }
+    ],
+    "cookcounty.data.socrata.com": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that Cook County, Illinois publishes on its Socrata portal, Cook County Open Data Catalog (cookcounty.data.socrata.com): the portal's catalog of datasets, searched and queried with the portal fixed to cookcounty.data.socrata.com. Covers this one portal only.",
+          "place.names": [
+            "Cook County",
+            "Cook County, Illinois",
+            "Illinois"
+          ]
+        }
+      }
+    ],
+    "data.modestogov.com": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Modesto",
+            "Modesto, California",
+            "California"
+          ]
+        }
+      }
+    ],
+    "fusioncenter.nhit.org": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "NHIT Data Fusion Center",
+          "description": "Open data that the NHIT Data Fusion Center publishes on its Socrata portal, NHIT Data Fusion Center (fusioncenter.nhit.org): the portal's catalog of datasets, searched and queried with the portal fixed to fusioncenter.nhit.org. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on fusioncenter.nhit.org (for NHIT Data Fusion Center)",
+          "place.names": [
+            "United States",
+            "U.S."
+          ],
+          "place.level": "federal",
+          "categories": [
+            "health"
+          ]
+        }
+      }
+    ],
+    "datadiscovery.nlm.nih.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "National Library of Medicine Open Data Portal",
+          "description": "Open data that the National Library of Medicine (National Institutes of Health) publishes on its Socrata portal, National Library of Medicine Open Data Portal (datadiscovery.nlm.nih.gov): the portal's catalog of datasets, searched and queried with the portal fixed to datadiscovery.nlm.nih.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on datadiscovery.nlm.nih.gov (for National Library of Medicine Open Data Portal)",
+          "place.names": [
+            "United States",
+            "U.S."
+          ],
+          "categories": [
+            "health"
+          ]
+        }
+      }
+    ],
+    "healthdata.nj.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "New Jersey State Health Assessment Data (NJSHAD)",
+          "description": "Open data that the New Jersey Department of Health publishes on its Socrata portal, New Jersey State Health Assessment Data (NJSHAD) (healthdata.nj.gov): the portal's catalog of datasets, searched and queried with the portal fixed to healthdata.nj.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on healthdata.nj.gov (for New Jersey State Health Assessment Data (NJSHAD))",
+          "place.names": [
+            "New Jersey",
+            "State of New Jersey"
+          ],
+          "categories": [
+            "health"
+          ]
+        }
+      }
+    ],
+    "transparencyarchive.michigan.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Michigan",
+            "State of Michigan"
+          ],
+          "categories": [
+            "budget-finance",
+            "spending-contracts"
+          ]
+        }
+      }
+    ],
+    "data.cincinnati-oh.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Cincinnati Open Data Portal",
+          "description": "Open data that the City of Cincinnati publishes on its Socrata portal, Cincinnati Open Data Portal (data.cincinnati-oh.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.cincinnati-oh.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.cincinnati-oh.gov (for Cincinnati Open Data Portal)",
+          "place.names": [
+            "Cincinnati",
+            "City of Cincinnati",
+            "Ohio"
+          ]
+        }
+      }
+    ],
+    "data.sonomacounty.ca.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Sonoma County Open Data",
+          "description": "Open data that the County of Sonoma publishes on its Socrata portal, Sonoma County Open Data (data.sonomacounty.ca.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.sonomacounty.ca.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on data.sonomacounty.ca.gov (for Sonoma County Open Data)",
+          "place.names": [
+            "Sonoma County",
+            "County of Sonoma",
+            "California"
+          ]
+        }
+      }
+    ],
+    "dashboard.plano.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "City of Plano Open Data Portal",
+          "description": "Open data that the City of Plano publishes on its Socrata portal, City of Plano Open Data Portal (dashboard.plano.gov): the portal's catalog of datasets, searched and queried with the portal fixed to dashboard.plano.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on dashboard.plano.gov (for City of Plano Open Data Portal)",
+          "place.names": [
+            "Plano",
+            "Plano, Texas",
+            "Texas"
+          ]
+        }
+      }
+    ],
+    "data.dumfriesva.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the Town of Dumfries publishes on its Socrata portal, Dumfries Open Data Portal (data.dumfriesva.gov): the portal's catalog of datasets, searched and queried with the portal fixed to data.dumfriesva.gov. Covers this one portal only.",
+          "place.names": [
+            "Dumfries",
+            "Dumfries, Virginia",
+            "Virginia"
+          ]
+        }
+      }
+    ],
+    "springfield.data.socrata.com": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "place.names": [
+            "Springfield",
+            "Springfield, Missouri",
+            "Missouri"
+          ]
+        }
+      }
+    ],
+    "impact.stlouisco.com": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Impact STLCO (St. Louis County)",
+          "description": "Open data that St. Louis County, Missouri publishes on its Socrata portal, Impact STLCO (St. Louis County) (impact.stlouisco.com): the portal's catalog of datasets, searched and queried with the portal fixed to impact.stlouisco.com. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on impact.stlouisco.com (for Impact STLCO (St. Louis County))",
+          "place.names": [
+            "St. Louis County",
+            "St. Louis County, Missouri",
+            "Missouri"
+          ],
+          "categories": [
+            "budget-finance",
+            "government-operations"
+          ]
+        }
+      }
+    ],
+    "covid19.buffalony.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "description": "Open data that the City of Buffalo publishes on its Socrata portal, COVID-19 Buffalo, NY Data Catalog (covid19.buffalony.gov): the portal's catalog of datasets, searched and queried with the portal fixed to covid19.buffalony.gov. Covers this one portal only.",
+          "place.names": [
+            "Buffalo",
+            "Buffalo, New York",
+            "New York"
+          ],
+          "categories": [
+            "health"
+          ]
+        }
+      }
+    ],
+    "opendata.fcc.gov": [
+      {
+        "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
+        "readOn": "2026-12-10",
+        "set": {
+          "displayName": "Federal Communications Commission Open Data",
+          "description": "Open data that the U.S. Federal Communications Commission publishes on its Socrata portal, Federal Communications Commission Open Data (opendata.fcc.gov): the portal's catalog of datasets, searched and queried with the portal fixed to opendata.fcc.gov. Covers this one portal only.",
+          "prompt.citation": "the dataset ID on opendata.fcc.gov (for Federal Communications Commission Open Data)",
+          "place.names": [
+            "United States",
+            "U.S."
+          ],
+          "categories": [
+            "government-operations",
+            "permits-licensing"
+          ]
+        }
+      }
+    ]
+  }
+}

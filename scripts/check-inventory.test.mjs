@@ -29,10 +29,12 @@ test('the repository inventory passes', () => {
   assert.deepEqual(inventoryProblems(inputs()), []);
 });
 
-test('the command prints its sentence and exits 0', () => {
+test('the command prints a line for each entry the loader holds, then its sentence, and exits 0', () => {
   const run = spawnSync(process.execPath, [join(REPO, 'scripts', 'check-inventory.mjs')], { cwd: REPO, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
-  assert.equal(run.stdout, 'Inventory check passed.\n');
+  const held = heldLines(inputs());
+  assert.ok(held.length > 0, 'a control: version 7 holds an entry the loader holds');
+  assert.equal(run.stdout, `${held.map((line) => `check-inventory: ${line}\n`).join('')}Inventory check passed.\n`);
 });
 
 test('the walk finds a number, a boolean and a null', () => {
@@ -115,13 +117,15 @@ test('decoy (F3): a version whose date is not a calendar date fails by name', ()
 /** The repository inventory's packs, by position. */
 const packIndexes = () => inputs().inventory.entries.flatMap((entry, i) => (entry.kind === 'pack' ? [i] : []));
 
-test('the repository inventory holds a pack, and its stated hash is the canonicalJson SHA-256 of the entry less hash, provenance and toolsRef', () => {
+test('the repository inventory holds packs, and each stated hash is the canonicalJson SHA-256 of the entry less hash, provenance, toolsRef and generated', () => {
   const { inventory } = inputs();
   const indexes = packIndexes();
   assert.ok(indexes.length > 0, 'a pack to check');
   for (const i of indexes) {
-    const { hash, provenance, toolsRef, ...covered } = inventory.entries[i];
-    assert.ok(provenance !== undefined && toolsRef !== undefined, 'the members the hash leaves out are present');
+    const { hash, provenance, toolsRef, generated, ...covered } = inventory.entries[i];
+    assert.ok(provenance !== undefined, 'the provenance, which the hash leaves out, is present');
+    // A hand-written pack names its tools; a portal pack (version 7) carries its generated columns instead.
+    assert.ok(provenance.from === 'portal-catalog' ? generated !== undefined && toolsRef === undefined : toolsRef !== undefined, `${inventory.entries[i].alias}: toolsRef or generated`);
     assert.equal(hash, router.sha256Hex(router.canonicalJson(covered)));
     assert.equal(hash, router.packHash(inventory.entries[i]));
   }
@@ -292,10 +296,10 @@ const SEVEN = [
 const CKAN_SERVER = () => inputs().inventory.entries.findIndex((entry) => entry.sourceId === 'ckan-server');
 const ckanLoad = (problems, rest) => problems.some((p) => p.startsWith(`load: manifestFromInventory: ${rest}`));
 
-test("A8: version 5 holds the CKAN server last, offering the seven (its capture named, the hash of the router's schemas), its guidance embedded, and no Boston pack", () => {
+test("A8: version 5 holds the CKAN server last of the eight (version 7 too), offering the seven (its capture named, the hash of the router's schemas), its guidance embedded, and no Boston pack", () => {
   const { inventory } = inputs();
   assert.match(inventory.version, /^\d{4}-\d{2}-\d{2}\.1$/);
-  const server = inventory.entries.at(-1);
+  const server = inventory.entries.filter((e) => Object.hasOwn(API, e.sourceId)).at(-1);
   assert.deepEqual([server.kind, server.sourceId, server.serverType, server.alias], ['server', 'ckan-server', 'ckan', 'ckan']);
   assert.equal(server.id, CKAN_SERVER_ID);
   assert.deepEqual(server.toolsRef, {
@@ -400,14 +404,15 @@ test('decoy (rule 9): a read that names a generated column, the provenance or th
   assert.ok(missing.some((p) => p.startsWith(`schema: .entries[${PACK()}].provenance.read[0] should have required property 'changed'`)), missing.join('\n'));
 });
 
-test('S6a A1-3: a server entry its kind has no code for passes the check, held; heldLines names it, and the repository inventory holds none', () => {
-  assert.deepEqual(heldLines(inputs()), []);
+test("S6a A1-3: a server entry its kind has no code for passes the check, held; heldLines names it after the repository inventory's own (version 7: City Record's dedicated server)", () => {
+  const own = heldLines(inputs());
+  assert.deepEqual(own.map((line) => line.split(':')[1].trim()), ['nyc_record_server (nyc-record-server)']);
   const given = inputs();
   const held = { ...structuredClone(given.inventory.entries[1]), id: 'held-remote@https://example.org/mcp', alias: 'held_remote', sourceId: 'held-remote' };
   given.inventory.entries.push(held);
   given.sha256Text = `${router.sha256Hex(router.canonicalJson(given.inventory))}\n`;
   assert.deepEqual(inventoryProblems(given), []);
-  assert.deepEqual(heldLines(given), ['held: held_remote (held-remote): sourceId: the mcp-remote kind has no code for "held-remote" (it knows data-commons, boston-opencontext); the router offers it nowhere']);
+  assert.deepEqual(heldLines(given), [...own, 'held: held_remote (held-remote): sourceId: the mcp-remote kind has no code for "held-remote" (it knows data-commons, boston-opencontext); the router offers it nowhere']);
 });
 
 test("S6a A1-7: a hundred-entry version (the eight, then portal-only Socrata packs) passes every rule: the schema, strings only, its hash, its version and changelog line, the packs' hashes, the load, uniqueness and the empty-tools rule", () => {
