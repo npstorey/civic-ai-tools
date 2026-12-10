@@ -113,3 +113,11 @@ The rulings say a dedicated server stays beside a pack, the pack an alternative 
 - `packages/civic-typed-router/src/core/mcp-tool-schema.ts`, `canonical-json-value.ts`, `base-pins.ts`, `routes-by-api.ts`, `inventory.ts`; `src/civic/inventory.ts` (the Socrata kind's `api` check).
 - `packages/civic-typed-router/src/__fixtures__/pin-socrata-tools.mjs` and `socrata-tools.json`.
 - The sprint anchor, hub #317: section 4's worked example and criteria A1.1–A1.9.
+
+## Amendment — 2026-12-10: schema 4's read and generated columns (S6a A1, hub #346; ruling D1 = keep)
+
+Schema `civic-inventory/4` (inventory version `2026-12-08.1`; router 0.13.0) adds two members, each outside a pack's hash. Section G's sentence on `provenance` reads with this amendment.
+
+- **`provenance.read`.** `provenance` keeps `addedOn`, `from`, `by` and `sourceUrl`, and gains `read`: each read of the entry, by a person or an agent, with who read it, the date, and which curated members the read changed. It stays outside the hash. A read names no generated column (`check:inventory` rule 9).
+- **`generated`.** The columns a script refreshes from a portal's catalog or a server's registry entry, which no person edits: `refreshedOn`, `from` and `sourceUrl`, and a portal's dataset count and status or a registry entry's latest version and remotes. `packHash` leaves `generated` out, as it leaves out `provenance`, so a refresh moves no pack's credit. A pack that carries no `generated` member hashes as it did under schema 3.
+- **The condition.** A change that lets any generated member reach routing, an offer or the model's text puts that member back under the hash, in the same change.
