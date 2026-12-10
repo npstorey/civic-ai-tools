@@ -422,3 +422,20 @@ test("S6a A1-7: a hundred-entry version (the eight, then portal-only Socrata pac
   assert.deepEqual(problems, []);
   assert.deepEqual(heldLines({ ...given, inventory: doc }), []);
 });
+
+
+// S6a A2 (hub issue 346): A2-4, no entry a reader signs in to. The schema
+// names the kind (civic-inventory/4's authentication.kind enum), so the
+// refusal is the check's own rule.
+
+test("decoy (A2-4): an entry stating authentication.kind reader-sign-in fails by name; the schema admits the kind, so the rule is the check's; the repository inventory states none", () => {
+  const problems = problemsWith((given) => (given.inventory.entries[1].authentication = { kind: 'reader-sign-in' }));
+  assert.ok(
+    problems.includes('authentication: data_commons: states authentication.kind "reader-sign-in"; the inventory holds no entry that asks a reader to sign in (hub issue 346, A2-4)'),
+    problems.join('\n'),
+  );
+  assert.ok(!problems.some((p) => p.startsWith('schema: ')), `the schema admits it: ${problems.join('\n')}`);
+  const kinds = inputs().inventory.entries.map((entry) => entry.authentication?.kind ?? 'unstated');
+  assert.ok(kinds.includes('instance-key'), `a control: the file states a kind (${kinds.join(', ')})`);
+  assert.ok(!kinds.includes('reader-sign-in'), kinds.join(', '));
+});
