@@ -10,10 +10,12 @@ import { join } from 'node:path';
 
 import { heldLines, inventoryProblems, nonStrings, PATHS, readInputs, REPO } from './check-inventory.mjs';
 import { HUNDRED, hundredInventory } from '../packages/civic-typed-router/src/__fixtures__/hundred-inventory.mjs';
-// The inventory's two tools (S6a A2, hub issue 346): their tests run with this
-// self-test, `check:inventory:self-test`, the gate CI runs for the inventory.
+// The inventory's two tools (S6a A2, hub issue 346), and the tests over the
+// version they write: they run with this self-test, `check:inventory:self-test`,
+// the gate CI runs for the inventory.
 import './inventory-live-check.test.mjs';
 import './inventory-portal-packs.test.mjs';
+import './inventory-version.test.mjs';
 
 const router = await import('@typedstandards/civic-typed-router');
 const inputs = () => ({ ...readInputs(), router });
