@@ -3,6 +3,31 @@
 Factual record of what changed per published version. Section references are
 to the Typed Standards specification unless noted otherwise.
 
+## Unreleased
+
+- **Dependency range widened** (anchor npstorey/civic-ai-tools-website#837):
+  `@typedstandards/produce-core` `^0.9.0` → `^0.9.0 || ^0.10.0`, and the
+  `@typedstandards/verify-core` devDependency `^0.15.0` → `^0.16.1`. A
+  consumer that takes produce-core 0.10.0 needs verify-core `^0.16.0`;
+  under `^0.9.0` alone it nested a second produce-core under this package,
+  and with it a second verify-core. With the widened range it resolves one
+  copy of each. The devDependency is the verify-core this repository's tests
+  import: 0.16.1 is the first release whose `ai-assisted-analysis/civicaitools-v1`
+  row pins revision 6 of the guidance bundle, which the civicaitools-v1
+  golden test now asserts (ADR-0038, amendment of 2026-12-08).
+- **What the two releases bring.** produce-core 0.10.0 adds exports
+  (`buildHostNode`, `HostNodeError`, `CONTENT_HOST` and four types) and
+  changes none of the ones this package imports; verify-core 0.16.0 adds
+  `CONTENT_HOST` and registers `content/host/v1`, and 0.16.1 moves the
+  civicaitools-v1 row to revision 6. This package reads none of the
+  additions.
+- A patch: no export is added, removed or retyped, and nothing this package
+  emits changes; every golden byte-compat test passes unchanged. An existing
+  install on produce-core 0.9.x resolves as before. The 0.9 half of the
+  range is 0.17.0's tested state; this repository's CI tests the 0.10 half
+  (the lockfile resolves produce-core 0.10.0 and verify-core 0.16.1, one
+  copy each, and no other entry moves).
+
 ## 0.17.0 — 2026-12-04
 
 - **The citing span** ([ADR-0033](../../docs/adr/0033-composed-harness-record-fields.md)
