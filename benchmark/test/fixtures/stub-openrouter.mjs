@@ -59,12 +59,17 @@ const MODELS = [
   { id: 'qwen/qwen3.8-flash', context_length: 1000000, pricing: { prompt: '0.00000015', completion: '0.00000047' }, supported_parameters: PARAMS.filter((p) => p !== 'reasoning_effort'), reasoning: { mandatory: false } },
 ];
 const endpoint = (m, tag, pricing) => ({ provider_name: tag, tag, quantization: 'unknown', status: 0, context_length: m.context_length, max_completion_tokens: 131072, pricing: { ...pricing, discount: 0 }, supported_parameters: m.supported_parameters });
+// S6 (Card P-5): MiMo-V2.6-Flash is also listed at the three providers the
+// site's routing allows (`only`, models.mjs SITE_ROUTING), each at the
+// `cheap` endpoint's price, so no reservation an earlier plan makes moves:
+// the dearest eligible endpoint is still `dear` under S1's routing.
+const SITE_PROVIDERS = { 'xiaomi/mimo-v2.6-flash': ['cohere/fp8', 'gmicloud/bf16', 'xiaomi/fp8'] };
 const ENDPOINTS = Object.fromEntries(
   MODELS.map((m) => [
     m.id,
     m.id.startsWith('anthropic/')
       ? [endpoint(m, 'anthropic', HAIKU_PRICING), endpoint(m, 'regional', { prompt: '0.00000011', completion: '0.00000055', overrides: [{ min_prompt_tokens: 100000, prompt: '0.00000055', completion: '0.00000275' }] })]
-      : [endpoint(m, 'cheap', m.pricing), endpoint(m, 'dear', { prompt: '0.0000002', completion: '0.0000009' })],
+      : [endpoint(m, 'cheap', m.pricing), endpoint(m, 'dear', { prompt: '0.0000002', completion: '0.0000009' }), ...(SITE_PROVIDERS[m.id] ?? []).map((tag) => endpoint(m, tag, m.pricing))],
   ]),
 );
 
