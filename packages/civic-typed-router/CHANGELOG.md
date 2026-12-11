@@ -2,7 +2,7 @@
 
 Factual record of what changed per published version.
 
-## Unreleased
+## 0.13.1 — 2026-12-11
 
 Two freshness lines of `CIVIC_MANIFEST` corrected to what the Socrata
 server reuses (S6a's curated revision, hub issue 346); the inventory moves
