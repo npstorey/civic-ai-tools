@@ -55,15 +55,42 @@ export const OPEN_WEIGHT_CANDIDATES = Object.freeze(['z-ai/glm-5.3-flash', 'deep
 /** The open-weight alternate. */
 export const OPEN_WEIGHT_ALTERNATE = 'qwen/qwen3.8-flash';
 
+/** Card P-5 (S6; benchmark/preregistration/s6.md, runner item 5): the
+ *  routing the site's catalog sets for a model, sent as `provider` on every
+ *  request of a civic-run-plan/3 run (run.mjs): S1's price ceilings and
+ *  `require_parameters`, the site's refusal of data collection and its
+ *  provider list (`only`, by base slug). Its settings stay S1's. Read from
+ *  the website's catalog, `SITE_ROUTING_SOURCE`. S1's and S3-C's runs keep
+ *  `OPEN_WEIGHT_ROUTING`. */
+export const SITE_ROUTING = Object.freeze({
+  'xiaomi/mimo-v2.6-flash': Object.freeze({
+    max_price: Object.freeze({ prompt: 0.15, completion: 0.6 }),
+    require_parameters: true,
+    data_collection: 'deny',
+    only: Object.freeze(['cohere', 'gmicloud', 'xiaomi']),
+  }),
+});
+
+/** Where `SITE_ROUTING` was read: the file, its commit and its blob. */
+export const SITE_ROUTING_SOURCE = Object.freeze({
+  repository: 'npstorey/civic-ai-tools-website',
+  path: 'src/lib/model-catalog.ts',
+  commit: 'd040fb7161f45fb5b0dfe6459858cebc21fdc8d6',
+  blob: '7664189e021f99dddb5e58b880e6d5a1f4148608',
+  entry: "the xiaomi/mimo-v2.6-flash entry's providerRouting",
+});
+
 /** A model by slug (or `slug@effort`, for a model outside this table, as
- *  P0's runner took one): its settings, routing and request parameters. */
-export function resolveModel(spec) {
+ *  P0's runner took one): its settings, routing and request parameters.
+ *  With `siteRouting`, a model `SITE_ROUTING` names takes the site's routing
+ *  in place of S1's (Card P-5). */
+export function resolveModel(spec, { siteRouting = false } = {}) {
   const [slug, effort] = spec.split('@');
   const known = MODELS[slug];
   if (known && effort) throw new Error(`${slug}: its settings are preregistered (models.mjs); give it without @${effort}`);
   const catalog = CATALOG_EXCERPT.find((e) => e.id === slug || e.endpointModel === slug);
   const settings = known ? known.settings : effort ? { reasoningEffort: effort } : catalog ? modelRequestSettings(catalog) : undefined;
-  const routing = known ? known.routing : null;
+  const routing = siteRouting && SITE_ROUTING[slug] ? SITE_ROUTING[slug] : known ? known.routing : null;
   return {
     spec,
     slug,
@@ -79,9 +106,17 @@ export function resolveModel(spec) {
  *  field of `params` but OpenRouter's own routing field. */
 export const listedFields = (params) => Object.keys(params).filter((k) => k !== 'provider');
 
-/** Whether an endpoint is one a request with `routing` may land on. */
+/** An endpoint's provider by base slug: its tag before any "/" (OpenRouter's
+ *  `only` matches a base slug against every endpoint of that provider). */
+export const endpointProvider = (endpoint) => String(endpoint.tag ?? '').split('/')[0];
+
+/** Whether an endpoint is one a request with `routing` may land on: within
+ *  its price ceilings and, where the routing names providers (`only`), one of
+ *  them. `data_collection` is not read: an endpoint row carries no field for
+ *  it, so the bound counts every listed endpoint of an allowed provider. */
 export function endpointEligible(endpoint, routing) {
   if (!routing) return true;
+  if (routing.only && !routing.only.includes(endpointProvider(endpoint))) return false;
   return Number(endpoint.pricing.prompt) <= routing.max_price.prompt && Number(endpoint.pricing.completion) <= routing.max_price.completion;
 }
 

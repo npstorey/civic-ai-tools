@@ -35,6 +35,19 @@
 // largest billed completion, at most the 4,000-token limit. Per model it takes
 // the fewer characters per token and the larger completion of its two
 // sources. S1's mode, above, is unchanged.
+//
+// S6's MODE (benchmark/preregistration/s6.md, "The calibration"), schema
+// civic-calibration/4, selected by `--s6-probe`:
+//
+//   node benchmark/runner/calibration.mjs --s6-probe <this round's probe's run dir>
+//     --s3c-run <S3-C's committed run dir> --open-weight-probe <S1's committed
+//     open-weight probe dir> --out <file>
+//
+// S3-C's rule over three sources: per model, the fewest characters per token
+// and the largest completion over this round's probe and the committed source
+// it has (S3-C's run for Haiku 5.5 and GLM-5.3-Flash; S1's open-weight probe,
+// its rows of MiMo-V2.6-Flash, for that model). S1's and S3-C's modes are
+// unchanged.
 
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -275,6 +288,57 @@ export function combineStub({ stubProbe, s1Run }) {
   };
 }
 
+// --- S6's mode: civic-calibration/4 -----------------------------------------
+
+/** The rules of civic-calibration/4 (benchmark/preregistration/s6.md, "The
+ *  calibration"), as the file states them. */
+export const S6_CALIBRATION_RULE =
+  "per model, the fewest characters of a request body's JSON per billed prompt token, less 10%, rounded down to four places, over every request of a row that returned usage, in each source the model has: this round's probe (every model), S3-C's committed run (Haiku 5.5 and GLM-5.3-Flash) and S1's committed open-weight probe (MiMo-V2.6-Flash); the fewest of its sources";
+export const S6_COMPLETION_RULE =
+  'per model, the most completion tokens one request billed (completion_tokens, which carries reasoning tokens; the reasoning tokens where reported larger), over the same requests; the largest of its sources. The allowance is twice it, at most the 4,000-token limit';
+
+/** Which committed source each model of this round reads, beside the probe. */
+export const S6_SOURCES = Object.freeze({
+  'anthropic/claude-haiku-5.5': 's3cRun',
+  'z-ai/glm-5.3-flash': 's3cRun',
+  'xiaomi/mimo-v2.6-flash': 'openWeightProbe',
+});
+
+/** The civic-calibration/4 file from its three sources: this round's probe
+ *  (`s6Probe`), S3-C's committed evaluations (`s3cRun`) and S1's committed
+ *  open-weight probe (`openWeightProbe`). Each is `{ meta, rows, rowsSha256 }`.
+ *  The probe must have run exactly the models `S6_SOURCES` names. */
+export function combineS6({ s6Probe, s3cRun, openWeightProbe }) {
+  const probeModels = [...new Set(s6Probe.rows.map((r) => r.model).filter(Boolean))].sort();
+  const want = Object.keys(S6_SOURCES).sort();
+  if (JSON.stringify(probeModels) !== JSON.stringify(want)) throw new Error(`the probe ran ${probeModels.join(', ') || 'no model'}; it must run ${want.join(', ')}`);
+  const sources = { s3cRun, openWeightProbe };
+  const fromProbe = sourceFigures(s6Probe.rows);
+  const fromSource = { s3cRun: sourceFigures(s3cRun.rows), openWeightProbe: sourceFigures(openWeightProbe.rows) };
+  const models = {};
+  for (const slug of want) {
+    const other = S6_SOURCES[slug];
+    const a = fromProbe[slug];
+    const b = fromSource[other][slug];
+    if (!b) throw new Error(`${slug}: ${other} has no request of this model`);
+    const read = [a, b].filter((x) => x && x.requests > 0);
+    const charsPerToken = Math.min(...read.map((x) => x.charsPerToken));
+    const largest = Math.max(a?.completions.largest ?? 0, b.completions.largest);
+    if (!(charsPerToken > 0) || !(largest > 0)) throw new Error(`${slug}: its sources give no figure`);
+    models[slug] = { charsPerToken, largestCompletion: largest, completionAllowance: Math.min(2 * largest, MAX_TOKENS), from: { s6Probe: a ?? null, [other]: b } };
+  }
+  return {
+    schema: 'civic-calibration/4',
+    rule: S6_CALIBRATION_RULE,
+    completionRule: S6_COMPLETION_RULE,
+    sources: {
+      s6Probe: { runId: s6Probe.meta.runId, rowsSha256: s6Probe.rowsSha256 },
+      ...Object.fromEntries(Object.entries(sources).map(([k, v]) => [k, { runId: v.meta.runId, rowsSha256: v.rowsSha256 }])),
+    },
+    models,
+  };
+}
+
 export const R5_ROWS = 'benchmark/runs/2026-10-11-r5/rows.jsonl';
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -282,6 +346,7 @@ function main() {
   const args = process.argv.slice(2);
   const arg = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
   if (args.includes('--stub-probe')) return mainStub(arg);
+  if (args.includes('--s6-probe')) return mainS6(arg);
   const probeDir = arg('--probe');
   const owDir = arg('--open-weight-probe');
   const out = arg('--out');
@@ -335,6 +400,40 @@ function mainStub(arg) {
   writeFileSync(out, jsonDocument(cal));
   for (const [slug, m] of Object.entries(cal.models)) console.log(`${slug.padEnd(36)} ${m.charsPerToken} characters a token (stub probe ${m.from.stubProbe.charsPerToken}, S1's run ${m.from.s1Run.charsPerToken}); largest completion ${m.largestCompletion} tokens, counted at ${m.completionAllowance}`);
   console.log(`wrote ${out} (civic-calibration/3)`);
+}
+
+/** S6's mode: --s6-probe <run dir> --s3c-run <run dir> --open-weight-probe
+ *  <run dir> --out <file>. */
+function mainS6(arg) {
+  const probeDir = arg('--s6-probe');
+  const s3cDir = arg('--s3c-run');
+  const owDir = arg('--open-weight-probe');
+  const out = arg('--out');
+  if (!probeDir || !s3cDir || !owDir || !out) {
+    console.error('usage: node benchmark/runner/calibration.mjs --s6-probe <run dir> --s3c-run <run dir> --open-weight-probe <run dir> --out <file>');
+    process.exit(2);
+  }
+  const run = (dir) => {
+    const text = readFileSync(join(dir, 'rows.jsonl'), 'utf8');
+    return { meta: JSON.parse(readFileSync(join(dir, 'meta.json'), 'utf8')), rows: text.split('\n').filter(Boolean).map((l) => JSON.parse(l)), rowsSha256: sha256(text) };
+  };
+  const s6Probe = run(probeDir);
+  const s3cRun = run(s3cDir);
+  const openWeightProbe = run(owDir);
+  if (s6Probe.meta.mode !== 'probe') throw new Error(`${probeDir} is not a probe's run (mode ${s6Probe.meta.mode})`);
+  if (s3cRun.meta.mode !== 'evaluations') throw new Error(`${s3cDir} is not an evaluations run (mode ${s3cRun.meta.mode})`);
+  if (openWeightProbe.meta.mode !== 'open-weight-probe') throw new Error(`${owDir} is not an open-weight probe's run (mode ${openWeightProbe.meta.mode})`);
+  if (existsSync(out)) {
+    console.error(`${out} exists; give another --out`);
+    process.exit(1);
+  }
+  const cal = combineS6({ s6Probe, s3cRun, openWeightProbe });
+  writeFileSync(out, jsonDocument(cal));
+  for (const [slug, m] of Object.entries(cal.models)) {
+    const from = Object.entries(m.from).map(([k, v]) => `${k} ${v ? v.charsPerToken : 'none'}`).join(', ');
+    console.log(`${slug.padEnd(36)} ${m.charsPerToken} characters a token (${from}); largest completion ${m.largestCompletion} tokens, counted at ${m.completionAllowance}`);
+  }
+  console.log(`wrote ${out} (civic-calibration/4)`);
 }
 
 const invokedDirectly = process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));

@@ -68,10 +68,15 @@ async function ranks(session) {
   return out;
 }
 
-/** The directory a row of `kind` reads first, for question `q`. */
+/** The directory a row of `kind` reads first, for question `q`. A
+ *  `builder+search-N` row whose selection is read in the same run (S6, runner
+ *  item 3; no recorded selection, so no `directoryOf`) is counted as a
+ *  `builder-N` row is: over the 25 entries whose directory lines are longest.
+ *  A row over a recorded selection (S3-C) is counted over that selection by
+ *  `directoryOf`, and never reaches here. */
 export async function rowDirectory({ session, kind, q, shortlister }) {
   if (kind === 'shortlist' || kind === 'search') return session.directoryFor(shortlister.shortlist(q.text).aliases.map((a) => session.entry(a).sourceId));
-  if (kind === 'builder') {
+  if (kind === 'builder' || kind === 'builder+search') {
     const r = await ranks(session);
     return session.directoryFor(r.byLine.slice(0, 25));
   }

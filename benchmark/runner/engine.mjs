@@ -7,6 +7,10 @@
 // (`stubOn`). It reserves S1's slots and the stub's seven, carries
 // `transport` and `stub`, and records each response's `provider`.
 //
+// THE SELECTING MODEL (S6, runner item 4). A task that carries
+// `selectingModel` (a step of a civic-run-plan/3 file that reads a selection)
+// writes it on its row, after S1's fields.
+//
 // ROW STATES. A row is complete, error, or not started; never cut by the cap.
 //   - complete: every request it sent returned;
 //   - error: a request failed after its attempts (three for a status that
@@ -443,7 +447,7 @@ export function createEngine({ ledger, apiKey, baseUrl, cap, writeRow, log = () 
   async function mainRow(t) {
     const { session, dir, mi, q, r, step } = t;
     const stub = t.transport === STUB_TRANSPORT;
-    const row = { key: t.key, step: step.id, config: session.config.name, role: 'main', model: mi.m.slug, spec: mi.m.spec, control: mi.m.control, qid: q.id, kind: q.kind, repeat: r, acceptable: q.acceptable, shortlist: [...dir.aliases], ...(stub ? { transport: STUB_TRANSPORT } : {}) };
+    const row = { key: t.key, step: step.id, config: session.config.name, role: 'main', model: mi.m.slug, spec: mi.m.spec, control: mi.m.control, qid: q.id, kind: q.kind, repeat: r, acceptable: q.acceptable, shortlist: [...dir.aliases], ...(stub ? { transport: STUB_TRANSPORT } : {}), ...(t.selectingModel ? { selectingModel: t.selectingModel } : {}) };
     if (!dir.ids.length) {
       return { ...row, status: 'complete', noRequest: 'empty shortlist: nothing offered, nothing can be loaded', requests: [], loaded1: [], score1: scoreLoad([], q.acceptable), second: null, loaded2: [], score2: scoreLoad([], q.acceptable), picks: [], offered: [], costUsd: 0, reservation: null, ...(stub ? { stub: null } : {}) };
     }
@@ -508,7 +512,7 @@ export function createEngine({ ledger, apiKey, baseUrl, cap, writeRow, log = () 
   async function searchRow(t) {
     const { session, dir, mi, q, r, step, index } = t;
     const stub = t.transport === STUB_TRANSPORT;
-    const row = { key: t.key, step: step.id, config: session.config.name, role: 'main', model: mi.m.slug, spec: mi.m.spec, control: mi.m.control, qid: q.id, kind: q.kind, repeat: r, acceptable: q.acceptable, shortlist: [...dir.aliases], searches: [], ...(stub ? { transport: STUB_TRANSPORT } : {}) };
+    const row = { key: t.key, step: step.id, config: session.config.name, role: 'main', model: mi.m.slug, spec: mi.m.spec, control: mi.m.control, qid: q.id, kind: q.kind, repeat: r, acceptable: q.acceptable, shortlist: [...dir.aliases], searches: [], ...(stub ? { transport: STUB_TRANSPORT } : {}), ...(t.selectingModel ? { selectingModel: t.selectingModel } : {}) };
     // builder+search-N (S3-C): an empty selection sends no request, by the
     // builder's output rule; the row is complete with no load and no search.
     if (session.config.kind === 'builder+search' && !dir.ids.length) {
@@ -607,7 +611,9 @@ export function createEngine({ ledger, apiKey, baseUrl, cap, writeRow, log = () 
       const body = builderBody(session.full, mi.m, q);
       const c = await call(mi, body, resv.slots[0]);
       if (c.status !== 'ok') return { ...row, status: 'error', request: { error: c.error, attempts: c.attempts }, costUsd: 0, reservation: reservationRecord(resv) };
-      const sel = builderSelection(c.res.choices?.[0]?.message, (a) => Boolean(session.entry(a)));
+      // Runner item 16: over the real inventory an alias the directory does not
+      // list (a held entry) is not an alias the rule keeps (session.mjs).
+      const sel = builderSelection(c.res.choices?.[0]?.message, (a) => session.selectable(a));
       return { ...row, status: 'complete', request: requestRecord(c, body, 'builder'), ...sel, shortlist: sel.selection, costUsd: c.cost.charged, reservation: reservationRecord(resv) };
     } finally {
       releaseRow(resv);

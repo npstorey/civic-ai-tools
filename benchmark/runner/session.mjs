@@ -30,8 +30,20 @@
 //                       directory and enum, as S1 simulated it.
 // In every configuration but baseline-7 every entry is configured; the
 // directory set is the row's selection over them.
+//
+// THE REAL INVENTORY (Sprint S6; benchmark/preregistration/s6.md, runner
+// items 1, 2 and 16). A `civic-inventory/4` file (benchmark/inventories/
+// 100.json, the real hundred) is loaded by the router's own loader,
+// `manifestFromInventory` over the file with `civicKinds()` and no option,
+// so every data field of an entry is the file's and only its code is the
+// router's: no line is held to the router's code list or to the benchmark's
+// frozen copy. The synthetic inventories keep `toManifest`, unchanged, so S1's
+// and S3-C's requests keep their bytes. The loader may hold an entry it
+// offers under no configuration; for such a file the builder's output rule
+// and the search read the listed entries only (`selectable`,
+// `searchEntries`), as the directory and a load already do.
 
-import { BOSTON_OPENCONTEXT_ENTRY, canonicalJson, createCivicRouter, readMcpEnv, sha256Hex } from '@typedstandards/civic-typed-router';
+import { BOSTON_OPENCONTEXT_ENTRY, canonicalJson, civicKinds, createCivicRouter, heldEntries, manifestFromInventory, readMcpEnv, sha256Hex } from '@typedstandards/civic-typed-router';
 import { toManifest } from '../inventories/to-manifest.mjs';
 import { offlineFetchers, PUBLICATION_HOST } from '../inventories/guidance.mjs';
 import { REGISTRY_LOAD_TEXT } from '../inventories/load-text.mjs';
@@ -39,7 +51,13 @@ import { LOAD_RESULT_TEXT } from './app-texts.mjs';
 import { SEARCH_METHOD } from './search.mjs';
 import { SHORTLIST_CAP, SHORTLIST_RULE } from './shortlist.mjs';
 
-const N_SIZES = new Set([50, 200, 1000]);
+const N_SIZES = new Set([50, 100, 200, 1000]);
+
+/** The schema of an inventory the router's own loader reads (the real one). */
+export const REAL_INVENTORY_SCHEMA = 'civic-inventory/4';
+
+/** Whether `inventory` is read by the router's loader, not `toManifest`. */
+export const isRealInventory = (inventory) => inventory?.schema === REAL_INVENTORY_SCHEMA;
 
 /** A configuration by name, for an inventory: its kind, its routing rule and
  *  the requests a row of it may send (A3.2). */
@@ -47,8 +65,11 @@ export function resolveConfig(name, inventory) {
   const size = inventory.entries.length;
   const sized = (kind, n) => {
     if (Number(n) !== size) throw new Error(`${name} runs over the ${n}-entry inventory; this one has ${size}`);
-    if (kind !== 'flat' && !N_SIZES.has(size)) throw new Error(`${name}: N is one of 50, 200 and 1,000`);
+    if (kind !== 'flat' && !N_SIZES.has(size)) throw new Error(`${name}: N is one of 50, 100, 200 and 1,000`);
   };
+  // Over the real inventory the selecting model is the step's, so the rule's
+  // text names none here; each step's names its own (run.mjs, meta.json).
+  const selecting = isRealInventory(inventory) ? "the step's selecting model" : 'Haiku 5.5 at low';
   if (name === 'baseline-7') {
     if (size !== 7) throw new Error(`baseline-7 runs over the 7-entry inventory; this one has ${size}`);
     return { name, kind: 'baseline', rule: 'in-loop directory, production configuration', routingRule: { id: 'production-configuration', version: '1' }, cap: 'none', search: 'none', unconfigured: [BOSTON_OPENCONTEXT_ENTRY.sourceId], requestsPerRow: 2 };
@@ -67,8 +88,8 @@ export function resolveConfig(name, inventory) {
     // S3-C (benchmark/preregistration/s3c.md, "`builder+search-N` (E)"): a
     // shortlist+search-N row over the builder's selection; builder-N's rule
     // and cap with shortlist+search-N's search.
-    if (m[1] === 'builder+search') return { name, kind: 'builder+search', rule: `builder selection (Haiku 5.5 at low, once per question), cap ${cap}, find_source (${SEARCH_METHOD.method} ${SEARCH_METHOD.version})`, routingRule: { id: 'builder', version: '1' }, cap, search: { ...SEARCH_METHOD }, unconfigured: [], requestsPerRow: 4 };
-    if (m[1] === 'builder') return { name, kind: 'builder', rule: `builder selection (Haiku 5.5 at low, once per question), cap ${cap}, no search`, routingRule: { id: 'builder', version: '1' }, cap, search: 'none', unconfigured: [], requestsPerRow: 2, builderRequestsPerQuestion: 1 };
+    if (m[1] === 'builder+search') return { name, kind: 'builder+search', rule: `builder selection (${selecting}, once per question), cap ${cap}, find_source (${SEARCH_METHOD.method} ${SEARCH_METHOD.version})`, routingRule: { id: 'builder', version: '1' }, cap, search: { ...SEARCH_METHOD }, unconfigured: [], requestsPerRow: 4 };
+    if (m[1] === 'builder') return { name, kind: 'builder', rule: `builder selection (${selecting}, once per question), cap ${cap}, no search`, routingRule: { id: 'builder', version: '1' }, cap, search: 'none', unconfigured: [], requestsPerRow: 2, builderRequestsPerQuestion: 1 };
     return { name, kind: 'rule', rule: `${SEARCH_METHOD.method} ${SEARCH_METHOD.version} over the inventory, the question as the query, no model`, routingRule: { id: 'none', version: 'none' }, cap: 'none', search: { ...SEARCH_METHOD }, unconfigured: [], requestsPerRow: 0 };
   }
   throw new Error(`unknown configuration ${name}: baseline-7, flat-N, shortlist-N, shortlist+search-N, builder-N, builder+search-N or rule-N`);
@@ -100,7 +121,8 @@ export function routerComponent(routerPackage) {
  *  composed once; a directory is built per selection and cached. */
 export async function createSession({ inventory, configName, today, routerPackage, inventoryHash }) {
   const config = resolveConfig(configName, inventory);
-  const manifest = toManifest(inventory);
+  const real = isRealInventory(inventory);
+  const manifest = real ? manifestFromInventory(inventory, civicKinds()) : toManifest(inventory);
   const router = createCivicRouter(manifest);
   const configured = readMcpEnv(configurationSource(manifest, config.unconfigured));
   const offeredIds = router.offeredSkillSources(configured);
@@ -239,6 +261,13 @@ export async function createSession({ inventory, configName, today, routerPackag
     afterLoads: (ids) => full.afterLoads(ids),
     entryByAlias: (alias) => (full.has(alias) ? byAlias.get(alias) : undefined),
     entry: (alias) => byAlias.get(alias),
+    // Runner item 16: what the builder's output rule keeps and what the
+    // search indexes. Over the real inventory, the listed entries only; over a
+    // synthetic one, every entry, as S1 and S3-C ran.
+    real,
+    held: real ? heldEntries(manifest).map((h) => h.alias) : [],
+    selectable: (alias) => Boolean(real ? full.has(alias) : byAlias.has(alias)),
+    searchEntries: real ? inventory.entries.filter((e) => full.has(e.alias)) : inventory.entries,
     item: (alias) => items.get(alias),
     aliasOf: (id) => aliasOf.get(id),
     kindOf,

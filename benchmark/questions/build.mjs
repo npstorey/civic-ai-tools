@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Builds the benchmark's question files, deterministically, from gold.mjs and
 // the four frozen inventories: 7.json, 50.json, 200.json and 1000.json, each
-// with its hash beside it.
+// with its hash beside it; and 100.json, from gold-100.mjs and the real
+// inventory (see THE REAL HUNDRED below).
 //
 // Usage:
 //   node benchmark/questions/build.mjs --check   rebuild and compare, byte for byte; exit 1 on a difference
@@ -24,11 +25,20 @@
 //
 // THE HASH beside each file (`<n>.json.sha256`) is the lowercase hex SHA-256
 // of the router's `canonicalJson` of the parsed file, as the inventories have.
+//
+// THE REAL HUNDRED (README.md, "The real hundred"). 100.json is labelled
+// against benchmark/inventories/100.json's own entries. Its labels and notes
+// are gold-100.mjs's, written by hand; only each question's id, text, kind
+// and strata come from gold.mjs, and no label is derived from its holders.
+// This script sorts each set and the sets, checks every alias against the
+// real inventory, refuses the held entry, and adds rule 11's clause for R5's
+// seed questions.
 
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { canonicalJson, sha256Hex } from '@typedstandards/civic-typed-router';
 import { PROBE_IDS, QUESTIONS } from './gold.mjs';
+import { LABELS_100 } from './gold-100.mjs';
 
 export const SIZES = [7, 50, 200, 1000];
 const here = (rel) => new URL(rel, import.meta.url);
@@ -144,6 +154,68 @@ function questionText(file) {
   return `{\n${head.join(',\n')},\n  "questions": [\n${file.questions.map(q).join(',\n')}\n  ]\n}\n`;
 }
 
+/** The real hundred's held entry: in no label (README, "The real hundred"). */
+export const HELD_100 = ['nyc_record_server'];
+
+/** How an alias of the real hundred holds a record, for rule 11's clause. */
+function role100(entry) {
+  if (entry.kind !== 'pack') return entry.alias;
+  if (entry.filter?.dataset_id) return `${entry.alias} (the pack for one dataset of ${entry.filter.portal})`;
+  return `${entry.alias} (the Socrata portal pack for ${entry.filter.portal})`;
+}
+
+/** Rule 11's clause for an R5 seed question of 100.json, or undefined. */
+function r5Clause100(id, acceptable, entries) {
+  const r5 = R5.get(id);
+  if (!r5 || sameLabel(acceptable, r5.acceptable)) return undefined;
+  const before = new Set(r5.acceptable.flat());
+  const after = new Set(acceptable.flat());
+  const added = [...after].filter((a) => !before.has(a)).sort();
+  const dropped = [...before].filter((a) => entries.has(a) && !after.has(a)).sort();
+  const absent = [...before].filter((a) => !entries.has(a)).sort();
+  const clauses = [];
+  if (added.length) clauses.push(`this inventory adds ${list(added.map((a) => role100(entries.get(a))))}`);
+  if (dropped.length) clauses.push(`${list(dropped)} ${dropped.length === 1 ? 'is' : 'are'} in no set of this label`);
+  if (absent.length) clauses.push(`${list(absent)} ${absent.length === 1 ? 'is' : 'are'} not in this inventory`);
+  return `Differs from R5's label ${labelText(r5.acceptable)}: ${clauses.join('; ')}.`;
+}
+
+/** The question file labelled against the real hundred, as an object. */
+export function realHundredFile() {
+  const inv = readJson(here('../inventories/100.json'));
+  const entries = new Map(inv.entries.map((e) => [e.alias, e]));
+  const ids = QUESTIONS.map((q) => q.id);
+  const labelled = Object.keys(LABELS_100);
+  const unlabelled = ids.filter((id) => !(id in LABELS_100));
+  const extra = labelled.filter((id) => !ids.includes(id));
+  if (unlabelled.length || extra.length) throw new Error(`gold-100.mjs: unlabelled ${unlabelled.join(', ') || 'none'}; not a question ${extra.join(', ') || 'none'}`);
+  return {
+    schema: 'civic-questions/1',
+    inventory: {
+      path: 'benchmark/inventories/100.json',
+      id: inv.id,
+      version: inv.version,
+      canonicalSha256: readFileSync(here('../inventories/100.json.sha256'), 'utf8').trim(),
+    },
+    note: "The benchmark's questions, labelled against benchmark/inventories/100.json, the real inventory, by the rules in benchmark/questions/README.md and its section \"The real hundred\", after the inventory was frozen and before any request of the round. Built by benchmark/questions/build.mjs from gold-100.mjs, with each question's text, kind and strata from gold.mjs.",
+    probeIds: PROBE_IDS,
+    questions: QUESTIONS.map((q) => {
+      const gold = LABELS_100[q.id];
+      for (const set of gold.acceptable) {
+        for (const alias of set) {
+          if (!entries.has(alias)) throw new Error(`gold-100.mjs ${q.id}: ${alias} is not an entry of benchmark/inventories/100.json`);
+          if (HELD_100.includes(alias)) throw new Error(`gold-100.mjs ${q.id}: ${alias} is held and is in no label`);
+        }
+        if (new Set(set).size !== set.length) throw new Error(`gold-100.mjs ${q.id}: an alias twice in one set`);
+      }
+      const acceptable = sortSets(gold.acceptable.map((s) => [...s].sort()));
+      if (acceptable.length !== gold.acceptable.length) throw new Error(`gold-100.mjs ${q.id}: a set twice`);
+      const parts = [gold.note, r5Clause100(q.id, acceptable, entries)].filter(Boolean);
+      return { id: q.id, kind: q.kind, text: q.text, strata: q.strata, acceptable, ...(parts.length ? { note: parts.join(' ') } : {}) };
+    }),
+  };
+}
+
 /** Every file this script writes, as `{ path, text }`, paths relative to this
  *  directory. */
 export function builtFiles() {
@@ -154,13 +226,14 @@ export function builtFiles() {
       }
     }
   }
-  return SIZES.flatMap((size) => {
-    const file = questionFile(size);
+  const files = SIZES.map((size) => [`${size}.json`, questionFile(size)]);
+  files.push(['100.json', realHundredFile()]);
+  return files.flatMap(([path, file]) => {
     const text = questionText(file);
-    if (JSON.stringify(JSON.parse(text)) !== JSON.stringify(file)) throw new Error(`${size}.json: the text does not parse back to the file`);
+    if (JSON.stringify(JSON.parse(text)) !== JSON.stringify(file)) throw new Error(`${path}: the text does not parse back to the file`);
     return [
-      { path: `${size}.json`, text },
-      { path: `${size}.json.sha256`, text: `${sha256Hex(canonicalJson(file))}\n` },
+      { path, text },
+      { path: `${path}.sha256`, text: `${sha256Hex(canonicalJson(file))}\n` },
     ];
   });
 }
