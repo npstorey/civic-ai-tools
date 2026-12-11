@@ -202,7 +202,7 @@ test('A1.1: the repository inventory holds the eight of version 5 (civic-invento
       tools: { get_data: router.mcpToolSchemaSha256(captured('get_data')), fetch: router.mcpToolSchemaSha256(captured('fetch')) },
     },
   ]);
-  assert.equal(pack.version, '1.1');
+  assert.equal(pack.version, '1.2');
   assert.equal(pack.displayName, 'NYC City Record');
   assert.equal(pack.prompt.lockMention, 'City Record for New York City notices');
   assert.deepEqual(pack.derivedFrom, [
@@ -298,7 +298,7 @@ const ckanLoad = (problems, rest) => problems.some((p) => p.startsWith(`load: ma
 
 test("A8: version 5 holds the CKAN server last of the eight (version 7 too), offering the seven (its capture named, the hash of the router's schemas), its guidance embedded, and no Boston pack", () => {
   const { inventory } = inputs();
-  assert.match(inventory.version, /^\d{4}-\d{2}-\d{2}\.1$/);
+  assert.match(inventory.version, /^\d{4}-\d{2}-\d{2}\.[1-9]\d*$/);
   const server = inventory.entries.filter((e) => Object.hasOwn(API, e.sourceId)).at(-1);
   assert.deepEqual([server.kind, server.sourceId, server.serverType, server.alias], ['server', 'ckan-server', 'ckan', 'ckan']);
   assert.equal(server.id, CKAN_SERVER_ID);
@@ -359,13 +359,21 @@ test('decoy (version 5): the CKAN server entry with no tools, and no pack naming
 // S6a A1 (hub issue 346): schema 4, inventory version 6, and a hundred-entry
 // version. Each decoy fails by its rule's name.
 
-test('S6a A1: version 6 is schema 4: its eight entries carry no generated column and no read; a version-5 file (schema 3) fails the schema by name', () => {
+/** The curated members version 8's read changed, by the entry's sourceId
+ *  (S6a's curated revision): the eight's only reads. */
+const VERSION_8_READS = { socrata: ['freshness'], 'nyc-record': ['freshness', 'freshnessSource'] };
+
+test("S6a A1: version 6 is schema 4: its eight entries carry no generated column, and no read but version 8's two; a version-5 file (schema 3) fails the schema by name", () => {
   const { inventory } = inputs();
   assert.equal(inventory.schema, 'civic-inventory/4');
   assert.equal(inputs().schema.$id, 'civic-inventory/4');
   for (const entry of inventory.entries.filter((e) => Object.hasOwn(API, e.sourceId))) {
     assert.equal(Object.hasOwn(entry, 'generated'), false, `${entry.sourceId}: no generated column`);
-    assert.equal(Object.hasOwn(entry.provenance, 'read'), false, `${entry.sourceId}: no read`);
+    if (Object.hasOwn(VERSION_8_READS, entry.sourceId)) {
+      assert.deepEqual(entry.provenance.read.map((r) => r.changed), [VERSION_8_READS[entry.sourceId]], `${entry.sourceId}: version 8's read`);
+    } else {
+      assert.equal(Object.hasOwn(entry.provenance, 'read'), false, `${entry.sourceId}: no read`);
+    }
   }
   const v5 = problemsWith((given) => (given.inventory.schema = 'civic-inventory/3'));
   assert.ok(v5.some((p) => p.startsWith('schema: .schema should be equal to constant')), v5.join('\n'));

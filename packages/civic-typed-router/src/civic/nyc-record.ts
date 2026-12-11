@@ -81,9 +81,10 @@ const NYC_RECORD_PACK: InventoryPackEntry = {
   displayName: 'NYC City Record',
   description:
     "Notices in The City Record, New York City's official journal, since 2015: procurement solicitations, awards and intent-to-award notices, public hearings and comment periods, and other agency notices, by agency, notice type, keyword and publication date. Covers New York City only. Does not hold the notices' full documents or any dataset other than City Record Online.",
-  freshness: 'Live: every call queries the City Record Online dataset on NYC Open Data, which is updated daily.',
+  freshness:
+    'Live: queries reach data.cityofnewyork.us when they are made (a row fetched by its ID may be reused for up to five minutes); the City Record Online dataset is updated daily.',
   freshnessSource:
-    "The publisher's README for version 1.1.0, \"Data source\" (github.com/BetaNYC/nyc-record-mcp): the City Record Online dataset on NYC Open Data \"is updated daily and includes notices published in the official City Record since 2015\".",
+    "The publisher's README for version 1.1.0, \"Data source\" (github.com/BetaNYC/nyc-record-mcp): the City Record Online dataset on NYC Open Data \"is updated daily and includes notices published in the official City Record since 2015\". The reuse is its base's: the Socrata server's fetch keeps a result for five minutes (socrata-mcp-server 0.9.2 at commit 3163601, src/utils/cache.ts, documentCache).",
   base: SOCRATA_ENTRY.id,
   // What the Socrata server reported at the capture the Socrata entry's
   // `toolsRef.fixture` names (src/__fixtures__/socrata-tools.json).
@@ -104,8 +105,8 @@ const NYC_RECORD_PACK: InventoryPackEntry = {
   // queries the recipes copy.
   author: 'BetaNYC',
   publisher: 'BetaNYC',
-  version: '1.1',
-  hash: 'ef1b4b6089e91232bc2b3e2ceca1557d1aaa065dfb60aebc9552a16f9303d0b3',
+  version: '1.2',
+  hash: 'e36b7ef89aad3069f6ea981c49f5f9a170b509b5831b6ed8d3f1eb50b2270be3',
   prompt: {
     citation: civicCitation('nyc-record'),
     // The lock section lists the other sources with commas: a name without one.

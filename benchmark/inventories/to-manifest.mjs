@@ -93,10 +93,13 @@ function entryFromCopy(copy) {
  *  `freshnessSource` (G0-C1 = A, ADR-0039 §B); version 4 (CKAN-1 P2, hub
  *  issue 314) moved the Boston OpenContext entry's `alias` to
  *  `boston_opencontext` (D2 = A), the Boston pack over the hosted CKAN server
- *  taking `boston`. */
+ *  taking `boston`; version 8 (S6a's curated revision, hub issue 346)
+ *  corrected the Socrata entry's `freshness` to what the server reuses, a row
+ *  fetched by its ID. */
 const MOVED_SINCE_COPY = Object.freeze({
   'data-commons': Object.freeze(['id', 'freshnessSource']),
   'boston-opencontext': Object.freeze(['alias']),
+  socrata: Object.freeze(['freshness']),
 });
 
 /** Whether `live` differs from `expected` (both `routerDataFields`) in the

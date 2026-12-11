@@ -20,7 +20,8 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createCivicRouter, CIVIC_MANIFEST, readMcpEnv } from '@typedstandards/civic-typed-router';
+import { createCivicRouter, readMcpEnv } from '@typedstandards/civic-typed-router';
+import { toManifest } from '../inventories/to-manifest.mjs';
 import { longDigitRuns } from '../runner/writer.mjs';
 import { LOAD_RESULT_TEXT } from '../runner/app-texts.mjs';
 import { readRunFiles, summarize } from '../scoring/analyze.mjs';
@@ -84,7 +85,11 @@ test('a stubbed probe runs end to end and writes under the convention', async ()
     // What the runner sent: the app's second request.
     const sent = readFileSync(join(out, 'requests.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
     const second = sent.find((b) => b.messages.some((m) => m.role === 'tool') && b.messages.find((m) => m.role === 'user').content.includes('Public Advocate'));
-    const router = createCivicRouter(CIVIC_MANIFEST);
+    // The router over to-manifest's output for 7.json, as the runner builds it:
+    // since inventory version 8 (S6a's curated revision, hub issue 346) the
+    // live Socrata entry states another freshness, and the run keeps the
+    // frozen copy's, as it keeps Data Commons' id and freshnessSource.
+    const router = createCivicRouter(toManifest(JSON.parse(readFileSync(join(REPO, 'benchmark/inventories/7.json'), 'utf8'))));
     const configured = readMcpEnv({ SOCRATA_MCP_URL: 'https://socrata.not-called.invalid/mcp', NYC_CHARTER_HOSTING: 'sandbox', NYC_CHECKBOOK_HOSTING: 'sandbox', NYC_RECORD_HOSTING: 'sandbox', NYS_LEGISLATION_HOSTING: 'sandbox' });
     const directory = router.offeredSkillSources(configured);
     const fetchers = { fetchPrompt: async () => '', fetchInstructions: async () => null };

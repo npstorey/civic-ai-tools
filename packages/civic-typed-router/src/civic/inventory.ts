@@ -59,12 +59,13 @@ import { SOCRATA_ENTRY, SOCRATA_TOOL_NAMES, socrataTools } from './socrata.ts';
  *  file states it). Released raw at the hub tag `civic-inventory/<version>`.
  *  Since 0.13.0 the file may move past it: each entry of the code list is
  *  held to the file's entry with the same `id`, and a later version that
- *  adds entries (a hundred) needs no router release. Version 6,
- *  `2026-12-08.1`, is version 5's eight under schema `civic-inventory/4`. */
+ *  adds entries (a hundred) needs no router release. Version 8,
+ *  `2026-12-10.2`, is version 7's hundred entries with two curated freshness
+ *  lines corrected, the Socrata server's and City Record's pack's (now 1.2). */
 export const CIVIC_INVENTORY = Object.freeze({
   id: 'civic',
-  version: '2026-12-08.1',
-  hash: 'e1dba364dc1fceb21d69644fe1680347cbb4cf352d175aa7ecaa4fdc90a2cb36',
+  version: '2026-12-10.2',
+  hash: '46c80c9a71c58559b4f390b5894f20f259155614bcb8d0f3e71345db30017934',
 });
 
 /** What the civic inventory's entries carry for the prompt frame: strings

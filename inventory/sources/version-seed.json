@@ -1,9 +1,9 @@
 {
   "form": "civic-inventory-version-seed/1",
-  "version": "2026-12-10.1",
+  "version": "2026-12-10.2",
   "addedOn": "2026-12-10",
   "entries": "100",
-  "note": "Version 7 (S6a A2, hub issue 346): version 6's eight entries unchanged; City Record's dedicated server as a held server entry, offered by no configuration; and 91 Socrata portal packs generated from the portal directory and the live check (scripts/inventory-portal-packs.mjs over inventory/sources/version-seed.json), each read and its read recorded in provenance.read. No instance offers the new entries yet.",
+  "note": "Version 8 (S6a's curated revision, hub issue 346): version 7's entries, with two curated freshness lines corrected to what the Socrata server reuses, the Socrata server's and City Record's pack's (which moves to 1.2). Every other entry is unchanged.",
   "directory": {
     "path": "inventory/sources/socrata-portals.json",
     "file": "data/portals/socrata.json",
