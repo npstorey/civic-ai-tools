@@ -79,23 +79,24 @@ All six run in Claude Code. The surface no longer distinguishes them — **the r
 
 ## The hierarchy — seat, ORCH, IMPL
 
-Three layers, one direction of authority. The seat holds program scope and sets each ORCH's model — Opus by default, the top tier when the charter is thin or design-heavy — because an ORCH's misreading propagates into every phase it contracts. Each ORCH holds one sprint, sets its implementers' models, and discloses each choice in the gate record for that phase, because the tier is a variable in the result and an undisclosed variable cannot be read afterwards. Implementers hold one phase each and set nothing.
+Three layers, one direction of authority. The seat holds program scope and sets each ORCH's model from the table below — Opus, with a design-heavy charter written first by a separate top-tier session — because an ORCH's misreading propagates into every phase it contracts. Each ORCH holds one sprint, sets its implementers' models, and discloses each choice in the gate record for that phase, because the tier is a variable in the result and an undisclosed variable cannot be read afterwards. Implementers hold one phase each and set nothing.
 
 Reporting runs the other way and stops at the owner: evidence up to the ORCH, gate records up to the seat and the owner, rulings back down. No layer merges its own work in a repository that deploys.
 
 ## Model policy by layer
 
-| Layer | Default | Go up when | Go down when | Why |
-|---|---|---|---|---|
-| Plan seat | Opus 5 at xhigh | Never the seat itself: a design charter goes to a separate top-tier plan session, which hands its output to the seat | — | Its work is validating claims against artifacts, where the catches come from choosing a measurement, not from breadth; a long attended session on the rationed tier spends what the cold reads need |
-| ORCH (per sprint) | Opus 5 | The top tier when the charter is thin, the sprint is design-heavy, or premise corrections are expected | Never below Opus | A sprint's worth of phase contracts is written here; an error compounds across all of them |
-| IMPL (per phase) | Sonnet 5 for a bounded phase whose contract carries binary criteria with runnable checks; Opus 5 for long-horizon, multi-file or ambiguous phases — never Sonnet for a migration or a single-shot change | Opus 5 when a bounded phase fails its gate twice, or exhausts its output on a long one | Lower the reasoning effort before lowering the tier — the cheaper lever, and the one rarely tried | The quality variable is the contract, not the tier; but an unbounded phase has no contract to carry it |
-| Cold read / verifier | The top tier (Fable 5.1), fresh context | — | Opus 5 when the allowance is spent, disclosed in the gate record | Its value is the absent authoring context and breadth: a top-tier cold read found an unmet criterion the phase gates had missed |
-| Design charter, conformance read | The top tier | — | Opus 5 when the allowance is spent | A document written from a corpus rather than a diff, or one artifact read against a large specification: breadth is the work |
-| Broad census | The top tier | — | — | Its output is the classification itself: an inventory, not a verdict on one claim |
-| Triage, classification | Haiku 4.5 | — | — | Mechanical passes over many items, where the judgment is already written down |
+| Work | Model | Effort | Why |
+|---|---|---|---|
+| Plan seat, ORCH, comms, close-outs, configuration sessions | Opus | medium | Their work is validating claims against artifacts and writing contracts, where the catches come from choosing a measurement; these sessions run long, so effort per turn is where their cost is set |
+| Implementation (per phase) | Opus | high | The quality variable is the phase contract; the implementer needs the judgment to meet it in one pass |
+| A phase re-run after its gate failed at high | Opus | xhigh | Raise the effort before anything else when a phase misses its gate |
+| Research subagents | Sonnet | high | Gathering and summarising sources against a brief that already holds the judgment |
+| Lookups, triage | Haiku | default | Mechanical passes, where the judgment is already written down |
+| Cold read / verifier, design charter, conformance read, broad census | The top tier (Fable) | high | Breadth and a fresh context are the work: a top-tier cold read found an unmet criterion the phase gates had missed |
 
-The binding constraint is not tokens. It is owner pickups and wall-clock per merged phase, because that is the resource the program runs out of first: a tier that costs a fix-on-top round loses to one that does not, whatever it saved. Of the tiers, only the top one is rationed, so it goes where it changes the outcome rather than where it merely works. **This table is re-asked at every model change** — rules do not carry across model generations by default, and one learned on an older model is often scaffolding a newer one does not need. Last re-asked 2026-09-21, on Fable 5.1, Opus 5, Sonnet 5 and Haiku 4.5.
+When the top tier's allowance is spent, its rows run on Opus at high, and the record says so. A session that runs off its row names the row it uses when it starts. Every subagent is started with its model named from this table; its effort comes from the agent definition, never from the call.
+
+Two resources bind. The first is owner pickups and wall-clock per merged phase: a setting that costs a fix-on-top round loses to one that does not, whatever it saved. The second is token spend, and effort is its main lever, cheaper to move than the tier. Of the tiers, only the top one is rationed, so it goes where it changes the outcome rather than where it merely works. **This table is re-asked at every model change** — rules do not carry across model generations by default, and one learned on an older model is often scaffolding a newer one does not need. Last re-asked 2026-12-11, as a trial.
 
 The operating rule, with the incidents behind it, sits at the global configuration layer; this table is its project statement, and the two change together.
 
@@ -148,6 +149,8 @@ Three rules carry the rest. **Name the type at startup** — the root directory 
 Seven things the program has run on for months were absent from v1 entirely and are stated here for the first time: the gates and the two-key head-bound merge; the coordinating seat; explicit-only messaging; model policy by layer; owner pickups as the budget; the decision-memo threshold; and the cold read. What v1 got right and this version keeps: closure rules per type, the refusal of an untyped category, the dispositions for chats that resist typing, and the discipline of naming a type before the work starts.
 
 *2026-09-21.* The model table was re-asked. The plan seat moves to Opus, because its work is validating claims and a long attended session on the rationed tier spends what the cold reads need. The cold read moves to the top tier, because a top-tier cold read found an unmet criterion the phase gates had missed. Design charters, conformance reads and broad censuses gain rows of their own, and triage keeps Haiku where the classification is already written down.
+
+*2026-12-11.* The model table gains an effort column and runs as a trial. Coordinating sessions (the plan seat, ORCHs, comms, close-outs and configuration sessions) move to Opus at medium effort. Implementation moves to Opus at high, with xhigh kept for a re-run after a failed gate. Research subagents get a row on Sonnet. The broad-census row folds into the cold-read row, and triage into lookups. The reason is cost: effort is the cheaper lever, and long coordinating sessions were where most of the spend went.
 
 ## Companion documents
 
