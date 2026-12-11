@@ -13,7 +13,7 @@
       "additionalProperties": false,
       "required": ["path", "id", "version", "canonicalSha256"],
       "properties": {
-        "path": { "type": "string", "pattern": "^benchmark/inventories/(?:7|50|200|1000)\\.json$" },
+        "path": { "type": "string", "pattern": "^benchmark/inventories/(?:7|50|100|200|1000)\\.json$" },
         "id": { "type": "string", "minLength": 1 },
         "version": { "type": "string", "minLength": 1 },
         "canonicalSha256": { "$ref": "#/definitions/sha256" }

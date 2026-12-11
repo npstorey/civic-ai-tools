@@ -1,8 +1,8 @@
 # The question set and its gold
 
-The benchmark's questions, labelled against each frozen inventory (Sprint S1, hub #302). Every question is in all four
-files with the same id, text, kind and strata; only `acceptable` and `note` differ by size, because each file is
-labelled against its own inventory.
+The benchmark's questions, labelled against each frozen inventory (Sprint S1, hub #302; `100.json`, Sprint S6, hub
+#346). Every question is in all five files with the same id, text, kind and strata; only `acceptable` and `note`
+differ by file, because each file is labelled against its own inventory.
 
 | File | Labelled against |
 |---|---|
@@ -10,6 +10,7 @@ labelled against its own inventory.
 | `50.json` | `benchmark/inventories/50.json` |
 | `200.json` | `benchmark/inventories/200.json` |
 | `1000.json` | `benchmark/inventories/1000.json` |
+| `100.json` | `benchmark/inventories/100.json`, the real inventory (see "The real hundred") |
 
 Each file is `{ schema, inventory, note, probeIds, questions }`, validated by `schema.json`. `inventory` names the
 inventory by path, id, version and `canonicalJson` SHA-256. Every value is a string, an array or an object (the router's
@@ -18,7 +19,8 @@ SHA-256 of the router's `canonicalJson` of the parsed file, as the inventories h
 
 The rules below were written before any label, and the second labeller was given this file verbatim as it then stood.
 Four sentences, each marked, were added after the labels were fixed and the second labelling was resolved;
-`labelling.md` records that labelling, its resolutions and every change made after it.
+`labelling.md` records that labelling, its resolutions and every change made after it. The section "The real hundred"
+was added after those, before any label of `100.json`; `labelling-s6.md` records that file's two labellings.
 
 ## A question
 
@@ -166,10 +168,29 @@ differs from R5's (say what changed and why; `build.mjs` writes this clause from
 `socrata`, `data_commons`, `boston`, `nyc_charter`, `nyc_checkbook`, `nyc_record`, `nys_legislation`, `nyc_311`,
 `nyc_mta`, `nyc_budget` and `nyc_council` are the entries of the same aliases here.
 
+## The real hundred
+
+`100.json` is labelled against `benchmark/inventories/100.json`, the real inventory at version `2026-12-10.2`
+(Sprint S6, hub #346), by rules 1 to 11 with these six sentences, written before any of its labels:
+
+- **Rules 7, 8 and 9 have no subject.** The real hundred holds no CKAN pack, no registry entry and no copy.
+- **Rule 6's count.** Its second exception reads a dataset count from a pack's description. No real pack's
+  description states one; the count is the entry's `generated.datasetCount`, and the exception reads that member.
+  At `2026-12-10.2` the smallest is 100, so the exception applies to no pack.
+- **Rule 6's base.** The `socrata` server stays acceptable wherever a Socrata portal holds the record, in this
+  inventory too, including for a portal the hundred has no pack for. Whether a record is on a Socrata portal is
+  read as rule 6 reads it, from the 1,000-entry inventory.
+- **The `ckan` server and `boston_opencontext`** are servers and are labelled by rule 5, from their descriptions.
+- **The `nyc_record` pack** fixes one dataset. It holds what its description says, as rule 5 reads a server.
+- **The held entry.** `nyc_record_server` is in no label: no configuration offers it, and neither the search nor
+  the output rule reaches it, so no row can list, select or load it.
+
 ## How the files are made
 
-`benchmark/questions/build.mjs` writes the four files and their hashes from `gold.mjs`, where each question's text,
+`benchmark/questions/build.mjs` writes S1's four files and their hashes from `gold.mjs`, where each question's text,
 kind and strata are written once and its gold is written as the records it needs and the entries that hold each, over
 the 1,000-entry inventory's aliases. A file's label is that gold kept to the entries of its own inventory, expanded by
-rules 2, 3 and 10: one holder per record, `[[]]` where a record has no holder. `node benchmark/questions/build.mjs
---check` rebuilds the four files and their hashes byte for byte.
+rules 2, 3 and 10: one holder per record, `[[]]` where a record has no holder. It writes `100.json` and its hash too:
+each question's text, kind and strata from `gold.mjs`, and its label and note as `gold-100.mjs` writes them, against
+the entries of `benchmark/inventories/100.json`; no label of `100.json` is derived from `gold.mjs`'s holders.
+`node benchmark/questions/build.mjs --check` rebuilds the five files and their hashes byte for byte.

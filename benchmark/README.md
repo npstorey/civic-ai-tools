@@ -685,6 +685,12 @@ data.
     on the merge's first parent, the last commit whose tree hashes to S1's value. The router and
     `inventories/to-manifest.mjs` are outside the hash, so `test/s1-rebuild.test.mjs` holds S1's requests byte for
     byte at each later commit.
+  - **S6 moves the inputs' hash once** (hub #346; `preregistration/s6.md`, "The hash and the tag"): `79a30392…` →
+    `8e72116c…`, over 48 files, with the real inventory (`inventories/100.json`), its questions
+    (`questions/100.json`), the runner work, the scorer's S6 section and its plan file (`runner/plans/s6.json`). S3-C's
+    run is to be reproduced from the signed tag `benchmark/s3c-inputs-79a30392`, set at the phase's merge on the
+    merge's first parent, the last commit whose tree hashes to S3-C's value. `test/s6-rebuild.test.mjs` holds the
+    round's reads and `flat-100`'s first requests byte for byte at each later commit.
 - **The money.** Recorded spend is at list price, the larger of the computed and the reported cost of each request.
   Through the BYOK route above, Haiku requests billed the owner's Anthropic account or, where they fell back,
   OpenRouter's credits, so OpenRouter's balance fell by less than the recorded figure. The calibrated bound and the

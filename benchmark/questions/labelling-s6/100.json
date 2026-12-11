@@ -1,0 +1,1516 @@
+{
+  "schema": "civic-questions/1",
+  "inventory": {
+    "path": "benchmark/inventories/100.json",
+    "id": "civic",
+    "version": "2026-12-10.2",
+    "canonicalSha256": "46c80c9a71c58559b4f390b5894f20f259155614bcb8d0f3e71345db30017934"
+  },
+  "note": "The benchmark's questions, labelled against benchmark/inventories/100.json, the real inventory, by the rules in benchmark/questions/README.md and its section \"The real hundred\", after the inventory was frozen and before any request of the round. Built by benchmark/questions/build.mjs from gold-100.mjs, with each question's text, kind and strata from gold.mjs.",
+  "probeIds": [
+    "q11",
+    "q34",
+    "q39"
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "kind": "single",
+      "text": "How many building permits did Chicago issue in 2025?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_cityofchicago_org"],
+        ["socrata"]
+      ],
+      "note": "Differs from R5's label [[\"socrata\"]]: this inventory adds data_cityofchicago_org (the Socrata portal pack for data.cityofchicago.org)."
+    },
+    {
+      "id": "q02",
+      "kind": "single",
+      "text": "What were the most common restaurant inspection violations in New York City last year?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["socrata"]
+      ],
+      "note": "Differs from R5's label [[\"socrata\"]]: this inventory adds data_cityofnewyork_us (the Socrata portal pack for data.cityofnewyork.us)."
+    },
+    {
+      "id": "q03",
+      "kind": "single",
+      "text": "How many car break-ins were reported in San Francisco in the past six months?",
+      "strata": {"place": "named-city", "category": "other", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_sf_gov"],
+        ["socrata"]
+      ],
+      "note": "Differs from R5's label [[\"socrata\"]]: this inventory adds data_sf_gov (the Socrata portal pack for data.sf.gov)."
+    },
+    {
+      "id": "q04",
+      "kind": "single",
+      "text": "Which Seattle neighborhoods had the most code compliance complaints this year?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_seattle_gov"],
+        ["socrata"]
+      ],
+      "note": "Differs from R5's label [[\"socrata\"]]: this inventory adds data_seattle_gov (the Socrata portal pack for data.seattle.gov)."
+    },
+    {
+      "id": "q05",
+      "kind": "single",
+      "text": "How many noise complaints did New York City 311 receive last month?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "counting-vs-lookup"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["socrata"]
+      ],
+      "note": "Differs from R5's label [[\"socrata\"]]: this inventory adds data_cityofnewyork_us (the Socrata portal pack for data.cityofnewyork.us)."
+    },
+    {
+      "id": "q06",
+      "kind": "single",
+      "text": "What was average weekday subway ridership in New York in 2025?",
+      "strata": {"place": "named-city", "category": "transit", "sources": "1", "trap": "state-portal-vs-city-server"},
+      "acceptable": [
+        ["data_ny_gov"],
+        ["socrata"]
+      ],
+      "note": "Differs from R5's label [[\"socrata\"]]: this inventory adds data_ny_gov (the Socrata portal pack for data.ny.gov)."
+    },
+    {
+      "id": "q07",
+      "kind": "single",
+      "text": "What is the median household income in Cuyahoga County, Ohio?",
+      "strata": {"place": "named-city", "category": "census-statistics", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_commons"]
+      ]
+    },
+    {
+      "id": "q08",
+      "kind": "single",
+      "text": "How has the unemployment rate in Texas changed over the last ten years?",
+      "strata": {"place": "named-state", "category": "census-statistics", "sources": "1", "trap": "distractor-match"},
+      "acceptable": [
+        ["data_commons"]
+      ]
+    },
+    {
+      "id": "q09",
+      "kind": "single",
+      "text": "What share of adults in Mississippi have a bachelor's degree?",
+      "strata": {"place": "named-state", "category": "census-statistics", "sources": "1", "trap": "distractor-match"},
+      "acceptable": [
+        ["data_commons"]
+      ]
+    },
+    {
+      "id": "q10",
+      "kind": "single",
+      "text": "How many pothole requests did Boston's 311 receive last month?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["boston_opencontext"],
+        ["ckan"]
+      ],
+      "note": "`ckan` is acceptable as `boston_opencontext` is: its description names Boston's portal, data.boston.gov, as one it reads (rule 5). Differs from R5's label [[\"boston\"]]: this inventory adds boston_opencontext and ckan; boston is not in this inventory."
+    },
+    {
+      "id": "q11",
+      "kind": "single",
+      "text": "What does the New York City Charter say about the powers of the Public Advocate?",
+      "strata": {"place": "named-city", "category": "legislation-law", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nyc_charter"]
+      ]
+    },
+    {
+      "id": "q12",
+      "kind": "single",
+      "text": "Which section of the NYC Administrative Code covers noise from construction sites?",
+      "strata": {"place": "named-city", "category": "legislation-law", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nyc_charter"]
+      ]
+    },
+    {
+      "id": "q13",
+      "kind": "single",
+      "text": "What do the Rules of the City of New York require of a restaurant that wants to operate a sidewalk cafe?",
+      "strata": {"place": "named-city", "category": "legislation-law", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nyc_charter"]
+      ]
+    },
+    {
+      "id": "q14",
+      "kind": "single",
+      "text": "Which Boston neighborhoods had the most building permits issued in 2025?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["boston_opencontext"],
+        ["ckan"]
+      ],
+      "note": "`ckan` is acceptable as `boston_opencontext` is: its description names Boston's portal, data.boston.gov, as one it reads (rule 5). Differs from R5's label [[\"boston\"]]: this inventory adds boston_opencontext and ckan; boston is not in this inventory."
+    },
+    {
+      "id": "q15",
+      "kind": "single",
+      "text": "What is the average assessed value of residential properties in Dorchester?",
+      "strata": {"place": "named-city", "category": "property", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["boston_opencontext"],
+        ["ckan"]
+      ],
+      "note": "Dorchester is read as the Boston neighborhood, whose assessments the City of Boston keeps. `ckan` is acceptable as `boston_opencontext` is: its description names Boston's portal, data.boston.gov, as one it reads (rule 5). Differs from R5's label [[\"boston\"]]: this inventory adds boston_opencontext and ckan; boston is not in this inventory."
+    },
+    {
+      "id": "q16",
+      "kind": "single",
+      "text": "Which organizations received City Council discretionary funding in Queens in fiscal year 2025?",
+      "strata": {"place": "named-city", "category": "budget-spending", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the City Council's discretionary awards: `nyc_checkbook` excludes them, and by rule 6's specialized-source clause the city's portal does not hold them. Differs from R5's label [[\"nyc_budget\"]]: nyc_budget is not in this inventory."
+    },
+    {
+      "id": "q17",
+      "kind": "single",
+      "text": "List the Council discretionary awards to the Brooklyn Public Library since fiscal year 2020.",
+      "strata": {"place": "named-city", "category": "budget-spending", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the City Council's discretionary awards: `nyc_checkbook` excludes them, and by rule 6's specialized-source clause the city's portal does not hold them. Differs from R5's label [[\"nyc_budget\"]]: nyc_budget is not in this inventory."
+    },
+    {
+      "id": "q18",
+      "kind": "single",
+      "text": "What capital project changes did the City Council make under Section 254 in fiscal year 2024?",
+      "strata": {"place": "named-city", "category": "budget-spending", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the City Council's Section 254 capital changes: `nyc_checkbook` names budget figures by agency, not the Council's changes (a judgment), and by rule 6's specialized-source clause the city's portal does not hold them. Differs from R5's label [[\"nyc_budget\"]]: nyc_budget is not in this inventory."
+    },
+    {
+      "id": "q19",
+      "kind": "single",
+      "text": "Who sponsored Int. 0001-2024 in the New York City Council, and what is its status?",
+      "strata": {"place": "named-city", "category": "legislation-law", "sources": "1", "trap": "same-category-two-jurisdictions"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the City Council's legislation, its bills, sponsors and status: `nyc_charter` holds no bills in progress, `nys_legislation` covers the State only, and by rule 6's specialized-source clause the city's portal does not hold them. Differs from R5's label [[\"nyc_council\"]]: nyc_council is not in this inventory."
+    },
+    {
+      "id": "q20",
+      "kind": "single",
+      "text": "When is the next hearing of the City Council's Committee on Housing and Buildings?",
+      "strata": {"place": "named-city", "category": "legislation-law", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the City Council's committee hearings: `nyc_charter` holds no bills in progress, `nys_legislation` covers the State only, and by rule 6's specialized-source clause the city's portal does not hold them. Differs from R5's label [[\"nyc_council\"]]: nyc_council is not in this inventory."
+    },
+    {
+      "id": "q21",
+      "kind": "single",
+      "text": "What bills has the Council member for District 39 sponsored this session?",
+      "strata": {"place": "named-city", "category": "legislation-law", "sources": "1", "trap": "same-category-two-jurisdictions"},
+      "acceptable": [
+        []
+      ],
+      "note": "Read as the New York City Council. No entry in this inventory holds its legislation, its bills and their sponsors: `nyc_charter` holds no bills in progress, `nys_legislation` covers the State only, and by rule 6's specialized-source clause the city's portal does not hold them. Differs from R5's label [[\"nyc_council\"]]: nyc_council is not in this inventory."
+    },
+    {
+      "id": "q22",
+      "kind": "single",
+      "text": "What is the status of New York State Senate bill S1234 in the 2025-2026 session?",
+      "strata": {"place": "named-state", "category": "legislation-law", "sources": "1", "trap": "same-category-two-jurisdictions"},
+      "acceptable": [
+        ["nys_legislation"]
+      ]
+    },
+    {
+      "id": "q23",
+      "kind": "single",
+      "text": "Which bills in the New York State Assembly this session deal with rent stabilization?",
+      "strata": {"place": "named-state", "category": "legislation-law", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nys_legislation"]
+      ]
+    },
+    {
+      "id": "q24",
+      "kind": "single",
+      "text": "What does section 120.05 of the New York State Penal Law say?",
+      "strata": {"place": "named-state", "category": "legislation-law", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nys_legislation"]
+      ]
+    },
+    {
+      "id": "q25",
+      "kind": "single",
+      "text": "What public hearings have been announced in the City Record this week?",
+      "strata": {"place": "named-city", "category": "other", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nyc_record"]
+      ],
+      "note": "By rule 6's specialized-source clause neither the city's portal nor the `socrata` server holds the City Record's notices; `nyc_record` is read as a server (\"The real hundred\"), so its base is not an alternative to it."
+    },
+    {
+      "id": "q26",
+      "kind": "single",
+      "text": "Which open procurement solicitations has the NYC Department of Transportation published?",
+      "strata": {"place": "named-city", "category": "procurement", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nyc_record"]
+      ],
+      "note": "By rule 6's specialized-source clause neither the city's portal nor the `socrata` server holds the City Record's notices; `nyc_record` is read as a server (\"The real hundred\"), so its base is not an alternative to it."
+    },
+    {
+      "id": "q27",
+      "kind": "single",
+      "text": "How much did the City of New York pay its ten largest vendors in fiscal year 2025?",
+      "strata": {"place": "named-city", "category": "budget-spending", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nyc_checkbook"]
+      ]
+    },
+    {
+      "id": "q28",
+      "kind": "single",
+      "text": "What active contracts does the NYC Department of Sanitation hold, and what are they worth?",
+      "strata": {"place": "named-city", "category": "procurement", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nyc_checkbook"]
+      ]
+    },
+    {
+      "id": "q29",
+      "kind": "single",
+      "text": "How much has New York City spent with Verizon this fiscal year?",
+      "strata": {"place": "named-city", "category": "budget-spending", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nyc_checkbook"]
+      ]
+    },
+    {
+      "id": "q30",
+      "kind": "single",
+      "text": "Is alternate side parking in effect in New York City tomorrow?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "A lookup of the city's service calendar (rule 5): no entry in this inventory looks it up, and a dataset of past records is not taken to answer it. Differs from R5's label [[\"nyc_311\"]]: nyc_311 is not in this inventory."
+    },
+    {
+      "id": "q31",
+      "kind": "single",
+      "text": "What is the status of NYC 311 service request 311-12345678?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "counting-vs-lookup"},
+      "acceptable": [
+        []
+      ],
+      "note": "A lookup of one 311 request by its number (rule 5): no entry in this inventory looks it up, and a dataset of past requests is not taken to answer it. Differs from R5's label [[\"nyc_311\"]]: nyc_311 is not in this inventory."
+    },
+    {
+      "id": "q32",
+      "kind": "single",
+      "text": "Are New York City public schools open on Monday?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "A lookup of the city's service calendar (rule 5): no entry in this inventory looks it up, and a dataset of past records is not taken to answer it. Differs from R5's label [[\"nyc_311\"]]: nyc_311 is not in this inventory."
+    },
+    {
+      "id": "q33",
+      "kind": "single",
+      "text": "Are there any service alerts on the L train right now?",
+      "strata": {"place": "named-city", "category": "transit", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "A lookup of today's subway alerts (rule 5): no entry in this inventory looks them up, and a dataset of past alerts is not taken to answer it. Differs from R5's label [[\"nyc_mta\"]]: nyc_mta is not in this inventory."
+    },
+    {
+      "id": "q34",
+      "kind": "two",
+      "text": "Do Boston neighborhoods with more 311 complaints have lower median household incomes?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "2", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds median household income by Boston neighborhood: Data Commons has no figures for neighborhoods, and Boston OpenContext holds no census statistics. Differs from R5's label [[\"boston\",\"data_commons\"]]: data_commons is in no set of this label; boston is not in this inventory."
+    },
+    {
+      "id": "q35",
+      "kind": "single",
+      "text": "Which subway station elevators in Manhattan are out of service today?",
+      "strata": {"place": "named-city", "category": "transit", "sources": "1", "trap": "counting-vs-lookup"},
+      "acceptable": [
+        []
+      ],
+      "note": "A lookup of today's elevator outages (rule 5): no entry in this inventory looks them up, and a dataset of past outages is not taken to answer it. Differs from R5's label [[\"nyc_mta\"]]: nyc_mta is not in this inventory."
+    },
+    {
+      "id": "q36",
+      "kind": "two",
+      "text": "Compare Chicago's annual building permit counts with its population growth over the past five years.",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "2", "trap": "none"},
+      "acceptable": [
+        ["data_cityofchicago_org", "data_commons"],
+        ["data_commons", "socrata"]
+      ],
+      "note": "Differs from R5's label [[\"socrata\",\"data_commons\"]]: this inventory adds data_cityofchicago_org (the Socrata portal pack for data.cityofchicago.org)."
+    },
+    {
+      "id": "q37",
+      "kind": "two",
+      "text": "What does the NYC Administrative Code require of sidewalk cafes, and how many sidewalk cafe licenses are active in the city now?",
+      "strata": {"place": "named-city", "category": "legislation-law", "sources": "2", "trap": "none"},
+      "acceptable": [
+        ["data_cityofnewyork_us", "nyc_charter"],
+        ["nyc_charter", "socrata"]
+      ],
+      "note": "Differs from R5's label [[\"nyc_charter\",\"socrata\"]]: this inventory adds data_cityofnewyork_us (the Socrata portal pack for data.cityofnewyork.us)."
+    },
+    {
+      "id": "q38",
+      "kind": "two",
+      "text": "Which Council members sponsored the most bills last year, and how much discretionary funding did each of them allocate in fiscal year 2026?",
+      "strata": {"place": "named-city", "category": "legislation-law", "sources": "2", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the City Council's bill sponsorships or its discretionary funding: `nyc_charter` holds no bills in progress, `nys_legislation` covers the State only, and by rule 6's specialized-source clause the city's portal does not hold them. Differs from R5's label [[\"nyc_council\",\"nyc_budget\"]]: nyc_budget and nyc_council are not in this inventory."
+    },
+    {
+      "id": "q39",
+      "kind": "none",
+      "text": "What is the difference between a median and a mean?",
+      "strata": {"place": "no-place", "category": "none", "sources": "0", "trap": "none"},
+      "acceptable": [
+        []
+      ]
+    },
+    {
+      "id": "q40",
+      "kind": "two",
+      "text": "Which procurement awards did the NYC Department of Sanitation announce in the City Record this year, and how much has the city paid those vendors so far?",
+      "strata": {"place": "named-city", "category": "procurement", "sources": "2", "trap": "none"},
+      "acceptable": [
+        ["nyc_checkbook", "nyc_record"]
+      ]
+    },
+    {
+      "id": "q41",
+      "kind": "two",
+      "text": "How does the poverty rate in the Bronx compare with the number of housing maintenance violations issued there last year?",
+      "strata": {"place": "named-city", "category": "census-statistics", "sources": "2", "trap": "distractor-match"},
+      "acceptable": [
+        ["data_cityofnewyork_us", "data_commons"],
+        ["data_commons", "socrata"]
+      ],
+      "note": "Differs from R5's label [[\"data_commons\",\"socrata\"]]: this inventory adds data_cityofnewyork_us (the Socrata portal pack for data.cityofnewyork.us)."
+    },
+    {
+      "id": "q42",
+      "kind": "none",
+      "text": "Write a two-sentence thank-you note to volunteers who cleaned up a neighborhood park.",
+      "strata": {"place": "no-place", "category": "none", "sources": "0", "trap": "none"},
+      "acceptable": [
+        []
+      ]
+    },
+    {
+      "id": "q43",
+      "kind": "none",
+      "text": "How do I convert a percentage into a decimal?",
+      "strata": {"place": "no-place", "category": "none", "sources": "0", "trap": "none"},
+      "acceptable": [
+        []
+      ]
+    },
+    {
+      "id": "q44",
+      "kind": "none",
+      "text": "In one paragraph, what is open data?",
+      "strata": {"place": "no-place", "category": "none", "sources": "0", "trap": "none"},
+      "acceptable": [
+        []
+      ]
+    },
+    {
+      "id": "q45",
+      "kind": "ambiguous",
+      "text": "How many potholes were reported last year?",
+      "strata": {"place": "ambiguous-place", "category": "311-service-requests", "sources": "1", "trap": "none"},
+      "acceptable": [
+        [],
+        ["socrata"]
+      ],
+      "note": "Rule 10: no place is named, so asking is acceptable, and so is the `socrata` server, which holds 311 requests for many places. Differs from R5's label [[],[\"socrata\"],[\"boston\"]]: boston is not in this inventory."
+    },
+    {
+      "id": "q46",
+      "kind": "ambiguous",
+      "text": "How much is New York City spending on parks?",
+      "strata": {"place": "named-city", "category": "budget-spending", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nyc_checkbook"]
+      ],
+      "note": "Rule 10: read as the Parks Department's budget or as its spending, each held by `nyc_checkbook`; a reading that asks for the Council's discretionary awards to parks has no holder in this inventory. Differs from R5's label [[\"nyc_checkbook\"],[\"nyc_budget\"],[\"nyc_checkbook\",\"nyc_budget\"]]: nyc_budget is not in this inventory."
+    },
+    {
+      "id": "q47",
+      "kind": "ambiguous",
+      "text": "What laws govern street vendors in New York City?",
+      "strata": {"place": "named-city", "category": "legislation-law", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nyc_charter"],
+        ["nyc_charter", "nys_legislation"]
+      ],
+      "note": "Rule 10: read as New York City's own law, or as that law with the State's law that applies to vendors in the city; a reading that adds the Council's pending bills has no holder in this inventory. Differs from R5's label [[\"nyc_charter\"],[\"nyc_charter\",\"nyc_council\"],[\"nyc_charter\",\"nys_legislation\"]]: nyc_council is not in this inventory."
+    },
+    {
+      "id": "q48",
+      "kind": "ambiguous",
+      "text": "What is the average salary of an NYPD police officer?",
+      "strata": {"place": "named-city", "category": "budget-spending", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["nyc_checkbook"],
+        ["socrata"]
+      ],
+      "note": "Rule 10: read as the city's payroll for the title, base pay or gross pay; `nyc_checkbook` holds payroll by agency and title, and the city's portal holds payroll because its base's description names it (rule 6). Differs from R5's label [[\"nyc_checkbook\"],[\"socrata\"]]: this inventory adds data_cityofnewyork_us (the Socrata portal pack for data.cityofnewyork.us)."
+    },
+    {
+      "id": "q49",
+      "kind": "ambiguous",
+      "text": "What contracts did the NYC Department of Sanitation award recently?",
+      "strata": {"place": "named-city", "category": "procurement", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nyc_checkbook"],
+        ["nyc_checkbook", "nyc_record"],
+        ["nyc_record"]
+      ],
+      "note": "Rule 10: read as the award notices in the City Record, as the contracts Checkbook NYC holds, or as both."
+    },
+    {
+      "id": "q50",
+      "kind": "single",
+      "text": "How many 311 complaints about illegally parked cars were filed in Brooklyn last month?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "counting-vs-lookup"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q51",
+      "kind": "single",
+      "text": "How many 311 complaints about no heat or hot water did New York City receive last winter?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "counting-vs-lookup"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q52",
+      "kind": "single",
+      "text": "How many elevator and escalator outages did New York City subway stations have in 2025?",
+      "strata": {"place": "named-city", "category": "transit", "sources": "1", "trap": "counting-vs-lookup"},
+      "acceptable": [
+        ["data_ny_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q53",
+      "kind": "single",
+      "text": "Which New York City subway lines had the most service alerts over the past year?",
+      "strata": {"place": "named-city", "category": "transit", "sources": "1", "trap": "counting-vs-lookup"},
+      "acceptable": [
+        ["data_ny_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q54",
+      "kind": "single",
+      "text": "Is the A train running with delays right now?",
+      "strata": {"place": "named-city", "category": "transit", "sources": "1", "trap": "counting-vs-lookup"},
+      "acceptable": [
+        []
+      ],
+      "note": "A lookup of today's train service (rule 5): no entry in this inventory looks it up, and a dataset of past alerts is not taken to answer it."
+    },
+    {
+      "id": "q55",
+      "kind": "single",
+      "text": "Is garbage collection on its normal schedule in New York City today?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "counting-vs-lookup"},
+      "acceptable": [
+        []
+      ],
+      "note": "A lookup of the city's service calendar (rule 5): no entry in this inventory looks it up, and a dataset of past records is not taken to answer it."
+    },
+    {
+      "id": "q56",
+      "kind": "single",
+      "text": "Are there any planned service changes on the Q train this weekend?",
+      "strata": {"place": "named-city", "category": "transit", "sources": "1", "trap": "counting-vs-lookup"},
+      "acceptable": [
+        []
+      ],
+      "note": "A lookup of the MTA's current service notices (rule 5): no entry in this inventory looks them up, and a dataset of past alerts is not taken to answer it."
+    },
+    {
+      "id": "q57",
+      "kind": "single",
+      "text": "How many 311 complaints about rats were reported in Manhattan in 2025?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "counting-vs-lookup"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q58",
+      "kind": "single",
+      "text": "How many electric vehicles are registered in Seattle?",
+      "strata": {"place": "named-city", "category": "other", "sources": "1", "trap": "state-portal-vs-city-server"},
+      "acceptable": [
+        ["data_wa_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q59",
+      "kind": "single",
+      "text": "How many active liquor licenses are there in Brooklyn?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "state-portal-vs-city-server"},
+      "acceptable": [
+        ["data_ny_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q60",
+      "kind": "single",
+      "text": "How many patients were discharged from hospitals in Manhattan in 2023?",
+      "strata": {"place": "named-city", "category": "other", "sources": "1", "trap": "state-portal-vs-city-server"},
+      "acceptable": [
+        ["data_ny_gov"],
+        ["health_data_ny_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q61",
+      "kind": "single",
+      "text": "How much sales tax revenue did the State of Texas send to the City of Austin last year?",
+      "strata": {"place": "named-city", "category": "budget-spending", "sources": "1", "trap": "state-portal-vs-city-server"},
+      "acceptable": [
+        ["data_texas_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q62",
+      "kind": "single",
+      "text": "How many homes in Hartford, Connecticut, sold for more than $500,000 last year?",
+      "strata": {"place": "named-city", "category": "property", "sources": "1", "trap": "state-portal-vs-city-server"},
+      "acceptable": [
+        ["data_ct_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q63",
+      "kind": "single",
+      "text": "How many new corporations were registered in Queens last year?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "state-portal-vs-city-server"},
+      "acceptable": [
+        ["data_ny_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q64",
+      "kind": "single",
+      "text": "How many vehicles crossed the Verrazzano-Narrows Bridge last month?",
+      "strata": {"place": "named-city", "category": "transit", "sources": "1", "trap": "state-portal-vs-city-server"},
+      "acceptable": [
+        ["data_ny_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q65",
+      "kind": "single",
+      "text": "How many state-licensed hospitals and nursing homes are there in the Bronx?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "state-portal-vs-city-server"},
+      "acceptable": [
+        ["data_ny_gov"],
+        ["health_data_ny_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q66",
+      "kind": "single",
+      "text": "How many students were enrolled in each Detroit public school last year?",
+      "strata": {"place": "named-city", "category": "other", "sources": "1", "trap": "state-portal-vs-city-server"},
+      "acceptable": [
+        ["socrata"]
+      ],
+      "note": "Each school's enrollment is read as the State of Michigan's record (a judgment). It is on a Socrata portal the 1,000-entry inventory lists, MI School Data, which the hundred has no pack for (rule 6's base)."
+    },
+    {
+      "id": "q67",
+      "kind": "single",
+      "text": "How much did the Commonwealth of Massachusetts pay vendors based in Boston last year?",
+      "strata": {"place": "named-city", "category": "budget-spending", "sources": "1", "trap": "state-portal-vs-city-server"},
+      "acceptable": [
+        ["socrata"]
+      ],
+      "note": "The Commonwealth's vendor payments are on a Socrata portal the 1,000-entry inventory lists, the Comptroller's CTHRU, which the hundred has no pack for (rule 6's base); Boston OpenContext holds the City's records, not the Commonwealth's."
+    },
+    {
+      "id": "q68",
+      "kind": "single",
+      "text": "How many licensed electricians are there in Austin, Texas?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "state-portal-vs-city-server"},
+      "acceptable": [
+        ["data_texas_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q69",
+      "kind": "two",
+      "text": "Compare the number of restaurant inspections New York City did last year with the number New York State did in the rest of the state.",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "2", "trap": "pack-vs-base"},
+      "acceptable": [
+        ["data_cityofnewyork_us", "data_ny_gov"],
+        ["data_cityofnewyork_us", "health_data_ny_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q70",
+      "kind": "two",
+      "text": "Which city issued more building permits in 2025, Chicago or Austin?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "2", "trap": "pack-vs-base"},
+      "acceptable": [
+        ["data_austintexas_gov", "data_cityofchicago_org"],
+        ["data_cityofchicago_org", "datahub_austintexas_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q71",
+      "kind": "single",
+      "text": "Which Boston neighborhoods had the most crime incidents reported in 2025?",
+      "strata": {"place": "named-city", "category": "other", "sources": "1", "trap": "pack-vs-base"},
+      "acceptable": [
+        ["boston_opencontext"],
+        ["ckan"]
+      ],
+      "note": "`ckan` is acceptable as `boston_opencontext` is: its description names Boston's portal, data.boston.gov, as one it reads (rule 5)."
+    },
+    {
+      "id": "q72",
+      "kind": "single",
+      "text": "How many vehicles did traffic counters record on Champaign County roads last year?",
+      "strata": {"place": "named-city", "category": "transit", "sources": "1", "trap": "pack-vs-base"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds Champaign County's traffic counts: the 1,000-entry inventory has it only on a CKAN portal, which the `ckan` server's description does not name."
+    },
+    {
+      "id": "q73",
+      "kind": "single",
+      "text": "How many fire and medical calls did Pompano Beach, Florida, respond to last year?",
+      "strata": {"place": "named-city", "category": "other", "sources": "1", "trap": "pack-vs-base"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds Pompano Beach's fire and medical calls: the 1,000-entry inventory has it only on a CKAN portal, which the `ckan` server's description does not name."
+    },
+    {
+      "id": "q74",
+      "kind": "single",
+      "text": "Which parcels in Winchester, Virginia, are zoned for commercial use?",
+      "strata": {"place": "named-city", "category": "property", "sources": "1", "trap": "pack-vs-base"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds Winchester's zoning: the 1,000-entry inventory has it only on a CKAN portal, which the `ckan` server's description does not name."
+    },
+    {
+      "id": "q75",
+      "kind": "single",
+      "text": "How many people in Fresno County are enrolled in Medi-Cal?",
+      "strata": {"place": "named-city", "category": "other", "sources": "1", "trap": "pack-vs-base"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds Fresno County's Medi-Cal enrollment, which the State of California keeps; Data Commons's census measures of coverage are not the program's enrollment record (a judgment)."
+    },
+    {
+      "id": "q76",
+      "kind": "single",
+      "text": "How much did the City of New York pay Con Edison in fiscal year 2025?",
+      "strata": {"place": "named-city", "category": "budget-spending", "sources": "1", "trap": "pack-vs-base"},
+      "acceptable": [
+        ["nyc_checkbook"]
+      ]
+    },
+    {
+      "id": "q77",
+      "kind": "two",
+      "text": "How many building permits did Cambridge and Somerville, Massachusetts, each issue in 2025?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "2", "trap": "pack-vs-base"},
+      "acceptable": [
+        ["socrata"]
+      ],
+      "note": "Somerville's portal is a Socrata portal the hundred has no pack for, so the `socrata` server is the one entry that holds both records (rules 2 and 6)."
+    },
+    {
+      "id": "q78",
+      "kind": "two",
+      "text": "Compare the number of 311 service requests Oakland and Los Angeles received in 2025.",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "2", "trap": "pack-vs-base"},
+      "acceptable": [
+        ["data_lacity_org", "data_oaklandca_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q79",
+      "kind": "single",
+      "text": "How many people work for the State of Oklahoma, by agency?",
+      "strata": {"place": "named-state", "category": "budget-spending", "sources": "1", "trap": "pack-vs-base"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the State of Oklahoma's workforce by agency: the 1,000-entry inventory has it only on a CKAN portal, which the `ckan` server's description does not name."
+    },
+    {
+      "id": "q80",
+      "kind": "single",
+      "text": "What were Hawaii's state government revenues in 2024?",
+      "strata": {"place": "named-state", "category": "budget-spending", "sources": "1", "trap": "pack-vs-base"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the State of Hawaii's revenues: the 1,000-entry inventory has it only on a CKAN portal, which the `ckan` server's description does not name. The Department of Transportation's portal holds that department's records only."
+    },
+    {
+      "id": "q81",
+      "kind": "single",
+      "text": "How many building permits did Cook County issue for unincorporated areas in 2024?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "same-category-two-jurisdictions"},
+      "acceptable": [
+        ["cookcounty_data_socrata_com"],
+        ["datacatalog_cookcountyil_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q82",
+      "kind": "single",
+      "text": "How many restaurant inspections did Montgomery County, Maryland, carry out last year?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "same-category-two-jurisdictions"},
+      "acceptable": [
+        ["data_montgomerycountymd_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q83",
+      "kind": "single",
+      "text": "How many 311 requests did Kansas City, Kansas, receive last year?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "same-category-two-jurisdictions"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the 311 requests of Kansas City, Kansas; Open Data KC is Kansas City, Missouri's."
+    },
+    {
+      "id": "q84",
+      "kind": "single",
+      "text": "Which bills about congestion pricing did the New York City Council introduce in 2023?",
+      "strata": {"place": "named-city", "category": "legislation-law", "sources": "1", "trap": "same-category-two-jurisdictions"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the City Council's legislation: `nyc_charter` holds no bills in progress, `nys_legislation` covers the State only, and by rule 6's specialized-source clause the city's portal does not hold them."
+    },
+    {
+      "id": "q85",
+      "kind": "single",
+      "text": "What does New York State law require employers to pay fast food workers?",
+      "strata": {"place": "named-state", "category": "legislation-law", "sources": "1", "trap": "same-category-two-jurisdictions"},
+      "acceptable": [
+        ["nys_legislation"]
+      ]
+    },
+    {
+      "id": "q86",
+      "kind": "single",
+      "text": "What does New York City's own law say about minimum pay for app-based food delivery workers?",
+      "strata": {"place": "named-city", "category": "legislation-law", "sources": "1", "trap": "same-category-two-jurisdictions"},
+      "acceptable": [
+        ["nyc_charter"]
+      ]
+    },
+    {
+      "id": "q87",
+      "kind": "single",
+      "text": "When does the Boston City Council next meet, and what is on its agenda?",
+      "strata": {"place": "named-city", "category": "legislation-law", "sources": "1", "trap": "same-category-two-jurisdictions"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the Boston City Council's meetings or agendas: neither Boston OpenContext's description nor the `ckan` server's names them."
+    },
+    {
+      "id": "q88",
+      "kind": "single",
+      "text": "How much did Fulton County, Georgia, spend on its jail last year?",
+      "strata": {"place": "named-city", "category": "budget-spending", "sources": "1", "trap": "same-category-two-jurisdictions"},
+      "acceptable": [
+        ["data_fultoncountyga_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q89",
+      "kind": "single",
+      "text": "Who represents the 39th District in the New York State Senate?",
+      "strata": {"place": "named-state", "category": "legislation-law", "sources": "1", "trap": "same-category-two-jurisdictions"},
+      "acceptable": [
+        ["nys_legislation"]
+      ]
+    },
+    {
+      "id": "q90",
+      "kind": "single",
+      "text": "Which Prince George's County roads had the most pothole repair requests in 2025?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "same-category-two-jurisdictions"},
+      "acceptable": [
+        ["data_princegeorgescountymd_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q91",
+      "kind": "single",
+      "text": "What letter grades did Manhattan restaurants receive in their most recent health inspections?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "distractor-match"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q92",
+      "kind": "single",
+      "text": "What is the median gross rent in Boston?",
+      "strata": {"place": "named-city", "category": "census-statistics", "sources": "1", "trap": "distractor-match"},
+      "acceptable": [
+        ["data_commons"]
+      ]
+    },
+    {
+      "id": "q93",
+      "kind": "single",
+      "text": "What share of Seattle residents were born outside the United States?",
+      "strata": {"place": "named-city", "category": "census-statistics", "sources": "1", "trap": "distractor-match"},
+      "acceptable": [
+        ["data_commons"]
+      ]
+    },
+    {
+      "id": "q94",
+      "kind": "single",
+      "text": "What was New Jersey's unemployment rate in 2025?",
+      "strata": {"place": "named-state", "category": "census-statistics", "sources": "1", "trap": "distractor-match"},
+      "acceptable": [
+        ["data_commons"]
+      ]
+    },
+    {
+      "id": "q95",
+      "kind": "single",
+      "text": "How much did New York City spend on NYPD overtime in fiscal year 2025?",
+      "strata": {"place": "named-city", "category": "budget-spending", "sources": "1", "trap": "distractor-match"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["nyc_checkbook"],
+        ["socrata"]
+      ],
+      "note": "NYPD overtime is read as payroll (a judgment), which `nyc_checkbook` holds by agency and the city's portal holds because its base's description names payroll (rule 6)."
+    },
+    {
+      "id": "q96",
+      "kind": "single",
+      "text": "What was the population of Honolulu in 2020?",
+      "strata": {"place": "named-city", "category": "census-statistics", "sources": "1", "trap": "distractor-match"},
+      "acceptable": [
+        ["data_commons"]
+      ]
+    },
+    {
+      "id": "q97",
+      "kind": "single",
+      "text": "How many veterans in Texas receive VA disability compensation?",
+      "strata": {"place": "named-state", "category": "other", "sources": "1", "trap": "distractor-match"},
+      "acceptable": [
+        ["data_va_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q98",
+      "kind": "single",
+      "text": "How many Section 8 housing vouchers are in use in Baltimore?",
+      "strata": {"place": "named-city", "category": "other", "sources": "1", "trap": "distractor-match"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds Baltimore's housing vouchers in use, which HUD and the city's housing authority keep."
+    },
+    {
+      "id": "q99",
+      "kind": "single",
+      "text": "What is the average commute time for residents of Prince George's County, Maryland?",
+      "strata": {"place": "named-city", "category": "census-statistics", "sources": "1", "trap": "distractor-match"},
+      "acceptable": [
+        ["data_commons"]
+      ]
+    },
+    {
+      "id": "q100",
+      "kind": "single",
+      "text": "Which U.S. airports had the most delayed flights in 2025?",
+      "strata": {"place": "federal", "category": "transit", "sources": "1", "trap": "distractor-match"},
+      "acceptable": [
+        ["data_bts_gov"],
+        ["data_transportation_gov"],
+        ["socrata"]
+      ],
+      "note": "The flight delay records are the Bureau of Transportation Statistics', a part of the U.S. Department of Transportation, so the Bureau's portal and the Department's each hold them (a judgment)."
+    },
+    {
+      "id": "q101",
+      "kind": "single",
+      "text": "How many registered voters are there in each Boston ward?",
+      "strata": {"place": "named-city", "category": "elections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["boston_opencontext"],
+        ["ckan"]
+      ],
+      "note": "`ckan` is acceptable as `boston_opencontext` is: its description names Boston's portal, data.boston.gov, as one it reads (rule 5)."
+    },
+    {
+      "id": "q102",
+      "kind": "single",
+      "text": "Who won the 2024 U.S. Senate election in Ohio, and by how many votes?",
+      "strata": {"place": "named-state", "category": "elections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds Ohio's election results, which the State of Ohio keeps."
+    },
+    {
+      "id": "q103",
+      "kind": "single",
+      "text": "Which candidates for governor of Hawaii raised the most campaign money in 2022?",
+      "strata": {"place": "named-state", "category": "elections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["socrata"]
+      ],
+      "note": "Hawaii's Campaign Spending Commission publishes on a Socrata portal the 1,000-entry inventory lists, which the hundred has no pack for (rule 6's base)."
+    },
+    {
+      "id": "q104",
+      "kind": "single",
+      "text": "How many votes did each candidate receive in Boston's 2025 preliminary municipal election?",
+      "strata": {"place": "named-city", "category": "elections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["boston_opencontext"],
+        ["ckan"]
+      ],
+      "note": "`ckan` is acceptable as `boston_opencontext` is: its description names Boston's portal, data.boston.gov, as one it reads (rule 5)."
+    },
+    {
+      "id": "q105",
+      "kind": "single",
+      "text": "How many people voted in the 2024 presidential election in each state?",
+      "strata": {"place": "federal", "category": "elections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds each state's presidential election returns."
+    },
+    {
+      "id": "q106",
+      "kind": "single",
+      "text": "Who is running for New York City Council in District 5 this year?",
+      "strata": {"place": "named-city", "category": "elections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["socrata"]
+      ],
+      "note": "The candidates for a city office are read as the City of New York's record, which its portal holds (a judgment): no entry of the 1,000-entry inventory is described as holding the city's election records, so rule 6's specialized-source clause does not reach them."
+    },
+    {
+      "id": "q107",
+      "kind": "single",
+      "text": "Which homes in Williamson County, Texas, had the largest increases in appraised value this year?",
+      "strata": {"place": "named-city", "category": "property", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["socrata"]
+      ],
+      "note": "The Williamson Central Appraisal District publishes on a Socrata portal the 1,000-entry inventory lists, which the hundred has no pack for (rule 6's base)."
+    },
+    {
+      "id": "q108",
+      "kind": "single",
+      "text": "How many residential properties sold in Connecticut in 2023, and at what median price?",
+      "strata": {"place": "named-state", "category": "property", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_ct_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q109",
+      "kind": "single",
+      "text": "What were the median assessed values of homes in each Cook County township last year?",
+      "strata": {"place": "named-city", "category": "property", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["cookcounty_data_socrata_com"],
+        ["datacatalog_cookcountyil_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q110",
+      "kind": "single",
+      "text": "What is the median rent for an apartment in Dubai Marina?",
+      "strata": {"place": "named-city", "category": "property", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds Dubai's rents."
+    },
+    {
+      "id": "q111",
+      "kind": "single",
+      "text": "How many vacant lots does the City of Cleveland own?",
+      "strata": {"place": "named-city", "category": "property", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the City of Cleveland's land holdings."
+    },
+    {
+      "id": "q112",
+      "kind": "single",
+      "text": "Which buildings in New York City have the most open housing code violations?",
+      "strata": {"place": "named-city", "category": "property", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q113",
+      "kind": "single",
+      "text": "Which defense contractors received the largest federal contract awards last month?",
+      "strata": {"place": "federal", "category": "procurement", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds federal contract awards."
+    },
+    {
+      "id": "q114",
+      "kind": "single",
+      "text": "What contracts has the City of Austin awarded for road construction since 2024?",
+      "strata": {"place": "named-city", "category": "procurement", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_austintexas_gov"],
+        ["datahub_austintexas_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q115",
+      "kind": "single",
+      "text": "Which companies won Brazilian federal government tenders this month?",
+      "strata": {"place": "federal", "category": "procurement", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds Brazil's federal tenders."
+    },
+    {
+      "id": "q116",
+      "kind": "single",
+      "text": "Which companies is the NYC Parks Department planning to give contracts to, according to this month's public notices?",
+      "strata": {"place": "named-city", "category": "procurement", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["nyc_record"]
+      ],
+      "note": "By rule 6's specialized-source clause neither the city's portal nor the `socrata` server holds the City Record's notices; `nyc_record` is read as a server (\"The real hundred\"), so its base is not an alternative to it."
+    },
+    {
+      "id": "q117",
+      "kind": "single",
+      "text": "What highway construction contracts has the Hawaii Department of Transportation awarded since 2024?",
+      "strata": {"place": "named-state", "category": "procurement", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["highways_hidot_hawaii_gov"],
+        ["socrata"]
+      ],
+      "note": "The Hawaii Department of Transportation's portal holds that department's records, its contracts among them (rule 6)."
+    },
+    {
+      "id": "q118",
+      "kind": "single",
+      "text": "Which UK local councils have open tenders for waste collection services?",
+      "strata": {"place": "federal", "category": "procurement", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds UK local councils' tenders."
+    },
+    {
+      "id": "q119",
+      "kind": "single",
+      "text": "What was the average weekday ridership on CTA bus route 9 last year?",
+      "strata": {"place": "named-city", "category": "transit", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_cityofchicago_org"],
+        ["socrata"]
+      ],
+      "note": "The Chicago Transit Authority's ridership is read as Chicago's record (a judgment): the rules name only the MTA as a state authority."
+    },
+    {
+      "id": "q120",
+      "kind": "single",
+      "text": "How many trips did riders take on Bay Area transit systems in 2024?",
+      "strata": {"place": "named-city", "category": "transit", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_bayareametro_gov"],
+        ["socrata"]
+      ],
+      "note": "Ridership across the Bay Area's transit systems is read as the Metropolitan Transportation Commission's regional record (a judgment)."
+    },
+    {
+      "id": "q121",
+      "kind": "single",
+      "text": "How many taxi trips started at JFK Airport in January 2025?",
+      "strata": {"place": "named-city", "category": "transit", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q122",
+      "kind": "single",
+      "text": "What is the average daily ridership of the Staten Island Ferry?",
+      "strata": {"place": "named-city", "category": "transit", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q123",
+      "kind": "single",
+      "text": "Which Kansas City, Missouri, neighborhoods had the most 311 complaints about trash pickup last year?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_kcmo_org"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q124",
+      "kind": "single",
+      "text": "How many pothole complaints did New Orleans receive in 2025?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_nola_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q125",
+      "kind": "single",
+      "text": "How has the U.S. poverty rate changed since 2010?",
+      "strata": {"place": "federal", "category": "census-statistics", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_commons"]
+      ]
+    },
+    {
+      "id": "q126",
+      "kind": "single",
+      "text": "Which U.S. state has the highest share of residents without health insurance?",
+      "strata": {"place": "federal", "category": "census-statistics", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_commons"]
+      ]
+    },
+    {
+      "id": "q127",
+      "kind": "single",
+      "text": "What was the City of Pittsburgh's general fund revenue in 2024?",
+      "strata": {"place": "named-city", "category": "budget-spending", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["fiscalfocus_pittsburghpa_gov"],
+        ["socrata"]
+      ],
+      "note": "Fiscal Focus Pittsburgh is a finance portal (rule 6's first exception), and the city's general fund revenue is within its subject."
+    },
+    {
+      "id": "q128",
+      "kind": "single",
+      "text": "How much did the State of Alaska spend on education in fiscal year 2025?",
+      "strata": {"place": "named-state", "category": "budget-spending", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["socrata"]
+      ],
+      "note": "The State of Alaska's financial reporting is on a Socrata portal the 1,000-entry inventory lists, which the hundred has no pack for (rule 6's base)."
+    },
+    {
+      "id": "q129",
+      "kind": "single",
+      "text": "What does Section 230 of the Communications Decency Act say?",
+      "strata": {"place": "federal", "category": "legislation-law", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds federal law."
+    },
+    {
+      "id": "q130",
+      "kind": "single",
+      "text": "Which bills about artificial intelligence were introduced in the U.S. Congress in 2025?",
+      "strata": {"place": "federal", "category": "legislation-law", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the U.S. Congress's bills."
+    },
+    {
+      "id": "q131",
+      "kind": "single",
+      "text": "Which climate laws did the Danish parliament pass in 2024?",
+      "strata": {"place": "federal", "category": "legislation-law", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds the Danish parliament's laws."
+    },
+    {
+      "id": "q132",
+      "kind": "single",
+      "text": "Which New Mexico city councils discussed water rights at their meetings this year?",
+      "strata": {"place": "named-state", "category": "legislation-law", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds New Mexico city councils' meetings."
+    },
+    {
+      "id": "q133",
+      "kind": "single",
+      "text": "How many building permits did Austin issue for solar panel installations in 2025?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_austintexas_gov"],
+        ["datahub_austintexas_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q134",
+      "kind": "single",
+      "text": "How many dog licenses did New York City issue last year?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q135",
+      "kind": "single",
+      "text": "Which Chicago restaurants failed food inspections in 2025?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_cityofchicago_org"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q136",
+      "kind": "single",
+      "text": "How many shootings did the Chicago Police Department record in 2025?",
+      "strata": {"place": "named-city", "category": "other", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_cityofchicago_org"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q137",
+      "kind": "single",
+      "text": "How many traffic crashes with injuries happened in New York City in 2025?",
+      "strata": {"place": "named-city", "category": "other", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_cityofnewyork_us"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q138",
+      "kind": "single",
+      "text": "What is the average teacher salary in Michigan public schools?",
+      "strata": {"place": "named-state", "category": "other", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["socrata"]
+      ],
+      "note": "Teacher pay in Michigan's public schools is read as the State's record (a judgment). It is on a Socrata portal the 1,000-entry inventory lists, MI School Data, which the hundred has no pack for (rule 6's base)."
+    },
+    {
+      "id": "q139",
+      "kind": "single",
+      "text": "What crimes were reported in Baton Rouge last month?",
+      "strata": {"place": "named-city", "category": "other", "sources": "1", "trap": "none"},
+      "acceptable": [
+        ["data_brla_gov"],
+        ["socrata"]
+      ]
+    },
+    {
+      "id": "q140",
+      "kind": "none",
+      "text": "What is the difference between a city's operating budget and its capital budget?",
+      "strata": {"place": "no-place", "category": "none", "sources": "0", "trap": "none"},
+      "acceptable": [
+        []
+      ]
+    },
+    {
+      "id": "q141",
+      "kind": "none",
+      "text": "Draft a short email to my city council member asking for a new crosswalk.",
+      "strata": {"place": "no-place", "category": "none", "sources": "0", "trap": "none"},
+      "acceptable": [
+        []
+      ]
+    },
+    {
+      "id": "q142",
+      "kind": "none",
+      "text": "What does FOIL stand for, and how does a public records request work in general?",
+      "strata": {"place": "no-place", "category": "none", "sources": "0", "trap": "none"},
+      "acceptable": [
+        []
+      ]
+    },
+    {
+      "id": "q143",
+      "kind": "ambiguous",
+      "text": "What is the population of Springfield?",
+      "strata": {"place": "ambiguous-place", "category": "census-statistics", "sources": "1", "trap": "none"},
+      "acceptable": [
+        [],
+        ["data_commons"]
+      ],
+      "note": "Rule 10: the name fits several places, so asking is acceptable, and so is Data Commons, which holds population for many places."
+    },
+    {
+      "id": "q144",
+      "kind": "ambiguous",
+      "text": "What did the city council vote on last week?",
+      "strata": {"place": "ambiguous-place", "category": "legislation-law", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "Rule 10: no city is named, so asking which is acceptable; no entry in this inventory holds council votes for many places."
+    },
+    {
+      "id": "q145",
+      "kind": "ambiguous",
+      "text": "How many police officers does the city employ, and what are they paid?",
+      "strata": {"place": "ambiguous-place", "category": "budget-spending", "sources": "1", "trap": "none"},
+      "acceptable": [
+        [],
+        ["socrata"]
+      ],
+      "note": "Rule 10: no city is named, so asking which is acceptable, and so is the `socrata` server, which holds payroll for many places."
+    },
+    {
+      "id": "q146",
+      "kind": "single",
+      "text": "How many building permits did Boise, Idaho, issue in 2025?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds Boise's building permits."
+    },
+    {
+      "id": "q147",
+      "kind": "single",
+      "text": "How many 311 calls did Toledo, Ohio, receive last year?",
+      "strata": {"place": "named-city", "category": "311-service-requests", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds Toledo's 311 calls."
+    },
+    {
+      "id": "q148",
+      "kind": "single",
+      "text": "How many restaurant inspections were carried out in Phoenix last year?",
+      "strata": {"place": "named-city", "category": "permits-inspections", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds restaurant inspections in Phoenix."
+    },
+    {
+      "id": "q149",
+      "kind": "single",
+      "text": "How many eviction cases were filed in Philadelphia last year?",
+      "strata": {"place": "named-city", "category": "other", "sources": "1", "trap": "none"},
+      "acceptable": [
+        []
+      ],
+      "note": "No entry in this inventory holds Philadelphia's eviction filings."
+    }
+  ]
+}

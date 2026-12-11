@@ -37,6 +37,7 @@ import { fileURLToPath } from 'node:url';
 import { CORRECT } from './score.mjs';
 import { summarizeS1 } from './s1.mjs';
 import { summarizeRound } from './round.mjs';
+import { summarizeS6 } from './s6.mjs';
 import { jsonDocument } from '../runner/writer.mjs';
 
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
@@ -65,7 +66,10 @@ export function summarize({ metaText, rowsText, baseText, labelTexts = null }) {
     const files = { 'rows.jsonl': sha256(rowsText), 'baseline.jsonl': sha256(baseText), 'meta.json': sha256(metaText) };
     const summary = summarizeS1({ meta, rows, base, files, rowLines: rowsText.split('\n').filter(Boolean).length });
     const round = summarizeRound({ meta, rows, labels: labelTexts });
-    return round ? { ...summary, round } : summary;
+    // S6: a run of a civic-run-plan/3 file gets the round's section (s6.mjs);
+    // any other run's summary keeps its bytes.
+    const s6 = summarizeS6({ meta, rows });
+    return { ...summary, ...(round ? { round } : {}), ...(s6 ? { s6 } : {}) };
   }
 
   const pct = (n, d) => (d ? Number((n / d).toFixed(4)) : null);

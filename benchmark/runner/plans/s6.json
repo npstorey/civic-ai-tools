@@ -1,0 +1,31 @@
+{
+  "schema": "civic-run-plan/3",
+  "id": "s6",
+  "today": "2026-11-05",
+  "models": {"main": "anthropic/claude-haiku-5.5", "builder": "anthropic/claude-haiku-5.5", "openWeight": "z-ai/glm-5.3-flash"},
+  "capLimitUsd": 48,
+  "startRule": "cap",
+  "options": {"A": {}, "B": {"repeats": 2}},
+  "steps": [
+    {"id": "builder-100-reads-haiku", "config": "builder-100", "role": "builder", "inventory": "benchmark/inventories/100.json", "questions": "benchmark/questions/100.json", "models": ["builder"], "repeats": 1},
+    {"id": "builder-100-reads-mimo", "config": "builder-100", "role": "builder", "inventory": "benchmark/inventories/100.json", "questions": "benchmark/questions/100.json", "models": ["xiaomi/mimo-v2.6-flash"], "repeats": 1},
+    {"id": "builder+search-100", "config": "builder+search-100", "selectionFrom": "builder-100-reads-haiku", "inventory": "benchmark/inventories/100.json", "questions": "benchmark/questions/100.json", "models": ["main", "openWeight"], "repeats": 3},
+    {"id": "builder+search-100-mimo", "config": "builder+search-100", "selectionFrom": "builder-100-reads-mimo", "inventory": "benchmark/inventories/100.json", "questions": "benchmark/questions/100.json", "models": ["xiaomi/mimo-v2.6-flash"], "repeats": 3},
+    {"id": "flat-100", "config": "flat-100", "inventory": "benchmark/inventories/100.json", "questions": "benchmark/questions/100.json", "models": ["main", "openWeight", "xiaomi/mimo-v2.6-flash"], "repeats": 3},
+    {"id": "builder+search-100-mimo-by-haiku", "config": "builder+search-100", "selectionFrom": "builder-100-reads-haiku", "inventory": "benchmark/inventories/100.json", "questions": "benchmark/questions/100.json", "models": ["xiaomi/mimo-v2.6-flash"], "repeats": 3},
+    {"id": "builder-100", "config": "builder-100", "selectionFrom": "builder-100-reads-haiku", "inventory": "benchmark/inventories/100.json", "questions": "benchmark/questions/100.json", "models": ["main", "openWeight"], "repeats": 3},
+    {"id": "builder-100-mimo", "config": "builder-100", "selectionFrom": "builder-100-reads-mimo", "inventory": "benchmark/inventories/100.json", "questions": "benchmark/questions/100.json", "models": ["xiaomi/mimo-v2.6-flash"], "repeats": 3}
+  ],
+  "probe": {
+    "questionIds": {"probeIds": 2},
+    "repeats": 1,
+    "capUsd": 2,
+    "steps": [
+      {"id": "probe-builder-100-reads-haiku", "config": "builder-100", "role": "builder", "inventory": "benchmark/inventories/100.json", "questions": "benchmark/questions/100.json", "models": ["builder"]},
+      {"id": "probe-builder-100-reads-mimo", "config": "builder-100", "role": "builder", "inventory": "benchmark/inventories/100.json", "questions": "benchmark/questions/100.json", "models": ["xiaomi/mimo-v2.6-flash"]},
+      {"id": "probe-flat-100", "config": "flat-100", "inventory": "benchmark/inventories/100.json", "questions": "benchmark/questions/100.json", "models": ["main", "openWeight", "xiaomi/mimo-v2.6-flash"]},
+      {"id": "probe-builder+search-100", "config": "builder+search-100", "selectionFrom": "probe-builder-100-reads-haiku", "inventory": "benchmark/inventories/100.json", "questions": "benchmark/questions/100.json", "models": ["main", "openWeight"]},
+      {"id": "probe-builder+search-100-mimo", "config": "builder+search-100", "selectionFrom": "probe-builder-100-reads-mimo", "inventory": "benchmark/inventories/100.json", "questions": "benchmark/questions/100.json", "models": ["xiaomi/mimo-v2.6-flash"]}
+    ]
+  }
+}

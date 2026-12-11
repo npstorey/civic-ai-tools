@@ -37,6 +37,20 @@
 //   calibration file, prints the bound for S1's requests and for the stub's
 //   and the plan's start rule (`startRule`, `capLimitUsd`).
 //
+//   S6's plan (benchmark/runner/plans/s6.json, schema civic-run-plan/3;
+//   benchmark/preregistration/s6.md, "The run" and "The calibration"):
+//     node benchmark/runner/run.mjs --plan <file> --probe --open-weight <slug> --concurrency 2 --cap <usd>
+//     node benchmark/runner/run.mjs --plan <file> --open-weight <slug> --calibration <file> --cap <usd> [--option A|B]
+//   A civic-run-plan/3 file is a civic-run-plan/2 file with four additions
+//   the runner reads: each probe step names its own `role`, `models` and,
+//   where it reads selections, `selectionFrom`, as a main step does (the
+//   probe object has no `models`); a `builder+search-N` step may read a
+//   selection read in the same run (`selectionFrom`); each step that reads a
+//   selection records its selecting model in meta.json and on every row
+//   (`selectingModel`); and a model `SITE_ROUTING` names is sent the site's
+//   routing (models.mjs, Card P-5). Its dry run prints the start rule's line
+//   with or without a calibration.
+//
 //   Common: [--dry-run] [--concurrency 6] [--today YYYY-MM-DD]
 //     [--chars-per-token 2 | --calibration <file>] [--out-dir benchmark/_local/runs] [--resume <run-id>]
 //
@@ -155,7 +169,9 @@ const CHARS_PER_TOKEN = Number(opts['chars-per-token'] ?? CHARS_PER_TOKEN_DEFAUL
 // A civic-run-plan/2 file (S3-C) states the date every request states and
 // the open-weight model; the runner refuses another.
 const plan = PLAN ? JSON.parse(readFileSync(PLAN, 'utf8')) : null;
-const V2 = plan?.schema === 'civic-run-plan/2';
+// S6 (civic-run-plan/3) keeps every rule of civic-run-plan/2 and adds its own.
+const V3 = plan?.schema === 'civic-run-plan/3';
+const V2 = plan?.schema === 'civic-run-plan/2' || V3;
 if (V2) {
   if (opts.today !== undefined && opts.today !== plan.today) bad(`--today ${opts.today} is not the plan's date (${plan.today}); a civic-run-plan/2 file fixes it`);
   if (opts['open-weight'] !== undefined && opts['open-weight'] !== plan.models?.openWeight) bad(`--open-weight ${opts['open-weight']} is not the plan's (${plan.models?.openWeight})`);
@@ -263,7 +279,20 @@ if (!PLAN) {
   const specs = opts.models ? opts.models.split(',').map((s) => s.trim()) : p.models;
   steps = [{ id: 'open-weight-probe', config: p.config, inventory: atRoot(p.inventory), questions: pickQuestions(loadQuestions(atRoot(p.questions)), p.questionIds), models: specs, repeats: p.repeats, role: 'main' }];
 } else if (PROBE) {
-  steps = plan.probe.steps.map((s) => ({ id: s.id, config: s.config, inventory: atRoot(s.inventory), questions: pickQuestions(loadQuestions(atRoot(s.questions)), plan.probe.questionIds), models: plan.probe.models.flatMap(ROLE_MODELS), repeats: plan.probe.repeats, role: 'main', ...(V2 ? { transport: s.transport ?? null, selectionsFrom: s.selectionsFrom ?? null, probe: true } : {}) }));
+  // A civic-run-plan/3 probe step names its own role, models and
+  // selectionFrom (S6, runner item 6); earlier plans' probe steps take the
+  // probe object's one models list and the role `main`.
+  steps = plan.probe.steps.map((s) => ({
+    id: s.id,
+    config: s.config,
+    inventory: atRoot(s.inventory),
+    questions: pickQuestions(loadQuestions(atRoot(s.questions)), plan.probe.questionIds),
+    models: (V3 ? s.models : plan.probe.models).flatMap(ROLE_MODELS),
+    repeats: plan.probe.repeats,
+    role: V3 ? (s.role ?? 'main') : 'main',
+    ...(V3 ? { selectionFrom: s.selectionFrom ?? null } : {}),
+    ...(V2 ? { transport: s.transport ?? null, selectionsFrom: s.selectionsFrom ?? null, probe: true } : {}),
+  }));
 } else {
   const b = plan.options[opts.option];
   steps = plan.steps.map((s) => ({
@@ -280,6 +309,17 @@ if (!PLAN) {
 }
 for (const s of steps) loadInventory(s.inventory);
 for (const s of steps) if (s.transport && s.transport !== STUB_TRANSPORT) bad(`step ${s.id}: transport ${s.transport}; the one transport is "${STUB_TRANSPORT}"`);
+// S6 (runner item 4): a step that reads a selection read in this run records
+// its selecting model, the read step's one model.
+if (V3) {
+  for (const s of steps) {
+    if (!s.selectionFrom) continue;
+    const read = steps.find((x) => x.id === s.selectionFrom);
+    if (!read || read.role !== 'builder' || read.models.length !== 1) bad(`step ${s.id}: selectionFrom ${s.selectionFrom} is not a read step of this run with one model`);
+    if (steps.indexOf(read) > steps.indexOf(s)) bad(`step ${s.id}: its read step ${s.selectionFrom} runs after it`);
+    s.selectingModel = resolveModel(read.models[0], { siteRouting: true }).slug;
+  }
+}
 
 input('catalog excerpt', here('./catalog.mjs'), { pins: `${CATALOG_SOURCE.repository} ${CATALOG_SOURCE.path} sha256 ${CATALOG_SOURCE.sha256}` });
 input('app texts', here('./app-texts.mjs'), { pins: `${APP_SOURCE.repository} ${APP_SOURCE.routingMode.path} sha256 ${APP_SOURCE.routingMode.sha256}` });
@@ -331,7 +371,9 @@ const INPUT_HASH = inputHash(REPO_ROOT);
 
 // --- Models ---
 const specs = [...new Set(steps.flatMap((s) => s.models))];
-const resolved = new Map(specs.map((s) => [s, resolveModel(s)]));
+// Card P-5 (runner item 5): under a civic-run-plan/3 file a model the site's
+// catalog routes is sent the site's routing (models.mjs, SITE_ROUTING).
+const resolved = new Map(specs.map((s) => [s, resolveModel(s, { siteRouting: V3 })]));
 
 // --- The run directory and ledger (a run only) ---
 const runId = opts.resume ?? `${TODAY}-${OW_PROBE ? 'ow-probe' : PROBE ? 'probe' : 'run'}-${new Date().toISOString().slice(11, 19).replaceAll(':', '')}`;
@@ -396,7 +438,10 @@ async function sessionFor(step) {
   if (!sessions.has(key)) {
     const { inventory, canonical } = loadInventory(step.inventory);
     const session = await createSession({ inventory, configName: step.config, today: TODAY, routerPackage: ROUTER_PACKAGE, inventoryHash: canonical });
-    sessions.set(key, { session, index: createIndex(inventory.entries), shortlister: createShortlister(inventory) });
+    // Runner item 16: over the real inventory the index holds the listed
+    // entries only (session.mjs, `searchEntries`); over a synthetic one,
+    // every entry, as before.
+    sessions.set(key, { session, index: createIndex(session.searchEntries), shortlister: createShortlister(inventory) });
   }
   return sessions.get(key);
 }
@@ -406,7 +451,9 @@ for (const s of steps) {
   s.index = ss.index;
   s.shortlister = ss.shortlister;
   s.kind = s.role === 'builder' ? 'builder-read' : s.session.config.kind;
-  if (s.kind === 'builder+search' && !s.selections) bad(`step ${s.id}: a builder+search step reads its directory from selectionsFrom`);
+  // S6 (runner item 3): a builder+search step may read a selection read in
+  // this run (selectionFrom), as a builder-N step does.
+  if (s.kind === 'builder+search' && !s.selections && !(V3 && s.selectionFrom)) bad(`step ${s.id}: a builder+search step reads its directory from selectionsFrom${V3 ? ' or selectionFrom' : ''}`);
   // A recorded selection's directory, for the bounds; null when the
   // question has no complete builder row (its rows are not started).
   if (s.selections) {
@@ -453,7 +500,8 @@ function printHeader() {
       for (const s of steps) {
         const qs = s.questions.length <= 5 ? s.questions.map((q) => q.id).join(', ') : `${s.questions.length} questions`;
         const sf = s.selectionsFrom ? `; selectionsFrom ${s.selectionsFrom.step} in ${s.selectionsFrom.rows} (sha256 ${s.selectionsFrom.sha256})` : '';
-        console.log(`  ${s.id.padEnd(22)} transport ${s.transport ?? 'none (S1\'s requests only)'}; ${qs}; repeats ${s.repeats}${sf}`);
+        const own = V3 ? `; role ${s.role}; models ${s.models.map((spec) => resolveModel(spec, { siteRouting: true }).slug).join(', ')}${s.selectionFrom ? `; selectionFrom ${s.selectionFrom} (selecting model ${s.selectingModel})` : ''}` : '';
+        console.log(`  ${s.id.padEnd(22)} transport ${s.transport ?? 'none (S1\'s requests only)'}; ${qs}; repeats ${s.repeats}${sf}${own}`);
       }
     }
   }
@@ -579,9 +627,9 @@ async function calibratedBoundV2() {
     const slug = resolved.get(spec).slug;
     if (!(calibration.models?.[slug]?.largestCompletion > 0)) missing.push(`a largest billed completion for ${slug}`);
   }
-  console.log(`the calibrated bound (benchmark/preregistration/s3c.md, "The calibrated bound"):`);
+  console.log(V3 ? `the calibrated bound (benchmark/preregistration/s6.md, "The calibration"):` : `the calibrated bound (benchmark/preregistration/s3c.md, "The calibrated bound"):`);
   if (missing.length) {
-    console.log(`  not computed: it needs ${missing.join(' and ')} (node benchmark/runner/calibration.mjs --stub-probe <run dir> --s1-run <run dir> --out <file>)`);
+    console.log(`  not computed: it needs ${missing.join(' and ')} (node benchmark/runner/calibration.mjs ${V3 ? '--s6-probe <run dir> --s3c-run <run dir> --open-weight-probe <run dir>' : '--stub-probe <run dir> --s1-run <run dir>'} --out <file>)`);
     return null;
   }
   const options = Object.keys(plan.options);
@@ -606,7 +654,7 @@ async function calibratedBoundV2() {
     }
   }
   for (const [slug, c] of Object.entries(calibration.models).filter(([slug]) => perModel[slug] !== undefined)) {
-    const ceilings = routingCeilings(resolveModel(slug));
+    const ceilings = routingCeilings(resolveModel(slug, { siteRouting: V3 }));
     console.log(`  ${slug.padEnd(36)} ${c.charsPerToken} characters a token; each completion at ${c.completionAllowance} tokens (twice ${c.largestCompletion}, at most ${MAX_TOKENS}); ${ceilings ? `at its routing's ceilings, $${ceilings.prompt} / $${ceilings.completion} a million` : 'at its dearest endpoint'}; option ${opts.option} ${fmt(perModel[slug])}`);
   }
   for (const option of options) console.log(`  option ${option}: ${fmt(bound[option].s1 + bound[option].stub)} (S1's requests ${fmt(bound[option].s1)}; the stub's ${fmt(bound[option].stub)})`);
@@ -618,6 +666,14 @@ async function calibratedBoundV2() {
 printHeader();
 const bounds = await printPlan();
 const calibrated = PLAN && !OW_PROBE && calibration && (!PROBE || V2) ? await calibratedBound() : null;
+// S6 (runner item 17): the start rule's line, which the wrapper reads, is
+// printed by the run's dry run with or without a calibration (with one,
+// calibratedBoundV2 printed it above). The probe's cap is the --cap it is
+// given, not the plan's limit, so the probe prints no such line.
+if (V3 && !PROBE && !calibrated) {
+  if (plan.startRule === 'cap') console.log(`the cap gates: --cap ${plan.capLimitUsd} (the bound is recorded and does not gate)`);
+  else console.log(`  the plan states no start rule this runner reads (startRule ${JSON.stringify(plan.startRule ?? null)})`);
+}
 if (DRY) {
   console.log('DRY RUN: no network call was made; nothing was written.');
   process.exit(rosterProblems.length ? 1 : 0);
@@ -682,12 +738,22 @@ const rowSpend = (r) => (r.costUsd !== undefined ? num(r.costUsd) : num(r.first?
 const priorSpend = [...priorRows, ...priorBase].reduce((s, r) => s + rowSpend(r), 0);
 
 const rowKey = (s, spec, q, r) => (s.kind === 'rule' ? `${s.id}|rule|${q.id}` : s.kind === 'builder-read' ? `${s.id}|builder|${q.id}` : PLAN ? `${s.id}|${spec}|${q.id}|${r}` : `${spec}|${q.id}|${r}`);
-const expected = steps.map((s) => ({ id: s.id, config: s.session.config.name, rows: s.kind === 'rule' ? s.questions.length : s.kind === 'builder-read' ? s.questions.length : s.models.length * s.questions.length * s.repeats, ...(V2 ? { transport: s.transport ?? null, selectionsFrom: s.selectionsFrom ?? null } : {}) }));
+// S6 (runner item 4; Card P-9): each step's role, models, `selectionFrom`
+// and selecting model, and the rule's text naming that model. Steps that
+// share a configuration share its routing configuration and hash.
+const stepRecord = (s) => ({
+  role: s.role,
+  models: s.models.map((spec) => resolved.get(spec).slug),
+  selectionFrom: s.selectionFrom ?? null,
+  selectingModel: s.selectingModel ?? null,
+  rule: s.selectingModel ? s.session.config.rule.replace("the step's selecting model", s.selectingModel) : s.session.config.rule,
+});
+const expected = steps.map((s) => ({ id: s.id, config: s.session.config.name, rows: s.kind === 'rule' ? s.questions.length : s.kind === 'builder-read' ? s.questions.length : s.models.length * s.questions.length * s.repeats, ...(V2 ? { transport: s.transport ?? null, selectionsFrom: s.selectionsFrom ?? null } : {}), ...(V3 ? stepRecord(s) : {}) }));
 
 const meta = {
   runId,
   mode: OW_PROBE ? 'open-weight-probe' : PROBE ? 'probe' : PLAN ? 'evaluations' : 'run',
-  ...(PLAN ? { plan: { path: repoPath(PLAN), sha256: fileSha256(PLAN), id: plan.id, option: opts.option }, openWeight: opts['open-weight'] ?? null } : {}),
+  ...(PLAN ? { plan: { path: repoPath(PLAN), sha256: fileSha256(PLAN), id: plan.id, option: opts.option, ...(V3 ? { schema: plan.schema } : {}) }, openWeight: opts['open-weight'] ?? null } : {}),
   ...(!PLAN ? { config: { name: steps[0].session.config.name, rule: steps[0].session.config.rule, unconfigured: steps[0].session.config.unconfigured, directory: steps[0].session.directoryAliases } } : {}),
   startedAt: new Date().toISOString(),
   today: TODAY,
@@ -752,7 +818,7 @@ for (const s of steps) {
       for (const spec of specsHere) {
         const key = rowKey(s, spec, q, r);
         if (done.has(key)) continue;
-        const base = { key, step: s, session: s.session, index: s.index, q, r, mi: spec ? modelInfo.get(spec) : null, ...(s.transport ? { transport: s.transport } : {}), ...(s.probe ? { probe: true } : {}) };
+        const base = { key, step: s, session: s.session, index: s.index, q, r, mi: spec ? modelInfo.get(spec) : null, ...(s.transport ? { transport: s.transport } : {}), ...(s.probe ? { probe: true } : {}), ...(s.selectingModel ? { selectingModel: s.selectingModel } : {}) };
         if (s.kind === 'rule') tasks.push({ ...base, type: 'rule' });
         else if (s.kind === 'builder-read') tasks.push({ ...base, type: 'builder' });
         else if (s.kind === 'search') tasks.push({ ...base, type: 'search', dir: s.session.directoryFor(s.shortlister.shortlist(q.text).aliases.map((a) => s.session.entry(a).sourceId)) });
@@ -803,7 +869,8 @@ if (PROBE) {
   extra.calibration = cal.models;
   console.log('calibration (calibration.json): characters a token, per model');
   for (const [slug, c] of Object.entries(cal.models)) console.log(`  ${slug.padEnd(36)} ${c.charsPerToken} (fewest ${c.fewestCharsPerToken} over ${c.requests} requests, less 10%)`);
-  if (V2) console.log(`  the calibration file the bound reads: node benchmark/runner/calibration.mjs --stub-probe ${repoPath(runDir)} --s1-run <S1's run dir> --out <file>`);
+  if (V3) console.log(`  the calibration file the bound reads: node benchmark/runner/calibration.mjs --s6-probe ${repoPath(runDir)} --s3c-run <S3-C's run dir> --open-weight-probe <S1's open-weight probe dir> --out <file>`);
+  else if (V2) console.log(`  the calibration file the bound reads: node benchmark/runner/calibration.mjs --stub-probe ${repoPath(runDir)} --s1-run <S1's run dir> --out <file>`);
   else console.log(`  the calibration file the bound reads: node benchmark/runner/calibration.mjs --probe ${repoPath(runDir)} --open-weight-probe <run dir> --out <file>`);
   console.log(`  then the calibrated bound: node benchmark/runner/run.mjs --dry-run --plan ${PLAN ? repoPath(PLAN) : '<plan>'} --open-weight <slug> --calibration <file>`);
 }
