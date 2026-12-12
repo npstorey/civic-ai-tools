@@ -970,6 +970,41 @@
     ]
   },
   {
+    "id": "bidauthor-mcp",
+    "name": "BidAuthor Public GovCon MCP",
+    "description": "U.S. and Canadian federal, state, and local open bids, bid tabulations, contract awards, recompetes, and 48 CFR FAR/DFARS rules",
+    "repoUrl": "https://github.com/Sapelo-AI/bidauthor-govcon-mcp",
+    "transport": [
+      "http"
+    ],
+    "categories": [
+      "government-contracting"
+    ],
+    "governmentLevel": [
+      "federal",
+      "state",
+      "local"
+    ],
+    "maintainer": "Sapelo-AI",
+    "status": "active",
+    "dateAdded": "2026-12-09",
+    "dataSources": [
+      "SAM.gov, federal/state/local/school/utility procurement portals, bid tabulations, contract awards, and 48 CFR FAR/DFARS"
+    ],
+    "verificationStatus": "commercial",
+    "dateModified": "2026-12-09",
+    "toolCount": 16,
+    "apiKeyRequired": false,
+    "notes": "Hosted zero-auth Streamable HTTP endpoint at https://api.bidauthor.com/mcp/public (16 read-only tools covering open federal and SLED bids, bid tabulations, contract awards, contractor profiles, recompetes, set-asides, federal contract vehicles, PSC codes, and FAR/DFARS references). Public benchmark datasets are published under CC BY 4.0 at https://bidauthor.com/research-data.",
+    "license": "MIT",
+    "endpointUrl": "https://api.bidauthor.com/mcp/public",
+    "version": "1.0.0",
+    "jurisdiction": "United States",
+    "dataPlatform": [
+      "custom-api"
+    ]
+  },
+  {
     "id": "datagouv-mcp",
     "name": "datagouv-mcp",
     "description": "data.gouv.fr (France)",
