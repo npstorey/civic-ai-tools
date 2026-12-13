@@ -1,0 +1,50 @@
+benchmark DRY RUN: plan s6 (option A); today 2026-11-05
+inputs (sha256 of the file):
+  plan              826f2c35d6b2ef6e430380615068ec505aea5b82b11ebe966a5613def45ee932  benchmark/runner/plans/s6.json
+                    id s6; option A
+  questions         578c9657a6ecb285228286f2e5ccbefff5f7ac5a0c00dae6331645b9fe14af72  benchmark/questions/100.json
+                    questions 149
+  inventory         d1087346c2223b632c52bbaf12d3e842540740b7d3830ec9c58339e4dc59ffb7  benchmark/inventories/100.json
+                    canonicalSha256 46c80c9a71c58559b4f390b5894f20f259155614bcb8d0f3e71345db30017934; id civic; version 2026-12-10.2; entries 100
+  catalog excerpt   97c105b455b6c01be2d269d29a9755f0549064ee8ae3fcd5f72a64109b5e0faa  benchmark/runner/catalog.mjs
+                    pins npstorey/civic-ai-tools-website src/lib/model-catalog.ts sha256 a2a1576be84df3b0767f9566db05873790ae1c6106bf23a4cb5c4af7be3b341f
+  app texts         bf37a82270211d1102482edbce64de9ff87826bed2212fc58f86089f61f6a7d1  benchmark/runner/app-texts.mjs
+                    pins npstorey/civic-ai-tools-website src/lib/mcp/routing-mode.ts sha256 db796ba0805f074c9f0887722c2a8556784c8762130264375d2fbd06fdab19a1
+  benchmark texts   315c9c9a9d503ba154c6334c0a3f4b04e3ccd9bd104f085b90b4dd5467e5e765  benchmark/runner/texts.mjs
+  stub texts        b9bfcb73c5eb600138a81f13f688e7364329f0721af3ec0765d4d8783a14c069  benchmark/runner/stub.mjs
+  socrata guidance  599aa75316cfdad80697b04eee52c1459fb5c4112327ce81b657419d288e5c03  packages/civic-typed-router/src/__fixtures__/socrata-guidance.json
+  model list        ff6728748344e0d56ae033145ffc3332b77d723c709f7b4fe87eb5be48173fc6  benchmark/runner/openrouter-models.json
+  router            @typedstandards/civic-typed-router@0.13.1 (workspace)
+inputs' hash (A3.1, node benchmark/runner/input-hash.mjs): 8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef over 48 files
+configurations (G0-9): routing-configuration hash; harness-definition hash of the first request
+  builder-100            1a140593d485c93ec2ba16091ca1ab5bb78ec6de645a5ae753f9c6ef9205ad70  51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397
+  flat-100               24dc596a062312eae1ba634d505f19dc9b963823a1f5957bcbdcb63c3107aa05  51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397
+  builder+search-100     e7d431a0506f302579f64fc40e06cf99930250de39018d5027350176ecd1f77f  51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397
+steps: 5; concurrency 2; cap $2.00
+  probe-builder-100-reads-haiku transport none (S1's requests only); q11, q34; repeats 1; role builder; models anthropic/claude-haiku-5.5
+  probe-builder-100-reads-mimo transport none (S1's requests only); q11, q34; repeats 1; role builder; models xiaomi/mimo-v2.6-flash
+  probe-flat-100         transport none (S1's requests only); q11, q34; repeats 1; role main; models anthropic/claude-haiku-5.5, z-ai/glm-5.3-flash, xiaomi/mimo-v2.6-flash
+  probe-builder+search-100 transport none (S1's requests only); q11, q34; repeats 1; role main; models anthropic/claude-haiku-5.5, z-ai/glm-5.3-flash; selectionFrom probe-builder-100-reads-haiku (selecting model anthropic/claude-haiku-5.5)
+  probe-builder+search-100-mimo transport none (S1's requests only); q11, q34; repeats 1; role main; models xiaomi/mimo-v2.6-flash; selectionFrom probe-builder-100-reads-mimo (selecting model xiaomi/mimo-v2.6-flash)
+prices: benchmark/runner/openrouter-models.json (snapshot read 2026-11-03T21:15:29Z; no network in a dry run)
+roster: every model on the list, tools and every request field supported, an endpoint up within its routing
+estimated cost bounds (USD):
+  probe-builder-100-reads-haiku anthropic/claude-haiku-5.5                               rows    2  calls ≤     2  floor   $0.00  ceiling   $0.01  reserved    $0.01  largest row $0.01
+  probe-builder-100-reads-mimo xiaomi/mimo-v2.6-flash                                   rows    2  calls ≤     2  floor   $0.00  ceiling   $0.01  reserved    $0.01  largest row $0.01
+  probe-flat-100           anthropic/claude-haiku-5.5                               rows    2  calls ≤     4  floor   $0.00  ceiling   $0.03  reserved    $0.53  largest row $0.27
+  probe-flat-100           z-ai/glm-5.3-flash                                       rows    2  calls ≤     4  floor   $0.01  ceiling   $0.03  reserved    $0.15  largest row $0.08
+  probe-flat-100           xiaomi/mimo-v2.6-flash                                   rows    2  calls ≤     4  floor   $0.01  ceiling   $0.03  reserved    $0.15  largest row $0.08
+  probe-builder+search-100 anthropic/claude-haiku-5.5                               rows    2  calls ≤     8  floor   $0.00  ceiling   $0.04  reserved    $1.31  largest row $0.65
+  probe-builder+search-100 z-ai/glm-5.3-flash                                       rows    2  calls ≤     8  floor   $0.00  ceiling   $0.05  reserved    $0.36  largest row $0.18
+  probe-builder+search-100-mimo xiaomi/mimo-v2.6-flash                                   rows    2  calls ≤     8  floor   $0.00  ceiling   $0.05  reserved    $0.36  largest row $0.18
+  by model: anthropic/claude-haiku-5.5               calls ≤ 14; floor $0.01; ceiling $0.07 (completions at their limit $0.03); reserved $1.85
+  by model: xiaomi/mimo-v2.6-flash                   calls ≤ 14; floor $0.01; ceiling $0.09 (completions at their limit $0.03); reserved $0.53
+  by model: z-ai/glm-5.3-flash                       calls ≤ 12; floor $0.01; ceiling $0.08 (completions at their limit $0.03); reserved $0.51
+  total: calls ≤ 40; floor $0.02; ceiling $0.24; hard ceiling $2.89
+  of the ceiling, completions at their full limit: $0.09; prompts: $0.15
+  the largest single row's reservation: $0.65; at concurrency 2, at most $1.31 is held in flight beyond the spend
+  estimate: 2 characters a token (uncalibrated); a request within 25% of a price tier's threshold is priced at that tier, at the dearest endpoint it may land on.
+  floor: prompts at 5 characters a token, no completions; ceiling: completions at their limit (4000, reasoning among them; a baseline's ladder 1, 16, 1),
+  the request after a load carrying the larger of the largest label and the largest single source, plus each earlier response at its limit;
+  hard ceiling: every row reserved at its worst case (bounds.mjs), summed. A run prices actual usage.
+DRY RUN: no network call was made; nothing was written.

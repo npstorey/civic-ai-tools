@@ -1,0 +1,258 @@
+benchmark evaluations: plan s6 (option A); today 2026-11-05
+inputs (sha256 of the file):
+  plan              826f2c35d6b2ef6e430380615068ec505aea5b82b11ebe966a5613def45ee932  benchmark/runner/plans/s6.json
+                    id s6; option A
+  questions         578c9657a6ecb285228286f2e5ccbefff5f7ac5a0c00dae6331645b9fe14af72  benchmark/questions/100.json
+                    questions 149
+  inventory         d1087346c2223b632c52bbaf12d3e842540740b7d3830ec9c58339e4dc59ffb7  benchmark/inventories/100.json
+                    canonicalSha256 46c80c9a71c58559b4f390b5894f20f259155614bcb8d0f3e71345db30017934; id civic; version 2026-12-10.2; entries 100
+  catalog excerpt   97c105b455b6c01be2d269d29a9755f0549064ee8ae3fcd5f72a64109b5e0faa  benchmark/runner/catalog.mjs
+                    pins npstorey/civic-ai-tools-website src/lib/model-catalog.ts sha256 a2a1576be84df3b0767f9566db05873790ae1c6106bf23a4cb5c4af7be3b341f
+  app texts         bf37a82270211d1102482edbce64de9ff87826bed2212fc58f86089f61f6a7d1  benchmark/runner/app-texts.mjs
+                    pins npstorey/civic-ai-tools-website src/lib/mcp/routing-mode.ts sha256 db796ba0805f074c9f0887722c2a8556784c8762130264375d2fbd06fdab19a1
+  benchmark texts   315c9c9a9d503ba154c6334c0a3f4b04e3ccd9bd104f085b90b4dd5467e5e765  benchmark/runner/texts.mjs
+  stub texts        b9bfcb73c5eb600138a81f13f688e7364329f0721af3ec0765d4d8783a14c069  benchmark/runner/stub.mjs
+  socrata guidance  599aa75316cfdad80697b04eee52c1459fb5c4112327ce81b657419d288e5c03  packages/civic-typed-router/src/__fixtures__/socrata-guidance.json
+  calibration       dd05b2e425ee68efd3f9477fbb543ebe429812a003de0aef46145f037263dd7c  benchmark/_local/s6/calibration.json
+                    models anthropic/claude-haiku-5.5 1.9523, xiaomi/mimo-v2.6-flash 3.3471, z-ai/glm-5.3-flash 3.2885
+  router            @typedstandards/civic-typed-router@0.13.1 (workspace)
+inputs' hash (A3.1, node benchmark/runner/input-hash.mjs): 8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef over 48 files
+configurations (G0-9): routing-configuration hash; harness-definition hash of the first request
+  builder-100            1a140593d485c93ec2ba16091ca1ab5bb78ec6de645a5ae753f9c6ef9205ad70  51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397
+  builder+search-100     e7d431a0506f302579f64fc40e06cf99930250de39018d5027350176ecd1f77f  51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397
+  flat-100               24dc596a062312eae1ba634d505f19dc9b963823a1f5957bcbdcb63c3107aa05  51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397
+steps: 8; concurrency 6; cap $13.33
+  builder-100-reads-haiku transport none (S1's requests only); 149 questions; repeats 1; role builder; models anthropic/claude-haiku-5.5
+  builder-100-reads-mimo transport none (S1's requests only); 149 questions; repeats 1; role builder; models xiaomi/mimo-v2.6-flash
+  builder+search-100     transport none (S1's requests only); 149 questions; repeats 3; role main; models anthropic/claude-haiku-5.5, z-ai/glm-5.3-flash; selectionFrom builder-100-reads-haiku (selecting model anthropic/claude-haiku-5.5)
+  builder+search-100-mimo transport none (S1's requests only); 149 questions; repeats 3; role main; models xiaomi/mimo-v2.6-flash; selectionFrom builder-100-reads-mimo (selecting model xiaomi/mimo-v2.6-flash)
+  flat-100               transport none (S1's requests only); 149 questions; repeats 3; role main; models anthropic/claude-haiku-5.5, z-ai/glm-5.3-flash, xiaomi/mimo-v2.6-flash
+  builder+search-100-mimo-by-haiku transport none (S1's requests only); 149 questions; repeats 3; role main; models xiaomi/mimo-v2.6-flash; selectionFrom builder-100-reads-haiku (selecting model anthropic/claude-haiku-5.5)
+  builder-100            transport none (S1's requests only); 149 questions; repeats 3; role main; models anthropic/claude-haiku-5.5, z-ai/glm-5.3-flash; selectionFrom builder-100-reads-haiku (selecting model anthropic/claude-haiku-5.5)
+  builder-100-mimo       transport none (S1's requests only); 149 questions; repeats 3; role main; models xiaomi/mimo-v2.6-flash; selectionFrom builder-100-reads-mimo (selecting model xiaomi/mimo-v2.6-flash)
+prices: https://openrouter.ai/api/v1/models read 2026-12-12T15:23:40.989Z
+roster: every model on the list, tools and every request field supported, an endpoint up within its routing
+estimated cost bounds (USD):
+  builder-100-reads-haiku  anthropic/claude-haiku-5.5                               rows  149  calls ≤   149  floor   $0.16  ceiling   $0.70  reserved    $0.70  largest row $0.00
+  builder-100-reads-mimo   xiaomi/mimo-v2.6-flash                                   rows  149  calls ≤   149  floor   $0.24  ceiling   $0.71  reserved    $0.71  largest row $0.00
+  builder+search-100       anthropic/claude-haiku-5.5                               rows  447  calls ≤  1788  floor   $0.39  ceiling   $7.58  reserved  $271.76  largest row $0.61
+  builder+search-100       z-ai/glm-5.3-flash                                       rows  447  calls ≤  1788  floor   $0.59  ceiling   $8.51  reserved   $52.52  largest row $0.12
+  builder+search-100-mimo  xiaomi/mimo-v2.6-flash                                   rows  447  calls ≤  1788  floor   $0.59  ceiling   $8.47  reserved   $51.77  largest row $0.12
+  flat-100                 anthropic/claude-haiku-5.5                               rows  447  calls ≤   894  floor   $0.88  ceiling   $5.20  reserved  $111.14  largest row $0.25
+  flat-100                 z-ai/glm-5.3-flash                                       rows  447  calls ≤   894  floor   $1.33  ceiling   $5.30  reserved   $22.22  largest row $0.05
+  flat-100                 xiaomi/mimo-v2.6-flash                                   rows  447  calls ≤   894  floor   $1.33  ceiling   $5.25  reserved   $21.89  largest row $0.05
+  builder+search-100-mimo-by-haiku xiaomi/mimo-v2.6-flash                                   rows  447  calls ≤  1788  floor   $0.59  ceiling   $8.47  reserved   $51.77  largest row $0.12
+  builder-100              anthropic/claude-haiku-5.5                               rows  447  calls ≤   894  floor   $0.38  ceiling   $3.46  reserved   $65.52  largest row $0.15
+  builder-100              z-ai/glm-5.3-flash                                       rows  447  calls ≤   894  floor   $0.58  ceiling   $3.74  reserved   $13.48  largest row $0.03
+  builder-100-mimo         xiaomi/mimo-v2.6-flash                                   rows  447  calls ≤   894  floor   $0.58  ceiling   $3.72  reserved   $13.30  largest row $0.03
+  by model: anthropic/claude-haiku-5.5               calls ≤ 3725; floor $1.81; ceiling $16.94 (completions at their limit $7.45); reserved $449.12
+  by model: xiaomi/mimo-v2.6-flash                   calls ≤ 5513; floor $3.32; ceiling $26.62 (completions at their limit $13.23); reserved $139.44
+  by model: z-ai/glm-5.3-flash                       calls ≤ 3576; floor $2.49; ceiling $17.55 (completions at their limit $8.58); reserved $88.22
+  total: calls ≤ 12814; floor $7.62; ceiling $61.11; hard ceiling $676.78
+  of the ceiling, completions at their full limit: $29.26; prompts: $31.85
+  the largest single row's reservation: $0.61; at concurrency 6, at most $3.65 is held in flight beyond the spend
+  estimate: calibrated (benchmark/_local/s6/calibration.json): anthropic/claude-haiku-5.5 1.9523, xiaomi/mimo-v2.6-flash 3.3471, z-ai/glm-5.3-flash 3.2885 characters a token; a request within 25% of a price tier's threshold is priced at that tier, at the dearest endpoint it may land on.
+  floor: prompts at 5 characters a token, no completions; ceiling: completions at their limit (4000, reasoning among them; a baseline's ladder 1, 16, 1),
+  the request after a load carrying the larger of the largest label and the largest single source, plus each earlier response at its limit;
+  hard ceiling: every row reserved at its worst case (bounds.mjs), summed. A run prices actual usage.
+the calibrated bound (benchmark/preregistration/s6.md, "The calibration"):
+  anthropic/claude-haiku-5.5           1.9523 characters a token; each completion at 2616 tokens (twice 1308, at most 4000); at its dearest endpoint; option A $13.86
+  xiaomi/mimo-v2.6-flash               3.3471 characters a token; each completion at 4000 tokens (twice 4000, at most 4000); at its routing's ceilings, $0.15 / $0.6 a million; option A $26.62
+  z-ai/glm-5.3-flash                   3.2885 characters a token; each completion at 4000 tokens (twice 4000, at most 4000); at its routing's ceilings, $0.15 / $0.6 a million; option A $17.55
+  option A: $58.04 (S1's requests $58.04; the stub's $0.00)
+  option B: $39.13 (S1's requests $39.13; the stub's $0.00)
+the cap gates: --cap 48 (the bound is recorded and does not gate)
+key check: accepted; [withheld]
+run 2026-11-05-run-152340: 8 step(s); 0 row(s) already done
+  25 done (step builder-100-reads-haiku), $0.050 spent, $0.024 reserved, 9 s
+  50 done (step builder-100-reads-haiku), $0.101 spent, $0.024 reserved, 20 s
+  75 done (step builder-100-reads-haiku), $0.153 spent, $0.024 reserved, 31 s
+  100 done (step builder-100-reads-haiku), $0.203 spent, $0.024 reserved, 41 s
+  125 done (step builder-100-reads-haiku), $0.254 spent, $0.024 reserved, 50 s
+  150 done (step builder-100-reads-mimo), $0.305 spent, $0.024 reserved, 63 s
+  175 done (step builder-100-reads-mimo), $0.346 spent, $0.024 reserved, 83 s
+  200 done (step builder-100-reads-mimo), $0.387 spent, $0.024 reserved, 111 s
+  225 done (step builder-100-reads-mimo), $0.430 spent, $0.024 reserved, 141 s
+  250 done (step builder-100-reads-mimo), $0.473 spent, $0.024 reserved, 165 s
+  275 done (step builder-100-reads-mimo), $0.515 spent, $0.024 reserved, 197 s
+  300 done (step builder+search-100), $0.555 spent, $2.387 reserved, 225 s
+  325 done (step builder+search-100), $0.570 spent, $1.923 reserved, 232 s
+  350 done (step builder+search-100), $0.586 spent, $1.923 reserved, 241 s
+  375 done (step builder+search-100), $0.605 spent, $1.908 reserved, 252 s
+  400 done (step builder+search-100), $0.623 spent, $2.388 reserved, 260 s
+  425 done (step builder+search-100), $0.638 spent, $2.392 reserved, 270 s
+  450 done (step builder+search-100), $0.658 spent, $2.384 reserved, 279 s
+  475 done (step builder+search-100), $0.674 spent, $1.837 reserved, 287 s
+  500 done (step builder+search-100), $0.688 spent, $1.928 reserved, 295 s
+  525 done (step builder+search-100), $0.699 spent, $1.920 reserved, 303 s
+  550 done (step builder+search-100), $0.711 spent, $2.383 reserved, 310 s
+  575 done (step builder+search-100), $0.718 spent, $2.383 reserved, 314 s
+  600 done (step builder+search-100), $0.734 spent, $2.848 reserved, 322 s
+  625 done (step builder+search-100), $0.747 spent, $1.932 reserved, 329 s
+  650 done (step builder+search-100), $0.762 spent, $1.926 reserved, 338 s
+  675 done (step builder+search-100), $0.777 spent, $1.911 reserved, 347 s
+  700 done (step builder+search-100), $0.793 spent, $2.390 reserved, 356 s
+  725 done (step builder+search-100), $0.806 spent, $1.933 reserved, 365 s
+  750 done (step builder+search-100), $0.824 spent, $2.384 reserved, 375 s
+  775 done (step builder+search-100), $0.840 spent, $1.925 reserved, 383 s
+  800 done (step builder+search-100), $0.852 spent, $2.379 reserved, 390 s
+  825 done (step builder+search-100), $0.866 spent, $1.923 reserved, 398 s
+  850 done (step builder+search-100), $0.876 spent, $2.376 reserved, 405 s
+  875 done (step builder+search-100), $0.883 spent, $2.381 reserved, 410 s
+  900 done (step builder+search-100), $0.901 spent, $2.389 reserved, 419 s
+  925 done (step builder+search-100), $0.916 spent, $1.931 reserved, 426 s
+  950 done (step builder+search-100), $0.931 spent, $1.927 reserved, 435 s
+  975 done (step builder+search-100), $0.945 spent, $1.452 reserved, 445 s
+  1000 done (step builder+search-100), $0.961 spent, $2.848 reserved, 455 s
+  1025 done (step builder+search-100), $0.977 spent, $1.453 reserved, 466 s
+  1050 done (step builder+search-100), $0.995 spent, $1.872 reserved, 477 s
+  1075 done (step builder+search-100), $1.010 spent, $1.918 reserved, 485 s
+  1100 done (step builder+search-100), $1.022 spent, $2.380 reserved, 491 s
+  1125 done (step builder+search-100), $1.031 spent, $2.382 reserved, 498 s
+  1150 done (step builder+search-100), $1.042 spent, $1.922 reserved, 505 s
+  1175 done (step builder+search-100), $1.050 spent, $2.387 reserved, 510 s
+  1200 done (step builder+search-100-mimo), $1.070 spent, $0.535 reserved, 530 s
+  1225 done (step builder+search-100-mimo), $1.087 spent, $0.517 reserved, 575 s
+  1250 done (step builder+search-100-mimo), $1.109 spent, $0.499 reserved, 611 s
+  1275 done (step builder+search-100-mimo), $1.131 spent, $0.513 reserved, 651 s
+  1300 done (step builder+search-100-mimo), $1.148 spent, $0.521 reserved, 680 s
+  1325 done (step builder+search-100-mimo), $1.159 spent, $0.534 reserved, 708 s
+  1350 done (step builder+search-100-mimo), $1.172 spent, $0.543 reserved, 729 s
+  1375 done (step builder+search-100-mimo), $1.184 spent, $0.499 reserved, 767 s
+  1400 done (step builder+search-100-mimo), $1.205 spent, $0.500 reserved, 811 s
+  1425 done (step builder+search-100-mimo), $1.223 spent, $0.533 reserved, 846 s
+  1450 done (step builder+search-100-mimo), $1.232 spent, $0.536 reserved, 872 s
+  1475 done (step builder+search-100-mimo), $1.240 spent, $0.538 reserved, 891 s
+  1500 done (step builder+search-100-mimo), $1.247 spent, $0.543 reserved, 917 s
+  1525 done (step builder+search-100-mimo), $1.261 spent, $0.540 reserved, 951 s
+  1550 done (step builder+search-100-mimo), $1.274 spent, $0.523 reserved, 990 s
+  1575 done (step builder+search-100-mimo), $1.288 spent, $0.521 reserved, 1025 s
+  1600 done (step builder+search-100-mimo), $1.298 spent, $0.521 reserved, 1049 s
+  1625 done (step builder+search-100-mimo), $1.305 spent, $0.518 reserved, 1068 s
+  1650 done (step flat-100), $1.355 spent, $0.635 reserved, 1115 s
+  1675 done (step flat-100), $1.419 spent, $0.436 reserved, 1129 s
+  1700 done (step flat-100), $1.492 spent, $0.435 reserved, 1151 s
+  1725 done (step flat-100), $1.561 spent, $0.435 reserved, 1173 s
+  1750 done (step flat-100), $1.631 spent, $0.425 reserved, 1195 s
+  1775 done (step flat-100), $1.685 spent, $0.236 reserved, 1215 s
+  1800 done (step flat-100), $1.745 spent, $0.635 reserved, 1238 s
+  1825 done (step flat-100), $1.803 spent, $0.630 reserved, 1259 s
+  1850 done (step flat-100), $1.881 spent, $0.425 reserved, 1281 s
+  1875 done (step flat-100), $1.951 spent, $0.436 reserved, 1309 s
+  1900 done (step flat-100), $2.016 spent, $0.436 reserved, 1331 s
+  1925 done (step flat-100), $2.081 spent, $0.440 reserved, 1346 s
+  1950 done (step flat-100), $2.141 spent, $0.435 reserved, 1366 s
+  1975 done (step flat-100), $2.193 spent, $0.640 reserved, 1390 s
+  2000 done (step flat-100), $2.253 spent, $0.236 reserved, 1412 s
+  2025 done (step flat-100), $2.306 spent, $0.445 reserved, 1427 s
+  2050 done (step flat-100), $2.354 spent, $0.635 reserved, 1449 s
+  2075 done (step flat-100), $2.392 spent, $0.445 reserved, 1479 s
+  2100 done (step flat-100), $2.450 spent, $0.436 reserved, 1499 s
+  2125 done (step flat-100), $2.502 spent, $0.431 reserved, 1514 s
+  2150 done (step flat-100), $2.555 spent, $0.235 reserved, 1534 s
+  2175 done (step flat-100), $2.602 spent, $0.639 reserved, 1554 s
+  2200 done (step flat-100), $2.660 spent, $0.430 reserved, 1576 s
+  2225 done (step flat-100), $2.701 spent, $0.430 reserved, 1596 s
+  2250 done (step flat-100), $2.745 spent, $0.644 reserved, 1614 s
+  2275 done (step flat-100), $2.799 spent, $0.431 reserved, 1636 s
+  2300 done (step flat-100), $2.864 spent, $0.430 reserved, 1659 s
+  2325 done (step flat-100), $2.919 spent, $0.440 reserved, 1681 s
+  2350 done (step flat-100), $2.981 spent, $0.420 reserved, 1701 s
+  2375 done (step flat-100), $3.030 spent, $0.440 reserved, 1716 s
+  2400 done (step flat-100), $3.078 spent, $0.440 reserved, 1735 s
+  2425 done (step flat-100), $3.128 spent, $0.435 reserved, 1759 s
+  2450 done (step flat-100), $3.178 spent, $0.235 reserved, 1783 s
+  2475 done (step flat-100), $3.218 spent, $0.440 reserved, 1800 s
+  2500 done (step flat-100), $3.269 spent, $0.436 reserved, 1822 s
+  2525 done (step flat-100), $3.304 spent, $0.435 reserved, 1852 s
+  2550 done (step flat-100), $3.355 spent, $0.639 reserved, 1871 s
+  2575 done (step flat-100), $3.406 spent, $0.635 reserved, 1884 s
+  2600 done (step flat-100), $3.458 spent, $0.435 reserved, 1903 s
+  2625 done (step flat-100), $3.509 spent, $0.625 reserved, 1926 s
+  2650 done (step flat-100), $3.561 spent, $0.445 reserved, 1946 s
+  2675 done (step flat-100), $3.605 spent, $0.425 reserved, 1966 s
+  2700 done (step flat-100), $3.653 spent, $0.440 reserved, 1986 s
+  2725 done (step flat-100), $3.708 spent, $0.436 reserved, 2003 s
+  2750 done (step flat-100), $3.762 spent, $0.445 reserved, 2025 s
+  2775 done (step flat-100), $3.819 spent, $0.635 reserved, 2053 s
+  2800 done (step flat-100), $3.877 spent, $0.440 reserved, 2073 s
+  2825 done (step flat-100), $3.925 spent, $0.440 reserved, 2088 s
+  2850 done (step flat-100), $3.980 spent, $0.440 reserved, 2108 s
+  2875 done (step flat-100), $4.024 spent, $0.435 reserved, 2139 s
+  2900 done (step flat-100), $4.069 spent, $0.430 reserved, 2161 s
+  2925 done (step flat-100), $4.107 spent, $0.445 reserved, 2177 s
+  2950 done (step flat-100), $4.155 spent, $0.445 reserved, 2202 s
+  2975 done (step flat-100), $4.194 spent, $0.435 reserved, 2230 s
+  3000 done (step builder+search-100-mimo-by-haiku), $4.207 spent, $0.518 reserved, 2263 s
+  3025 done (step builder+search-100-mimo-by-haiku), $4.220 spent, $0.501 reserved, 2294 s
+  3050 done (step builder+search-100-mimo-by-haiku), $4.240 spent, $0.536 reserved, 2334 s
+  3075 done (step builder+search-100-mimo-by-haiku), $4.254 spent, $0.538 reserved, 2365 s
+  3100 done (step builder+search-100-mimo-by-haiku), $4.266 spent, $0.531 reserved, 2390 s
+  3125 done (step builder+search-100-mimo-by-haiku), $4.273 spent, $0.536 reserved, 2405 s
+  3150 done (step builder+search-100-mimo-by-haiku), $4.284 spent, $0.537 reserved, 2431 s
+  3175 done (step builder+search-100-mimo-by-haiku), $4.292 spent, $0.541 reserved, 2462 s
+  3200 done (step builder+search-100-mimo-by-haiku), $4.307 spent, $0.521 reserved, 2494 s
+  3225 done (step builder+search-100-mimo-by-haiku), $4.318 spent, $0.533 reserved, 2523 s
+  3250 done (step builder+search-100-mimo-by-haiku), $4.328 spent, $0.466 reserved, 2547 s
+  3275 done (step builder+search-100-mimo-by-haiku), $4.337 spent, $0.545 reserved, 2563 s
+  3300 done (step builder+search-100-mimo-by-haiku), $4.348 spent, $0.537 reserved, 2590 s
+  3325 done (step builder+search-100-mimo-by-haiku), $4.356 spent, $0.519 reserved, 2627 s
+  3350 done (step builder+search-100-mimo-by-haiku), $4.375 spent, $0.448 reserved, 2665 s
+  3375 done (step builder+search-100-mimo-by-haiku), $4.387 spent, $0.531 reserved, 2693 s
+  3400 done (step builder+search-100-mimo-by-haiku), $4.394 spent, $0.468 reserved, 2713 s
+  3425 done (step builder+search-100-mimo-by-haiku), $4.402 spent, $0.204 reserved, 2734 s
+  3450 done (step builder-100), $4.419 spent, $0.317 reserved, 2763 s
+  3475 done (step builder-100), $4.431 spent, $0.392 reserved, 2771 s
+  3500 done (step builder-100), $4.447 spent, $0.340 reserved, 2781 s
+  3525 done (step builder-100), $4.463 spent, $0.338 reserved, 2790 s
+  3550 done (step builder-100), $4.479 spent, $0.350 reserved, 2800 s
+  3575 done (step builder-100), $4.495 spent, $0.321 reserved, 2810 s
+  3600 done (step builder-100), $4.509 spent, $0.329 reserved, 2817 s
+  3625 done (step builder-100), $4.524 spent, $0.323 reserved, 2825 s
+  3650 done (step builder-100), $4.532 spent, $0.342 reserved, 2831 s
+  3675 done (step builder-100), $4.543 spent, $0.324 reserved, 2839 s
+  3700 done (step builder-100), $4.551 spent, $0.320 reserved, 2844 s
+  3725 done (step builder-100), $4.564 spent, $0.432 reserved, 2851 s
+  3750 done (step builder-100), $4.576 spent, $0.316 reserved, 2858 s
+  3775 done (step builder-100), $4.588 spent, $0.397 reserved, 2865 s
+  3800 done (step builder-100), $4.603 spent, $0.333 reserved, 2873 s
+  3825 done (step builder-100), $4.616 spent, $0.422 reserved, 2880 s
+  3850 done (step builder-100), $4.629 spent, $0.423 reserved, 2890 s
+  3875 done (step builder-100), $4.645 spent, $0.394 reserved, 2901 s
+  3900 done (step builder-100), $4.658 spent, $0.319 reserved, 2909 s
+  3925 done (step builder-100), $4.671 spent, $0.400 reserved, 2916 s
+  3950 done (step builder-100), $4.680 spent, $0.340 reserved, 2923 s
+  3975 done (step builder-100), $4.695 spent, $0.313 reserved, 2931 s
+  4000 done (step builder-100), $4.701 spent, $0.396 reserved, 2936 s
+  4025 done (step builder-100), $4.715 spent, $0.431 reserved, 2943 s
+  4050 done (step builder-100), $4.726 spent, $0.334 reserved, 2950 s
+  4075 done (step builder-100), $4.739 spent, $0.400 reserved, 2959 s
+  4100 done (step builder-100), $4.756 spent, $0.347 reserved, 2968 s
+  4125 done (step builder-100), $4.770 spent, $0.415 reserved, 2976 s
+  4150 done (step builder-100), $4.782 spent, $0.429 reserved, 2985 s
+  4175 done (step builder-100), $4.796 spent, $0.415 reserved, 2994 s
+  4200 done (step builder-100), $4.811 spent, $0.253 reserved, 3001 s
+  4225 done (step builder-100), $4.823 spent, $0.320 reserved, 3008 s
+  4250 done (step builder-100), $4.832 spent, $0.411 reserved, 3015 s
+  4275 done (step builder-100), $4.844 spent, $0.318 reserved, 3022 s
+  4300 done (step builder-100), $4.849 spent, $0.396 reserved, 3028 s
+  4325 done (step builder-100-mimo), $4.867 spent, $0.099 reserved, 3042 s
+  4350 done (step builder-100-mimo), $4.880 spent, $0.098 reserved, 3071 s
+  4375 done (step builder-100-mimo), $4.896 spent, $0.097 reserved, 3114 s
+  4400 done (step builder-100-mimo), $4.914 spent, $0.098 reserved, 3146 s
+  4425 done (step builder-100-mimo), $4.925 spent, $0.103 reserved, 3171 s
+  4450 done (step builder-100-mimo), $4.934 spent, $0.095 reserved, 3188 s
+  4475 done (step builder-100-mimo), $4.941 spent, $0.102 reserved, 3216 s
+  4500 done (step builder-100-mimo), $4.947 spent, $0.099 reserved, 3247 s
+  4525 done (step builder-100-mimo), $4.956 spent, $0.099 reserved, 3275 s
+  4550 done (step builder-100-mimo), $4.964 spent, $0.101 reserved, 3300 s
+  4575 done (step builder-100-mimo), $4.968 spent, $0.098 reserved, 3324 s
+  4600 done (step builder-100-mimo), $4.971 spent, $0.101 reserved, 3339 s
+  4625 done (step builder-100-mimo), $4.976 spent, $0.098 reserved, 3367 s
+  4650 done (step builder-100-mimo), $4.981 spent, $0.103 reserved, 3391 s
+  4675 done (step builder-100-mimo), $4.993 spent, $0.100 reserved, 3424 s
+  4700 done (step builder-100-mimo), $5.000 spent, $0.098 reserved, 3453 s
+  4725 done (step builder-100-mimo), $5.004 spent, $0.104 reserved, 3476 s
+  4750 done (step builder-100-mimo), $5.007 spent, $0.097 reserved, 3496 s
+done: 4768 complete, 0 error, 0 not started; $5.0124 spent in this run directory (of which $0.0000 before this session)
+output: benchmark/_local/runs/2026-11-05-run-152340

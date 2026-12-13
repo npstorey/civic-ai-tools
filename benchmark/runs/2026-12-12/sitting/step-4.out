@@ -1,0 +1,4 @@
+anthropic/claude-haiku-5.5           1.9523 characters a token (s6Probe 2.2841, s3cRun 1.9523); largest completion 1308 tokens, counted at 2616
+xiaomi/mimo-v2.6-flash               3.3471 characters a token (s6Probe 3.8175, openWeightProbe 3.3471); largest completion 4000 tokens, counted at 4000
+z-ai/glm-5.3-flash                   3.2885 characters a token (s6Probe 3.7082, s3cRun 3.2885); largest completion 4000 tokens, counted at 4000
+wrote benchmark/_local/s6/calibration.json (civic-calibration/4)

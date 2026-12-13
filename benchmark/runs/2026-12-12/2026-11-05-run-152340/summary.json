@@ -1,0 +1,2060 @@
+{
+  "files": {
+    "rows.jsonl": "bfc675e0e8d85d27aee0cb6eee4104d8e146f46fd0288b640f709445105f9409",
+    "baseline.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "meta.json": "7ad08ef278cbfabf42673ce172792948117a00459739353e330c01b1b52e054c"
+  },
+  "runId": "2026-11-05-run-152340",
+  "mode": "evaluations",
+  "today": "2026-11-05",
+  "plan": {
+    "path": "benchmark/runner/plans/s6.json",
+    "sha256": "826f2c35d6b2ef6e430380615068ec505aea5b82b11ebe966a5613def45ee932",
+    "id": "s6",
+    "option": "A",
+    "schema": "civic-run-plan/3"
+  },
+  "openWeight": "z-ai/glm-5.3-flash",
+  "inputsHash": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+  "expectedRows": 4768,
+  "uniqueRows": 4768,
+  "completeRows": 4768,
+  "errorRows": 0,
+  "notStarted": 0,
+  "stopReason": null,
+  "rowLines": 4768,
+  "spentUsd": "5.0124",
+  "configurations": {
+    "builder-100": {
+      "routingConfigurationHash": "1a140593d485c93ec2ba16091ca1ab5bb78ec6de645a5ae753f9c6ef9205ad70",
+      "firstRequestDefinitionHash": "51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397"
+    },
+    "builder+search-100": {
+      "routingConfigurationHash": "e7d431a0506f302579f64fc40e06cf99930250de39018d5027350176ecd1f77f",
+      "firstRequestDefinitionHash": "51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397"
+    },
+    "flat-100": {
+      "routingConfigurationHash": "24dc596a062312eae1ba634d505f19dc9b963823a1f5957bcbdcb63c3107aa05",
+      "firstRequestDefinitionHash": "51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397"
+    }
+  },
+  "groups": [
+    {
+      "step": "builder-100-reads-haiku",
+      "config": "builder-100",
+      "role": "builder",
+      "model": "anthropic/claude-haiku-5.5",
+      "rows": 149,
+      "complete": 149,
+      "errors": 0,
+      "emptySelections": 22,
+      "droppedAliases": 1,
+      "outcomes": {
+        "empty selection": 22,
+        "selection": 127
+      },
+      "selectionFilterRecall": {
+        "n": 149,
+        "hits": 143,
+        "rate": 0.9597
+      },
+      "costUsd": "0.3032"
+    },
+    {
+      "step": "builder-100-reads-mimo",
+      "config": "builder-100",
+      "role": "builder",
+      "model": "xiaomi/mimo-v2.6-flash",
+      "rows": 149,
+      "complete": 149,
+      "errors": 0,
+      "emptySelections": 19,
+      "droppedAliases": 0,
+      "outcomes": {
+        "empty selection": 18,
+        "no select_sources call": 1,
+        "selection": 130
+      },
+      "selectionFilterRecall": {
+        "n": 149,
+        "hits": 146,
+        "rate": 0.9799
+      },
+      "costUsd": "0.2508"
+    },
+    {
+      "step": "builder+search-100",
+      "config": "builder+search-100",
+      "role": "main",
+      "model": "z-ai/glm-5.3-flash",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 66,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.7606,
+        "afterSecondRequest": 0.7606,
+        "overLoading": 0.1857,
+        "counts1": {
+          "acceptable": 182,
+          "exact": 158,
+          "missing": 6,
+          "over": 83,
+          "wrong": 18
+        },
+        "counts2": {
+          "acceptable": 182,
+          "exact": 158,
+          "missing": 5,
+          "over": 87,
+          "wrong": 15
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 259,
+            "correct2": 259
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 72,
+            "correct2": 72
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.7673,
+        "afterSecondRequest": 0.7673,
+        "overLoading": 0.2125,
+        "counts1": {
+          "acceptable": 103,
+          "exact": 240,
+          "missing": 3,
+          "over": 95,
+          "wrong": 6
+        },
+        "counts2": {
+          "acceptable": 103,
+          "exact": 240,
+          "missing": 2,
+          "over": 99,
+          "wrong": 3
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 276,
+            "correct1": 259,
+            "correct2": 259
+          },
+          "no-source": {
+            "n": 165,
+            "correct1": 78,
+            "correct2": 78
+          },
+          "open": {
+            "n": 6,
+            "correct1": 6,
+            "correct2": 6
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 429,
+        "rate": 0.9597
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 7,
+          "hits": 3,
+          "rate": 0.4286
+        },
+        "at10": {
+          "n": 7,
+          "hits": 3,
+          "rate": 0.4286
+        }
+      },
+      "notice": {
+        "n": 18,
+        "hits": 7,
+        "rate": 0.3889
+      },
+      "searches": {
+        "rowsThatSearched": 77,
+        "calls": 86,
+        "limitTexts": 1
+      },
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.6801,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.7383,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 364,
+        "outcomes": {
+          "invalid_tool_call": 13,
+          "loaded_more_only": 1,
+          "valid_tool_call": 350
+        },
+        "validRate": 0.9615
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 766,
+        "firstRequestPromptMin": 619,
+        "firstRequestPromptMax": 3316,
+        "reasoningTokens": 17305,
+        "promptPerRowMedian": 4327,
+        "completionPerRowMedian": 78,
+        "completionPerRequestMedian": 32.5,
+        "directoryShareMedian": 0.5286
+      },
+      "latencyMs": {
+        "firstMedian": 551,
+        "firstP90": 1086,
+        "secondMedian": 617.5,
+        "secondP90": 1203
+      },
+      "costUsd": "0.1908",
+      "costPerRowMean": 0.0004
+    },
+    {
+      "step": "builder+search-100",
+      "config": "builder+search-100",
+      "role": "main",
+      "model": "anthropic/claude-haiku-5.5",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 66,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.7472,
+        "afterSecondRequest": 0.7472,
+        "overLoading": 0.2013,
+        "counts1": {
+          "acceptable": 180,
+          "exact": 154,
+          "missing": 3,
+          "over": 90,
+          "wrong": 20
+        },
+        "counts2": {
+          "acceptable": 180,
+          "exact": 154,
+          "missing": 3,
+          "over": 91,
+          "wrong": 19
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 258,
+            "correct2": 258
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 67,
+            "correct2": 67
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.7539,
+        "afterSecondRequest": 0.7539,
+        "overLoading": 0.2327,
+        "counts1": {
+          "acceptable": 101,
+          "exact": 236,
+          "over": 104,
+          "wrong": 6
+        },
+        "counts2": {
+          "acceptable": 101,
+          "exact": 236,
+          "over": 105,
+          "wrong": 5
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 274,
+            "correct1": 258,
+            "correct2": 258
+          },
+          "no-source": {
+            "n": 167,
+            "correct1": 73,
+            "correct2": 73
+          },
+          "open": {
+            "n": 6,
+            "correct1": 6,
+            "correct2": 6
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 429,
+        "rate": 0.9597
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 1,
+          "hits": 1,
+          "rate": 1
+        },
+        "at10": {
+          "n": 1,
+          "hits": 1,
+          "rate": 1
+        }
+      },
+      "notice": {
+        "n": 18,
+        "hits": 1,
+        "rate": 0.0556
+      },
+      "searches": {
+        "rowsThatSearched": 10,
+        "calls": 10,
+        "limitTexts": 0
+      },
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.8143,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.8926,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 371,
+        "outcomes": {
+          "valid_tool_call": 371
+        },
+        "validRate": 1
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 1231,
+        "firstRequestPromptMin": 1019,
+        "firstRequestPromptMax": 5283,
+        "reasoningTokens": 44023,
+        "promptPerRowMedian": 5497,
+        "completionPerRowMedian": 272,
+        "completionPerRequestMedian": 126,
+        "directoryShareMedian": 0.531
+      },
+      "latencyMs": {
+        "firstMedian": 1469,
+        "firstP90": 2552,
+        "secondMedian": 1268,
+        "secondP90": 2282
+      },
+      "costUsd": "0.3202",
+      "costPerRowMean": 0.0007
+    },
+    {
+      "step": "builder+search-100-mimo",
+      "config": "builder+search-100",
+      "role": "main",
+      "model": "xiaomi/mimo-v2.6-flash",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 57,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.651,
+        "afterSecondRequest": 0.651,
+        "overLoading": 0.2975,
+        "counts1": {
+          "acceptable": 144,
+          "exact": 147,
+          "missing": 5,
+          "over": 133,
+          "wrong": 18
+        },
+        "counts2": {
+          "acceptable": 144,
+          "exact": 147,
+          "missing": 3,
+          "over": 137,
+          "wrong": 16
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 220,
+            "correct2": 220
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 62,
+            "correct2": 62
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.6577,
+        "afterSecondRequest": 0.6577,
+        "overLoading": 0.311,
+        "counts1": {
+          "acceptable": 125,
+          "exact": 169,
+          "missing": 2,
+          "over": 139,
+          "wrong": 12
+        },
+        "counts2": {
+          "acceptable": 125,
+          "exact": 169,
+          "over": 143,
+          "wrong": 10
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 282,
+            "correct1": 220,
+            "correct2": 220
+          },
+          "no-source": {
+            "n": 156,
+            "correct1": 65,
+            "correct2": 65
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 438,
+        "rate": 0.9799
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 4,
+          "hits": 0,
+          "rate": 0
+        },
+        "at10": {
+          "n": 4,
+          "hits": 0,
+          "rate": 0
+        }
+      },
+      "notice": {
+        "n": 9,
+        "hits": 4,
+        "rate": 0.4444
+      },
+      "searches": {
+        "rowsThatSearched": 153,
+        "calls": 228,
+        "limitTexts": 24
+      },
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.5996,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.6309,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 378,
+        "outcomes": {
+          "loaded_more_only": 1,
+          "valid_tool_call": 377
+        },
+        "validRate": 0.9974
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 736,
+        "firstRequestPromptMin": 572,
+        "firstRequestPromptMax": 3552,
+        "reasoningTokens": 0,
+        "promptPerRowMedian": 4983,
+        "completionPerRowMedian": 180,
+        "completionPerRequestMedian": 82,
+        "directoryShareMedian": 0.5313
+      },
+      "latencyMs": {
+        "firstMedian": 2929,
+        "firstP90": 6205,
+        "secondMedian": 2868.5,
+        "secondP90": 6330
+      },
+      "costUsd": "0.25",
+      "costPerRowMean": 0.0006
+    },
+    {
+      "step": "flat-100",
+      "config": "flat-100",
+      "role": "main",
+      "model": "z-ai/glm-5.3-flash",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 0,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.7248,
+        "afterSecondRequest": 0.7248,
+        "overLoading": 0.2148,
+        "counts1": {
+          "acceptable": 162,
+          "exact": 162,
+          "missing": 4,
+          "over": 96,
+          "wrong": 23
+        },
+        "counts2": {
+          "acceptable": 162,
+          "exact": 162,
+          "missing": 4,
+          "over": 96,
+          "wrong": 23
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 240,
+            "correct2": 240
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 75,
+            "correct2": 75
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.7248,
+        "afterSecondRequest": 0.7248,
+        "overLoading": 0.2148,
+        "counts1": {
+          "acceptable": 162,
+          "exact": 162,
+          "missing": 4,
+          "over": 96,
+          "wrong": 23
+        },
+        "counts2": {
+          "acceptable": 162,
+          "exact": 162,
+          "missing": 4,
+          "over": 96,
+          "wrong": 23
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 240,
+            "correct2": 240
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 75,
+            "correct2": 75
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 447,
+        "rate": 1
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        },
+        "at10": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        }
+      },
+      "notice": {
+        "n": 0,
+        "hits": 0,
+        "rate": null
+      },
+      "searches": null,
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.8054,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.6577,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 360,
+        "outcomes": {
+          "invalid_tool_call": 5,
+          "loaded_more_only": 1,
+          "no_tool_call": 4,
+          "valid_tool_call": 350
+        },
+        "validRate": 0.9722
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 12789,
+        "firstRequestPromptMin": 12781,
+        "firstRequestPromptMax": 12804,
+        "reasoningTokens": 19293,
+        "promptPerRowMedian": 26886,
+        "completionPerRowMedian": 97,
+        "completionPerRequestMedian": 38,
+        "directoryShareMedian": 0.9405
+      },
+      "latencyMs": {
+        "firstMedian": 700,
+        "firstP90": 1750,
+        "secondMedian": 799.5,
+        "secondP90": 1477
+      },
+      "costUsd": "0.6362",
+      "costPerRowMean": 0.0014
+    },
+    {
+      "step": "flat-100",
+      "config": "flat-100",
+      "role": "main",
+      "model": "anthropic/claude-haiku-5.5",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 0,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.6957,
+        "afterSecondRequest": 0.6957,
+        "overLoading": 0.2416,
+        "counts1": {
+          "acceptable": 172,
+          "exact": 139,
+          "missing": 1,
+          "over": 108,
+          "wrong": 27
+        },
+        "counts2": {
+          "acceptable": 172,
+          "exact": 139,
+          "missing": 1,
+          "over": 108,
+          "wrong": 27
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 250,
+            "correct2": 250
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 52,
+            "correct2": 52
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.6957,
+        "afterSecondRequest": 0.6957,
+        "overLoading": 0.2416,
+        "counts1": {
+          "acceptable": 172,
+          "exact": 139,
+          "missing": 1,
+          "over": 108,
+          "wrong": 27
+        },
+        "counts2": {
+          "acceptable": 172,
+          "exact": 139,
+          "missing": 1,
+          "over": 108,
+          "wrong": 27
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 250,
+            "correct2": 250
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 52,
+            "correct2": 52
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 447,
+        "rate": 1
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        },
+        "at10": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        }
+      },
+      "notice": {
+        "n": 0,
+        "hits": 0,
+        "rate": null
+      },
+      "searches": null,
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.8635,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.8322,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 386,
+        "outcomes": {
+          "valid_tool_call": 386
+        },
+        "validRate": 1
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 20239,
+        "firstRequestPromptMin": 20227,
+        "firstRequestPromptMax": 20262,
+        "reasoningTokens": 72235,
+        "promptPerRowMedian": 42481,
+        "completionPerRowMedian": 323,
+        "completionPerRequestMedian": 152,
+        "directoryShareMedian": 0.9417
+      },
+      "latencyMs": {
+        "firstMedian": 1926,
+        "firstP90": 3342,
+        "secondMedian": 1383.5,
+        "secondP90": 2473
+      },
+      "costUsd": "1.9519",
+      "costPerRowMean": 0.0044
+    },
+    {
+      "step": "flat-100",
+      "config": "flat-100",
+      "role": "main",
+      "model": "xiaomi/mimo-v2.6-flash",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 0,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.6376,
+        "afterSecondRequest": 0.6376,
+        "overLoading": 0.3333,
+        "counts1": {
+          "acceptable": 151,
+          "exact": 134,
+          "over": 149,
+          "wrong": 13
+        },
+        "counts2": {
+          "acceptable": 151,
+          "exact": 134,
+          "over": 150,
+          "wrong": 12
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 230,
+            "correct2": 230
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 46,
+            "correct2": 46
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.6376,
+        "afterSecondRequest": 0.6376,
+        "overLoading": 0.3333,
+        "counts1": {
+          "acceptable": 151,
+          "exact": 134,
+          "over": 149,
+          "wrong": 13
+        },
+        "counts2": {
+          "acceptable": 151,
+          "exact": 134,
+          "over": 150,
+          "wrong": 12
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 230,
+            "correct2": 230
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 46,
+            "correct2": 46
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 447,
+        "rate": 1
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        },
+        "at10": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        }
+      },
+      "notice": {
+        "n": 0,
+        "hits": 0,
+        "rate": null
+      },
+      "searches": null,
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.8904,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.5235,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 398,
+        "outcomes": {
+          "invalid_tool_call": 1,
+          "loaded_more_only": 1,
+          "valid_tool_call": 396
+        },
+        "validRate": 0.995
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 12759,
+        "firstRequestPromptMin": 12750,
+        "firstRequestPromptMax": 12773,
+        "reasoningTokens": 0,
+        "promptPerRowMedian": 29079,
+        "completionPerRowMedian": 206,
+        "completionPerRequestMedian": 92,
+        "directoryShareMedian": 0.9398
+      },
+      "latencyMs": {
+        "firstMedian": 3978,
+        "firstP90": 12146,
+        "secondMedian": 3406.5,
+        "secondP90": 7368
+      },
+      "costUsd": "0.2988",
+      "costPerRowMean": 0.0007
+    },
+    {
+      "step": "builder+search-100-mimo-by-haiku",
+      "config": "builder+search-100",
+      "role": "main",
+      "model": "xiaomi/mimo-v2.6-flash",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 66,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.6398,
+        "afterSecondRequest": 0.6376,
+        "overLoading": 0.302,
+        "counts1": {
+          "acceptable": 132,
+          "exact": 154,
+          "missing": 3,
+          "over": 135,
+          "wrong": 23
+        },
+        "counts2": {
+          "acceptable": 131,
+          "exact": 154,
+          "missing": 3,
+          "over": 140,
+          "wrong": 19
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 211,
+            "correct2": 210
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 68,
+            "correct2": 68
+          },
+          "open": {
+            "n": 9,
+            "correct1": 7,
+            "correct2": 7
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.6465,
+        "afterSecondRequest": 0.6443,
+        "overLoading": 0.3244,
+        "counts1": {
+          "acceptable": 68,
+          "exact": 221,
+          "over": 145,
+          "wrong": 13
+        },
+        "counts2": {
+          "acceptable": 67,
+          "exact": 221,
+          "over": 150,
+          "wrong": 9
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 278,
+            "correct1": 211,
+            "correct2": 210
+          },
+          "no-source": {
+            "n": 161,
+            "correct1": 72,
+            "correct2": 72
+          },
+          "open": {
+            "n": 8,
+            "correct1": 6,
+            "correct2": 6
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 429,
+        "rate": 0.9597
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 12,
+          "hits": 3,
+          "rate": 0.25
+        },
+        "at10": {
+          "n": 12,
+          "hits": 5,
+          "rate": 0.4167
+        }
+      },
+      "notice": {
+        "n": 18,
+        "hits": 12,
+        "rate": 0.6667
+      },
+      "searches": {
+        "rowsThatSearched": 139,
+        "calls": 214,
+        "limitTexts": 22
+      },
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.5928,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.698,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 373,
+        "outcomes": {
+          "loaded_more_only": 3,
+          "valid_tool_call": 370
+        },
+        "validRate": 0.992
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 712,
+        "firstRequestPromptMin": 564,
+        "firstRequestPromptMax": 4952,
+        "reasoningTokens": 0,
+        "promptPerRowMedian": 4748,
+        "completionPerRowMedian": 183,
+        "completionPerRequestMedian": 79,
+        "directoryShareMedian": 0.5216
+      },
+      "latencyMs": {
+        "firstMedian": 2679,
+        "firstP90": 5513,
+        "secondMedian": 2838,
+        "secondP90": 6002
+      },
+      "costUsd": "0.2041",
+      "costPerRowMean": 0.0005
+    },
+    {
+      "step": "builder-100",
+      "config": "builder-100",
+      "role": "main",
+      "model": "z-ai/glm-5.3-flash",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 66,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.7405,
+        "afterSecondRequest": 0.7405,
+        "overLoading": 0.2103,
+        "counts1": {
+          "acceptable": 174,
+          "exact": 157,
+          "missing": 5,
+          "over": 94,
+          "wrong": 17
+        },
+        "counts2": {
+          "acceptable": 174,
+          "exact": 157,
+          "missing": 5,
+          "over": 94,
+          "wrong": 17
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 248,
+            "correct2": 248
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 74,
+            "correct2": 74
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.7494,
+        "afterSecondRequest": 0.7494,
+        "overLoading": 0.2416,
+        "counts1": {
+          "acceptable": 93,
+          "exact": 242,
+          "missing": 1,
+          "over": 108,
+          "wrong": 3
+        },
+        "counts2": {
+          "acceptable": 93,
+          "exact": 242,
+          "missing": 1,
+          "over": 108,
+          "wrong": 3
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 273,
+            "correct1": 248,
+            "correct2": 248
+          },
+          "no-source": {
+            "n": 168,
+            "correct1": 81,
+            "correct2": 81
+          },
+          "open": {
+            "n": 6,
+            "correct1": 6,
+            "correct2": 6
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 429,
+        "rate": 0.9597
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        },
+        "at10": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        }
+      },
+      "notice": {
+        "n": 18,
+        "hits": 0,
+        "rate": 0
+      },
+      "searches": null,
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.8121,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.7248,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 363,
+        "outcomes": {
+          "invalid_tool_call": 11,
+          "no_tool_call": 2,
+          "valid_tool_call": 350
+        },
+        "validRate": 0.9642
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 633,
+        "firstRequestPromptMin": 490,
+        "firstRequestPromptMax": 3187,
+        "reasoningTokens": 15215,
+        "promptPerRowMedian": 3672,
+        "completionPerRowMedian": 78,
+        "completionPerRequestMedian": 32.5,
+        "directoryShareMedian": 0.6374
+      },
+      "latencyMs": {
+        "firstMedian": 548,
+        "firstP90": 1076,
+        "secondMedian": 617,
+        "secondP90": 1219
+      },
+      "costUsd": "0.1552",
+      "costPerRowMean": 0.0003
+    },
+    {
+      "step": "builder-100",
+      "config": "builder-100",
+      "role": "main",
+      "model": "anthropic/claude-haiku-5.5",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 66,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.7383,
+        "afterSecondRequest": 0.7383,
+        "overLoading": 0.2081,
+        "counts1": {
+          "acceptable": 175,
+          "exact": 155,
+          "missing": 4,
+          "over": 93,
+          "wrong": 20
+        },
+        "counts2": {
+          "acceptable": 175,
+          "exact": 155,
+          "missing": 4,
+          "over": 93,
+          "wrong": 20
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 252,
+            "correct2": 252
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 69,
+            "correct2": 69
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.745,
+        "afterSecondRequest": 0.745,
+        "overLoading": 0.2416,
+        "counts1": {
+          "acceptable": 101,
+          "exact": 232,
+          "missing": 1,
+          "over": 108,
+          "wrong": 5
+        },
+        "counts2": {
+          "acceptable": 101,
+          "exact": 232,
+          "missing": 1,
+          "over": 108,
+          "wrong": 5
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 273,
+            "correct1": 252,
+            "correct2": 252
+          },
+          "no-source": {
+            "n": 168,
+            "correct1": 75,
+            "correct2": 75
+          },
+          "open": {
+            "n": 6,
+            "correct1": 6,
+            "correct2": 6
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 429,
+        "rate": 0.9597
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        },
+        "at10": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        }
+      },
+      "notice": {
+        "n": 18,
+        "hits": 0,
+        "rate": 0
+      },
+      "searches": null,
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.8233,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.8926,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 368,
+        "outcomes": {
+          "invalid_tool_call": 1,
+          "valid_tool_call": 367
+        },
+        "validRate": 0.9973
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 1056,
+        "firstRequestPromptMin": 844,
+        "firstRequestPromptMax": 5108,
+        "reasoningTokens": 42268,
+        "promptPerRowMedian": 5165,
+        "completionPerRowMedian": 278,
+        "completionPerRequestMedian": 120,
+        "directoryShareMedian": 0.6549
+      },
+      "latencyMs": {
+        "firstMedian": 1476,
+        "firstP90": 2375,
+        "secondMedian": 1289.5,
+        "secondP90": 2500
+      },
+      "costUsd": "0.3045",
+      "costPerRowMean": 0.0007
+    },
+    {
+      "step": "builder-100-mimo",
+      "config": "builder-100",
+      "role": "main",
+      "model": "xiaomi/mimo-v2.6-flash",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 57,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.6264,
+        "afterSecondRequest": 0.6264,
+        "overLoading": 0.3333,
+        "counts1": {
+          "acceptable": 137,
+          "exact": 143,
+          "missing": 3,
+          "over": 149,
+          "wrong": 15
+        },
+        "counts2": {
+          "acceptable": 137,
+          "exact": 143,
+          "missing": 3,
+          "over": 149,
+          "wrong": 15
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 216,
+            "correct2": 216
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 57,
+            "correct2": 57
+          },
+          "open": {
+            "n": 9,
+            "correct1": 7,
+            "correct2": 7
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.6331,
+        "afterSecondRequest": 0.6331,
+        "overLoading": 0.3468,
+        "counts1": {
+          "acceptable": 117,
+          "exact": 166,
+          "over": 155,
+          "wrong": 9
+        },
+        "counts2": {
+          "acceptable": 117,
+          "exact": 166,
+          "over": 155,
+          "wrong": 9
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 282,
+            "correct1": 216,
+            "correct2": 216
+          },
+          "no-source": {
+            "n": 156,
+            "correct1": 60,
+            "correct2": 60
+          },
+          "open": {
+            "n": 9,
+            "correct1": 7,
+            "correct2": 7
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 438,
+        "rate": 0.9799
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        },
+        "at10": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        }
+      },
+      "notice": {
+        "n": 9,
+        "hits": 0,
+        "rate": 0
+      },
+      "searches": null,
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.8613,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.6913,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 385,
+        "outcomes": {
+          "no_tool_call": 1,
+          "valid_tool_call": 384
+        },
+        "validRate": 0.9974
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 588,
+        "firstRequestPromptMin": 433,
+        "firstRequestPromptMax": 1402,
+        "reasoningTokens": 0,
+        "promptPerRowMedian": 4558.5,
+        "completionPerRowMedian": 175,
+        "completionPerRequestMedian": 81,
+        "directoryShareMedian": 0.6453
+      },
+      "latencyMs": {
+        "firstMedian": 2723,
+        "firstP90": 5454,
+        "secondMedian": 2802,
+        "secondP90": 6417
+      },
+      "costUsd": "0.1467",
+      "costPerRowMean": 0.0003
+    }
+  ],
+  "s6": {
+    "reads": [
+      {
+        "step": "builder-100-reads-haiku",
+        "model": "anthropic/claude-haiku-5.5",
+        "rows": 149,
+        "errors": 0,
+        "reads": 149,
+        "atCap": {
+          "count": 0,
+          "share": 0
+        },
+        "cutBeyondCap": {
+          "count": 0
+        },
+        "selectionSize": {
+          "largest": 23,
+          "median": 2,
+          "empty": 22
+        },
+        "selectionFilterRecall": {
+          "n": 149,
+          "hits": 143,
+          "rate": 0.9597
+        },
+        "price": {
+          "questions": 149,
+          "costUsd": "0.303239",
+          "perQuestionUsd": "0.002035",
+          "promptTokensMedian": 19187,
+          "completionTokensMedian": 214,
+          "latencyMsMedian": 2350
+        }
+      },
+      {
+        "step": "builder-100-reads-mimo",
+        "model": "xiaomi/mimo-v2.6-flash",
+        "rows": 149,
+        "errors": 0,
+        "reads": 149,
+        "atCap": {
+          "count": 0,
+          "share": 0
+        },
+        "cutBeyondCap": {
+          "count": 0
+        },
+        "selectionSize": {
+          "largest": 9,
+          "median": 2,
+          "empty": 19
+        },
+        "selectionFilterRecall": {
+          "n": 149,
+          "hits": 146,
+          "rate": 0.9799
+        },
+        "price": {
+          "questions": 149,
+          "costUsd": "0.250807",
+          "perQuestionUsd": "0.001683",
+          "promptTokensMedian": 12032,
+          "completionTokensMedian": 121,
+          "latencyMsMedian": 5031
+        }
+      }
+    ],
+    "byAnsweringModel": [
+      {
+        "step": "builder+search-100",
+        "model": "anthropic/claude-haiku-5.5",
+        "selectingModel": "anthropic/claude-haiku-5.5",
+        "readStep": "builder-100-reads-haiku",
+        "reads": 149,
+        "atCap": {
+          "count": 0,
+          "share": 0
+        },
+        "cutBeyondCap": {
+          "count": 0
+        },
+        "selectionSize": {
+          "largest": 23,
+          "median": 2,
+          "empty": 22
+        },
+        "readPerQuestionUsd": "0.002035"
+      },
+      {
+        "step": "builder+search-100",
+        "model": "z-ai/glm-5.3-flash",
+        "selectingModel": "anthropic/claude-haiku-5.5",
+        "readStep": "builder-100-reads-haiku",
+        "reads": 149,
+        "atCap": {
+          "count": 0,
+          "share": 0
+        },
+        "cutBeyondCap": {
+          "count": 0
+        },
+        "selectionSize": {
+          "largest": 23,
+          "median": 2,
+          "empty": 22
+        },
+        "readPerQuestionUsd": "0.002035"
+      },
+      {
+        "step": "builder+search-100-mimo",
+        "model": "xiaomi/mimo-v2.6-flash",
+        "selectingModel": "xiaomi/mimo-v2.6-flash",
+        "readStep": "builder-100-reads-mimo",
+        "reads": 149,
+        "atCap": {
+          "count": 0,
+          "share": 0
+        },
+        "cutBeyondCap": {
+          "count": 0
+        },
+        "selectionSize": {
+          "largest": 9,
+          "median": 2,
+          "empty": 19
+        },
+        "readPerQuestionUsd": "0.001683"
+      },
+      {
+        "step": "builder+search-100-mimo-by-haiku",
+        "model": "xiaomi/mimo-v2.6-flash",
+        "selectingModel": "anthropic/claude-haiku-5.5",
+        "readStep": "builder-100-reads-haiku",
+        "reads": 149,
+        "atCap": {
+          "count": 0,
+          "share": 0
+        },
+        "cutBeyondCap": {
+          "count": 0
+        },
+        "selectionSize": {
+          "largest": 23,
+          "median": 2,
+          "empty": 22
+        },
+        "readPerQuestionUsd": "0.002035"
+      },
+      {
+        "step": "builder-100",
+        "model": "anthropic/claude-haiku-5.5",
+        "selectingModel": "anthropic/claude-haiku-5.5",
+        "readStep": "builder-100-reads-haiku",
+        "reads": 149,
+        "atCap": {
+          "count": 0,
+          "share": 0
+        },
+        "cutBeyondCap": {
+          "count": 0
+        },
+        "selectionSize": {
+          "largest": 23,
+          "median": 2,
+          "empty": 22
+        },
+        "readPerQuestionUsd": "0.002035"
+      },
+      {
+        "step": "builder-100",
+        "model": "z-ai/glm-5.3-flash",
+        "selectingModel": "anthropic/claude-haiku-5.5",
+        "readStep": "builder-100-reads-haiku",
+        "reads": 149,
+        "atCap": {
+          "count": 0,
+          "share": 0
+        },
+        "cutBeyondCap": {
+          "count": 0
+        },
+        "selectionSize": {
+          "largest": 23,
+          "median": 2,
+          "empty": 22
+        },
+        "readPerQuestionUsd": "0.002035"
+      },
+      {
+        "step": "builder-100-mimo",
+        "model": "xiaomi/mimo-v2.6-flash",
+        "selectingModel": "xiaomi/mimo-v2.6-flash",
+        "readStep": "builder-100-reads-mimo",
+        "reads": 149,
+        "atCap": {
+          "count": 0,
+          "share": 0
+        },
+        "cutBeyondCap": {
+          "count": 0
+        },
+        "selectionSize": {
+          "largest": 9,
+          "median": 2,
+          "empty": 19
+        },
+        "readPerQuestionUsd": "0.001683"
+      }
+    ],
+    "comparisons": [
+      {
+        "kind": "ruled-vs-flat",
+        "first": "builder+search-100",
+        "second": "flat-100",
+        "model": "anthropic/claude-haiku-5.5",
+        "firstRequest": {
+          "first": {
+            "n": 447,
+            "raw": {
+              "correct": 334,
+              "rate": 0.7472
+            },
+            "offered": {
+              "correct": 337,
+              "rate": 0.7539
+            }
+          },
+          "second": {
+            "n": 447,
+            "raw": {
+              "correct": 311,
+              "rate": 0.6957
+            },
+            "offered": {
+              "correct": 311,
+              "rate": 0.6957
+            }
+          }
+        },
+        "pairedRaw": {
+          "pairs": 447,
+          "both": 300,
+          "onlyFirst": 34,
+          "onlySecond": 11,
+          "neither": 102,
+          "mcnemarP": 0.000824
+        }
+      },
+      {
+        "kind": "ruled-vs-third",
+        "first": "builder+search-100",
+        "second": "builder-100",
+        "model": "anthropic/claude-haiku-5.5",
+        "firstRequest": {
+          "first": {
+            "n": 447,
+            "raw": {
+              "correct": 334,
+              "rate": 0.7472
+            },
+            "offered": {
+              "correct": 337,
+              "rate": 0.7539
+            }
+          },
+          "second": {
+            "n": 447,
+            "raw": {
+              "correct": 330,
+              "rate": 0.7383
+            },
+            "offered": {
+              "correct": 333,
+              "rate": 0.745
+            }
+          }
+        },
+        "pairedRaw": {
+          "pairs": 447,
+          "both": 322,
+          "onlyFirst": 12,
+          "onlySecond": 8,
+          "neither": 105,
+          "mcnemarP": 0.503445
+        }
+      },
+      {
+        "kind": "ruled-vs-flat",
+        "first": "builder+search-100",
+        "second": "flat-100",
+        "model": "z-ai/glm-5.3-flash",
+        "firstRequest": {
+          "first": {
+            "n": 447,
+            "raw": {
+              "correct": 340,
+              "rate": 0.7606
+            },
+            "offered": {
+              "correct": 343,
+              "rate": 0.7673
+            }
+          },
+          "second": {
+            "n": 447,
+            "raw": {
+              "correct": 324,
+              "rate": 0.7248
+            },
+            "offered": {
+              "correct": 324,
+              "rate": 0.7248
+            }
+          }
+        },
+        "pairedRaw": {
+          "pairs": 447,
+          "both": 297,
+          "onlyFirst": 43,
+          "onlySecond": 27,
+          "neither": 80,
+          "mcnemarP": 0.072238
+        }
+      },
+      {
+        "kind": "ruled-vs-third",
+        "first": "builder+search-100",
+        "second": "builder-100",
+        "model": "z-ai/glm-5.3-flash",
+        "firstRequest": {
+          "first": {
+            "n": 447,
+            "raw": {
+              "correct": 340,
+              "rate": 0.7606
+            },
+            "offered": {
+              "correct": 343,
+              "rate": 0.7673
+            }
+          },
+          "second": {
+            "n": 447,
+            "raw": {
+              "correct": 331,
+              "rate": 0.7405
+            },
+            "offered": {
+              "correct": 335,
+              "rate": 0.7494
+            }
+          }
+        },
+        "pairedRaw": {
+          "pairs": 447,
+          "both": 315,
+          "onlyFirst": 25,
+          "onlySecond": 16,
+          "neither": 91,
+          "mcnemarP": 0.211024
+        }
+      },
+      {
+        "kind": "ruled-vs-flat",
+        "first": "builder+search-100-mimo",
+        "second": "flat-100",
+        "model": "xiaomi/mimo-v2.6-flash",
+        "firstRequest": {
+          "first": {
+            "n": 447,
+            "raw": {
+              "correct": 291,
+              "rate": 0.651
+            },
+            "offered": {
+              "correct": 294,
+              "rate": 0.6577
+            }
+          },
+          "second": {
+            "n": 447,
+            "raw": {
+              "correct": 285,
+              "rate": 0.6376
+            },
+            "offered": {
+              "correct": 285,
+              "rate": 0.6376
+            }
+          }
+        },
+        "pairedRaw": {
+          "pairs": 447,
+          "both": 250,
+          "onlyFirst": 41,
+          "onlySecond": 35,
+          "neither": 121,
+          "mcnemarP": 0.566573
+        }
+      },
+      {
+        "kind": "ruled-vs-third",
+        "first": "builder+search-100-mimo",
+        "second": "builder-100-mimo",
+        "model": "xiaomi/mimo-v2.6-flash",
+        "firstRequest": {
+          "first": {
+            "n": 447,
+            "raw": {
+              "correct": 291,
+              "rate": 0.651
+            },
+            "offered": {
+              "correct": 294,
+              "rate": 0.6577
+            }
+          },
+          "second": {
+            "n": 447,
+            "raw": {
+              "correct": 280,
+              "rate": 0.6264
+            },
+            "offered": {
+              "correct": 283,
+              "rate": 0.6331
+            }
+          }
+        },
+        "pairedRaw": {
+          "pairs": 447,
+          "both": 258,
+          "onlyFirst": 33,
+          "onlySecond": 22,
+          "neither": 134,
+          "mcnemarP": 0.177001
+        }
+      },
+      {
+        "kind": "setup-vs-setup",
+        "first": "builder+search-100-mimo",
+        "second": "builder+search-100-mimo-by-haiku",
+        "model": "xiaomi/mimo-v2.6-flash",
+        "firstRequest": {
+          "first": {
+            "n": 447,
+            "raw": {
+              "correct": 291,
+              "rate": 0.651
+            },
+            "offered": {
+              "correct": 294,
+              "rate": 0.6577
+            }
+          },
+          "second": {
+            "n": 447,
+            "raw": {
+              "correct": 286,
+              "rate": 0.6398
+            },
+            "offered": {
+              "correct": 289,
+              "rate": 0.6465
+            }
+          }
+        },
+        "pairedRaw": {
+          "pairs": 447,
+          "both": 253,
+          "onlyFirst": 38,
+          "onlySecond": 33,
+          "neither": 123,
+          "mcnemarP": 0.635308
+        }
+      },
+      {
+        "kind": "ruled-vs-flat",
+        "first": "builder+search-100-mimo-by-haiku",
+        "second": "flat-100",
+        "model": "xiaomi/mimo-v2.6-flash",
+        "firstRequest": {
+          "first": {
+            "n": 447,
+            "raw": {
+              "correct": 286,
+              "rate": 0.6398
+            },
+            "offered": {
+              "correct": 289,
+              "rate": 0.6465
+            }
+          },
+          "second": {
+            "n": 447,
+            "raw": {
+              "correct": 285,
+              "rate": 0.6376
+            },
+            "offered": {
+              "correct": 285,
+              "rate": 0.6376
+            }
+          }
+        },
+        "pairedRaw": {
+          "pairs": 447,
+          "both": 246,
+          "onlyFirst": 40,
+          "onlySecond": 39,
+          "neither": 122,
+          "mcnemarP": 1
+        }
+      }
+    ]
+  }
+}
