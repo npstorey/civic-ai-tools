@@ -1,0 +1,38 @@
+{
+  "schema": "civic-calibration/1",
+  "rule": "per model, the fewest characters of a request body's JSON per billed prompt token over the probe's requests that returned usage, less 10%, rounded down to four places",
+  "models": {
+    "anthropic/claude-haiku-5.5": {
+      "charsPerToken": 2.2841,
+      "fewestCharsPerToken": 2.5379,
+      "requests": 10,
+      "fewestAt": {
+        "key": "probe-builder+search-100|anthropic/claude-haiku-5.5|q11|1",
+        "chars": 2642,
+        "promptTokens": 1041
+      }
+    },
+    "xiaomi/mimo-v2.6-flash": {
+      "charsPerToken": 3.8175,
+      "fewestCharsPerToken": 4.2417,
+      "requests": 10,
+      "fewestAt": {
+        "key": "probe-builder+search-100-mimo|xiaomi/mimo-v2.6-flash|q34|1",
+        "chars": 31779,
+        "promptTokens": 7492
+      }
+    },
+    "z-ai/glm-5.3-flash": {
+      "charsPerToken": 3.7082,
+      "fewestCharsPerToken": 4.1202,
+      "requests": 8,
+      "fewestAt": {
+        "key": "probe-builder+search-100|z-ai/glm-5.3-flash|q11|1",
+        "chars": 2707,
+        "promptTokens": 657
+      }
+    }
+  },
+  "runId": "2026-11-05-probe-152238",
+  "rowsSha256": "8c55548701811a78e8d7b579c82d78fbdd363666308852a4254b3d90655d4eb2"
+}

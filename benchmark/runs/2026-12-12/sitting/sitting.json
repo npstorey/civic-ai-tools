@@ -1,0 +1,206 @@
+{
+  "schema": "s6-sitting/1",
+  "runCommit": "f2fe5c62b6e2b3843be50bd491198611f0927094",
+  "inputHash": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+  "hashChecks": {
+    "before step 1": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 1": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 2": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 3": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 4": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 5": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 6": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 7": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef"
+  },
+  "cap": {
+    "typed": "15.33",
+    "cap": "$15.33",
+    "runCap": "13.33",
+    "probeCap": "$2.00",
+    "ceiling": "$50.00"
+  },
+  "checks": {
+    "probe": {
+      "largestStep": "probe-builder+search-100",
+      "largestRow": "$0.65",
+      "ceilingsBefore": "$0.11",
+      "inFlightAt2": "$1.31",
+      "total": "$1.42",
+      "rule": "strictly under $2.00"
+    },
+    "run": {
+      "floor": "$7.81",
+      "inFlightAt6": "$3.93",
+      "leastCap": "$13.74",
+      "rule": "floor + in-flight line at most <CAP minus 2>"
+    },
+    "calibrated": {
+      "floor": "$7.81",
+      "inFlightAt6": "$4.01",
+      "rule": "floor + in-flight line at most <CAP minus 2>"
+    }
+  },
+  "steps": [
+    {
+      "step": 1,
+      "what": "the probe dry run",
+      "command": "node benchmark/runner/run.mjs --dry-run --plan benchmark/runner/plans/s6.json --probe --open-weight z-ai/glm-5.3-flash --concurrency 2 --cap 2",
+      "exitCode": 0,
+      "output": "benchmark/_local/s6/step-1.out",
+      "sha256": "a076692530ea1795409997d545a08ed690b848b860f229a960961e7ba57a9881"
+    },
+    {
+      "step": 2,
+      "what": "the run dry run",
+      "command": "node benchmark/runner/run.mjs --dry-run --plan benchmark/runner/plans/s6.json --open-weight z-ai/glm-5.3-flash",
+      "exitCode": 0,
+      "output": "benchmark/_local/s6/step-2.out",
+      "sha256": "33eeb65debe02eb0061c0a7dc752fd564b7b54084eb2a5610da9bbceec188ac0",
+      "decisionLine": "the cap gates: --cap 48 (the bound is recorded and does not gate)"
+    },
+    {
+      "step": 3,
+      "what": "the probe",
+      "command": "node benchmark/runner/run.mjs --plan benchmark/runner/plans/s6.json --probe --open-weight z-ai/glm-5.3-flash --concurrency 2 --cap 2",
+      "exitCode": 0,
+      "output": "benchmark/_local/s6/step-3.out",
+      "sha256": "ea463866fb6e1ce7519da0d6daad612c413201b58e49d226432021be244a4380",
+      "spentUsd": "0.03500832",
+      "runDirectory": "benchmark/_local/runs/2026-11-05-probe-152238",
+      "files": {
+        "meta.json": "e361e853f929236d3f532b1874c490317bb16bf997150d6770192d65df463f0c",
+        "rows.jsonl": "8c55548701811a78e8d7b579c82d78fbdd363666308852a4254b3d90655d4eb2"
+      },
+      "rows": {
+        "expected": 16,
+        "complete": 16,
+        "error": 0,
+        "notStarted": 0
+      },
+      "keyCheck": "key check: accepted; [withheld]",
+      "prices": {
+        "pricingSource": "https://openrouter.ai/api/v1/models read 2026-12-12T15:22:39.176Z",
+        "modelListSha256": "7a7389c3afea57ee8864a464543d373a9f8924afd380e09bb09fb9bf2e19376f",
+        "endpointSources": [
+          {
+            "model": "anthropic/claude-haiku-5.5",
+            "sha256": "bc9e9ca064c762aa2d364bb011323cdbe43e6585ef596c40e5cd1a4741472cd9"
+          },
+          {
+            "model": "xiaomi/mimo-v2.6-flash",
+            "sha256": "6a8ef88ae2d2acfcddcd396953d345ee76c27f699671d1c155d343aeb45b65da"
+          },
+          {
+            "model": "z-ai/glm-5.3-flash",
+            "sha256": "3a14a1f1da4894158b2cb5115881637dac5653d5d7bf471951ea79ba6150ea1b"
+          }
+        ],
+        "pricing": {
+          "anthropic/claude-haiku-5.5": {
+            "unit": "USD per million tokens; web_search and request USD per call, as listed",
+            "prompt": "0.1",
+            "completion": "0.5",
+            "web_search": "0.01",
+            "input_cache_read": "0.01",
+            "input_cache_write": "0.125",
+            "input_cache_write_1h": "0.2",
+            "overrides": [
+              {
+                "min_prompt_tokens": 100000,
+                "prompt": "0.5",
+                "completion": "2.5",
+                "input_cache_read": "0.05",
+                "input_cache_write": "0.625",
+                "input_cache_write_1h": "1"
+              }
+            ]
+          },
+          "xiaomi/mimo-v2.6-flash": {
+            "unit": "USD per million tokens; web_search and request USD per call, as listed",
+            "prompt": "0.14",
+            "completion": "0.28",
+            "input_cache_read": "0.0028"
+          },
+          "z-ai/glm-5.3-flash": {
+            "unit": "USD per million tokens; web_search and request USD per call, as listed",
+            "prompt": "0.074",
+            "completion": "0.24",
+            "input_cache_read": "0.02"
+          }
+        }
+      }
+    },
+    {
+      "step": 4,
+      "what": "the calibration",
+      "command": "node benchmark/runner/calibration.mjs --s6-probe benchmark/_local/runs/2026-11-05-probe-152238 --s3c-run benchmark/runs/2026-11-17/2026-11-05-run-130812 --open-weight-probe benchmark/runs/2026-11-05/2026-11-05-ow-probe-181703 --out benchmark/_local/s6/calibration.json",
+      "exitCode": 0,
+      "output": "benchmark/_local/s6/step-4.out",
+      "sha256": "fc7a33cb08f33cf388968da70955735f91b16122f2a03159ea943154de82fef9",
+      "path": "benchmark/_local/s6/calibration.json",
+      "fileSha256": "dd05b2e425ee68efd3f9477fbb543ebe429812a003de0aef46145f037263dd7c",
+      "models": {
+        "anthropic/claude-haiku-5.5": {
+          "charsPerToken": 1.9523,
+          "largestCompletion": 1308,
+          "completionAllowance": 2616
+        },
+        "xiaomi/mimo-v2.6-flash": {
+          "charsPerToken": 3.3471,
+          "largestCompletion": 4000,
+          "completionAllowance": 4000
+        },
+        "z-ai/glm-5.3-flash": {
+          "charsPerToken": 3.2885,
+          "largestCompletion": 4000,
+          "completionAllowance": 4000
+        }
+      }
+    },
+    {
+      "step": 5,
+      "what": "the calibrated dry run",
+      "command": "node benchmark/runner/run.mjs --dry-run --plan benchmark/runner/plans/s6.json --open-weight z-ai/glm-5.3-flash --calibration benchmark/_local/s6/calibration.json",
+      "exitCode": 0,
+      "output": "benchmark/_local/s6/step-5.out",
+      "sha256": "8735c9e371cb6fd1282deda2c313404b0e33e83202888b189ad1fc6200ef1e0f",
+      "boundLines": [
+        "option A: $59.43 (S1's requests $59.43; the stub's $0.00)",
+        "option B: $40.07 (S1's requests $40.07; the stub's $0.00)"
+      ],
+      "decisionLine": "the cap gates: --cap 48 (the bound is recorded and does not gate)"
+    },
+    {
+      "step": 6,
+      "what": "the run",
+      "command": "node benchmark/runner/run.mjs --plan benchmark/runner/plans/s6.json --open-weight z-ai/glm-5.3-flash --calibration benchmark/_local/s6/calibration.json --cap 13.33",
+      "exitCode": 0,
+      "output": "benchmark/_local/s6/step-6.out",
+      "sha256": "d6bafdd31bd3bc162a863b17c6e2460b4cf2eafafb9eef18bad243c31ab5488d",
+      "spentUsd": "5.01242413",
+      "runDirectory": "benchmark/_local/runs/2026-11-05-run-152340",
+      "files": {
+        "meta.json": "7ad08ef278cbfabf42673ce172792948117a00459739353e330c01b1b52e054c",
+        "rows.jsonl": "bfc675e0e8d85d27aee0cb6eee4104d8e146f46fd0288b640f709445105f9409"
+      },
+      "stopReason": null,
+      "rows": {
+        "expected": 4768,
+        "complete": 4768,
+        "error": 0,
+        "notStarted": 0,
+        "notStartedByStep": {}
+      }
+    },
+    {
+      "step": 7,
+      "what": "the summary",
+      "command": "node benchmark/scoring/analyze.mjs benchmark/_local/runs/2026-11-05-run-152340 --out benchmark/_local/s6/summary.json",
+      "exitCode": 0,
+      "output": "benchmark/_local/s6/step-7.out",
+      "sha256": "957d14807290a72de84d406baa3c9343ad12dbc8824d57aa76a53cee59282eeb",
+      "path": "benchmark/_local/s6/summary.json",
+      "fileSha256": "79480a07cce9acc93b9e8dcaa6c88bdffd53377e489090df869b30a7c13d6b8f"
+    }
+  ]
+}

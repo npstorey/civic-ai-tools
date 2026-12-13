@@ -1,0 +1,843 @@
+{
+  "runId": "2026-11-05-probe-152238",
+  "mode": "probe",
+  "plan": {
+    "path": "benchmark/runner/plans/s6.json",
+    "sha256": "826f2c35d6b2ef6e430380615068ec505aea5b82b11ebe966a5613def45ee932",
+    "id": "s6",
+    "option": "A",
+    "schema": "civic-run-plan/3"
+  },
+  "openWeight": "z-ai/glm-5.3-flash",
+  "startedAt": "2026-12-12T15:22:39.396Z",
+  "today": "2026-11-05",
+  "argv": [
+    "--plan",
+    "benchmark/runner/plans/s6.json",
+    "--probe",
+    "--open-weight",
+    "z-ai/glm-5.3-flash",
+    "--concurrency",
+    "2",
+    "--cap",
+    "2"
+  ],
+  "inputsHash": {
+    "recipe": "every regular file under benchmark/runner/ and benchmark/scoring/, and benchmark/inventories/*.json and benchmark/questions/*.json, sorted by repository path (byte order), each as sha256sum's line '<sha256>  <path>\\n'; the hash is the SHA-256 of the lines concatenated",
+    "hash": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "files": 48
+  },
+  "configurations": {
+    "builder-100": {
+      "rule": "builder selection (the step's selecting model, once per question), cap 25, no search",
+      "requestsPerRow": 2,
+      "routingConfiguration": {
+        "rule": {
+          "id": "builder",
+          "version": "1"
+        },
+        "cap": "25",
+        "search": "none",
+        "inventory": {
+          "id": "civic",
+          "version": "2026-12-10.2",
+          "hash": "46c80c9a71c58559b4f390b5894f20f259155614bcb8d0f3e71345db30017934"
+        }
+      },
+      "routingConfigurationHash": "1a140593d485c93ec2ba16091ca1ab5bb78ec6de645a5ae753f9c6ef9205ad70",
+      "firstRequestDefinition": {
+        "domain": "civic",
+        "sources": [],
+        "components": [
+          {
+            "id": "@typedstandards/civic-typed-router",
+            "version": "0.13.1"
+          }
+        ],
+        "chosenBy": "model",
+        "hash": "51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397"
+      },
+      "firstRequestDefinitionHash": "51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397"
+    },
+    "flat-100": {
+      "rule": "flat directory, every entry configured",
+      "requestsPerRow": 2,
+      "routingConfiguration": {
+        "rule": {
+          "id": "flat",
+          "version": "1"
+        },
+        "cap": "none",
+        "search": "none",
+        "inventory": {
+          "id": "civic",
+          "version": "2026-12-10.2",
+          "hash": "46c80c9a71c58559b4f390b5894f20f259155614bcb8d0f3e71345db30017934"
+        }
+      },
+      "routingConfigurationHash": "24dc596a062312eae1ba634d505f19dc9b963823a1f5957bcbdcb63c3107aa05",
+      "firstRequestDefinition": {
+        "domain": "civic",
+        "sources": [],
+        "components": [
+          {
+            "id": "@typedstandards/civic-typed-router",
+            "version": "0.13.1"
+          }
+        ],
+        "chosenBy": "model",
+        "hash": "51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397"
+      },
+      "firstRequestDefinitionHash": "51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397"
+    },
+    "builder+search-100": {
+      "rule": "builder selection (the step's selecting model, once per question), cap 25, find_source (bm25 1)",
+      "requestsPerRow": 4,
+      "routingConfiguration": {
+        "rule": {
+          "id": "builder",
+          "version": "1"
+        },
+        "cap": "25",
+        "search": {
+          "method": "bm25",
+          "version": "1"
+        },
+        "inventory": {
+          "id": "civic",
+          "version": "2026-12-10.2",
+          "hash": "46c80c9a71c58559b4f390b5894f20f259155614bcb8d0f3e71345db30017934"
+        }
+      },
+      "routingConfigurationHash": "e7d431a0506f302579f64fc40e06cf99930250de39018d5027350176ecd1f77f",
+      "firstRequestDefinition": {
+        "domain": "civic",
+        "sources": [],
+        "components": [
+          {
+            "id": "@typedstandards/civic-typed-router",
+            "version": "0.13.1"
+          }
+        ],
+        "chosenBy": "model",
+        "hash": "51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397"
+      },
+      "firstRequestDefinitionHash": "51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397"
+    }
+  },
+  "steps": [
+    {
+      "id": "probe-builder-100-reads-haiku",
+      "config": "builder-100",
+      "rows": 2,
+      "transport": null,
+      "selectionsFrom": null,
+      "role": "builder",
+      "models": [
+        "anthropic/claude-haiku-5.5"
+      ],
+      "selectionFrom": null,
+      "selectingModel": null,
+      "rule": "builder selection (the step's selecting model, once per question), cap 25, no search"
+    },
+    {
+      "id": "probe-builder-100-reads-mimo",
+      "config": "builder-100",
+      "rows": 2,
+      "transport": null,
+      "selectionsFrom": null,
+      "role": "builder",
+      "models": [
+        "xiaomi/mimo-v2.6-flash"
+      ],
+      "selectionFrom": null,
+      "selectingModel": null,
+      "rule": "builder selection (the step's selecting model, once per question), cap 25, no search"
+    },
+    {
+      "id": "probe-flat-100",
+      "config": "flat-100",
+      "rows": 6,
+      "transport": null,
+      "selectionsFrom": null,
+      "role": "main",
+      "models": [
+        "anthropic/claude-haiku-5.5",
+        "z-ai/glm-5.3-flash",
+        "xiaomi/mimo-v2.6-flash"
+      ],
+      "selectionFrom": null,
+      "selectingModel": null,
+      "rule": "flat directory, every entry configured"
+    },
+    {
+      "id": "probe-builder+search-100",
+      "config": "builder+search-100",
+      "rows": 4,
+      "transport": null,
+      "selectionsFrom": null,
+      "role": "main",
+      "models": [
+        "anthropic/claude-haiku-5.5",
+        "z-ai/glm-5.3-flash"
+      ],
+      "selectionFrom": "probe-builder-100-reads-haiku",
+      "selectingModel": "anthropic/claude-haiku-5.5",
+      "rule": "builder selection (anthropic/claude-haiku-5.5, once per question), cap 25, find_source (bm25 1)"
+    },
+    {
+      "id": "probe-builder+search-100-mimo",
+      "config": "builder+search-100",
+      "rows": 2,
+      "transport": null,
+      "selectionsFrom": null,
+      "role": "main",
+      "models": [
+        "xiaomi/mimo-v2.6-flash"
+      ],
+      "selectionFrom": "probe-builder-100-reads-mimo",
+      "selectingModel": "xiaomi/mimo-v2.6-flash",
+      "rule": "builder selection (xiaomi/mimo-v2.6-flash, once per question), cap 25, find_source (bm25 1)"
+    }
+  ],
+  "models": [
+    {
+      "spec": "anthropic/claude-haiku-5.5",
+      "slug": "anthropic/claude-haiku-5.5",
+      "control": true,
+      "catalogId": "anthropic/claude-haiku-5.5",
+      "settings": {
+        "reasoningEffort": "low"
+      },
+      "routing": null,
+      "requestParameters": {
+        "max_completion_tokens": 4000,
+        "reasoning_effort": "low"
+      },
+      "charsPerToken": 2,
+      "contextLength": 1000000,
+      "reservationPricings": [
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.1",
+          "completion": "0.5",
+          "web_search": "0.01",
+          "input_cache_read": "0.01",
+          "input_cache_write": "0.125",
+          "input_cache_write_1h": "0.2",
+          "overrides": [
+            {
+              "min_prompt_tokens": 100000,
+              "prompt": "0.5",
+              "completion": "2.5",
+              "input_cache_read": "0.05",
+              "input_cache_write": "0.625",
+              "input_cache_write_1h": "1"
+            }
+          ],
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.1",
+          "completion": "0.5",
+          "web_search": "0.01",
+          "input_cache_read": "0.01",
+          "input_cache_write": "0.125",
+          "input_cache_write_1h": "0.2",
+          "overrides": [
+            {
+              "min_prompt_tokens": 100000,
+              "prompt": "0.5",
+              "completion": "2.5",
+              "input_cache_read": "0.05",
+              "input_cache_write": "0.625",
+              "input_cache_write_1h": "1"
+            }
+          ],
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.1",
+          "completion": "0.5",
+          "web_search": "0.01",
+          "input_cache_read": "0.01",
+          "input_cache_write": "0.125",
+          "input_cache_write_1h": "0.2",
+          "overrides": [
+            {
+              "min_prompt_tokens": 100000,
+              "prompt": "0.5",
+              "completion": "2.5",
+              "input_cache_read": "0.05",
+              "input_cache_write": "0.625",
+              "input_cache_write_1h": "1"
+            }
+          ],
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.1",
+          "completion": "0.5",
+          "web_search": "0.01",
+          "input_cache_read": "0.01",
+          "input_cache_write": "0.125",
+          "input_cache_write_1h": "0.2",
+          "overrides": [
+            {
+              "min_prompt_tokens": 100000,
+              "prompt": "0.5",
+              "completion": "2.5",
+              "input_cache_read": "0.05",
+              "input_cache_write": "0.625",
+              "input_cache_write_1h": "1"
+            }
+          ],
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.1",
+          "completion": "0.5",
+          "web_search": "0.01",
+          "input_cache_read": "0.01",
+          "input_cache_write": "0.125",
+          "input_cache_write_1h": "0.2",
+          "overrides": [
+            {
+              "min_prompt_tokens": 100000,
+              "prompt": "0.5",
+              "completion": "2.5",
+              "input_cache_read": "0.05",
+              "input_cache_write": "0.625",
+              "input_cache_write_1h": "1"
+            }
+          ],
+          "discount": "0"
+        }
+      ]
+    },
+    {
+      "spec": "xiaomi/mimo-v2.6-flash",
+      "slug": "xiaomi/mimo-v2.6-flash",
+      "control": false,
+      "catalogId": null,
+      "settings": {
+        "tokenLimitParameter": "max_tokens"
+      },
+      "routing": {
+        "max_price": {
+          "prompt": 0.15,
+          "completion": 0.6
+        },
+        "require_parameters": true,
+        "data_collection": "deny",
+        "only": [
+          "cohere",
+          "gmicloud",
+          "xiaomi"
+        ]
+      },
+      "requestParameters": {
+        "max_tokens": 4000,
+        "provider": {
+          "max_price": {
+            "prompt": 0.15,
+            "completion": 0.6
+          },
+          "require_parameters": true,
+          "data_collection": "deny",
+          "only": [
+            "cohere",
+            "gmicloud",
+            "xiaomi"
+          ]
+        }
+      },
+      "charsPerToken": 2,
+      "contextLength": 1048576,
+      "reservationPricings": [
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.14",
+          "completion": "0.28",
+          "input_cache_read": "0.0028",
+          "discount": "0"
+        },
+        {
+          "prompt": "0.15",
+          "completion": "0.6"
+        }
+      ]
+    },
+    {
+      "spec": "z-ai/glm-5.3-flash",
+      "slug": "z-ai/glm-5.3-flash",
+      "control": false,
+      "catalogId": null,
+      "settings": {
+        "reasoningEffort": "low",
+        "tokenLimitParameter": "max_tokens"
+      },
+      "routing": {
+        "max_price": {
+          "prompt": 0.15,
+          "completion": 0.6
+        },
+        "require_parameters": true
+      },
+      "requestParameters": {
+        "max_tokens": 4000,
+        "reasoning_effort": "low",
+        "provider": {
+          "max_price": {
+            "prompt": 0.15,
+            "completion": 0.6
+          },
+          "require_parameters": true
+        }
+      },
+      "charsPerToken": 2,
+      "contextLength": 1048576,
+      "reservationPricings": [
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.0356",
+          "completion": "0.0784",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.0375",
+          "completion": "0.125",
+          "input_cache_read": "0.0075",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.042",
+          "completion": "0.184",
+          "input_cache_read": "0.041",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.0585",
+          "completion": "0.235",
+          "input_cache_read": "0.0156",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.065",
+          "completion": "0.18",
+          "input_cache_read": "0.012",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.065",
+          "completion": "0.24",
+          "input_cache_read": "0.064",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.074",
+          "completion": "0.24",
+          "input_cache_read": "0.02",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.075",
+          "completion": "0.25",
+          "input_cache_read": "0.015",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.075",
+          "completion": "0.25",
+          "input_cache_read": "0.015",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.08",
+          "completion": "0.5",
+          "input_cache_read": "0.012",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.1",
+          "completion": "0.35",
+          "input_cache_read": "0.02",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.1",
+          "completion": "0.4",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.11",
+          "completion": "0.6",
+          "input_cache_read": "0.02",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.1125",
+          "completion": "0.375",
+          "input_cache_read": "0.0225",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.1125",
+          "completion": "0.375",
+          "input_cache_read": "0.0225",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.115",
+          "completion": "0.28",
+          "input_cache_read": "0.023",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.115",
+          "completion": "0.28",
+          "input_cache_read": "0.023",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.12",
+          "completion": "0.38",
+          "input_cache_read": "0.02",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.12",
+          "completion": "0.38",
+          "input_cache_read": "0.02",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.12",
+          "completion": "0.4",
+          "input_cache_read": "0.024",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.12",
+          "completion": "0.4",
+          "input_cache_read": "0.024",
+          "discount": "0.2"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.12",
+          "completion": "0.5",
+          "input_cache_read": "0.04",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.14",
+          "completion": "0.29",
+          "input_cache_read": "0.024",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "unit": "USD per million tokens; web_search and request USD per call, as listed",
+          "prompt": "0.15",
+          "completion": "0.5",
+          "input_cache_read": "0.03",
+          "discount": "0"
+        },
+        {
+          "prompt": "0.15",
+          "completion": "0.6"
+        }
+      ]
+    }
+  ],
+  "repeats": null,
+  "questionIds": null,
+  "expectedRows": 16,
+  "cap": 2,
+  "concurrency": 2,
+  "inputs": [
+    {
+      "role": "plan",
+      "path": "benchmark/runner/plans/s6.json",
+      "sha256": "826f2c35d6b2ef6e430380615068ec505aea5b82b11ebe966a5613def45ee932",
+      "id": "s6",
+      "option": "A"
+    },
+    {
+      "role": "questions",
+      "path": "benchmark/questions/100.json",
+      "sha256": "578c9657a6ecb285228286f2e5ccbefff5f7ac5a0c00dae6331645b9fe14af72",
+      "questions": 149
+    },
+    {
+      "role": "inventory",
+      "path": "benchmark/inventories/100.json",
+      "sha256": "d1087346c2223b632c52bbaf12d3e842540740b7d3830ec9c58339e4dc59ffb7",
+      "canonicalSha256": "46c80c9a71c58559b4f390b5894f20f259155614bcb8d0f3e71345db30017934",
+      "id": "civic",
+      "version": "2026-12-10.2",
+      "entries": 100
+    },
+    {
+      "role": "catalog excerpt",
+      "path": "benchmark/runner/catalog.mjs",
+      "sha256": "97c105b455b6c01be2d269d29a9755f0549064ee8ae3fcd5f72a64109b5e0faa",
+      "pins": "npstorey/civic-ai-tools-website src/lib/model-catalog.ts sha256 a2a1576be84df3b0767f9566db05873790ae1c6106bf23a4cb5c4af7be3b341f"
+    },
+    {
+      "role": "app texts",
+      "path": "benchmark/runner/app-texts.mjs",
+      "sha256": "bf37a82270211d1102482edbce64de9ff87826bed2212fc58f86089f61f6a7d1",
+      "pins": "npstorey/civic-ai-tools-website src/lib/mcp/routing-mode.ts sha256 db796ba0805f074c9f0887722c2a8556784c8762130264375d2fbd06fdab19a1"
+    },
+    {
+      "role": "benchmark texts",
+      "path": "benchmark/runner/texts.mjs",
+      "sha256": "315c9c9a9d503ba154c6334c0a3f4b04e3ccd9bd104f085b90b4dd5467e5e765"
+    },
+    {
+      "role": "stub texts",
+      "path": "benchmark/runner/stub.mjs",
+      "sha256": "b9bfcb73c5eb600138a81f13f688e7364329f0721af3ec0765d4d8783a14c069"
+    },
+    {
+      "role": "socrata guidance",
+      "path": "packages/civic-typed-router/src/__fixtures__/socrata-guidance.json",
+      "sha256": "599aa75316cfdad80697b04eee52c1459fb5c4112327ce81b657419d288e5c03"
+    }
+  ],
+  "router": "@typedstandards/civic-typed-router@0.13.1",
+  "estimate": {
+    "charsPerToken": 2,
+    "calibration": null,
+    "tierMargin": 0.25,
+    "plan": {
+      "calls": 40,
+      "floorUsd": "0.0233111",
+      "ceilingUsd": "0.2336124",
+      "hardUsd": "2.7262428"
+    },
+    "calibratedBound": null
+  },
+  "pricingSource": "https://openrouter.ai/api/v1/models read 2026-12-12T15:22:39.176Z",
+  "modelListSha256": "7a7389c3afea57ee8864a464543d373a9f8924afd380e09bb09fb9bf2e19376f",
+  "endpointSources": [
+    {
+      "model": "anthropic/claude-haiku-5.5",
+      "sha256": "bc9e9ca064c762aa2d364bb011323cdbe43e6585ef596c40e5cd1a4741472cd9"
+    },
+    {
+      "model": "xiaomi/mimo-v2.6-flash",
+      "sha256": "6a8ef88ae2d2acfcddcd396953d345ee76c27f699671d1c155d343aeb45b65da"
+    },
+    {
+      "model": "z-ai/glm-5.3-flash",
+      "sha256": "3a14a1f1da4894158b2cb5115881637dac5653d5d7bf471951ea79ba6150ea1b"
+    }
+  ],
+  "pricing": {
+    "anthropic/claude-haiku-5.5": {
+      "unit": "USD per million tokens; web_search and request USD per call, as listed",
+      "prompt": "0.1",
+      "completion": "0.5",
+      "web_search": "0.01",
+      "input_cache_read": "0.01",
+      "input_cache_write": "0.125",
+      "input_cache_write_1h": "0.2",
+      "overrides": [
+        {
+          "min_prompt_tokens": 100000,
+          "prompt": "0.5",
+          "completion": "2.5",
+          "input_cache_read": "0.05",
+          "input_cache_write": "0.625",
+          "input_cache_write_1h": "1"
+        }
+      ]
+    },
+    "xiaomi/mimo-v2.6-flash": {
+      "unit": "USD per million tokens; web_search and request USD per call, as listed",
+      "prompt": "0.14",
+      "completion": "0.28",
+      "input_cache_read": "0.0028"
+    },
+    "z-ai/glm-5.3-flash": {
+      "unit": "USD per million tokens; web_search and request USD per call, as listed",
+      "prompt": "0.074",
+      "completion": "0.24",
+      "input_cache_read": "0.02"
+    }
+  },
+  "request": {
+    "tool_choice": "auto",
+    "temperature": "not sent (the app sends none)",
+    "maxTokens": 4000,
+    "baseURL": "https://openrouter.ai/api/v1",
+    "client": "node fetch"
+  },
+  "node": "v24.22.1",
+  "resumedRows": 0,
+  "priorSpendUsd": "0",
+  "endedAt": "2026-12-12T15:23:37.278Z",
+  "spentUsd": "0.03500832",
+  "stopReason": null,
+  "completeRows": 16,
+  "errorRows": 0,
+  "uniqueRows": 16,
+  "completeBaselines": 0,
+  "rowsNotStarted": {
+    "count": 0,
+    "byStep": {},
+    "keys": []
+  },
+  "calibration": {
+    "anthropic/claude-haiku-5.5": {
+      "charsPerToken": 2.2841,
+      "fewestCharsPerToken": 2.5379,
+      "requests": 10,
+      "fewestAt": {
+        "key": "probe-builder+search-100|anthropic/claude-haiku-5.5|q11|1",
+        "chars": 2642,
+        "promptTokens": 1041
+      }
+    },
+    "xiaomi/mimo-v2.6-flash": {
+      "charsPerToken": 3.8175,
+      "fewestCharsPerToken": 4.2417,
+      "requests": 10,
+      "fewestAt": {
+        "key": "probe-builder+search-100-mimo|xiaomi/mimo-v2.6-flash|q34|1",
+        "chars": 31779,
+        "promptTokens": 7492
+      }
+    },
+    "z-ai/glm-5.3-flash": {
+      "charsPerToken": 3.7082,
+      "fewestCharsPerToken": 4.1202,
+      "requests": 8,
+      "fewestAt": {
+        "key": "probe-builder+search-100|z-ai/glm-5.3-flash|q11|1",
+        "chars": 2707,
+        "promptTokens": 657
+      }
+    }
+  }
+}

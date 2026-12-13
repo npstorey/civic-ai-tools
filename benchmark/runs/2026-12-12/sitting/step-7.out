@@ -1,0 +1,13 @@
+2026-11-05-run-152340: 4768/4768 rows complete (4768 unique keys, 4768 lines); $5.0124
+  builder-100-reads-haiku  anthropic/claude-haiku-5.5           empty 22 dropped 1 $0.3032
+  builder-100-reads-mimo   xiaomi/mimo-v2.6-flash               empty 19 dropped 0 $0.2508
+  builder+search-100       z-ai/glm-5.3-flash                   acc1 offered 0.7673 raw 0.7606 filter 0.9597 search@10 0.4286 notice 0.3889 err 0 $0.1908
+  builder+search-100       anthropic/claude-haiku-5.5           acc1 offered 0.7539 raw 0.7472 filter 0.9597 search@10 1 notice 0.0556 err 0 $0.3202
+  builder+search-100-mimo  xiaomi/mimo-v2.6-flash               acc1 offered 0.6577 raw 0.651 filter 0.9799 search@10 0 notice 0.4444 err 0 $0.25
+  flat-100                 z-ai/glm-5.3-flash                   acc1 offered 0.7248 raw 0.7248 filter 1 search@10 null notice null err 0 $0.6362
+  flat-100                 anthropic/claude-haiku-5.5           acc1 offered 0.6957 raw 0.6957 filter 1 search@10 null notice null err 0 $1.9519
+  flat-100                 xiaomi/mimo-v2.6-flash               acc1 offered 0.6376 raw 0.6376 filter 1 search@10 null notice null err 0 $0.2988
+  builder+search-100-mimo-by-haiku xiaomi/mimo-v2.6-flash               acc1 offered 0.6465 raw 0.6398 filter 0.9597 search@10 0.4167 notice 0.6667 err 0 $0.2041
+  builder-100              z-ai/glm-5.3-flash                   acc1 offered 0.7494 raw 0.7405 filter 0.9597 search@10 null notice 0 err 0 $0.1552
+  builder-100              anthropic/claude-haiku-5.5           acc1 offered 0.745 raw 0.7383 filter 0.9597 search@10 null notice 0 err 0 $0.3045
+  builder-100-mimo         xiaomi/mimo-v2.6-flash               acc1 offered 0.6331 raw 0.6264 filter 0.9799 search@10 null notice 0 err 0 $0.1467

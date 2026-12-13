@@ -1,0 +1,126 @@
+{
+  "schema": "civic-calibration/4",
+  "rule": "per model, the fewest characters of a request body's JSON per billed prompt token, less 10%, rounded down to four places, over every request of a row that returned usage, in each source the model has: this round's probe (every model), S3-C's committed run (Haiku 5.5 and GLM-5.3-Flash) and S1's committed open-weight probe (MiMo-V2.6-Flash); the fewest of its sources",
+  "completionRule": "per model, the most completion tokens one request billed (completion_tokens, which carries reasoning tokens; the reasoning tokens where reported larger), over the same requests; the largest of its sources. The allowance is twice it, at most the 4,000-token limit",
+  "sources": {
+    "s6Probe": {
+      "runId": "2026-11-05-probe-152238",
+      "rowsSha256": "8c55548701811a78e8d7b579c82d78fbdd363666308852a4254b3d90655d4eb2"
+    },
+    "s3cRun": {
+      "runId": "2026-11-05-run-130812",
+      "rowsSha256": "566bdf4266a2d2631bd5cb3ac86f98efaa6ec5710278a04c093a0c6b6af824dd"
+    },
+    "openWeightProbe": {
+      "runId": "2026-11-05-ow-probe-181703",
+      "rowsSha256": "8d615c4b954fe0f789c6f60c06cfbdadb618074c30740fdf4de6b7c2300a15da"
+    }
+  },
+  "models": {
+    "anthropic/claude-haiku-5.5": {
+      "charsPerToken": 1.9523,
+      "largestCompletion": 1308,
+      "completionAllowance": 2616,
+      "from": {
+        "s6Probe": {
+          "charsPerToken": 2.2841,
+          "fewestCharsPerToken": 2.5379,
+          "requests": 10,
+          "fewestAt": {
+            "key": "probe-builder+search-100|anthropic/claude-haiku-5.5|q11|1",
+            "chars": 2642,
+            "promptTokens": 1041
+          },
+          "completions": {
+            "requests": 10,
+            "largest": 307
+          }
+        },
+        "s3cRun": {
+          "charsPerToken": 1.9523,
+          "fewestCharsPerToken": 2.1693,
+          "requests": 25937,
+          "fewestAt": {
+            "key": "builder-1000|anthropic/claude-haiku-5.5|q131|1",
+            "chars": 1640,
+            "promptTokens": 756
+          },
+          "completions": {
+            "requests": 25937,
+            "largest": 1308
+          }
+        }
+      }
+    },
+    "xiaomi/mimo-v2.6-flash": {
+      "charsPerToken": 3.3471,
+      "largestCompletion": 4000,
+      "completionAllowance": 4000,
+      "from": {
+        "s6Probe": {
+          "charsPerToken": 3.8175,
+          "fewestCharsPerToken": 4.2417,
+          "requests": 10,
+          "fewestAt": {
+            "key": "probe-builder+search-100-mimo|xiaomi/mimo-v2.6-flash|q34|1",
+            "chars": 31779,
+            "promptTokens": 7492
+          },
+          "completions": {
+            "requests": 10,
+            "largest": 392
+          }
+        },
+        "openWeightProbe": {
+          "charsPerToken": 3.3471,
+          "fewestCharsPerToken": 3.719,
+          "requests": 92,
+          "fewestAt": {
+            "key": "open-weight-probe|xiaomi/mimo-v2.6-flash|q27|1",
+            "chars": 24791,
+            "promptTokens": 6666
+          },
+          "completions": {
+            "requests": 92,
+            "largest": 4000
+          }
+        }
+      }
+    },
+    "z-ai/glm-5.3-flash": {
+      "charsPerToken": 3.2885,
+      "largestCompletion": 4000,
+      "completionAllowance": 4000,
+      "from": {
+        "s6Probe": {
+          "charsPerToken": 3.7082,
+          "fewestCharsPerToken": 4.1202,
+          "requests": 8,
+          "fewestAt": {
+            "key": "probe-builder+search-100|z-ai/glm-5.3-flash|q11|1",
+            "chars": 2707,
+            "promptTokens": 657
+          },
+          "completions": {
+            "requests": 8,
+            "largest": 124
+          }
+        },
+        "s3cRun": {
+          "charsPerToken": 3.2885,
+          "fewestCharsPerToken": 3.6539,
+          "requests": 28120,
+          "fewestAt": {
+            "key": "builder-200|z-ai/glm-5.3-flash|q73|1",
+            "chars": 2006,
+            "promptTokens": 549
+          },
+          "completions": {
+            "requests": 28120,
+            "largest": 4000
+          }
+        }
+      }
+    }
+  }
+}
