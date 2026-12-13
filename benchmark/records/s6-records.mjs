@@ -5,9 +5,9 @@
 // `scripted-recomputation` Producer Profile requires
 // (docs/architecture/typed-standards-specification.md, §8.7.5), and checks
 // the content against the files it names. It signs nothing and makes no
-// network call: the owner signs both at one sitting after GA3.
+// network call: the owner signs both at one sitting after GA3 (D3 = A).
 //
-// Usage:
+// Usage (both records carry script-run, the default, by GA3's D2 = A):
 //   node benchmark/records/s6-records.mjs --run <run dir> --summary <summary.json>
 //     --commit <sha> --inputs-hash <hex> --plan <file> --calibration <file>
 //     --preregistration <file> --out <dir> [--capture-method script-run|tool-emitted]
@@ -27,8 +27,8 @@
 //   - both: `producerProfile` `scripted-recomputation/routing-yardstick`,
 //     `type` content/analysis/v1, `cost` `{"model": "none"}`, `skillMetadata`
 //     `{}`, `trace` `{"resourceSpans": []}`, and `metadata.captureMethod` the
-//     capture label, a parameter held at `script-run` until GA3 rules it
-//     (Card P-10).
+//     capture label, `script-run` for both by GA3's D2 = A (Card P-10); D3 = A
+//     keeps the packages in benchmark/runs/2026-12-12/records/ (Card P-11).
 //
 // Outside benchmark/runner/ and benchmark/scoring/, so outside the inputs'
 // hash. It imports only Node's own modules.
@@ -42,7 +42,7 @@ import { parseArgs } from 'node:util';
 export const PRODUCER_PROFILE = 'scripted-recomputation/routing-yardstick';
 export const RAW_BYTES = 'https://typedstandards.org/canonicalization/raw-bytes/v1';
 export const CONTENT_TYPE = 'content/analysis/v1';
-/** The labels the verifier resolves for this profile type; GA3 rules which. */
+/** The labels the verifier resolves for this profile type; GA3 kept script-run (D2 = A). */
 export const CAPTURE_METHODS = Object.freeze(['script-run', 'tool-emitted']);
 export const CAPTURE_METHOD_DEFAULT = 'script-run';
 export const RECORD_FILES = Object.freeze({ run: 'record-1-run.json', recomputation: 'record-2-recomputation.json' });
@@ -77,7 +77,7 @@ export function buildRecords({ rows, meta, ledger, summary, plan, calibration, p
         },
       },
     ],
-    summary: "The run record of the S6 benchmark round: it fingerprints the round's rows.jsonl, byte for byte, and pins the plan, the calibration file, meta.json, the contact ledger and the preregistration by SHA-256. A rerun sends new requests and returns other bytes.",
+    summary: "The run record of the S6 benchmark round: it fingerprints the round's rows.jsonl, byte for byte, and pins the plan, the calibration file, meta.json, the contact ledger and the preregistration by SHA-256. A rerun sends new requests and returns other bytes. What the run spent is meta.json's spentUsd, which this record pins by SHA-256.",
   };
   const recomputation = {
     ...common,
@@ -86,7 +86,7 @@ export function buildRecords({ rows, meta, ledger, summary, plan, calibration, p
     prompt: { text: scoreCommand, visibility: 'public' },
     queries: [{ tool: 'benchmark/scoring/analyze.mjs', arguments: { command: scoreCommand, commit, inputsHash, sha256: { 'rows.jsonl': rowsSha, 'meta.json': sha256(meta) } } }],
     lineage: { 'prov:wasDerivedFrom': { record: 'run', contentHash: { sha256: rowsSha } } },
-    summary: "The recomputation record of the S6 benchmark round: it fingerprints the scorer's summary of the run's rows; running the scorer's command over those rows recomputes it byte for byte.",
+    summary: "The recomputation record of the S6 benchmark round: it fingerprints the scorer's summary of the run's rows; running the scorer's command over rows.jsonl and meta.json recomputes it byte for byte.",
   };
   return { run, recomputation };
 }
