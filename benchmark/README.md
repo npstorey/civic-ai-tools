@@ -691,6 +691,11 @@ data.
     run is to be reproduced from the signed tag `benchmark/s3c-inputs-79a30392`, set at the phase's merge on the
     merge's first parent, the last commit whose tree hashes to S3-C's value. `test/s6-rebuild.test.mjs` holds the
     round's reads and `flat-100`'s first requests byte for byte at each later commit.
+  - **S6's second round moves no hash** (hub #346; `preregistration/s6-r2.md`, "The hash"): Sonnet 5.5 and Opus 5.5
+    answer over the selections Haiku 5.5 made in the S6 run, read from its `rows.jsonl` by SHA-256, one sitting a
+    model. Its two plans (`preregistration/plans/s6-r2-sonnet.json` and `s6-r2-opus.json`) and its renderer
+    (`report/s6-r2-tables.mjs`) are outside the hashed directories, so the inputs' hash stays `8e72116c…`; each plan
+    is pinned by the SHA-256 the preregistration states, and `test/preregistration-s6-r2.test.mjs` holds both.
 - **The money.** Recorded spend is at list price, the larger of the computed and the reported cost of each request.
   Through the BYOK route above, Haiku requests billed the owner's Anthropic account or, where they fell back,
   OpenRouter's credits, so OpenRouter's balance fell by less than the recorded figure. The calibrated bound and the
