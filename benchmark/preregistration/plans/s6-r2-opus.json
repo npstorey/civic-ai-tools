@@ -1,0 +1,77 @@
+{
+  "schema": "civic-run-plan/3",
+  "id": "s6-r2-opus",
+  "today": "2026-11-05",
+  "models": {
+    "main": "anthropic/claude-haiku-5.5",
+    "builder": "anthropic/claude-haiku-5.5",
+    "openWeight": "z-ai/glm-5.3-flash"
+  },
+  "capLimitUsd": 144,
+  "startRule": "cap",
+  "options": {
+    "A": {},
+    "B": {
+      "repeats": 2
+    }
+  },
+  "steps": [
+    {
+      "id": "builder+search-100-opus",
+      "config": "builder+search-100",
+      "selectionsFrom": {
+        "rows": "benchmark/runs/2026-12-12/2026-11-05-run-152340/rows.jsonl",
+        "sha256": "bfc675e0e8d85d27aee0cb6eee4104d8e146f46fd0288b640f709445105f9409",
+        "step": "builder-100-reads-haiku"
+      },
+      "inventory": "benchmark/inventories/100.json",
+      "questions": "benchmark/questions/100.json",
+      "models": [
+        "anthropic/claude-opus-5.5@medium"
+      ],
+      "repeats": 3
+    },
+    {
+      "id": "flat-100-opus",
+      "config": "flat-100",
+      "inventory": "benchmark/inventories/100.json",
+      "questions": "benchmark/questions/100.json",
+      "models": [
+        "anthropic/claude-opus-5.5@medium"
+      ],
+      "repeats": 3
+    }
+  ],
+  "probe": {
+    "questionIds": {
+      "probeIds": 2
+    },
+    "repeats": 1,
+    "capUsd": 6,
+    "steps": [
+      {
+        "id": "probe-builder+search-100",
+        "config": "builder+search-100",
+        "selectionsFrom": {
+          "rows": "benchmark/runs/2026-12-12/2026-11-05-run-152340/rows.jsonl",
+          "sha256": "bfc675e0e8d85d27aee0cb6eee4104d8e146f46fd0288b640f709445105f9409",
+          "step": "builder-100-reads-haiku"
+        },
+        "inventory": "benchmark/inventories/100.json",
+        "questions": "benchmark/questions/100.json",
+        "models": [
+          "anthropic/claude-opus-5.5@medium"
+        ]
+      },
+      {
+        "id": "probe-flat-100",
+        "config": "flat-100",
+        "inventory": "benchmark/inventories/100.json",
+        "questions": "benchmark/questions/100.json",
+        "models": [
+          "anthropic/claude-opus-5.5@medium"
+        ]
+      }
+    ]
+  }
+}
