@@ -152,6 +152,8 @@ function derivedQueryReaders(): string[] {
 const REGISTERED_QUERY_READERS: Record<string, string> = {
   'packages/civic-typed-harness/src/rubric/adversarial-eval-core.ts':
     'buildEvaluationPrompt renders each entry into the turn the adversarial evaluator reads; its score is signed as an `evaluation` attestation (civic-ai-tools#203).',
+  'benchmark/records/s6-records.mjs':
+    "checkRecords reads each S6 record's one entry to check its operationType (script-run) and finds an entry carrying `failed`, which states a run that did not happen, as a problem (civic-ai-tools#346).",
 };
 
 // Files that MENTION `queries` but perform no read — registered so that a

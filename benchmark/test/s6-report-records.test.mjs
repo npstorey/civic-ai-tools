@@ -16,6 +16,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 
 const RENDERER = new URL('../report/s6-tables.mjs', import.meta.url);
@@ -79,7 +80,7 @@ test('S6 item 15: the kit writes both records and finds a changed byte', async (
   const kit = await import(KIT.href);
   const files = {
     rows: Buffer.from('{"key":"a"}\n{"key":"b"}\n'),
-    meta: Buffer.from('{"runId":"x","openWeight":"z-ai/glm-5.3-flash"}\n'),
+    meta: Buffer.from('{"runId":"x","openWeight":"z-ai/glm-5.3-flash","startedAt":"2026-12-12T15:23:42.707Z"}\n'),
     ledger: Buffer.from('# ledger\n'),
     summary: Buffer.from('{"runId":"x"}\n'),
     plan: Buffer.from('{}\n'),
@@ -89,21 +90,76 @@ test('S6 item 15: the kit writes both records and finds a changed byte', async (
   const records = kit.buildRecords({ ...files, commit: 'a'.repeat(40), inputsHash: 'b'.repeat(64) });
   assert.equal(records.run.producerProfile, 'scripted-recomputation/routing-yardstick');
   assert.equal(records.run.contentCanonicalization, 'https://typedstandards.org/canonicalization/raw-bytes/v1');
-  assert.equal(records.run.metadata.captureMethod, 'script-run', 'the capture label is held at script-run');
+  assert.equal(records.run.captureMethod, 'script-run', 'the capture label is held at script-run');
   assert.deepEqual(records.run.cost, { model: 'none' });
   assert.equal(records.run.output.size, files.rows.length);
   assert.equal(records.recomputation.output, files.summary.toString('utf8'));
   assert.deepEqual(Object.keys(records.run.queries[0].arguments.sha256), ['plan', 'calibration', 'meta.json', 'contact-ledger.md', 'preregistration']);
   assert.ok(!('lineage' in records.run), 'record 1 has no lineage');
-  assert.equal(records.recomputation.lineage['prov:wasDerivedFrom'].contentHash.sha256, records.run.contentHash.sha256);
+  assert.equal(records.recomputation.lineage['prov:wasDerivedFrom'].contentHash.sha256, createHash('sha256').update(files.rows).digest('hex'));
   assert.deepEqual(kit.checkRecords(records, files), []);
   assert.ok(kit.checkRecords(records, { ...files, rows: Buffer.from('{"key":"a"}\n{"key":"c"}\n') }).length > 0, 'a changed byte of rows.jsonl is found');
   assert.ok(kit.checkRecords(records, { ...files, summary: Buffer.from('{"runId":"y"}\n') }).length > 0, 'a changed byte of summary.json is found');
-  assert.equal(kit.buildRecords({ ...files, commit: 'a'.repeat(40), inputsHash: 'b'.repeat(64), captureMethod: 'tool-emitted' }).run.metadata.captureMethod, 'tool-emitted');
+  assert.equal(kit.buildRecords({ ...files, commit: 'a'.repeat(40), inputsHash: 'b'.repeat(64), captureMethod: 'tool-emitted' }).run.captureMethod, 'tool-emitted');
   assert.throws(() => kit.buildRecords({ ...files, commit: 'a'.repeat(40), inputsHash: 'b'.repeat(64), captureMethod: 'model-written' }), /capture method/);
   // It imports Node's own modules only: no package, no network client, no signer.
   const imports = [...readFileSync(KIT, 'utf8').matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]);
   assert.ok(imports.length > 0, 'the control: the kit has imports');
   assert.deepEqual(imports.filter((m) => !m.startsWith('node:')), []);
   assert.ok(!/\bfetch\(/.test(readFileSync(KIT, 'utf8')), 'no fetch');
+});
+
+// SG-1 (hub #346): the content the kit writes is the pinned builder's input
+// (the specification's §8.1.1 fields and a §8.1.5 BlobRef `output`; Cards C2
+// and C3 as ruled in comment 7684669190), less
+// the values the signing program sets at the sitting: packageId, createdAt,
+// signingKeyId, signer, and record 2's lineage fields.
+test('SG-1: each record is an input the pinned builder accepts, in the ruled shape', async () => {
+  const kit = await import(KIT.href);
+  const { buildEnvelope } = await import('@typedstandards/produce-core');
+  const files = {
+    rows: Buffer.from('{"key":"a"}\n'),
+    meta: Buffer.from('{"runId":"x","openWeight":"z-ai/glm-5.3-flash","startedAt":"2026-12-12T15:23:42.707Z"}\n'),
+    ledger: Buffer.from('# ledger\n'),
+    summary: Buffer.from('{"runId":"x"}\n'),
+    plan: Buffer.from('{}\n'),
+    calibration: Buffer.from('{}\n'),
+    preregistration: Buffer.from('# S6\n'),
+  };
+  const commit = 'a'.repeat(40);
+  const { run, recomputation } = kit.buildRecords({ ...files, commit, inputsHash: 'b'.repeat(64) });
+  const rowsSha = createHash('sha256').update(files.rows).digest('hex');
+  // C2: the prompt is the command, in full; operationType script-run on both entries.
+  for (const r of [run, recomputation]) {
+    assert.equal(typeof r.prompt, 'string');
+    assert.equal(r.promptVisibility, 'full_text');
+    assert.deepEqual(r.queries.map((q) => q.operationType), ['script-run']);
+    assert.ok(!('metadata' in r) && !('contentHash' in r), 'the builder writes metadata and the content hash');
+  }
+  // C3 = A: record 1's output is a BlobRef whose url is the raw URL pinned to the commit that added rows.jsonl.
+  assert.equal(kit.ROWS_URL, 'https://raw.githubusercontent.com/npstorey/civic-ai-tools/a56428a5ccfa7d6b02b584747640c604f1e1c240/benchmark/runs/2026-12-12/2026-11-05-run-152340/rows.jsonl');
+  assert.deepEqual(run.output, { ref: `blob:sha256:${rowsSha}`, url: kit.ROWS_URL, contentType: 'application/x-ndjson', size: files.rows.length });
+  // C2, dataSources: record 1 names the repository at the run commit, which the run read; record 2's entry names
+  // record 1's node, which exists only at signing, so the signing program writes it.
+  assert.deepEqual(run.dataSources, [{ sourceId: 'civic-ai-tools', catalogType: 'git-repository', portalUrl: kit.REPOSITORY_URL, datasetId: commit, accessTimestamp: '2026-12-12T15:23:42.707Z' }]);
+  assert.ok(!('dataSources' in recomputation));
+  assert.throws(() => kit.buildRecords({ ...files, meta: Buffer.from('{"openWeight":"z"}\n'), commit, inputsHash: 'b'.repeat(64) }), /startedAt/);
+  // The pinned builder accepts each once the signing values are added; record 1's content hash is rows.jsonl's.
+  const signing = { packageId: '00000000-0000-4000-8000-000000000001', createdAt: '2026-12-14T00:00:00.000Z', signingKeyId: 'kid' };
+  const b1 = buildEnvelope({ ...run, ...signing });
+  assert.equal(b1.pkg.contentHash.sha256, rowsSha);
+  assert.equal(b1.pkg.prompt.text, run.prompt);
+  const { lineage, ...rest } = recomputation;
+  assert.equal(lineage['prov:wasDerivedFrom'].contentHash.sha256, rowsSha);
+  const b2 = buildEnvelope({ ...rest, dataSources: [], ...signing });
+  assert.equal(b2.pkg.output, files.summary.toString('utf8'));
+  // --check reads the new shape: a missing url, a changed visibility or operationType is found.
+  assert.deepEqual(kit.checkRecords({ run, recomputation }, files), []);
+  const { url, ...noUrl } = run.output;
+  assert.ok(url);
+  assert.ok(kit.checkRecords({ run: { ...run, output: noUrl }, recomputation }, files).some((p) => /url/.test(p)));
+  assert.ok(kit.checkRecords({ run: { ...run, promptVisibility: 'hash_only' }, recomputation }, files).some((p) => /promptVisibility/.test(p)));
+  assert.ok(kit.checkRecords({ run, recomputation: { ...recomputation, queries: [{ ...recomputation.queries[0], operationType: 'retrieve' }] } }, files).some((p) => /operationType/.test(p)));
+  // An entry carrying the rejection marker states a run that did not happen.
+  assert.ok(kit.checkRecords({ run: { ...run, queries: [{ ...run.queries[0], failed: true, failureKind: 'other' }] }, recomputation }, files).some((p) => /stated as rejected/.test(p)));
 });
