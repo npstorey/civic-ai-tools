@@ -36,7 +36,7 @@ const RECOMPUTATION_SUMMARY =
 
 const files = {
   rows: Buffer.from('{"key":"a"}\n'),
-  meta: Buffer.from('{"runId":"x","openWeight":"z-ai/glm-5.3-flash","spentUsd":"1.25"}\n'),
+  meta: Buffer.from('{"runId":"x","openWeight":"z-ai/glm-5.3-flash","spentUsd":"1.25","startedAt":"2026-12-12T15:23:42.707Z"}\n'),
   ledger: Buffer.from('# ledger\n'),
   summary: Buffer.from('{"runId":"x"}\n'),
   plan: Buffer.from('{}\n'),
@@ -88,6 +88,6 @@ test("GA3: each record's summary string, pinned", async () => {
   // Record 2 names the two files it pins.
   assert.deepEqual(Object.keys(records.recomputation.queries[0].arguments.sha256), ['rows.jsonl', 'meta.json']);
   // The run command keeps its preregistered placeholders (the adopted text: "written as placeholders").
-  assert.equal(records.run.prompt.text, 'node benchmark/runner/run.mjs --plan benchmark/runner/plans/s6.json --open-weight z-ai/glm-5.3-flash --calibration <file> --cap <CAP minus 2>');
-  assert.equal(records.run.metadata.captureMethod, 'script-run', 'D2 = A: the default');
+  assert.equal(records.run.prompt, 'node benchmark/runner/run.mjs --plan benchmark/runner/plans/s6.json --open-weight z-ai/glm-5.3-flash --calibration <file> --cap <CAP minus 2>');
+  assert.equal(records.run.captureMethod, 'script-run', 'D2 = A: the default');
 });
