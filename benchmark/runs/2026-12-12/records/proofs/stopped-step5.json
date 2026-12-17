@@ -1,0 +1,9 @@
+{
+  "reason": "the log request for record 2 failed: The operation was aborted due to timeout",
+  "at": "2026-12-14T21:45:02.716Z",
+  "obtained": [
+    "proofs/record-1-run.tsr",
+    "proofs/record-1-run.log-response.json",
+    "proofs/record-2-recomputation.tsr"
+  ]
+}
