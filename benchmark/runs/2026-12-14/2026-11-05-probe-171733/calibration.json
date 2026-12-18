@@ -1,0 +1,18 @@
+{
+  "schema": "civic-calibration/1",
+  "rule": "per model, the fewest characters of a request body's JSON per billed prompt token over the probe's requests that returned usage, less 10%, rounded down to four places",
+  "models": {
+    "anthropic/claude-sonnet-5.5": {
+      "charsPerToken": 2.2876,
+      "fewestCharsPerToken": 2.5417,
+      "requests": 8,
+      "fewestAt": {
+        "key": "probe-builder+search-100|anthropic/claude-sonnet-5.5@medium|q11|1",
+        "chars": 2646,
+        "promptTokens": 1041
+      }
+    }
+  },
+  "runId": "2026-11-05-probe-171733",
+  "rowsSha256": "47ccd2939cc62ed45777668a71980e4b439da8474e516bdbd0a0860c8f4cabc1"
+}

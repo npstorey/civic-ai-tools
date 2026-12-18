@@ -1,0 +1,374 @@
+{
+  "files": {
+    "rows.jsonl": "6a0ebf11ff9b25274db0919bf119f2f49bada8149d9994b33dae0a5167c9d0a8",
+    "baseline.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "meta.json": "bf662072f6e03a528a9c871de44ea7e9aa0495702408b5d199beabca8859cdda"
+  },
+  "runId": "2026-11-05-run-171751",
+  "mode": "evaluations",
+  "today": "2026-11-05",
+  "plan": {
+    "path": "benchmark/preregistration/plans/s6-r2-sonnet.json",
+    "sha256": "af92a94011f4481fde208803172ee310b6adf35abc139ada4404380645851776",
+    "id": "s6-r2-sonnet",
+    "option": "A",
+    "schema": "civic-run-plan/3"
+  },
+  "openWeight": "z-ai/glm-5.3-flash",
+  "inputsHash": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+  "expectedRows": 894,
+  "uniqueRows": 894,
+  "completeRows": 894,
+  "errorRows": 0,
+  "notStarted": 0,
+  "stopReason": null,
+  "rowLines": 894,
+  "spentUsd": "45.2451",
+  "configurations": {
+    "builder+search-100": {
+      "routingConfigurationHash": "e7d431a0506f302579f64fc40e06cf99930250de39018d5027350176ecd1f77f",
+      "firstRequestDefinitionHash": "51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397"
+    },
+    "flat-100": {
+      "routingConfigurationHash": "24dc596a062312eae1ba634d505f19dc9b963823a1f5957bcbdcb63c3107aa05",
+      "firstRequestDefinitionHash": "51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397"
+    }
+  },
+  "groups": [
+    {
+      "step": "builder+search-100-sonnet",
+      "config": "builder+search-100",
+      "role": "main",
+      "model": "anthropic/claude-sonnet-5.5@medium",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 66,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.7584,
+        "afterSecondRequest": 0.7584,
+        "overLoading": 0.1879,
+        "counts1": {
+          "acceptable": 186,
+          "exact": 153,
+          "missing": 3,
+          "over": 84,
+          "wrong": 21
+        },
+        "counts2": {
+          "acceptable": 186,
+          "exact": 153,
+          "missing": 3,
+          "over": 87,
+          "wrong": 18
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 261,
+            "correct2": 261
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 69,
+            "correct2": 69
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.7651,
+        "afterSecondRequest": 0.7651,
+        "overLoading": 0.2148,
+        "counts1": {
+          "acceptable": 105,
+          "exact": 237,
+          "over": 96,
+          "wrong": 9
+        },
+        "counts2": {
+          "acceptable": 105,
+          "exact": 237,
+          "over": 99,
+          "wrong": 6
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 276,
+            "correct1": 261,
+            "correct2": 261
+          },
+          "no-source": {
+            "n": 165,
+            "correct1": 75,
+            "correct2": 75
+          },
+          "open": {
+            "n": 6,
+            "correct1": 6,
+            "correct2": 6
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 429,
+        "rate": 0.9597
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 9,
+          "hits": 3,
+          "rate": 0.3333
+        },
+        "at10": {
+          "n": 9,
+          "hits": 3,
+          "rate": 0.3333
+        }
+      },
+      "notice": {
+        "n": 18,
+        "hits": 9,
+        "rate": 0.5
+      },
+      "searches": {
+        "rowsThatSearched": 33,
+        "calls": 33,
+        "limitTexts": 0
+      },
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.7808,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.9664,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 369,
+        "outcomes": {
+          "valid_tool_call": 369
+        },
+        "validRate": 1
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 1232,
+        "firstRequestPromptMin": 1019,
+        "firstRequestPromptMax": 5283,
+        "reasoningTokens": 8262,
+        "promptPerRowMedian": 5223,
+        "completionPerRowMedian": 166,
+        "completionPerRequestMedian": 89,
+        "directoryShareMedian": 0.5303
+      },
+      "latencyMs": {
+        "firstMedian": 822,
+        "firstP90": 1832,
+        "secondMedian": 1078,
+        "secondP90": 2017
+      },
+      "costUsd": "5.8462",
+      "costPerRowMean": 0.0131
+    },
+    {
+      "step": "flat-100-sonnet",
+      "config": "flat-100",
+      "role": "main",
+      "model": "anthropic/claude-sonnet-5.5@medium",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 0,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.7271,
+        "afterSecondRequest": 0.7271,
+        "overLoading": 0.2438,
+        "counts1": {
+          "acceptable": 185,
+          "exact": 140,
+          "missing": 1,
+          "over": 109,
+          "wrong": 12
+        },
+        "counts2": {
+          "acceptable": 185,
+          "exact": 140,
+          "missing": 1,
+          "over": 109,
+          "wrong": 12
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 269,
+            "correct2": 269
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 47,
+            "correct2": 47
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.7271,
+        "afterSecondRequest": 0.7271,
+        "overLoading": 0.2438,
+        "counts1": {
+          "acceptable": 185,
+          "exact": 140,
+          "missing": 1,
+          "over": 109,
+          "wrong": 12
+        },
+        "counts2": {
+          "acceptable": 185,
+          "exact": 140,
+          "missing": 1,
+          "over": 109,
+          "wrong": 12
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 269,
+            "correct2": 269
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 47,
+            "correct2": 47
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 447,
+        "rate": 1
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        },
+        "at10": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        }
+      },
+      "notice": {
+        "n": 0,
+        "hits": 0,
+        "rate": null
+      },
+      "searches": null,
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.8792,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.9329,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 393,
+        "outcomes": {
+          "no_tool_call": 2,
+          "valid_tool_call": 391
+        },
+        "validRate": 0.9949
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 20239,
+        "firstRequestPromptMin": 20227,
+        "firstRequestPromptMax": 20262,
+        "reasoningTokens": 18439,
+        "promptPerRowMedian": 43909,
+        "completionPerRowMedian": 205,
+        "completionPerRequestMedian": 92,
+        "directoryShareMedian": 0.9416
+      },
+      "latencyMs": {
+        "firstMedian": 910,
+        "firstP90": 2856,
+        "secondMedian": 1315,
+        "secondP90": 2338
+      },
+      "costUsd": "39.3989",
+      "costPerRowMean": 0.0881
+    }
+  ],
+  "s6": {
+    "reads": [],
+    "byAnsweringModel": [],
+    "comparisons": [
+      {
+        "kind": "ruled-vs-flat",
+        "first": "builder+search-100-sonnet",
+        "second": "flat-100-sonnet",
+        "model": "anthropic/claude-sonnet-5.5",
+        "firstRequest": {
+          "first": {
+            "n": 447,
+            "raw": {
+              "correct": 339,
+              "rate": 0.7584
+            },
+            "offered": {
+              "correct": 342,
+              "rate": 0.7651
+            }
+          },
+          "second": {
+            "n": 447,
+            "raw": {
+              "correct": 325,
+              "rate": 0.7271
+            },
+            "offered": {
+              "correct": 325,
+              "rate": 0.7271
+            }
+          }
+        },
+        "pairedRaw": {
+          "pairs": 447,
+          "both": 312,
+          "onlyFirst": 27,
+          "onlySecond": 13,
+          "neither": 95,
+          "mcnemarP": 0.038477
+        }
+      }
+    ]
+  }
+}
