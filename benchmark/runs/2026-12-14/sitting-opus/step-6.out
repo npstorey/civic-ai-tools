@@ -1,0 +1,3 @@
+2026-11-05-run-012013: 894/894 rows complete (894 unique keys, 894 lines); $91.4883
+  builder+search-100-opus  anthropic/claude-opus-5.5@medium     acc1 offered 0.7763 raw 0.7696 filter 0.9597 search@10 0.2143 notice 0.7778 err 0 $13.1359
+  flat-100-opus            anthropic/claude-opus-5.5@medium     acc1 offered 0.7494 raw 0.7494 filter 1 search@10 null notice null err 0 $78.3525

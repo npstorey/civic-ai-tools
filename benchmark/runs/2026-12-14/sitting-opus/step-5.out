@@ -1,0 +1,81 @@
+benchmark evaluations: plan s6-r2-opus (option A); today 2026-11-05
+inputs (sha256 of the file):
+  plan              bb85763cb5ee7760b820de9a640d275373952824bfafbe16f7a1333482bd79ab  benchmark/preregistration/plans/s6-r2-opus.json
+                    id s6-r2-opus; option A
+  questions         578c9657a6ecb285228286f2e5ccbefff5f7ac5a0c00dae6331645b9fe14af72  benchmark/questions/100.json
+                    questions 149
+  inventory         d1087346c2223b632c52bbaf12d3e842540740b7d3830ec9c58339e4dc59ffb7  benchmark/inventories/100.json
+                    canonicalSha256 46c80c9a71c58559b4f390b5894f20f259155614bcb8d0f3e71345db30017934; id civic; version 2026-12-10.2; entries 100
+  catalog excerpt   97c105b455b6c01be2d269d29a9755f0549064ee8ae3fcd5f72a64109b5e0faa  benchmark/runner/catalog.mjs
+                    pins npstorey/civic-ai-tools-website src/lib/model-catalog.ts sha256 a2a1576be84df3b0767f9566db05873790ae1c6106bf23a4cb5c4af7be3b341f
+  app texts         bf37a82270211d1102482edbce64de9ff87826bed2212fc58f86089f61f6a7d1  benchmark/runner/app-texts.mjs
+                    pins npstorey/civic-ai-tools-website src/lib/mcp/routing-mode.ts sha256 db796ba0805f074c9f0887722c2a8556784c8762130264375d2fbd06fdab19a1
+  benchmark texts   315c9c9a9d503ba154c6334c0a3f4b04e3ccd9bd104f085b90b4dd5467e5e765  benchmark/runner/texts.mjs
+  stub texts        b9bfcb73c5eb600138a81f13f688e7364329f0721af3ec0765d4d8783a14c069  benchmark/runner/stub.mjs
+  socrata guidance  599aa75316cfdad80697b04eee52c1459fb5c4112327ce81b657419d288e5c03  packages/civic-typed-router/src/__fixtures__/socrata-guidance.json
+  calibration       389c367bfd01850f4b819cdfd3c443006632d6c78ecdf50f4b474db22838c6dd  benchmark/_local/runs/2026-11-05-probe-011949/calibration.json
+                    models anthropic/claude-opus-5.5 2.2858
+  builder selections bfc675e0e8d85d27aee0cb6eee4104d8e146f46fd0288b640f709445105f9409  benchmark/runs/2026-12-12/2026-11-05-run-152340/rows.jsonl
+  router            @typedstandards/civic-typed-router@0.13.1 (workspace)
+inputs' hash (A3.1, node benchmark/runner/input-hash.mjs): 8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef over 48 files
+configurations (G0-9): routing-configuration hash; harness-definition hash of the first request
+  builder+search-100     e7d431a0506f302579f64fc40e06cf99930250de39018d5027350176ecd1f77f  51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397
+  flat-100               24dc596a062312eae1ba634d505f19dc9b963823a1f5957bcbdcb63c3107aa05  51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397
+steps: 2; concurrency 2; cap $125.00
+  builder+search-100-opus transport none (S1's requests only); 149 questions; repeats 3; selectionsFrom builder-100-reads-haiku in benchmark/runs/2026-12-12/2026-11-05-run-152340/rows.jsonl (sha256 bfc675e0e8d85d27aee0cb6eee4104d8e146f46fd0288b640f709445105f9409); role main; models anthropic/claude-opus-5.5
+  flat-100-opus          transport none (S1's requests only); 149 questions; repeats 3; role main; models anthropic/claude-opus-5.5
+prices: https://openrouter.ai/api/v1/models read 2026-12-15T01:20:13.989Z
+roster: every model on the list, tools and every request field supported, an endpoint up within its routing
+estimated cost bounds (USD):
+  builder+search-100-opus  anthropic/claude-opus-5.5@medium                         rows  447  calls ≤  1524  floor   $7.86  ceiling $398.67  reserved $3089.62  largest row $8.58
+  flat-100-opus            anthropic/claude-opus-5.5@medium                         rows  447  calls ≤   894  floor  $70.61  ceiling $378.44  reserved $1664.08  largest row $3.72
+  by model: anthropic/claude-opus-5.5@medium         calls ≤ 2418; floor $78.47; ceiling $777.11 (completions at their limit $386.88); reserved $4753.70
+  total: calls ≤ 2418; floor $78.47; ceiling $777.11; hard ceiling $4753.70
+  of the ceiling, completions at their full limit: $386.88; prompts: $390.23
+  the largest single row's reservation: $8.58; at concurrency 2, at most $17.17 is held in flight beyond the spend
+  estimate: calibrated (benchmark/_local/runs/2026-11-05-probe-011949/calibration.json): anthropic/claude-opus-5.5 2.2858 characters a token; a request within 25% of a price tier's threshold is priced at that tier, at the dearest endpoint it may land on.
+  floor: prompts at 5 characters a token, no completions; ceiling: completions at their limit (4000, reasoning among them; a baseline's ladder 1, 16, 1),
+  the request after a load carrying the larger of the largest label and the largest single source, plus each earlier response at its limit;
+  hard ceiling: every row reserved at its worst case (bounds.mjs), summed. A run prices actual usage.
+the calibrated bound (benchmark/preregistration/s6.md, "The calibration"):
+  not computed: it needs a largest billed completion for anthropic/claude-opus-5.5 (node benchmark/runner/calibration.mjs --s6-probe <run dir> --s3c-run <run dir> --open-weight-probe <run dir> --out <file>)
+the cap gates: --cap 144 (the bound is recorded and does not gate)
+key check: accepted; [withheld]
+run 2026-11-05-run-012013: 2 step(s); 0 row(s) already done
+  25 done (step builder+search-100-opus), $0.667 spent, $7.912 reserved, 44 s
+  50 done (step builder+search-100-opus), $1.453 spent, $7.933 reserved, 91 s
+  75 done (step builder+search-100-opus), $2.211 spent, $8.104 reserved, 143 s
+  100 done (step builder+search-100-opus), $3.163 spent, $8.081 reserved, 191 s
+  125 done (step builder+search-100-opus), $3.723 spent, $7.912 reserved, 229 s
+  150 done (step builder+search-100-opus), $4.450 spent, $8.105 reserved, 270 s
+  175 done (step builder+search-100-opus), $5.112 spent, $8.081 reserved, 311 s
+  200 done (step builder+search-100-opus), $5.903 spent, $7.933 reserved, 362 s
+  225 done (step builder+search-100-opus), $6.733 spent, $8.081 reserved, 420 s
+  250 done (step builder+search-100-opus), $7.601 spent, $8.081 reserved, 467 s
+  275 done (step builder+search-100-opus), $8.152 spent, $8.081 reserved, 507 s
+  300 done (step builder+search-100-opus), $8.868 spent, $7.933 reserved, 551 s
+  325 done (step builder+search-100-opus), $9.555 spent, $7.955 reserved, 594 s
+  350 done (step builder+search-100-opus), $10.325 spent, $7.953 reserved, 643 s
+  375 done (step builder+search-100-opus), $11.103 spent, $7.912 reserved, 698 s
+  400 done (step builder+search-100-opus), $11.894 spent, $7.912 reserved, 740 s
+  425 done (step builder+search-100-opus), $12.505 spent, $7.912 reserved, 783 s
+  450 done (step flat-100-opus), $13.751 spent, $3.372 reserved, 827 s
+  475 done (step flat-100-opus), $18.253 spent, $3.723 reserved, 879 s
+  500 done (step flat-100-opus), $22.403 spent, $3.723 reserved, 939 s
+  525 done (step flat-100-opus), $27.060 spent, $3.723 reserved, 1000 s
+  550 done (step flat-100-opus), $31.656 spent, $3.723 reserved, 1053 s
+  575 done (step flat-100-opus), $35.876 spent, $3.723 reserved, 1109 s
+  600 done (step flat-100-opus), $39.986 spent, $3.723 reserved, 1187 s
+  625 done (step flat-100-opus), $44.575 spent, $3.723 reserved, 1234 s
+  650 done (step flat-100-opus), $48.709 spent, $3.723 reserved, 1291 s
+  675 done (step flat-100-opus), $53.540 spent, $3.372 reserved, 1347 s
+  700 done (step flat-100-opus), $58.021 spent, $3.723 reserved, 1400 s
+  725 done (step flat-100-opus), $62.128 spent, $3.723 reserved, 1465 s
+  750 done (step flat-100-opus), $66.323 spent, $3.372 reserved, 1534 s
+  775 done (step flat-100-opus), $70.849 spent, $3.372 reserved, 1584 s
+  800 done (step flat-100-opus), $74.888 spent, $3.723 reserved, 1639 s
+  825 done (step flat-100-opus), $79.601 spent, $3.723 reserved, 1694 s
+  850 done (step flat-100-opus), $84.174 spent, $3.723 reserved, 1744 s
+  875 done (step flat-100-opus), $88.264 spent, $3.723 reserved, 1809 s
+done: 894 complete, 0 error, 0 not started; $91.4883 spent in this run directory (of which $0.0000 before this session)
+output: benchmark/_local/runs/2026-11-05-run-012013

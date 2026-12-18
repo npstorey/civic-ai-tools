@@ -1,0 +1,203 @@
+{
+  "schema": "s6-r2-sitting/1",
+  "sitting": "sonnet",
+  "model": "anthropic/claude-sonnet-5.5@medium",
+  "runCommit": "fab280b8700c65ec8297de5d039ddffdd76c4fa3",
+  "inputHash": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+  "plan": {
+    "path": "benchmark/preregistration/plans/s6-r2-sonnet.json",
+    "sha256": "af92a94011f4481fde208803172ee310b6adf35abc139ada4404380645851776"
+  },
+  "hashChecks": {
+    "before step 1": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 1": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 2": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 3": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 4": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 5": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 6": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+    "after step 7": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef"
+  },
+  "cap": {
+    "typed": "62",
+    "cap": "$62.00",
+    "runCap": "59.00",
+    "probeCap": "$3.00",
+    "ceiling": "$75.00",
+    "ruled": "$62.00",
+    "ruledBy": "the first sitting's ruled figure",
+    "firstRecord": null
+  },
+  "roster": {
+    "acceptedLine": "- anthropic/claude-sonnet-5.5: its endpoints list was not read",
+    "steps": [
+      1,
+      2,
+      4
+    ],
+    "rule": "Card R2-9 A: exit 1 with exactly this roster line"
+  },
+  "checks": {
+    "probe": {
+      "largestStep": "probe-builder+search-100",
+      "largestRow": "$2.27",
+      "ceilingsBefore": "$0.00",
+      "inFlightAt1": "$2.27",
+      "total": "$2.27",
+      "rule": "strictly under $3.00"
+    },
+    "run": {
+      "floor": "$19.62",
+      "inFlightAt2": "$4.81",
+      "leastCap": "$27.43",
+      "rule": "floor + in-flight line at most <CAP> minus the probe cap"
+    },
+    "calibrated": {
+      "floor": "$19.62",
+      "inFlightAt2": "$4.29",
+      "bound": "not computed",
+      "boundLine": "not computed: it needs a largest billed completion for anthropic/claude-sonnet-5.5 (node benchmark/runner/calibration.mjs --s6-probe <run dir> --s3c-run <run dir> --open-weight-probe <run dir> --out <file>)",
+      "rule": "floor + in-flight line at most <CAP> minus the probe cap"
+    }
+  },
+  "steps": [
+    {
+      "step": 1,
+      "what": "the probe dry run",
+      "command": "node benchmark/runner/run.mjs --dry-run --plan benchmark/preregistration/plans/s6-r2-sonnet.json --probe --open-weight z-ai/glm-5.3-flash --concurrency 1 --cap 3",
+      "exitCode": 1,
+      "output": "step-1.out",
+      "sha256": "0604a35c95e6497599f08c81e4df7c65e5860a393492e73534de580bc9eea994"
+    },
+    {
+      "step": 2,
+      "what": "the run dry run",
+      "command": "node benchmark/runner/run.mjs --dry-run --plan benchmark/preregistration/plans/s6-r2-sonnet.json --open-weight z-ai/glm-5.3-flash --concurrency 2",
+      "exitCode": 1,
+      "output": "step-2.out",
+      "sha256": "145c7dcf6f08d5486b331f872dd8f5fcc4943d88fa8760b1964ab25224c718a1",
+      "decisionLine": "the cap gates: --cap 72 (the bound is recorded and does not gate)"
+    },
+    {
+      "step": 3,
+      "what": "the probe",
+      "command": "node benchmark/runner/run.mjs --plan benchmark/preregistration/plans/s6-r2-sonnet.json --probe --open-weight z-ai/glm-5.3-flash --concurrency 1 --cap 3",
+      "exitCode": 0,
+      "output": "step-3.out",
+      "sha256": "ed520dd24af4574a20d33e0e8f7848ff277ada4ed7d45d710b7b77ad5f812adf",
+      "spentUsd": "0.225956",
+      "runDirectory": "benchmark/_local/runs/2026-11-05-probe-171733",
+      "files": {
+        "meta.json": "3bb6ef409b431de3b418747c9d3e1eb60b8980c183ded2043c372e0e68dd888f",
+        "rows.jsonl": "47ccd2939cc62ed45777668a71980e4b439da8474e516bdbd0a0860c8f4cabc1"
+      },
+      "rows": {
+        "expected": 4,
+        "complete": 4,
+        "error": 0,
+        "notStarted": 0
+      },
+      "keyCheck": "key check: accepted; [withheld]",
+      "creditCheck": "pass",
+      "prices": {
+        "pricingSource": "https://openrouter.ai/api/v1/models read 2026-12-14T17:17:33.664Z",
+        "modelListSha256": "9d376e05d37c2de8c6e713f5174ed5661f627b78dc499e785aa19709bc947021",
+        "endpointSources": [
+          {
+            "model": "anthropic/claude-sonnet-5.5",
+            "sha256": "f6e8e848189856c48c4df20cfb43b0f485d02ac0babb1a7f0eab7a4c23622ffd"
+          }
+        ],
+        "pricing": {
+          "anthropic/claude-sonnet-5.5": {
+            "unit": "USD per million tokens; web_search and request USD per call, as listed",
+            "prompt": "2",
+            "completion": "10",
+            "web_search": "0.01",
+            "input_cache_read": "0.1",
+            "input_cache_write": "2.5",
+            "input_cache_write_1h": "4"
+          }
+        }
+      },
+      "calibration": {
+        "path": "benchmark/_local/runs/2026-11-05-probe-171733/calibration.json",
+        "sha256": "072e4da0de63db021b53c502aef750b568a29cb3317b72ff46ab1aef231dfd04",
+        "charsPerToken": "2.2876"
+      }
+    },
+    {
+      "step": 4,
+      "what": "the calibrated dry run",
+      "command": "node benchmark/runner/run.mjs --dry-run --plan benchmark/preregistration/plans/s6-r2-sonnet.json --open-weight z-ai/glm-5.3-flash --calibration benchmark/_local/runs/2026-11-05-probe-171733/calibration.json --concurrency 2",
+      "exitCode": 1,
+      "output": "step-4.out",
+      "sha256": "cc800959a00d5c0e8fbfed53c1b0f4fc8844450c830503124878df819dc33b0a",
+      "decisionLine": "the cap gates: --cap 72 (the bound is recorded and does not gate)",
+      "calibratedBound": "not computed"
+    },
+    {
+      "step": 5,
+      "what": "the run",
+      "command": "node benchmark/runner/run.mjs --plan benchmark/preregistration/plans/s6-r2-sonnet.json --open-weight z-ai/glm-5.3-flash --calibration benchmark/_local/runs/2026-11-05-probe-171733/calibration.json --concurrency 2 --cap 59.00",
+      "exitCode": 0,
+      "output": "step-5.out",
+      "sha256": "25ba85da2a809b257ddb3220237977f4739593a279d9b440f355dec0c76cd87b",
+      "spentUsd": "45.24515",
+      "runDirectory": "benchmark/_local/runs/2026-11-05-run-171751",
+      "files": {
+        "meta.json": "bf662072f6e03a528a9c871de44ea7e9aa0495702408b5d199beabca8859cdda",
+        "rows.jsonl": "6a0ebf11ff9b25274db0919bf119f2f49bada8149d9994b33dae0a5167c9d0a8"
+      },
+      "stopReason": null,
+      "keyCheck": "key check: accepted; [withheld]",
+      "rows": {
+        "expected": 894,
+        "complete": 894,
+        "error": 0,
+        "notStarted": 0,
+        "notStartedByStep": {}
+      }
+    },
+    {
+      "step": 6,
+      "what": "the scorer",
+      "command": "node benchmark/scoring/analyze.mjs benchmark/_local/runs/2026-11-05-run-171751 --out benchmark/_local/s6-r2-sonnet/summary.json",
+      "exitCode": 0,
+      "output": "step-6.out",
+      "sha256": "522936be26abb152aff75a8b5d435001271a62b321d0bed2e7634af5c5cd008f",
+      "path": "benchmark/_local/s6-r2-sonnet/summary.json",
+      "fileSha256": "e9db91ddf245851d4091187e9a1125a908aadfdd87cbd7ffe3a64e4b8ad554a7",
+      "ruledVsFlat": {
+        "kind": "ruled-vs-flat",
+        "first": "builder+search-100-sonnet",
+        "second": "flat-100-sonnet",
+        "model": "anthropic/claude-sonnet-5.5",
+        "pairedRaw": {
+          "pairs": 447,
+          "both": 312,
+          "onlyFirst": 27,
+          "onlySecond": 13,
+          "neither": 95,
+          "mcnemarP": 0.038477
+        }
+      }
+    },
+    {
+      "step": 7,
+      "what": "the renderer",
+      "status": "ok",
+      "command": "node benchmark/report/s6-r2-tables.mjs benchmark/_local/s6-r2-sonnet/summary.json --out benchmark/_local/s6-r2-sonnet/tables.out.md",
+      "exitCode": 0,
+      "output": "step-7.out",
+      "sha256": "7bbbe3b777c75574e395e552ba4aee2c90fc8a98a27301e45f1d5ad42fe9effc",
+      "path": "benchmark/_local/s6-r2-sonnet/tables.out.md",
+      "fileSha256": "1e4d9abef9c08ede68d6f4d87c9248f79755b56abc881d54e7d996f8b98578d5"
+    }
+  ],
+  "nextSittingCap": {
+    "rule": "2 x $45.24515 x 1.2 + $9.62 + $6 = $125, to the next dollar (at most $150)",
+    "capUsd": 125,
+    "decides": "nothing: printed for the seat and the owner"
+  }
+}

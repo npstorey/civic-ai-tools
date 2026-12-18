@@ -1,0 +1,81 @@
+benchmark evaluations: plan s6-r2-sonnet (option A); today 2026-11-05
+inputs (sha256 of the file):
+  plan              af92a94011f4481fde208803172ee310b6adf35abc139ada4404380645851776  benchmark/preregistration/plans/s6-r2-sonnet.json
+                    id s6-r2-sonnet; option A
+  questions         578c9657a6ecb285228286f2e5ccbefff5f7ac5a0c00dae6331645b9fe14af72  benchmark/questions/100.json
+                    questions 149
+  inventory         d1087346c2223b632c52bbaf12d3e842540740b7d3830ec9c58339e4dc59ffb7  benchmark/inventories/100.json
+                    canonicalSha256 46c80c9a71c58559b4f390b5894f20f259155614bcb8d0f3e71345db30017934; id civic; version 2026-12-10.2; entries 100
+  catalog excerpt   97c105b455b6c01be2d269d29a9755f0549064ee8ae3fcd5f72a64109b5e0faa  benchmark/runner/catalog.mjs
+                    pins npstorey/civic-ai-tools-website src/lib/model-catalog.ts sha256 a2a1576be84df3b0767f9566db05873790ae1c6106bf23a4cb5c4af7be3b341f
+  app texts         bf37a82270211d1102482edbce64de9ff87826bed2212fc58f86089f61f6a7d1  benchmark/runner/app-texts.mjs
+                    pins npstorey/civic-ai-tools-website src/lib/mcp/routing-mode.ts sha256 db796ba0805f074c9f0887722c2a8556784c8762130264375d2fbd06fdab19a1
+  benchmark texts   315c9c9a9d503ba154c6334c0a3f4b04e3ccd9bd104f085b90b4dd5467e5e765  benchmark/runner/texts.mjs
+  stub texts        b9bfcb73c5eb600138a81f13f688e7364329f0721af3ec0765d4d8783a14c069  benchmark/runner/stub.mjs
+  socrata guidance  599aa75316cfdad80697b04eee52c1459fb5c4112327ce81b657419d288e5c03  packages/civic-typed-router/src/__fixtures__/socrata-guidance.json
+  calibration       072e4da0de63db021b53c502aef750b568a29cb3317b72ff46ab1aef231dfd04  benchmark/_local/runs/2026-11-05-probe-171733/calibration.json
+                    models anthropic/claude-sonnet-5.5 2.2876
+  builder selections bfc675e0e8d85d27aee0cb6eee4104d8e146f46fd0288b640f709445105f9409  benchmark/runs/2026-12-12/2026-11-05-run-152340/rows.jsonl
+  router            @typedstandards/civic-typed-router@0.13.1 (workspace)
+inputs' hash (A3.1, node benchmark/runner/input-hash.mjs): 8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef over 48 files
+configurations (G0-9): routing-configuration hash; harness-definition hash of the first request
+  builder+search-100     e7d431a0506f302579f64fc40e06cf99930250de39018d5027350176ecd1f77f  51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397
+  flat-100               24dc596a062312eae1ba634d505f19dc9b963823a1f5957bcbdcb63c3107aa05  51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397
+steps: 2; concurrency 2; cap $59.00
+  builder+search-100-sonnet transport none (S1's requests only); 149 questions; repeats 3; selectionsFrom builder-100-reads-haiku in benchmark/runs/2026-12-12/2026-11-05-run-152340/rows.jsonl (sha256 bfc675e0e8d85d27aee0cb6eee4104d8e146f46fd0288b640f709445105f9409); role main; models anthropic/claude-sonnet-5.5
+  flat-100-sonnet        transport none (S1's requests only); 149 questions; repeats 3; role main; models anthropic/claude-sonnet-5.5
+prices: https://openrouter.ai/api/v1/models read 2026-12-14T17:17:51.243Z
+roster: every model on the list, tools and every request field supported, an endpoint up within its routing
+estimated cost bounds (USD):
+  builder+search-100-sonnet anthropic/claude-sonnet-5.5@medium                       rows  447  calls ≤  1524  floor   $1.97  ceiling  $99.65  reserved  $772.34  largest row $2.15
+  flat-100-sonnet          anthropic/claude-sonnet-5.5@medium                       rows  447  calls ≤   894  floor  $17.65  ceiling  $94.57  reserved  $415.82  largest row $0.93
+  by model: anthropic/claude-sonnet-5.5@medium       calls ≤ 2418; floor $19.62; ceiling $194.22 (completions at their limit $96.72); reserved $1188.16
+  total: calls ≤ 2418; floor $19.62; ceiling $194.22; hard ceiling $1188.16
+  of the ceiling, completions at their full limit: $96.72; prompts: $97.50
+  the largest single row's reservation: $2.15; at concurrency 2, at most $4.29 is held in flight beyond the spend
+  estimate: calibrated (benchmark/_local/runs/2026-11-05-probe-171733/calibration.json): anthropic/claude-sonnet-5.5 2.2876 characters a token; a request within 25% of a price tier's threshold is priced at that tier, at the dearest endpoint it may land on.
+  floor: prompts at 5 characters a token, no completions; ceiling: completions at their limit (4000, reasoning among them; a baseline's ladder 1, 16, 1),
+  the request after a load carrying the larger of the largest label and the largest single source, plus each earlier response at its limit;
+  hard ceiling: every row reserved at its worst case (bounds.mjs), summed. A run prices actual usage.
+the calibrated bound (benchmark/preregistration/s6.md, "The calibration"):
+  not computed: it needs a largest billed completion for anthropic/claude-sonnet-5.5 (node benchmark/runner/calibration.mjs --s6-probe <run dir> --s3c-run <run dir> --open-weight-probe <run dir> --out <file>)
+the cap gates: --cap 72 (the bound is recorded and does not gate)
+key check: accepted; [withheld]
+run 2026-11-05-run-171751: 2 step(s); 0 row(s) already done
+  25 done (step builder+search-100-sonnet), $0.335 spent, $1.978 reserved, 27 s
+  50 done (step builder+search-100-sonnet), $0.721 spent, $2.026 reserved, 57 s
+  75 done (step builder+search-100-sonnet), $1.032 spent, $1.988 reserved, 85 s
+  100 done (step builder+search-100-sonnet), $1.415 spent, $2.020 reserved, 114 s
+  125 done (step builder+search-100-sonnet), $1.687 spent, $1.978 reserved, 135 s
+  150 done (step builder+search-100-sonnet), $1.980 spent, $1.983 reserved, 157 s
+  175 done (step builder+search-100-sonnet), $2.298 spent, $2.020 reserved, 183 s
+  200 done (step builder+search-100-sonnet), $2.691 spent, $2.031 reserved, 214 s
+  225 done (step builder+search-100-sonnet), $3.003 spent, $2.020 reserved, 242 s
+  250 done (step builder+search-100-sonnet), $3.377 spent, $1.978 reserved, 268 s
+  275 done (step builder+search-100-sonnet), $3.632 spent, $1.978 reserved, 290 s
+  300 done (step builder+search-100-sonnet), $3.924 spent, $2.026 reserved, 311 s
+  325 done (step builder+search-100-sonnet), $4.274 spent, $1.989 reserved, 337 s
+  350 done (step builder+search-100-sonnet), $4.644 spent, $2.031 reserved, 364 s
+  375 done (step builder+search-100-sonnet), $4.957 spent, $1.983 reserved, 396 s
+  400 done (step builder+search-100-sonnet), $5.298 spent, $1.978 reserved, 419 s
+  425 done (step builder+search-100-sonnet), $5.591 spent, $2.020 reserved, 443 s
+  450 done (step flat-100-sonnet), $6.146 spent, $0.843 reserved, 466 s
+  475 done (step flat-100-sonnet), $8.466 spent, $0.843 reserved, 501 s
+  500 done (step flat-100-sonnet), $10.546 spent, $0.930 reserved, 540 s
+  525 done (step flat-100-sonnet), $12.918 spent, $0.930 reserved, 577 s
+  550 done (step flat-100-sonnet), $15.230 spent, $0.930 reserved, 611 s
+  575 done (step flat-100-sonnet), $17.369 spent, $0.930 reserved, 643 s
+  600 done (step flat-100-sonnet), $19.311 spent, $0.930 reserved, 693 s
+  625 done (step flat-100-sonnet), $21.692 spent, $0.843 reserved, 726 s
+  650 done (step flat-100-sonnet), $23.727 spent, $0.843 reserved, 761 s
+  675 done (step flat-100-sonnet), $26.120 spent, $0.843 reserved, 798 s
+  700 done (step flat-100-sonnet), $28.373 spent, $0.930 reserved, 826 s
+  725 done (step flat-100-sonnet), $30.489 spent, $0.930 reserved, 864 s
+  750 done (step flat-100-sonnet), $32.569 spent, $0.843 reserved, 908 s
+  775 done (step flat-100-sonnet), $34.902 spent, $0.843 reserved, 938 s
+  800 done (step flat-100-sonnet), $36.969 spent, $0.843 reserved, 973 s
+  825 done (step flat-100-sonnet), $39.301 spent, $0.930 reserved, 1005 s
+  850 done (step flat-100-sonnet), $41.596 spent, $0.930 reserved, 1033 s
+  875 done (step flat-100-sonnet), $43.690 spent, $0.930 reserved, 1072 s
+done: 894 complete, 0 error, 0 not started; $45.2452 spent in this run directory (of which $0.0000 before this session)
+output: benchmark/_local/runs/2026-11-05-run-171751

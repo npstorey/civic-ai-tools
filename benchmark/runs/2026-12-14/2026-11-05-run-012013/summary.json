@@ -1,0 +1,369 @@
+{
+  "files": {
+    "rows.jsonl": "df439551181cb6180def3697eea88a41bf2d34f6977617c875b9271558c347a8",
+    "baseline.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "meta.json": "4c3990b32054d1b31a535e9234fa12a9dc8371fc979fa8cbf2afaa60ff170a66"
+  },
+  "runId": "2026-11-05-run-012013",
+  "mode": "evaluations",
+  "today": "2026-11-05",
+  "plan": {
+    "path": "benchmark/preregistration/plans/s6-r2-opus.json",
+    "sha256": "bb85763cb5ee7760b820de9a640d275373952824bfafbe16f7a1333482bd79ab",
+    "id": "s6-r2-opus",
+    "option": "A",
+    "schema": "civic-run-plan/3"
+  },
+  "openWeight": "z-ai/glm-5.3-flash",
+  "inputsHash": "8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef",
+  "expectedRows": 894,
+  "uniqueRows": 894,
+  "completeRows": 894,
+  "errorRows": 0,
+  "notStarted": 0,
+  "stopReason": null,
+  "rowLines": 894,
+  "spentUsd": "91.4883",
+  "configurations": {
+    "builder+search-100": {
+      "routingConfigurationHash": "e7d431a0506f302579f64fc40e06cf99930250de39018d5027350176ecd1f77f",
+      "firstRequestDefinitionHash": "51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397"
+    },
+    "flat-100": {
+      "routingConfigurationHash": "24dc596a062312eae1ba634d505f19dc9b963823a1f5957bcbdcb63c3107aa05",
+      "firstRequestDefinitionHash": "51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397"
+    }
+  },
+  "groups": [
+    {
+      "step": "builder+search-100-opus",
+      "config": "builder+search-100",
+      "role": "main",
+      "model": "anthropic/claude-opus-5.5@medium",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 66,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.7696,
+        "afterSecondRequest": 0.7696,
+        "overLoading": 0.1902,
+        "counts1": {
+          "acceptable": 191,
+          "exact": 153,
+          "missing": 3,
+          "over": 85,
+          "wrong": 15
+        },
+        "counts2": {
+          "acceptable": 191,
+          "exact": 153,
+          "missing": 3,
+          "over": 88,
+          "wrong": 12
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 269,
+            "correct2": 269
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 66,
+            "correct2": 66
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.7763,
+        "afterSecondRequest": 0.7763,
+        "overLoading": 0.217,
+        "counts1": {
+          "acceptable": 105,
+          "exact": 242,
+          "over": 97,
+          "wrong": 3
+        },
+        "counts2": {
+          "acceptable": 105,
+          "exact": 242,
+          "over": 100
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 276,
+            "correct1": 269,
+            "correct2": 269
+          },
+          "no-source": {
+            "n": 165,
+            "correct1": 72,
+            "correct2": 72
+          },
+          "open": {
+            "n": 6,
+            "correct1": 6,
+            "correct2": 6
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 429,
+        "rate": 0.9597
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 14,
+          "hits": 3,
+          "rate": 0.2143
+        },
+        "at10": {
+          "n": 14,
+          "hits": 3,
+          "rate": 0.2143
+        }
+      },
+      "notice": {
+        "n": 18,
+        "hits": 14,
+        "rate": 0.7778
+      },
+      "searches": {
+        "rowsThatSearched": 51,
+        "calls": 55,
+        "limitTexts": 0
+      },
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.736,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.953,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 372,
+        "outcomes": {
+          "loaded_more_only": 1,
+          "valid_tool_call": 371
+        },
+        "validRate": 0.9973
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 1235,
+        "firstRequestPromptMin": 1019,
+        "firstRequestPromptMax": 5400,
+        "reasoningTokens": 23346,
+        "promptPerRowMedian": 5515,
+        "completionPerRowMedian": 236,
+        "completionPerRequestMedian": 105,
+        "directoryShareMedian": 0.53
+      },
+      "latencyMs": {
+        "firstMedian": 1600,
+        "firstP90": 2763,
+        "secondMedian": 2022,
+        "secondP90": 3311
+      },
+      "costUsd": "13.1359",
+      "costPerRowMean": 0.0294
+    },
+    {
+      "step": "flat-100-opus",
+      "config": "flat-100",
+      "role": "main",
+      "model": "anthropic/claude-opus-5.5@medium",
+      "rows": 447,
+      "complete": 447,
+      "errors": 0,
+      "uniqueRows": 447,
+      "noRequestRows": 0,
+      "raw": {
+        "n": 447,
+        "firstRequest": 0.7494,
+        "afterSecondRequest": 0.7494,
+        "overLoading": 0.2394,
+        "counts1": {
+          "acceptable": 192,
+          "exact": 143,
+          "over": 107,
+          "wrong": 5
+        },
+        "counts2": {
+          "acceptable": 192,
+          "exact": 143,
+          "over": 107,
+          "wrong": 5
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 274,
+            "correct2": 274
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 52,
+            "correct2": 52
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "offered": {
+        "n": 447,
+        "firstRequest": 0.7494,
+        "afterSecondRequest": 0.7494,
+        "overLoading": 0.2394,
+        "counts1": {
+          "acceptable": 192,
+          "exact": 143,
+          "over": 107,
+          "wrong": 5
+        },
+        "counts2": {
+          "acceptable": 192,
+          "exact": 143,
+          "over": 107,
+          "wrong": 5
+        },
+        "bySplit": {
+          "need-source": {
+            "n": 291,
+            "correct1": 274,
+            "correct2": 274
+          },
+          "no-source": {
+            "n": 147,
+            "correct1": 52,
+            "correct2": 52
+          },
+          "open": {
+            "n": 9,
+            "correct1": 9,
+            "correct2": 9
+          }
+        }
+      },
+      "filterRecall": {
+        "n": 447,
+        "hits": 447,
+        "rate": 1
+      },
+      "searchRecall": {
+        "at5": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        },
+        "at10": {
+          "n": 0,
+          "hits": 0,
+          "rate": null
+        }
+      },
+      "notice": {
+        "n": 0,
+        "hits": 0,
+        "rate": null
+      },
+      "searches": null,
+      "picks": {
+        "correctWithSyntheticCopy": 0,
+        "firstPickRegistry": 0,
+        "firstPickCkanPack": 0
+      },
+      "firstCallIsLoad": 0.8702,
+      "invalidAliasCalls": 0,
+      "consistency": {
+        "questionsAllRepeatsSame": 0.8993,
+        "n": 149
+      },
+      "secondRequest": {
+        "made": 389,
+        "outcomes": {
+          "valid_tool_call": 389
+        },
+        "validRate": 1
+      },
+      "tokens": {
+        "firstRequestPromptMedian": 20239,
+        "firstRequestPromptMin": 20227,
+        "firstRequestPromptMax": 20262,
+        "reasoningTokens": 37109,
+        "promptPerRowMedian": 42487,
+        "completionPerRowMedian": 285,
+        "completionPerRequestMedian": 118,
+        "directoryShareMedian": 0.9416
+      },
+      "latencyMs": {
+        "firstMedian": 1977,
+        "firstP90": 5240,
+        "secondMedian": 2126,
+        "secondP90": 3238
+      },
+      "costUsd": "78.3525",
+      "costPerRowMean": 0.1753
+    }
+  ],
+  "s6": {
+    "reads": [],
+    "byAnsweringModel": [],
+    "comparisons": [
+      {
+        "kind": "ruled-vs-flat",
+        "first": "builder+search-100-opus",
+        "second": "flat-100-opus",
+        "model": "anthropic/claude-opus-5.5",
+        "firstRequest": {
+          "first": {
+            "n": 447,
+            "raw": {
+              "correct": 344,
+              "rate": 0.7696
+            },
+            "offered": {
+              "correct": 347,
+              "rate": 0.7763
+            }
+          },
+          "second": {
+            "n": 447,
+            "raw": {
+              "correct": 335,
+              "rate": 0.7494
+            },
+            "offered": {
+              "correct": 335,
+              "rate": 0.7494
+            }
+          }
+        },
+        "pairedRaw": {
+          "pairs": 447,
+          "both": 327,
+          "onlyFirst": 17,
+          "onlySecond": 8,
+          "neither": 95,
+          "mcnemarP": 0.107752
+        }
+      }
+    ]
+  }
+}

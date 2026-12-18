@@ -1,0 +1,45 @@
+benchmark probe: plan s6-r2-opus (option A); today 2026-11-05
+inputs (sha256 of the file):
+  plan              bb85763cb5ee7760b820de9a640d275373952824bfafbe16f7a1333482bd79ab  benchmark/preregistration/plans/s6-r2-opus.json
+                    id s6-r2-opus; option A
+  questions         578c9657a6ecb285228286f2e5ccbefff5f7ac5a0c00dae6331645b9fe14af72  benchmark/questions/100.json
+                    questions 149
+  inventory         d1087346c2223b632c52bbaf12d3e842540740b7d3830ec9c58339e4dc59ffb7  benchmark/inventories/100.json
+                    canonicalSha256 46c80c9a71c58559b4f390b5894f20f259155614bcb8d0f3e71345db30017934; id civic; version 2026-12-10.2; entries 100
+  catalog excerpt   97c105b455b6c01be2d269d29a9755f0549064ee8ae3fcd5f72a64109b5e0faa  benchmark/runner/catalog.mjs
+                    pins npstorey/civic-ai-tools-website src/lib/model-catalog.ts sha256 a2a1576be84df3b0767f9566db05873790ae1c6106bf23a4cb5c4af7be3b341f
+  app texts         bf37a82270211d1102482edbce64de9ff87826bed2212fc58f86089f61f6a7d1  benchmark/runner/app-texts.mjs
+                    pins npstorey/civic-ai-tools-website src/lib/mcp/routing-mode.ts sha256 db796ba0805f074c9f0887722c2a8556784c8762130264375d2fbd06fdab19a1
+  benchmark texts   315c9c9a9d503ba154c6334c0a3f4b04e3ccd9bd104f085b90b4dd5467e5e765  benchmark/runner/texts.mjs
+  stub texts        b9bfcb73c5eb600138a81f13f688e7364329f0721af3ec0765d4d8783a14c069  benchmark/runner/stub.mjs
+  socrata guidance  599aa75316cfdad80697b04eee52c1459fb5c4112327ce81b657419d288e5c03  packages/civic-typed-router/src/__fixtures__/socrata-guidance.json
+  builder selections bfc675e0e8d85d27aee0cb6eee4104d8e146f46fd0288b640f709445105f9409  benchmark/runs/2026-12-12/2026-11-05-run-152340/rows.jsonl
+  router            @typedstandards/civic-typed-router@0.13.1 (workspace)
+inputs' hash (A3.1, node benchmark/runner/input-hash.mjs): 8e72116c2594181b2a1b92b0df81ea0db2b2082b56bd2bcef856d82f9f2a59ef over 48 files
+configurations (G0-9): routing-configuration hash; harness-definition hash of the first request
+  builder+search-100     e7d431a0506f302579f64fc40e06cf99930250de39018d5027350176ecd1f77f  51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397
+  flat-100               24dc596a062312eae1ba634d505f19dc9b963823a1f5957bcbdcb63c3107aa05  51467d81c810810f090d460da8eba2b1011aeef827f55e3baecfa3b6b40aa397
+steps: 2; concurrency 1; cap $10.00
+  probe-builder+search-100 transport none (S1's requests only); q11, q34; repeats 1; selectionsFrom builder-100-reads-haiku in benchmark/runs/2026-12-12/2026-11-05-run-152340/rows.jsonl (sha256 bfc675e0e8d85d27aee0cb6eee4104d8e146f46fd0288b640f709445105f9409); role main; models anthropic/claude-opus-5.5
+  probe-flat-100         transport none (S1's requests only); q11, q34; repeats 1; role main; models anthropic/claude-opus-5.5
+prices: https://openrouter.ai/api/v1/models read 2026-12-14T23:08:37.592Z
+roster: every model on the list, tools and every request field supported, an endpoint up within its routing
+estimated cost bounds (USD):
+  probe-builder+search-100 anthropic/claude-opus-5.5@medium                         rows    2  calls ≤     8  floor   $0.02  ceiling   $2.08  reserved   $18.12  largest row $9.07
+  probe-flat-100           anthropic/claude-opus-5.5@medium                         rows    2  calls ≤     4  floor   $0.27  ceiling   $1.83  reserved    $8.38  largest row $4.19
+  by model: anthropic/claude-opus-5.5@medium         calls ≤ 12; floor $0.29; ceiling $3.92 (completions at their limit $1.92); reserved $26.50
+  total: calls ≤ 12; floor $0.29; ceiling $3.92; hard ceiling $26.50
+  of the ceiling, completions at their full limit: $1.92; prompts: $2.00
+  the largest single row's reservation: $9.07; at concurrency 1, at most $9.07 is held in flight beyond the spend
+  estimate: 2 characters a token (uncalibrated); a request within 25% of a price tier's threshold is priced at that tier, at the dearest endpoint it may land on.
+  floor: prompts at 5 characters a token, no completions; ceiling: completions at their limit (4000, reasoning among them; a baseline's ladder 1, 16, 1),
+  the request after a load carrying the larger of the largest label and the largest single source, plus each earlier response at its limit;
+  hard ceiling: every row reserved at its worst case (bounds.mjs), summed. A run prices actual usage.
+key check: accepted; [withheld]
+run 2026-11-05-probe-230837: 2 step(s); 0 row(s) already done
+calibration (calibration.json): characters a token, per model
+  anthropic/claude-opus-5.5            2.2858 (fewest 2.5398 over 8 requests, less 10%)
+  the calibration file the bound reads: node benchmark/runner/calibration.mjs --s6-probe benchmark/_local/runs/2026-11-05-probe-230837 --s3c-run <S3-C's run dir> --open-weight-probe <S1's open-weight probe dir> --out <file>
+  then the calibrated bound: node benchmark/runner/run.mjs --dry-run --plan benchmark/preregistration/plans/s6-r2-opus.json --open-weight <slug> --calibration <file>
+done: 4 complete, 0 error, 0 not started; $0.4373 spent in this run directory (of which $0.0000 before this session)
+output: benchmark/_local/runs/2026-11-05-probe-230837
