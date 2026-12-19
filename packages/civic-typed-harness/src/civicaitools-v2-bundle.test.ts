@@ -44,7 +44,7 @@ const SPEC_PATH = join(REPO_ROOT, 'docs', 'architecture', 'typed-standards-speci
 
 const SUBTYPE = 'ai-assisted-analysis/civicaitools-v2';
 const REVISION = 1;
-const REVISION_DATE = '2026-12-19';
+const REVISION_DATE = '2026-12-20';
 const SPEC_TAG = 'v0.1.20-typed-standards-spec';
 const REVISION_URL = `https://raw.githubusercontent.com/npstorey/civic-ai-tools/${SPEC_TAG}/docs/profiles/ai-assisted-analysis/civicaitools-v2/bundle.json`;
 const DECISION_RECORD = `https://github.com/npstorey/civic-ai-tools/blob/main/docs/adr/${ADR_FILE}`;
@@ -293,7 +293,7 @@ test('civicaitools-v2 bundle: the source_selection span\'s entry names the model
 
 test('civicaitools-v2 bundle: considered has words for fast-model-selection, version 1, and its phrase names the cap', () => {
   const sentence = field(read(V2_PATH), 'composition.considered').sentence;
-  assert.ok(sentence.includes('For fast-model-selection, version 1: \'A first step narrowed the list before the AI began. The AI could search for the others.\''));
+  assert.ok(sentence.includes('For fast-model-selection, version 1: \'A first step narrowed the list before the AI began. The AI could search for the other sources set up on the site that ran this question, less any turned off for it.\''));
   assert.ok(sentence.includes('For fast-model-selection, version 1: \'a first step that narrowed the list to {cap} sources at most, before the AI began\''));
   assert.ok(sentence.includes('\'a first step that narrowed the list before the AI began\''), 'the phrase with no number cap');
   const values = field(read(V2_PATH), 'composition.considered').values;

@@ -1,7 +1,7 @@
 # ADR-0041: The `ai-assisted-analysis/civicaitools-v2` Producer Profile subtype
 
 - **Status:** **Accepted**
-- **Date:** 2026-12-19
+- **Date:** 2026-12-20
 - **Decision-maker:** Solo maintainer
 - **Supersedes:** —
 - **Superseded by:** —
@@ -73,6 +73,6 @@ The entry for the `source_selection` span is in the class `shows`: a host that s
 - `docs/profiles/ai-assisted-analysis/civicaitools-v2/bundle.json` and its rendering `bundle.md`; `docs/profiles/ai-assisted-analysis/civicaitools-v1/bundle.json` at revision 6.
 - `packages/civic-typed-harness/src/format/dathere.ts:529` and `format/profiles.ts:51` at hub `4df3cef`: an entry's three members and the one subtype constant, before the harness release named above. `packages/civic-typed-harness/src/civicaitools-v2-bundle.test.ts`: the test that holds the v2 bundle to its difference from v1.
 - `packages/verify-core/src/profiles.ts:89-99` (the subtype table) and `:111-116`, and `checks.ts:331-332`, at typedstandards `29c3d8b`.
-- `src/app/api/evidence/route.ts:328` at website `ec2f4ff`: the publish route's predicate. `src/lib/mcp/source-selection.ts:113-143` at website `52e037a`, the head of the draft civic-ai-tools-website#864 on 2026-12-19: the rule as drafted.
+- `src/app/api/evidence/route.ts:328` at website `ec2f4ff`: the publish route's predicate. `src/lib/mcp/source-selection.ts:113-143` at website `52e037a`, the head of the draft civic-ai-tools-website#864 on 2026-12-20: the rule as drafted.
 - The subtype's design (planning-side).
 - [`xanadu-doctrine.md`](../architecture/xanadu-doctrine.md): the growth discipline.
