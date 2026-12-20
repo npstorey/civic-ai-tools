@@ -1,0 +1,620 @@
+{
+  "subtype": "ai-assisted-analysis/civicaitools-v2",
+  "profileType": "ai-assisted-analysis",
+  "displayName": "Civic AI Tools profile, v2",
+  "revision": 1,
+  "date": "2026-12-20",
+  "decisionRecord": "https://github.com/npstorey/civic-ai-tools/blob/main/docs/adr/0041-civicaitools-v2-producer-profile-subtype.md",
+  "url": "https://raw.githubusercontent.com/npstorey/civic-ai-tools/v0.1.20-typed-standards-spec/docs/profiles/ai-assisted-analysis/civicaitools-v2/bundle.json",
+  "versionRule": "The subtype name carries the major: this subtype is named civicaitools-v2 because a declared field of civicaitools-v1 changes meaning in its records and v1 reader statements would be false of them (ADR-0041; ADR-0038 section 2). This file's SHA-256 carries the revisions: an added entry with an absence rule, a new reader sentence or a corrected citation stays v2 and moves the digest and the verifier table row's pin (ADR-0038 section 2, as ADR-0041 applies it to this subtype).",
+  "producer": "The reference host of this project, civicaitools.org, through the composed harness (ADR-0033, ADR-0037). As planned for this producer, every new record of it, full-text or hash-only, declares this subtype from the release of the reference host that adds the rule fast-model-selection, which comes after the release of the verifier's row for the subtype and of the harness that carries listedBy (ADR-0041). A record this producer made before that release keeps the producer profile it carried, civicaitools-v1 or none, and no record is re-labelled.",
+  "contentProfiles": {
+    "admits": ["datHere", "default"],
+    "rule": "When both fields are present, metadata.contentProfile is one of the values this row admits. datHere is the A-G envelope (spec section 8.7, its requirements binding on such a record); default is the plain shape, which a hash-only record of this producer carries. The values and their meaning do not change here.",
+    "readers": "Spec section 8.1.1 and section 6.2 state the invariant; section 9.2 check #16 reads it."
+  },
+  "captureMethods": {
+    "inheritedFrom": "ai-assisted-analysis",
+    "override": null,
+    "note": "The capture vocabulary is the profile type's (ADR-0011, the G4 decision; spec section 8.6): chat-flow-stream, claude-code-jsonl-readback, claude-code-self-report. This subtype constrains and extends nothing."
+  },
+  "classes": {
+    "shows": "A host that shows the sources a run reached derives and shows this statement (SHOULD).",
+    "may-show": "A host MAY derive and show this statement; its absence from a page says nothing about the record.",
+    "never-invents": "No host states this from a record of this subtype, because the record does not hold it; its absence renders as not recorded, never as a default."
+  },
+  "absenceRule": "Every entry below is emitted only when the producer knows its value (ADR-0024; ADR-0033 section C). An absent key states nothing: a host renders it as not recorded, and never as a default, a zero or an empty list (ADR-0033's honest-absence rule).",
+  "fields": [
+    {
+      "id": "composition.assertedDate",
+      "path": "extensions[\"org.civicaitools.composition\"].assertedDate",
+      "values": "A calendar date, YYYY-MM-DD: the 'today' the composed prompt stated to the model.",
+      "absent": "Key omitted when the run's root span carried no analysis.asserted_date.",
+      "carriedBy": "packages/civic-typed-harness/src/__fixtures__/in-loop-golden.json (2026-10-19); the published records of this producer since harness 0.7.0.",
+      "sentence": "The model was told the date was {assertedDate}.",
+      "class": "may-show"
+    },
+    {
+      "id": "composition.sourcesOffered",
+      "path": "extensions[\"org.civicaitools.composition\"].sourcesOffered[]",
+      "values": "One entry per source the AI was shown or loaded, in directory order: { sourceId, alias, reason, listedBy }. reason is one of configured, not-configured, selected, not-selected, reader-off, not-consented, as ADR-0033 section E and its 2026-10-18 amendment define them; they are unchanged from civicaitools-v1. A source was shown when it was on the first list (the list the AI was given when it began) or when a find_source call returned it. listedBy says what first put the source in front of the AI, one of shortlist, search, builder. shortlist: the source was on the first list, and a rule that calls no model listed it, whichever rule composition.considered names; a first list shown whole, with no narrowing step, is all shortlist. builder: the source was on the first list because a narrowing step, a model's, kept it there; for this producer that step is the rule fast-model-selection (see composition.considered). search: the source was not on the first list, and a find_source call returned it. A loaded source has an entry whatever put it there. Sources the inventory holds that were neither shown nor loaded are not enumerated: considered.total counts every entry of the inventory, considered.listed those on the first list, and considered.inventory names where they are.",
+      "absent": "Key omitted when the run's root span carried no analysis.sources_offered; absent reads as not recorded. An entry with no listedBy says nothing about what listed its source: that too reads as not recorded, never as shortlist.",
+      "carriedBy": "in-loop-golden.json (three entries); the three fixture records of the reference host's flows tests (record-2f32d9, record-397939, record-d887c1 at website 567a7c2).",
+      "sentence": "Supplies the 'Shown to the AI, not loaded' group of the chooser sentence (see composition.routing) and, per source, why it was not reached and what listed it: '{alias}: {reason as the host's sentence for it} Listed by {listedBy as the host's phrase for it}.' On an entry with no listedBy the host gives the reason alone. The host names the source from its own manifest by sourceId; the record never spells the reader-facing name. The host's phrase names what listed the source, never the value as written. shortlist: 'what chose the first list, with no first step narrowing it'. builder: 'a first step that narrowed the list'. search: 'a search for sources that the AI asked for'. The builder phrase names no model: the model that made the step is named from the source_selection span (see that span's entry). A value the host has no phrase for is given as written: 'something recorded as {listedBy}, which this site cannot describe'; a host never reads an unknown value as a known one. A loaded source's entry carries listedBy as any entry does. The chooser sentence's 'Loaded' group gives no reason, since the source was reached; beside a source in that group a host MAY say what listed it, in the same phrase: 'Listed by {listedBy as the host's phrase for it}.' On an entry with no listedBy a host says nothing of what listed the source.",
+      "class": "shows"
+    },
+    {
+      "id": "composition.components",
+      "path": "extensions[\"org.civicaitools.composition\"].components[]",
+      "values": "One entry per source the run composed, in manifest order, with the base of each composed pack (see below), then one for the composing package: { id, version?, guidanceHash?, guidanceOrigin?, reportedName?, reportedVersion? }; guidanceHash is lowercase hex SHA-256 of the guidance text as composed; guidanceOrigin is present exactly when guidanceHash is, one of endpoint, inline, fallback; reportedName and reportedVersion, on a remote server's entry only, are what that server reported itself as (see composition.components.reportedName and composition.components.reportedVersion; ADR-0033 amendment 4). On an all-sources run the composed sources are every source shown to the AI or loaded. On an in-loop run they are the sources the AI loaded, so a source shown and not loaded has no entry unless it is the base of a loaded pack. A pack (an inventory entry whose calls go to a base server with fixed arguments) is one entry of its own, in manifest order like any other entry: id the pack's id, version <version>+<hash12>, the pack's own version and the first twelve hex characters of the hash its inventory entry states (hash), whose coverage is the inventory schema's definition, not this bundle's (ADR-0033 amendment 3). Its base's entry is present whenever the pack's is, because the base's server answers the pack's calls.",
+      "absent": "Key omitted when the root span carried no analysis.components. A missing version or guidanceHash is unknown or no guidance, respectively; neither is stated as a placeholder.",
+      "carriedBy": "in-loop-golden.json (socrata 0.9.2 with endpoint guidance; the router 0.5.0); the three website fixture records.",
+      "sentence": "Composed from: {id} {version} (guidance {guidanceOrigin}, hash {guidanceHash short}); ... ; a pack's entry is named '{the host's name for the pack}, a pack by {author}, using {the host's name for its base}', then its version, guidance and hash as for any entry. The host knows an entry as a pack's from the inventory entry it finds as civic.packId says, or from a call's civic.packId of the same id, and resolves the pack's name and author only from that inventory entry; when it finds none, it names the entry by its id, as any other entry, and names no author. The record never spells either. An entry that states reportedName or reportedVersion may be followed by composition.components.reportedName's words. Until a record carries skillMetadata.skillText (website #694), these entries are the record's only statement of the prompt's pieces, by hash and origin, not by text.",
+      "class": "may-show"
+    },
+    {
+      "id": "composition.components.reportedName",
+      "path": "extensions[\"org.civicaitools.composition\"].components[].reportedName",
+      "values": "The name a remote server reported itself as, verbatim: the serverInfo.name of its MCP initialize result (the older protocol era) or of its server/discover result's _meta['io.modelcontextprotocol/serverInfo'] (the newer), from this producer's read of that server, which may have been made for an earlier run (ADR-0033 amendment 4). Written only from that read, never from a pin, the manifest or version. On a remote server's entry only: a pack's entry and the composing package's never carry it. Stated after guidanceOrigin, before reportedVersion.",
+      "absent": "Key omitted when this producer held no report from the server when it wrote the entry, or the server stated no name; and on every record before harness 0.13.0. Absent reads as not recorded: never as the name in the entry's id, and never as a report that matched anything.",
+      "carriedBy": "reported-keys-golden.json (the base server's entry).",
+      "sentence": "Beside the entry, a host MAY say 'The server for {name} reported itself as {reportedName} {reportedVersion}.'; with only one of the two keys, 'The server for {name} reported its name as {reportedName}.' or 'The server for {name} reported its version as {reportedVersion}.'; nothing when both are absent. {name} is the host's name for the entry, or its id as written. The words are the server's own statement: nothing in the record checks it against the entry's id, and a host never shows it as the server's identity, which is the id.",
+      "class": "may-show"
+    },
+    {
+      "id": "composition.components.reportedVersion",
+      "path": "extensions[\"org.civicaitools.composition\"].components[].reportedVersion",
+      "values": "The version a remote server reported itself as, verbatim: the serverInfo.version of the same read as composition.components.reportedName (ADR-0033 amendment 4). It is the server's own string, not checked against a release or a commit, and never the entry's version, which keeps its meaning. On a remote server's entry only. Stated after reportedName, the entry's last key.",
+      "absent": "Key omitted when this producer held no report from the server when it wrote the entry, or the server stated no version; and on every record before harness 0.13.0. Absent reads as not recorded, never as the entry's version.",
+      "carriedBy": "reported-keys-golden.json (the base server's entry).",
+      "sentence": "Stated in composition.components.reportedName's sentence, beside the name, or alone when the entry states no reportedName.",
+      "class": "may-show"
+    },
+    {
+      "id": "composition.flowsStatement",
+      "path": "extensions[\"org.civicaitools.composition\"].flowsStatement",
+      "values": "{ url, hash, date }, keys in that order: the address the instance serves its flows statement at (absolute http: or https:, no credentials), the statement's version as lowercase hex SHA-256, and its YYYY-MM-DD date. By reference only; never the statement's content (ADR-0033 amendment of 2026-10-18; ADR-0036 section D).",
+      "absent": "Key omitted when the root span carried no analysis.flows_statement (every record before harness 0.9.0).",
+      "carriedBy": "in-loop-golden.json; record-d887c1 (website 567a7c2).",
+      "sentence": "Where this question's data went is described by the flows statement of {date} at {url} (version {hash short}).",
+      "class": "may-show"
+    },
+    {
+      "id": "composition.routing",
+      "path": "extensions[\"org.civicaitools.composition\"].routing",
+      "values": "{ method, version }, keys in that order. method one of all-sources, picker, in-loop (ADR-0033 amendment 2); version is the router's version. This producer writes the key on an in-loop run only, with method in-loop; an all-sources run writes no routing key (website src/lib/evidence/trace.ts, IN_LOOP_RUN_RECORD_ATTRIBUTE, and src/lib/mcp/routing-mode.ts at 567a7c2), and nothing emits picker. A record whose considered.rule is reader-picked states method in-loop, since this producer writes composition.considered only on an in-loop run; the reader's picks are told apart by that rule, never by the method picker.",
+      "absent": "Key omitted when the root span carried no analysis.routing: every all-sources run of this producer, and every record published before in-loop routing reached production (2026-10-27). Absent reads as not recorded, never as all-sources.",
+      "carriedBy": "in-loop-golden.json (in-loop, router 0.5.0). No public record of the reference host carried it at 2026-10-30 12:35Z (R10-WEB's census: 61 public records, 13 with the composition block, 0 with routing).",
+      "sentence": "Shown wherever reached sources are shown, read from routing.method, the load spans, sourcesOffered and, when present, considered. in-loop: 'The model chose which sources to load, from those this question could use.', followed, when the record carries composition.considered, by that entry's sentences, then, when the trace holds a search span, by the words of each find_source call (see trace.searchSpan.operationType), then three groups by the host's names for the sources: 'Loaded: {loaded}', a loaded source the host resolves as a pack, as civic.packId says, named '{the host's name for the pack}, a pack by {author}, using {the host's name for its base}'; 'Shown to the AI, not loaded: {source} — {its last load's reason, or with no load its reason from composition.sourcesOffered}', one line each, each followed by what listed the source (see composition.sourcesOffered); 'Not shown to the AI: {considered.total − considered.listed} of {considered.total} sources in the source inventory {the host's name for the inventory, or its id as written} (version {version}). The first list of sources was chosen by {the rule's phrase, see composition.considered}.' On a record whose trace holds a search that returned a source (a search span whose outcome is searched and whose hits are not []), the third group opens 'Not shown to the AI at first:' in place of 'Not shown to the AI:', since such a search may have shown the AI sources after the first list and listed does not count them. The third group is a count read from considered and never a list: it names no source. When the count is 0 the group's first sentence reads 'Not shown to the AI: none.' and its second sentence stays, so the group still says what chose the first list; with no considered the group reads 'Not shown to the AI: not recorded', with no second sentence. An empty first or second group says 'none'. Beside it the host MAY say 'from a source list given by {router component id} {version}'. absent: 'What chose these sources is not recorded.' all-sources, only if a record of this producer ever states that method: 'Every source this question could use was given to the model from the start.'",
+      "class": "shows"
+    },
+    {
+      "id": "composition.definitionHash",
+      "path": "extensions[\"org.civicaitools.composition\"].definitionHash",
+      "values": "Lowercase hex SHA-256 of the run's harness definition { domain, sources, components, chosenBy } in the router's canonical JSON (ADR-0037 section E). The harness states the value as the router computed it and computes nothing.",
+      "absent": "Key omitted when the root span carried no analysis.definition_hash: every all-sources run, and every record before harness 0.10.0.",
+      "carriedBy": "in-loop-golden.json. No public record of the reference host carried it at 2026-10-30 12:35Z (the census above).",
+      "sentence": "May be shown as small print beside the chooser sentence: 'harness definition {definitionHash}'. The definition's contents are never stated from the record: the hash resolves to nothing until the definition is a node type (ADR-0037 section E), so a host states the hash and no more.",
+      "class": "may-show"
+    },
+    {
+      "id": "composition.considered",
+      "path": "extensions[\"org.civicaitools.composition\"].considered",
+      "values": "{ inventory: { id, version, hash }, total, listed, rule, ruleVersion }, keys in that order (ADR-0033 amendments 3 and 5). inventory names the source inventory the run was routed against, by reference: id is the inventory's id (civic for the hub's inventory/civic-inventory.json); version is the inventory's own version in build-metadata form <YYYY-MM-DD>.<n>+<hash12>, the twelve characters after the + being the first twelve of hash; hash is the lowercase hex SHA-256 of the router's canonical JSON of the parsed inventory file, not of its bytes, the value the file's .sha256 sibling states. A reader resolves a cited inventory at the hub tag civic-inventory/<YYYY-MM-DD>.<n>, the version before the +, and checks the hash there; this bundle names no inventory version or hash, so a new inventory version is not a bundle revision. total is the number of entries in that inventory and listed the number of them the rule listed for the model's first request, integers, listed at most total. On a run that offered the model a search, a search can add sources to the model's list after that request, and listed does not count them. rule names how the listed entries were chosen, an open string to which a later producer may add a value. directory-set is the sources configured on the instance, less any the reader turned off (website src/lib/mcp/routing-mode.ts:92-106 at 473f3a7). reader-picked is the sources the reader picked for this question, less any the instance has not configured or the reader has turned off: the picks travel with the question and can only narrow the run, so listed is the number of picks that were kept (ADR-0033 amendment 5). considered holds that count and names no pick. A pick changes no consent: whether a question was put about a picked source is stated as on any run (see trace.loadSpan.loadAsked). fast-model-selection is the sources a narrowing step kept: before the AI began, a model was given the question and the sources the producer would have given the AI had there been no step, and the first list is the ones it kept, no more than a cap, so listed is the number it kept. considered names neither that model nor the cap: the model is named on the trace's source_selection span (see trace.selectionSpan.requestModel), and the cap is routingConfiguration.cap on a record that carries composition.routingConfiguration. A record names this rule only where the step narrowed the list: where it did not, considered names the rule that chose the first list instead. ruleVersion is the rule's version, a non-empty string; directory-set's is 1, reader-picked's is 1 and fast-model-selection's is 1. test-listed-subset, the rule of search-golden.json, is a test rule that no producer writes.",
+      "absent": "Key omitted when the run's root span carried no analysis.considered: every record before harness 0.12.0, and every record whose producer did not state the inventory it routed against. Absent reads as not recorded: never as every source shown, and never as the hub's current inventory.",
+      "carriedBy": "packages/civic-typed-harness/src/__fixtures__/considered-golden.json (a test inventory: 3 of 8 entries listed, rule directory-set, version 1); search-golden.json (2 of 8 listed, the test rule test-listed-subset, version 1); picked-golden.json (2 of 8 listed, rule reader-picked, version 1).",
+      "sentence": "Shown beside the chooser sentence (see composition.routing): first 'The model was shown {listed} of the {total} sources in the source inventory {the host's name for the inventory, or its id as written} (version {version}).', then the rule's words. On a record whose trace holds a search that returned a source (a search span whose outcome is searched and whose hits are not []), the first sentence says 'was first shown' in place of 'was shown': such a search may have added sources after the first list, and listed does not count them. For directory-set, version 1: 'Those were the sources set up on the site that ran this question, less any turned off for it.' For reader-picked, version 1: 'The person who asked this question picked those sources. A picked source was left out if it was turned off, or not set up on the site that ran this question.' The second of these states the rule: the record does not say whether any pick was left out, and a host names no pick from considered. For fast-model-selection, version 1: 'A first step narrowed the list before the AI began. The AI could search for the other sources set up on the site that ran this question, less any turned off for it.' The second sentence is given only on a record whose routingConfiguration.search states a search; where it states none, or the record carries no routingConfiguration, the host gives the first sentence alone. The words name no model: the model that made the step is named from the source_selection span (see that span's entry), in the same words whether or not it is the model that answered. A rule, or a ruleVersion, the host has no words for is named as written: 'They were chosen by a rule recorded as {rule}, version {ruleVersion}, which this site cannot describe.'; a host never reads an unknown rule as a known one. The rule's phrase, which completes 'The first list of sources was chosen by' in the chooser sentence's third group (see composition.routing). For fast-model-selection, version 1: 'a first step that narrowed the list to {cap} sources at most, before the AI began', {cap} being routingConfiguration.cap when it is a number ('1 source at most' for a cap of 1); on a record that carries no routingConfiguration, or whose cap is none: 'a first step that narrowed the list before the AI began'. For directory-set, version 1: 'a rule that lists every source set up on the site that ran this question, less any turned off for it'. For reader-picked, version 1: 'the person who asked this question, who picked those sources'. For a rule, or a ruleVersion, the host has no words for: 'a rule recorded as {rule}, version {ruleVersion}, which this site cannot describe'. Absent: no count is stated, and a host never derives one from sourcesOffered, whose entries are the sources the AI was shown or loaded, not the inventory's: a search can add entries after the first list, so their number states neither total nor listed.",
+      "class": "shows"
+    },
+    {
+      "id": "composition.routingConfiguration",
+      "path": "extensions[\"org.civicaitools.composition\"].routingConfiguration",
+      "values": "{ rule: { id, version }, cap, search, inventory: { id, version, hash }, hash }, keys in that order, whatever order the root-span attribute wrote them in (ADR-0033 amendment 5): the routing configuration the run was routed under, as its producer stated it. rule names the rule that chose the sources the model was first shown, and its version, each a non-empty string. cap is none, nothing was cut to a cap, or the cap, a positive whole number written in decimal digits with no leading zero. search is none, the run offered the model no search, or { method, version }, the search it offered, each a non-empty string; the one method defined is bm25, version 1, by which a search returns at most ten sources. search states what was offered, never that the model searched: a search that ran is a search span whose outcome is searched (see trace.searchSpan.searchOutcome). inventory names the source inventory the configuration was built over: id and version non-empty strings, hash a lowercase hex SHA-256; the form of its version is not fixed, unlike considered.inventory.version. hash is the lowercase hex SHA-256 of the router's canonical JSON of the first four members. The harness recomputes it and refuses a record whose hash is not theirs, so it states those four members and nothing more: it names no router build and no file. The harness does not compare this block with composition.considered; a host reads each from its own keys. As this producer writes it: rule directory-set, version 1, with search none, on an in-loop run whose sources no reader picked and whose list no narrowing step shortened; rule reader-picked, version 1, with search none, on a run whose sources the reader picked; cap none on both, since neither rule cuts the list to a cap. As planned for this producer: rule fast-model-selection, version 1, on a run whose list a narrowing step shortened, with cap the most sources the step could keep, a positive whole number, and search { method, version }, the search by which the AI can reach the sources the step left off the list. Under that rule cap is the most the first list could hold, not the number it held: that number is considered.listed. test-listed-subset, the rule of search-golden.json, is a test rule that no producer writes.",
+      "absent": "Key omitted when the run's root span carried no analysis.routing_configuration: every record before harness 0.14.0, and every record whose producer did not state it. As planned, this producer writes it on in-loop runs only, as it writes composition.considered, so an all-sources run carries none. Absent reads as not recorded: never as cap none, never as search none, and never as rule directory-set.",
+      "carriedBy": "packages/civic-typed-harness/src/__fixtures__/search-golden.json (rule test-listed-subset 1, cap none, search bm25 1); picked-golden.json (rule reader-picked 1, cap none, search none).",
+      "sentence": "May be shown as small print beside the chooser sentence (see composition.routing), after composition.considered's sentences when the record carries them, each part read from its own key. The search, for none: 'The model was not offered a search for sources.'; for { method, version }: 'The model was offered a search for sources. The search method is recorded as {method}, version {version}.' Neither says whether a search ran; only a search span whose outcome is searched does (see trace.searchSpan.searchOutcome). The cap, for none: 'The first list of sources had no size limit.'; for a number: 'The first list of sources was limited to {cap}.' The rule, the inventory and the hash, each as written: 'routing rule recorded as {rule.id}, version {rule.version}'; 'built over the source inventory {the host's name for the inventory, or its id as written} (version {inventory.version})'; 'routing configuration {hash}'. A host gives a rule's meaning only in composition.considered's words, from considered.rule, and never from this block. It states the hash and no more: the hash resolves to nothing but the four members beside it. Absent: nothing, or 'not recorded' where the page has a row for it.",
+      "class": "may-show"
+    },
+    {
+      "id": "environment.toolDefinitions",
+      "path": "extensions[\"org.civicaitools.environment\"].toolDefinitions",
+      "values": "The tools array as offered to the model, in offered order, verbatim (the router's output: load_source, find_source when the run offered the model a search, and each loaded source's tools; and, in a run that offers the citing step, cite_values, which the producer adds itself, not the router), or a BlobRef when large (spec section 8.7.1 requirement 3; ADR-0033 section C). find_source in the array states that a search was offered, not that the model searched: a search that ran is a search span whose outcome is searched (see trace.searchSpan.searchOutcome). cite_values in the array states that the step was offered, not that the model called it: a call to it is a citing span (see trace.citingSpan.operationType).",
+      "absent": "Key omitted when the producer does not know the tools the run offered. Records published before harness 0.7.0 carry the placeholder [] and are not re-labelled. On a record whose metadata.contentProfile is not datHere (this producer's hash-only records carry default), the whole org.civicaitools.environment block is absent, because the harness emits it only for datHere (spec section 8.7.1; harness format/dathere.ts:821-835); that absence states nothing about the tools.",
+      "carriedBy": "in-loop-golden.json; the three website fixture records.",
+      "sentence": "Tools offered to the model: {count}, named {names}.",
+      "class": "may-show"
+    },
+    {
+      "id": "notebook.execution",
+      "path": "extensions[\"org.civicaitools.notebook\"].metadata.extensions[\"org.civicaitools.execution\"]",
+      "values": "{ executedAt, environment: { python, libraries }, executionDuration_ms, comparisonCellPresent?, sandboxId? }, the shape spec section 8.7.4 gives the execution extension. Measured at website 567a7c2 (src/lib/notebook-author/phase-d.ts), the reference host writes the block inside the notebook's own metadata at this path, not at the top-level extensions[\"org.civicaitools.execution\"] section 8.7.4 names; a host reads it where the record carries it. The divergence is recorded in ADR-0038 and not resolved by this bundle.",
+      "absent": "Absent when the notebook was not executed by the publisher's pipeline (a skeleton notebook, provenance absent or skeleton); then the record states nothing about an execution.",
+      "carriedBy": "The three website fixture records (executed 2026-10-16 and 2026-10-20). Not carried by in-loop-golden.json, whose notebook is a skeleton.",
+      "sentence": "Executed at {executedAt} on Python {python} with {libraries}, in {executionDuration_ms} ms.",
+      "class": "may-show"
+    },
+    {
+      "id": "notebook.summary",
+      "path": "extensions[\"org.civicaitools.notebook\"].metadata.extensions[\"org.civicaitools.summary\"]",
+      "values": "The structured two-clause summary the notebook author produced, stamped in the notebook's root metadata when the author step supplied one (website src/lib/notebook-author/synthesize.ts at 567a7c2). The record's top-level summary (spec section 8.1.1, section G) is a separate field and the one a datHere record requires.",
+      "absent": "Absent when the author step supplied no structured summary; none of the three measured fixture records carries it, and in-loop-golden.json does not. A host reads section G from the top-level summary and states nothing from this block when it is absent.",
+      "carriedBy": "No measured fixture record carries it. The reference host's answer view reads it when present (src/components/answer-view/buildChatEvidenceView.ts at 567a7c2).",
+      "sentence": "The structured summary's clauses, as the host's section G rendering, only when present.",
+      "class": "may-show"
+    },
+    {
+      "id": "notebook.provenance",
+      "path": "extensions[\"org.civicaitools.notebook\"].metadata.extensions[\"org.civicaitools.notebook\"].provenance",
+      "values": "skeleton or executed (spec section 8.7.4; ADR-0005). Measured at website 567a7c2 (src/lib/notebook-author/synthesize.ts and phase-d.ts), the reference host writes the discriminator inside the notebook's own metadata at this path, not at extensions[\"org.civicaitools.notebook\"].provenance as section 8.7.4 names it; a host reads it where the record carries it. The divergence is recorded in ADR-0038 and not resolved by this bundle.",
+      "absent": "Absent on a skeleton notebook written by the chat-flow path; section 8.7.4 has a verifier read absence as skeleton, and a host labels the notebook as a skeleton, never as executed.",
+      "carriedBy": "The three website fixture records (executed). Not carried by in-loop-golden.json (a skeleton).",
+      "sentence": "executed: 'Executed notebook: the answer was derived from computed data; re-execution is reproducible against the documented runtime and the upstream data as of publish time.' skeleton or absent: 'Skeleton notebook: the answer was authored in chat; the data fetch is reproducible, the answer synthesis is not.' (spec section 8.7.3 item 4 and section 8.7.4's labelling convention, a SHOULD).",
+      "class": "shows"
+    },
+    {
+      "id": "citedValues.values",
+      "path": "extensions[\"org.civicaitools.cited-values\"].values[]",
+      "values": "A list of at least one entry, in the order of their numbers: the values of the answer that are cited to a result a source returned. Each entry is one cell of the rows a source returned to a call of the run, read by code. The model named the cell in a step the site that ran the question answered itself: a call, by the number shown at the start of its result; a row, by the number the site showed beside it; and a column. Code read the value from the whole result that call returned, not from the part of it the model was shown and not from the model's text, and wrote the entry's shown text into output at each of the entry's places. Each entry is { n, value, shown, call, row, column, places }, keys in that order, every key on every entry. The list states, of each entry, that the call returned that value at that row and column when the run was made. It does not state that the words around an entry's shown text describe its value, that the call was the right one for the question, that the source's data is right, or that the source would return the same value, or the same row at that position, now. About a number in output that no place of this list covers, this list states nothing.",
+      "absent": "When the answer has no cited value, this list is absent: it is never present and empty. The org.civicaitools.cited-values key is absent too wherever it would hold no member. The list is absent on every record before the producer wrote it: no record of the reference host carried it at 2026-12-08 (website d040fb7 has no writer of the key). Absent reads as: the record names no value as read from a source's result and set into the answer. Where the list is absent a host draws no mark and no list from it, shows no count of it, and never reads a number in the answer as cited to a source's result, or as not cited.",
+      "carriedBy": "No fixture or published record carries it at 2026-12-08. As planned, the reference host writes it when a run's answer cites a value. The key has no other member at 2026-12-08.",
+      "sentence": "Under the answer, the entries in the order of their numbers, with one line by the host. For one entry: 'The site that ran this question set the 1 cited value listed here into the answer text, from the data a source returned.' For more: 'The site that ran this question set each of the {count} cited values listed here into the answer text, from the data a source returned.' {count} is the number of entries of this list, as the host writes numbers. Absent: nothing.",
+      "class": "may-show"
+    },
+    {
+      "id": "citedValues.values.n",
+      "path": "extensions[\"org.civicaitools.cited-values\"].values[].n",
+      "values": "A whole number, 1 or more: the entry's number. No two entries of this key share one. It is the number the value's mark carries wherever the answer is shown, and the number of the entry's line in the list. Within this list the numbers rise in the order in which each entry's shown text first stands in the answer text. A number identifies an entry within this record only, and says nothing about the value. A number that no entry of this list carries states nothing.",
+      "absent": "Present on every entry of the list. Absent wherever the list itself is absent (see citedValues.values).",
+      "carriedBy": "No fixture or published record carries it at 2026-12-08.",
+      "sentence": "The small number beside a cited value, and the same number on that entry's line of the list: '{n}'. A host shows this number only beside the value at this entry's places. A host gives the mark an accessible name that holds this number, the entry's shown text, and what choosing the mark does. Absent: nothing.",
+      "class": "may-show"
+    },
+    {
+      "id": "citedValues.values.value",
+      "path": "extensions[\"org.civicaitools.cited-values\"].values[].value",
+      "values": "The cell's value as the source returned it: the value of the column that column names, in the row at the position row gives, of the whole result of the call that call names. It is text, a number, true or false. Text stays text: a count a source returns as the text \"581937\" is recorded as that text, with no separator, rounding or unit added. A cell the source wrote as a JSON number is recorded as a number where the double-precision number the producer's JSON parser reads, as RFC 8785 writes it, is the same decimal number as the source's text. Otherwise it is recorded as text: the digits exactly as the source wrote them. A number kept as a number may be written differently from the source's text: 2.50 as 2.5. It is never null, a list or an object: a cell with no value, or with a value made of parts, is not cited. This list does not hold the result the value was read from. The record holds that result's SHA-256, as tool.response_hash on the call's span and as civic:contentHash on the call's data response in the graph, and its row count, in queries[].resultRows. A reader who holds the same result can check the value, and a number recorded as text against the digits in the result's own text; a reader who holds only this list and those hashes cannot.",
+      "absent": "Present on every entry of the list. Absent wherever the list itself is absent (see citedValues.values).",
+      "carriedBy": "No fixture or published record carries it at 2026-12-08.",
+      "sentence": "In an entry's detail, and on its line of the list: 'As the source returned it: {value}', the value as the record writes it, shown as text and never rendered as markup. A host shows it wherever it differs from shown. A second line: 'It does not show that the sentence around it is right, that the request to the source fits the question, or that the data is right.' A host shows this line only in an entry's detail, right after the value line. A host that shows it there shows the value line too, even where the value does not differ from shown. Absent: nothing.",
+      "class": "may-show"
+    },
+    {
+      "id": "citedValues.values.shown",
+      "path": "extensions[\"org.civicaitools.cited-values\"].values[].shown",
+      "values": "Text of at least one character: what the site that ran the question wrote into output for this value, the same text at every one of the entry's places. It is value in the form the site gives it (for example \"581,937\" for the text \"581937\"), so it can differ from value in its separators, in how many decimals it keeps, or in a unit. Code writes it from value, never from the model's text; from a number recorded as text, it writes from those digits, never from a double-precision number. A reader can check it against the record alone: the bytes of output at each place are exactly this text.",
+      "absent": "Present on every entry of the list. Absent wherever the list itself is absent (see citedValues.values).",
+      "carriedBy": "No fixture or published record carries it at 2026-12-08.",
+      "sentence": "The entry as the answer shows it: '{shown}'. A host draws the mark on exactly the text at the entry's places and shows this text, never text of its own, for the entry. Absent: nothing.",
+      "class": "may-show"
+    },
+    {
+      "id": "citedValues.values.call",
+      "path": "extensions[\"org.civicaitools.cited-values\"].values[].call",
+      "values": "A whole number, 1 or more: the position in queries[], counted from 1, of the call whose result the value was read from. queries[] holds every call of the run in order, the site's own steps among them (a load, a search, and the step in which the model named this cell), so the position counts those too; it is the number the site showed the model at the start of that call's result. The entry at that position is a call a source answered and that is not marked failed, never one of the site's own steps. It carries the tool and the arguments the call sent.",
+      "absent": "Present on every entry of the list. Absent wherever the list itself is absent (see citedValues.values).",
+      "carriedBy": "No fixture or published record carries it at 2026-12-08.",
+      "sentence": "In an entry's detail: 'Returned by: {the host's words for the call at that position in queries[]}', the call named as the host names it where it lists the run's calls; choosing the value leads to that call. A host never names a call the record does not hold at that position. Absent: nothing.",
+      "class": "may-show"
+    },
+    {
+      "id": "citedValues.values.row",
+      "path": "extensions[\"org.civicaitools.cited-values\"].values[].row",
+      "values": "A whole number, 1 or more: the position, counted from 1, of the row in the whole result the call returned, in the order the source returned its rows. It is the number the site showed the model beside that row; the site, not the model, counted it. Where the call's queries[] entry carries resultRows, it is not greater than that. It is a position in that one result and nothing more: it is not an identifier of a record in the source's dataset, this list holds no other cell of the row, and the same call sent again may return another row at that position.",
+      "absent": "Present on every entry of the list. Absent wherever the list itself is absent (see citedValues.values).",
+      "carriedBy": "No fixture or published record carries it at 2026-12-08.",
+      "sentence": "In an entry's detail: 'Row {row} of the {resultRows} rows returned', 'The one row returned' where the call's resultRows is 1, or 'Row {row} of the rows returned' where the call's entry carries no resultRows. From this list a host says nothing of the row beyond its position. Absent: nothing.",
+      "class": "may-show"
+    },
+    {
+      "id": "citedValues.values.column",
+      "path": "extensions[\"org.civicaitools.cited-values\"].values[].column",
+      "values": "Text of at least one character: the name of the column the value was read from, spelled as the result's rows spell it. The model named it, and the site checked that the result's rows carry it. Where the call asked the source to work a column out (a count, a sum, a column under another name), the name is the one the call's own arguments gave it, so a reader reads it beside queries[].arguments. It is a name in that one result: the record does not say what the column measures, or in what unit.",
+      "absent": "Present on every entry of the list. Absent wherever the list itself is absent (see citedValues.values).",
+      "carriedBy": "No fixture or published record carries it at 2026-12-08.",
+      "sentence": "In an entry's detail: 'Column: {column}', as written, shown as text and never rendered as markup. Absent: nothing.",
+      "class": "may-show"
+    },
+    {
+      "id": "citedValues.values.places",
+      "path": "extensions[\"org.civicaitools.cited-values\"].values[].places[]",
+      "values": "A list of at least one place, in the order the places stand in the answer text. Each place is [start, end], two whole numbers: offsets into the UTF-8 bytes of output, start counted from 0 and end the offset just past the last byte of shown, so end less start is the length of shown in bytes. The bytes of output from start to end are exactly shown. No two places of this list overlap, in one entry or in two. A value the answer gives twice has two places. Where output is a BlobRef, the offsets are into the bytes the BlobRef names.",
+      "absent": "Present on every entry of the list, with at least one place. Absent wherever the list itself is absent (see citedValues.values).",
+      "carriedBy": "No fixture or published record carries it at 2026-12-08.",
+      "sentence": "Where the cited value stands: a host draws the entry's mark and number on exactly these bytes of the answer text, once for each place. Where the bytes at a place are not the entry's shown text, a host draws no mark for that entry at any of its places, and says so. For one such entry: '1 cited value is not where this record says it is in the answer text, so it is not marked.' For more: '{j} cited values are not where this record says they are in the answer text, so they are not marked.' {j} is the number of entries with such a place, as the host writes numbers. Absent: nothing.",
+      "class": "may-show"
+    },
+    {
+      "id": "trace.selectionSpan.requestModel",
+      "path": "trace.resourceSpans[].scopeSpans[].spans[name=\"source_selection\"].attributes[key=\"gen_ai.request.model\"]",
+      "values": "The id of the model that made the narrowing step, as the producer states it: a non-empty string, on the trace's source_selection span. A span whose gen_ai.request.model is absent, or is not a non-empty string, names no model (see absent). The span records one narrowing step: a call, before the AI began, in which a model was given the question and the sources the producer would have given the AI had there been no step, and was asked to keep no more than the cap. On the same span selection.outcome says whether the step narrowed the list, one of selected, failed. selected: the step narrowed the list, and the record's considered.rule is fast-model-selection. failed: the step did not narrow it, and the record's considered names the rule that chose the first list instead. The span is not an llm_inference span: it is no step of the AI's answer, and no system-prompt entry reads it.",
+      "absent": "No source_selection span is present on a run that made no narrowing step, and on a record whose producer did not record the step it made. Absent reads as no narrowing step recorded: never as no step ran, and never as a list the AI was shown whole. On a record whose considered.rule is fast-model-selection and whose trace holds no such span, or a span that names no model (its gen_ai.request.model is absent, or is not a non-empty string), the host gives the rule's words (see composition.considered) and names no model; in place of the entry's second sentence it says 'from a source list given by {router component id} {version} that a first step narrowed; the record does not name the model that made that step'.",
+      "carriedBy": "No fixture or published record carries it at 2026-12-20.",
+      "sentence": "Names the model that made the narrowing step. Beside the model that answered, a host says: 'Narrowed the list of sources shown to the AI: {model}'. Where the host gives composition.routing's 'from a source list given by {router component id} {version}', it says in its place: 'from a source list that {model} narrowed, given by {router component id} {version}'. {model} is the host's name for the model the span names, or that model's id as written when the host has no name for it. The words are the same on a record whose model narrowed the list for its own answer and on one whose list was narrowed for another model: the step's model is always named and the answering system is always 'the AI'; a host never says 'the AI itself', and never leaves the name out because the same model answered. Both sentences are given only for a span that states it narrowed the list (selection.outcome is selected). For a span that states the step failed (selection.outcome is failed), the list was not narrowed: the host gives neither sentence, and MAY say 'Tried to narrow the list of sources shown to the AI, and did not: {model}'; where that span names no model, 'Tried to narrow the list of sources shown to the AI, and did not; the record does not name the model'. A host never reads the span as one of the AI's steps toward its answer: it does not take the model that answered from it, does not count it among the system prompts the AI was given, and never shows it as a call to a source.",
+      "class": "shows"
+    },
+    {
+      "id": "trace.loadSpan.operationType",
+      "path": "trace.resourceSpans[].scopeSpans[].spans[name=\"mcp_tool_call\"].attributes[key=\"tool.operation_type\"]",
+      "values": "load_source on a load span: a call the instance's own loop handled through the router's directory, which no source answered (ADR-0033 amendment 2; ADR-0037 section C). Other spans carry the producer's other operation types (query, search, metadata, find_source, cite_values, ...); find_source marks a search span (see trace.searchSpan.operationType), cite_values marks a citing span (see trace.citingSpan.operationType), and search is a source's own search tool.",
+      "absent": "No load span is present on an all-sources run, where the model is offered no load_source tool, and on every record before in-loop routing. Then the record states that no source was loaded during the run, not that none was reached.",
+      "carriedBy": "in-loop-golden.json (one load span, loaded).",
+      "sentence": "Identifies the load spans, from which the chooser sentence reads its 'Loaded' group and, for a source in its 'Shown to the AI, not loaded' group that has a load, that source's reason (see composition.routing): 'the model asked for {alias}'.",
+      "class": "shows"
+    },
+    {
+      "id": "trace.loadSpan.loadOutcome",
+      "path": "trace.resourceSpans[].scopeSpans[].spans[name=\"mcp_tool_call\"].attributes[key=\"tool.load_outcome\"]",
+      "values": "One of loaded, declined, no-answer, unavailable, not-offered (LOAD_OUTCOMES, format/vocabulary.ts). loaded: the source's guidance and tools were added. declined: the source needed the reader's permission for this run and was not used; the reader answered Not now, or the producer held no pause in which to ask (website src/lib/mcp/routing-mode.ts:301 at 4777b79). no-answer: no decision arrived; the reader did not answer in time, or could not be asked (website src/lib/sources/decision.ts:243-248 at 4777b79). unavailable: the instance could not offer the source for a reason known without contacting it. not-offered: the call named no alias, or its alias named no source in the run's directory when the call was made.",
+      "absent": "Present on every load span: the harness refuses a load span with no outcome or another value when it builds the graph (LoadSpanError), so a record never states a load without saying how it ended.",
+      "carriedBy": "in-loop-golden.json (loaded).",
+      "sentence": "Per load, the reason the chooser sentence gives for a source in its 'Shown to the AI, not loaded' group that has a load, read from that source's last load: declined 'Not allowed, so it was not used for this question.'; no-answer 'Not used, because the site that ran this question could not ask, or no answer arrived in time.'; unavailable 'Unavailable. The site that ran this question could not load it.' No reason states whether a question was put or answered: a record states whether one was put only in trace.loadSpan.loadAsked, when it carries that attribute, and that entry's words are the only words for it. loaded places the source in the 'Loaded' group; not-offered 'it asked for {alias}, which was not on its list of sources at the time'. The outcome tells 'the model wanted this source and did not get it' from 'the model never asked'.",
+      "class": "shows"
+    },
+    {
+      "id": "trace.loadSpan.loadAsked",
+      "path": "trace.resourceSpans[].scopeSpans[].spans[name=\"mcp_tool_call\"].attributes[key=\"tool.load_asked\"]",
+      "values": "true or false, an OpenTelemetry boolean (boolValue), on a load span: true when the producer put a question to the person running the question about this load's source, on this load or on the earlier load of the same source whose decision this one reuses; false when it put none. A repeat load of a source in the same run states the first load's value, since it reuses that load's decision and puts no new question. A producer that cannot tell whether a question was put omits the attribute. The value is the producer's record of its pause, not a reading of tool.load_outcome: no-answer is written both after a question that got no answer in time and when no question could be put (website src/lib/sources/decision.ts:243-284 and src/lib/mcp/routing-mode.ts:300-313 at 71460c3).",
+      "absent": "Absent on every load span before harness 0.12.0, and on a load span whose producer did not state it; absent reads as not recorded, never as false. The harness refuses a load span whose tool.load_asked is present and not a boolean when it builds the graph (LoadSpanError), and does not read the attribute on a span that is not a load.",
+      "carriedBy": "considered-golden.json (two load spans: false, then true).",
+      "sentence": "Whether the site that ran the question asked the person running it whether to use this load's source, in this run. Only when the value is true MAY a host say, on the source's line in the chooser sentence, 'The site that ran this question asked whether to use {source}.'; only when it is false, 'The site that ran this question did not ask whether to use {source}.'; when it is absent, the host says nothing about a question. {source} is the host's name for the source, or the alias as written when no source has it. The value is read from the same load as the source's reason, its last load. The reasons of trace.loadSpan.loadOutcome are unchanged and state no question either way.",
+      "class": "may-show"
+    },
+    {
+      "id": "trace.searchSpan.operationType",
+      "path": "trace.resourceSpans[].scopeSpans[].spans[name=\"mcp_tool_call\"].attributes[key=\"tool.operation_type\"]",
+      "values": "find_source on a search span: a call the model made to the search over the source inventory, which the instance's own loop answered itself and which no source saw (ADR-0033 amendment 5). The span's tool.search_outcome says whether the instance ran the search or stopped the call at its limit (see trace.searchSpan.searchOutcome). It is read as a load span is: the graph mints no source agent and no data-response entity for it, dataSources[] has no entry for it, its activity is the platform agent's and states no civic:sourceId, and the calls after it keep their own spans. The harness refuses a search span that carries error: true, mcp.source, mcp.server.id, mcp.alias, mcp.pack_id or tool.upstream_name (SearchSpanError), so a graph never states that a find_source call failed, or that a source, a server or a pack took part in one. The span does not state which sources a search could return, and a host never reads it as a search of the whole inventory. As planned for this producer, a search returns only sources the run's configuration offers and the reader has not turned off. search, another operation type, is a source's own search tool and not this one.",
+      "absent": "No search span is present on a run that offered the model no search: a run whose routingConfiguration.search is none, a run whose sources the reader picked, an all-sources run, and every record before harness 0.14.0. With no search span, the record states that the model asked for no search during the run, so none ran: a call the instance stopped at its limit is a search span too (see trace.searchSpan.searchOutcome). It states nothing about which sources were reached.",
+      "carriedBy": "packages/civic-typed-harness/src/__fixtures__/search-golden.json (one search span).",
+      "sentence": "Identifies the search spans, each a find_source call, whose words a host reads by the span's tool.search_outcome (see trace.searchSpan.searchOutcome). A host shows them where reached sources are shown, after composition.considered's sentences, one call at a time in the order of the calls. Only on a call whose outcome is searched, after its sentences from trace.searchSpan.searchQuery and trace.searchSpan.searchHits: 'The site that ran this question did the search itself. It did not send the search to any source.' A host never shows a find_source call as a call to a source, or as a source's answer.",
+      "class": "shows"
+    },
+    {
+      "id": "trace.searchSpan.searchOutcome",
+      "path": "trace.resourceSpans[].scopeSpans[].spans[name=\"mcp_tool_call\"].attributes[key=\"tool.search_outcome\"]",
+      "values": "One of searched, limit-reached, on a search span (ADR-0033 amendment 5). searched: the instance ran the search the model asked for. limit-reached: the instance had already run two searches in this run, the limit for a run, so it answered the call with its limit text and ran no search. The outcome says whether a search ran, and nothing about what it returned: a search that ran and returned no source is searched, with tool.search_hits [].",
+      "absent": "Present on every search span: the harness refuses a search span whose tool.search_outcome is absent or is neither value when it builds the graph (SearchSpanError), so a record never states a find_source call without saying whether a search ran.",
+      "carriedBy": "packages/civic-typed-harness/src/__fixtures__/search-golden.json (one search span, searched). No golden holds a limit-reached span; capture/search-span.test.ts drives one.",
+      "sentence": "Selects the words of a find_source call. searched: the sentences of trace.searchSpan.searchQuery and trace.searchSpan.searchHits, then trace.searchSpan.operationType's two. limit-reached: 'The model asked for another search, using the words: {query}', the query as written and set off as a quotation, or for an empty query 'The model asked for another search, with no search words.'; then 'The site that ran this question did not run this search. It had already run two searches for this question, which was its limit.' On a limit-reached call a host never says that a search ran, that it returned anything, or that it returned no sources.",
+      "class": "shows"
+    },
+    {
+      "id": "trace.searchSpan.searchQuery",
+      "path": "trace.resourceSpans[].scopeSpans[].spans[name=\"mcp_tool_call\"].attributes[key=\"tool.search_query\"]",
+      "values": "The query the model sent with a find_source call, verbatim: a string, which may be empty (ADR-0033 amendment 5). Stated on a search span of either outcome; on a span whose outcome is limit-reached it is the query of a search the instance did not run. The model wrote it; it is not the question. The span states what was asked and not who received it: no source saw the call (see trace.searchSpan.operationType), and the record holds no other statement of where the words went.",
+      "absent": "Present on every search span, of either outcome: the harness refuses a search span whose tool.search_query is absent or is not a string when it builds the graph (SearchSpanError), so a record never states a find_source call without saying what was asked. An empty string is a query, not an absence. The harness does not read the attribute on a span that is not a search span.",
+      "carriedBy": "search-golden.json (one search span).",
+      "sentence": "On a call whose outcome is searched, the first sentence of the search: 'The model searched for sources, using the words: {query}', the query as written and set off as a quotation. An empty query: 'The model searched for sources with no search words.' On a call whose outcome is limit-reached the host gives trace.searchSpan.searchOutcome's words, with the same query, and never 'The model searched'. The model wrote the words. A host never shows them as the question, or as the words of the person who asked it.",
+      "class": "shows"
+    },
+    {
+      "id": "trace.searchSpan.searchHits",
+      "path": "trace.resourceSpans[].scopeSpans[].spans[name=\"mcp_tool_call\"].attributes[key=\"tool.search_hits\"]",
+      "values": "On a search span whose tool.search_outcome is searched: JSON text of an array of non-empty strings, no id twice, the sources the search returned, each by sourceId (the manifest's id, as composition.sourcesOffered[].sourceId names a source), in the search's rank order, best first; [] when the search ran and returned none (ADR-0033 amendment 5). The rank is the search method's and nothing more; the record holds no score. By bm25, version 1, a search returns at most ten sources, so the hits need not be every source that matched. A hit states that the search returned the source: not that the source was then listed for loading, loaded or used. A source that was loaded has a load span, by its alias (see trace.loadSpan.operationType).",
+      "absent": "Present on every search span whose outcome is searched: the harness refuses such a span whose tool.search_hits is absent, is not text, is not JSON, is not an array, or holds an entry that is not a string, an empty string or the same id twice, when it builds the graph (SearchSpanError). Absent on a search span whose outcome is limit-reached, where no search ran: the harness refuses hits on such a span. So [] always states a search that ran and returned none: never a search that did not run, and never an absence.",
+      "carriedBy": "search-golden.json (one search span: two hits).",
+      "sentence": "Only on a call whose outcome is searched, after the search's first sentence: the hits by the host's names for the sources, in the record's order, each id as written when the host has no source of that id: 'The search returned {count} sources. They are listed in the search's order, its best match first: {hits}.'; for one hit, 'The search returned one source: {hit}.'; for [], 'The search returned no sources.' On a record whose routingConfiguration.search is bm25, version 1, a host MAY add 'The search could return at most ten sources.' A host never says the hits were every source that matched, and never says a hit was loaded or used: the chooser sentence's 'Loaded' group, read from the load spans, says which sources were loaded (see composition.routing). A call whose outcome is limit-reached has no hits, and the host gives none of these words for it.",
+      "class": "shows"
+    },
+    {
+      "id": "trace.citingSpan.operationType",
+      "path": "trace.resourceSpans[].scopeSpans[].spans[name=\"mcp_tool_call\"].attributes[key=\"tool.operation_type\"]",
+      "values": "cite_values on a citing span: a call to the tool the producer adds in a run that offers the citing step, which no router offers and no source implements; the instance's own loop answered the call itself, and no source saw it (ADR-0033 amendment 7). Its arguments, in tool.arguments, are a list of locations: each names a call, by the number the producer showed at the start of that call's result, a row, by the number the producer showed beside it, and a column. The producer reads the cell at each location from the whole result the named call returned, and refuses a location it cannot read. The span's tool.cite_outcome says whether it read the cell at every location, at some, or at none (see trace.citingSpan.citeOutcome). It is read as a load span is: the graph mints no source agent and no data-response entity for it, dataSources[] has no entry for it, its activity is the platform agent's and states no civic:sourceId, and the calls after it keep their own spans. The harness refuses a citing span that carries error: true, mcp.source, mcp.server.id, mcp.alias, mcp.pack_id or tool.upstream_name (CitingSpanError), so a graph never states that a citing call failed, or that a source, a server or a pack took part in one. A span is a citing span by its operation type alone: the harness does not read the tool's name. The harness does not check the locations against the run's results, which the trace does not hold, and the graph states no link from the citing call to the data responses of the calls it names. A run may hold more than one citing span.",
+      "absent": "No citing span is present on a run that did not offer the model the citing step, nor on any record before the producer offered the step: no record of the reference host held one at 2026-12-08 (website d040fb7 has no writer of it). A run that offered the step may hold none, when the model made no citing call. With no citing span, the record states that the model made no citing call.",
+      "carriedBy": "No golden holds a citing span; packages/civic-typed-harness/src/capture/citing-span.test.ts drives one of each outcome.",
+      "sentence": "Identifies the citing spans, each a call whose tool.operation_type is cite_values. A host never shows a citing call as a call to a source, or as a source's answer, and never counts it among the sources reached. Where the calls of a run are listed, it may say: 'The model asked to cite values from the data already returned. The site that ran this question answered the model's request itself, and no source took part in it.'",
+      "class": "shows"
+    },
+    {
+      "id": "trace.citingSpan.citeOutcome",
+      "path": "trace.resourceSpans[].scopeSpans[].spans[name=\"mcp_tool_call\"].attributes[key=\"tool.cite_outcome\"]",
+      "values": "One of accepted, partly-accepted or refused, on a citing span (ADR-0033 amendment 7; CITE_OUTCOMES, format/vocabulary.ts). accepted: the producer read the cell at every location the call named. partly-accepted: it read the cell at one or more locations and refused one or more. refused: it read none, because it refused every location or because the call named no location it could read (arguments that did not parse, or an empty list). The outcome states the call's locations taken together, so a call with any location refused is never accepted. It does not state which locations were read or refused, how many, or the numbers given: every location the call named, read and refused alike, is in tool.arguments as the model sent it. What the producer read and wrote into the answer is stated under its own extension key, org.civicaitools.cited-values (see citedValues.values). A refused location is part of the outcome, not a failure: no source received the call, so none failed it. On a span of another operation type, tool.cite_outcome is not read.",
+      "absent": "Present on every citing span: the harness refuses a citing span whose tool.cite_outcome is absent, is not a string, or is not one of the three when it builds the graph (CitingSpanError), so a record never states a citing call without saying how it ended. A run with no citing span states no outcome.",
+      "carriedBy": "No golden holds a citing span; packages/civic-typed-harness/src/capture/citing-span.test.ts drives all three outcomes.",
+      "sentence": "May be shown beside the call. accepted: 'The site that ran this question read every value the model named.' partly-accepted: 'The site that ran this question read some of the values the model named, and could not read the rest.' refused: 'The site that ran this question could not read a value from the model's request.' None of the three says what the answer cites: citedValues.values does.",
+      "class": "may-show"
+    },
+    {
+      "id": "trace.synthesisSpan.outputWrittenHash",
+      "path": "trace.resourceSpans[].scopeSpans[].spans[name=\"synthesis\"].attributes[key=\"output.written_hash\"]",
+      "values": "64 lowercase hex characters: the SHA-256 of the answer text as the model wrote it, on a record whose answer text the site that ran the question changed. This row names three ways the site changes the model's text: it writes a cited value's shown text where the model wrote a reference to that value; it takes out a copy of that value which the model typed directly before the reference; and it takes out a reference it could not resolve. The third can happen in an answer with no cited value, so a record can carry this attribute and no cited value. About any other change the site made to the text, this row states nothing. The record does not hold the text as written: output is the text after the site's changes, and the same span's output.hash is the SHA-256 of output, so on a record that carries this attribute the two hashes differ. The places of the cited values say where the site wrote those values, and say nothing of where it took text out.",
+      "absent": "Absent when the site changed nothing in the model's text. An answer with no cited value is not always such an answer: one from which the site took out a reference it could not resolve carries the attribute. Absent also on every record published before the producer wrote the attribute. The record does not say which of those is the case, so absent reads as not stated: a host says nothing about a text as written, and does not state that the site changed nothing.",
+      "carriedBy": "No fixture or published record carries it at 2026-12-08. In the five fixture records of the reference host at website 587183a, output.hash is the SHA-256 of output.",
+      "sentence": "May be shown with the record's trace: 'The site that ran this question changed the answer text after the model wrote it. The text as the model wrote it is not in this record. Its hash is {hex short}.' {hex short} is the first 12 of the attribute's 64 hex characters. Absent: nothing.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.failed",
+      "path": "provenance[\"@graph\"][] (prov:Activity, a tool call)[\"civic:failed\"]",
+      "values": "true, only when the producer stated that the call failed: it returned no data, whether the source answered with an error or with a reply the producer could not read, did not answer, or was never sent the call; civic:failureKind is the producer's label for it. Never false. Spec section 8.1.8 defines a failed call as one rejected by the source; this producer also marks failed a call the source did not answer and one the producer did not send (civic.failureKind's values say which labels mark one).",
+      "absent": "Absent when nothing was recorded about how the call ended: the record states nothing, and a reader never reads the absence as success (spec section 8.1.8).",
+      "carriedBy": "reported-keys-golden.json (one call, labelled base_changed); emitted by the harness since 0.4.0 on the tool-call activity of a span the producer ended with error: true (capture/provenance.ts:622).",
+      "sentence": "Read with the same activity's civic:failureKind: timeout '{source} did not respond in time, so this call returned no data.'; unavailable '{source} could not be reached or could not answer, so this call returned no data.'; not_configured 'No live data source was configured for this call, so it returned no data.'; not_offered 'This question was not using this data source at the time, so nothing was sent to it.'; unknown 'The request could not be completed, so it returned no data.'; base_changed 'The site that ran this question did not send this call: {source} did not match what {pack} was written for.'; with no civic:failureKind, the words for unknown; a label not among these six, 'This call returned no data. It was recorded as {failureKind}.', the label as written. {source} is the host's name for the activity's civic:sourceId; where a label's words name {source} and the host has no source of that id (this producer writes the id unknown on a call no source took), the host gives the words for unknown. {pack} is the host's name for the pack, found as civic.packId says, or 'the pack recorded as {packId}' when it finds no entry. None of these says that the source refused the call: unknown and unavailable each cover calls a source answered with an error and calls this producer never sent. Nothing when absent.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.failureKind",
+      "path": "provenance[\"@graph\"][] (prov:Activity, a tool call)[\"civic:failureKind\"]",
+      "values": "An open producer label beside civic:failed, stated verbatim; the reference producer's six values are timeout, unavailable, not_configured, not_offered, unknown and base_changed. No normative vocabulary. Three mark a call the producer did not send: not_configured, a call no live source was configured for; not_offered, a call to a source the run had not offered or, on an in-loop run, had not yet loaded; base_changed, a pack's call whose base did not match the pack's basePins (see civic.packId). Two mark calls sent and unsent alike, which the label does not tell apart: unknown covers an error the source answered with, a reply the producer could not read, and the refusals the producer makes before sending, such as arguments that do not parse, a portal outside the run's lock, a pack call outside its filter or a bare tool name two sources share; unavailable covers a source the producer could not reach or talk to, as on a network error or an error status from it, and a call to a tool no source has.",
+      "absent": "Absent unless civic:failed is present: a kind without civic:failed states no failure. A failed call with no kind reads as unknown does.",
+      "carriedBy": "reported-keys-golden.json (base_changed).",
+      "sentence": "The words civic.failed's sentence gives for the label, for a failed call with no label and for a label not among the six. A host never switches on the value exhaustively or treats an unknown one as invalid.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.contentHash",
+      "path": "provenance[\"@graph\"][] (prov:Entity: prompt, skill, output, tool-argument, data-response)[\"civic:contentHash\"]",
+      "values": "sha256:<hex>, the SHA-256 of the bytes the entity stands for.",
+      "absent": "Present on every entity the graph mints for content the producer held; absent on an entity whose bytes the producer did not hold.",
+      "carriedBy": "in-loop-golden.json; the three website fixture records.",
+      "sentence": "'Content hash {hex short}'; a reader hashes the content it holds and compares.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.serverUrl",
+      "path": "provenance[\"@graph\"][] (prov:SoftwareAgent, a source)[\"civic:serverUrl\"]",
+      "values": "The MCP server URL the source agent answered from, as the deployment's source registry states it (or, for the skill source, as the skill-fetch span carried it).",
+      "absent": "Absent on an agent whose address the producer did not state.",
+      "carriedBy": "in-loop-golden.json; the three website fixture records.",
+      "sentence": "'Answered by {source} at {serverUrl host}.', only when at least one activity associated with that agent (prov:wasAssociatedWith) carries no civic:failed; when every one carries civic:failed, the host gives no answered-by sentence for the agent, and civic.failed's words say how each of its calls ended.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.sourceId",
+      "path": "provenance[\"@graph\"][] (prov:SoftwareAgent, prov:Activity, prov:Entity)[\"civic:sourceId\"]",
+      "values": "The stable registry id of the source that answered a call, on the source agent, the tool-call activity and the data-response entity. The activity of a load span, a search span or a citing span states none: the instance's own loop answered the call, and no source did. A source id among a search's hits (see civic.searchHits) names a source the search returned, not a source that answered anything.",
+      "absent": "Absent on a call no source answered (a load, a find_source call or a citing call) and on a call whose source the span did not name; the graph never defaults a source id (ADR-0024).",
+      "carriedBy": "in-loop-golden.json; the three website fixture records.",
+      "sentence": "'{the host's name for sourceId} answered this call.', only on a call that carries no civic:failed; civic.failed's words say how a failed call ended. The host resolves the id against its own manifest; the record never spells the reader-facing name.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.url",
+      "path": "provenance[\"@graph\"][] (prov:SoftwareAgent, the platform agent)[\"civic:url\"]",
+      "values": "The public URL of the platform agent that published the record, a typed config input of the deployment.",
+      "absent": "Present whenever the platform agent is minted; absent only when the deployment states no address.",
+      "carriedBy": "in-loop-golden.json; the three website fixture records.",
+      "sentence": "'Published by {url host}.'",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.promptTokens",
+      "path": "provenance[\"@graph\"][] (prov:Activity, an inference)[\"civic:promptTokens\"]",
+      "values": "The prompt tokens the inference span reported, an integer.",
+      "absent": "Absent when the span carried no count; never zero-filled.",
+      "carriedBy": "in-loop-golden.json; the three website fixture records.",
+      "sentence": "'{n} prompt tokens' for the inference. Nothing when absent.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.completionTokens",
+      "path": "provenance[\"@graph\"][] (prov:Activity, an inference)[\"civic:completionTokens\"]",
+      "values": "The completion tokens the inference span reported, an integer.",
+      "absent": "Absent when the span carried no count; never zero-filled.",
+      "carriedBy": "in-loop-golden.json; the three website fixture records.",
+      "sentence": "'{n} completion tokens' for the inference. Nothing when absent.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.toolName",
+      "path": "provenance[\"@graph\"][] (prov:Entity, a tool-argument query)[\"civic:toolName\"]",
+      "values": "The tool the call invoked, verbatim from the span: the name the model called. Under ADR-0032 a source's tool is named <alias>__<upstream name>; a call the instance's own loop answers has a bare name (load_source, find_source, cite_values).",
+      "absent": "Absent when the span named no tool; never a placeholder.",
+      "carriedBy": "in-loop-golden.json; the three website fixture records.",
+      "sentence": "'Called {toolName}.'",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.operationType",
+      "path": "provenance[\"@graph\"][] (prov:Entity, a tool-argument query)[\"civic:operationType\"]",
+      "values": "The producer's classification of what the call did (query, search, metadata, load_source, find_source, cite_values, unknown, ...), an open string stated verbatim.",
+      "absent": "Absent when the span carried no tool.operation_type.",
+      "carriedBy": "in-loop-golden.json; the three website fixture records.",
+      "sentence": "'A {operationType} call.'",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.datasetId",
+      "path": "provenance[\"@graph\"][] (prov:Entity, a data response)[\"civic:datasetId\"]",
+      "values": "The dataset a data response came from, when the span carried one and the source is dataset-keyed.",
+      "absent": "Absent when the span carried no dataset id (a search, a metadata call, a non-dataset source).",
+      "carriedBy": "in-loop-golden.json; record-2f32d9 and record-d887c1.",
+      "sentence": "'Data from dataset {datasetId}.'",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.portalDomain",
+      "path": "provenance[\"@graph\"][] (prov:Entity, a data response)[\"civic:portalDomain\"]",
+      "values": "The portal host the tool span carried. Never the run's selected portal: a call that addressed no portal yields a response attributed to none.",
+      "absent": "Absent when the span carried no portal host.",
+      "carriedBy": "in-loop-golden.json; record-2f32d9 and record-d887c1.",
+      "sentence": "'From the portal {portalDomain}.'",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.datasetUrl",
+      "path": "provenance[\"@graph\"][] (prov:Entity, a data response)[\"civic:datasetUrl\"]",
+      "values": "The canonical dataset URL, minted only when the span carried both the portal host and the dataset id.",
+      "absent": "Absent when either part is absent; a URL is never minted from a host the span did not state.",
+      "carriedBy": "in-loop-golden.json; record-2f32d9 and record-d887c1.",
+      "sentence": "A link to the dataset at {datasetUrl}.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.croissantMetadataUrl",
+      "path": "provenance[\"@graph\"][] (prov:Entity, a data response)[\"civic:croissantMetadataUrl\"]",
+      "values": "null: an explicit placeholder for a Croissant 1.1 metadata URL, named here because the key is inside signed bytes. No record of this producer carries a non-null value.",
+      "absent": "Absent on a response that is not dataset-keyed.",
+      "carriedBy": "in-loop-golden.json; record-2f32d9 and record-d887c1 (each null).",
+      "sentence": "Nothing: a null states no URL, and a host shows no Croissant link from a record of this subtype.",
+      "class": "never-invents"
+    },
+    {
+      "id": "civic.responseRows",
+      "path": "provenance[\"@graph\"][] (prov:Entity, a data response)[\"civic:responseRows\"]",
+      "values": "The row count the tool response carried, an integer.",
+      "absent": "Absent when the span reported no row count.",
+      "carriedBy": "in-loop-golden.json; record-2f32d9 and record-d887c1.",
+      "sentence": "'{n} rows returned.'",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.durationMs",
+      "path": "provenance[\"@graph\"][] (prov:Activity, a tool call)[\"civic:durationMs\"]",
+      "values": "The elapsed milliseconds the producer measured for one tool call, on one clock from just before the call until it answered or failed, on every call alike; on a call the producer did not send, the time until its own refusal.",
+      "absent": "Absent when the span carried no duration.",
+      "carriedBy": "in-loop-golden.json; the three website fixture records.",
+      "sentence": "'{n} ms.'",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.upstreamToolName",
+      "path": "provenance[\"@graph\"][] (prov:Activity, a tool call)[\"civic:upstreamToolName\"]",
+      "values": "The server's own tool name, the name the call was sent under on the wire, when the name the model called is an aliased one (ADR-0033 section B; ADR-0032).",
+      "absent": "Absent when the span carried no tool.upstream_name (a call to an unaliased tool).",
+      "carriedBy": "in-loop-golden.json; the three website fixture records.",
+      "sentence": "'Sent to the server as {upstreamToolName}.'",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.sourceAlias",
+      "path": "provenance[\"@graph\"][] (prov:Activity, a tool call)[\"civic:sourceAlias\"]",
+      "values": "The operator-facing alias of the source that answered the call, the prefix of an aliased tool name.",
+      "absent": "Absent when the span carried no mcp.alias.",
+      "carriedBy": "in-loop-golden.json; the three website fixture records.",
+      "sentence": "The alias by which the chooser sentence names a source: 'it loaded {alias}'.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.serverId",
+      "path": "provenance[\"@graph\"][] (prov:Activity, a tool call)[\"civic:serverId\"]",
+      "values": "The identity of the server that answered: the router manifest entry's id, which composition.components[].id also carries, so a call joins to its component.",
+      "absent": "Absent when the span carried no mcp.server.id.",
+      "carriedBy": "The three website fixture records. Not carried by in-loop-golden.json.",
+      "sentence": "'Answered by {serverId}', only on a call that carries no civic:failed, joined to the component of the same id for its version and guidance hash.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.packId",
+      "path": "provenance[\"@graph\"][] (prov:Activity, a tool call)[\"civic:packId\"]",
+      "values": "The id of the pack whose fixed arguments shaped the call: the inventory entry's id, verbatim from the span's mcp.pack_id (ADR-0033 amendment 3). A pack's calls go to its base's server, so the same activity's civic:serverId and civic:sourceId name the base's server and source, and the pack is the composition.components entry of the same id. The key follows civic:serverId. When the pack's inventory entry states basePins, this producer sent the pack's calls only after the base's reported name and version and the argument schemas of the base tools the pin names equalled one of those pins, compared as ADR-0039 (docs/adr/0039-route-identity-conventions.md) states, from its own reads of the base made before the call; on a difference it did not send the call, and recorded it failed, labelled base_changed.",
+      "absent": "Absent on a call no pack shaped, and on every record before harness 0.12.0; the graph never names a pack the span did not.",
+      "carriedBy": "considered-golden.json (one call).",
+      "sentence": "'{the host's name for the pack}, a pack by {author}, using {the host's name for the base}', beside the call. The host resolves the pack's name and author only from the pack's inventory entry: in the inventory composition.considered names, at its tag with its hash checked, by the entry of that id; or, on a record that carries no considered, in the hub's inventory versions, each read at its tag civic-inventory/<version> with its hash checked, or in a copy of them, by the entry of that id whose hash begins with the twelve characters after the + in the version of the pack's composition.components entry (ADR-0039, docs/adr/0039-route-identity-conventions.md). Every fact the host reads from the entry is inside that hash, so any version holding the entry gives the same facts. When it finds no such entry, the host says 'a pack recorded as {packId}, using {the host's name for the base}' and names no author. The record never spells the pack's name or author. When the entry states basePins, beside a call that carries no civic:failed a host MAY say 'The site that ran this question checked {base} before sending this call. {base} reported the name, version and tool inputs that {pack} was written for.', {base} and {pack} being the host's names for the base and the pack.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.loadOutcome",
+      "path": "provenance[\"@graph\"][] (prov:Activity, the tool call of a load span, associated with the platform agent)[\"civic:loadOutcome\"]",
+      "values": "One of loaded, declined, no-answer, unavailable, not-offered, verbatim from the span's tool.load_outcome; the activity's last key but civic:loadAsked, which follows it when the span stated one (ADR-0033 amendments 2 and 3), on no other node.",
+      "absent": "Absent on every activity that is not a load; a graph never states a load without it.",
+      "carriedBy": "in-loop-golden.json (loaded).",
+      "sentence": "The graph's statement of trace.loadSpan.loadOutcome; a host reading the graph rather than the trace derives the same per-load verb from it.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.loadAsked",
+      "path": "provenance[\"@graph\"][] (prov:Activity, the tool call of a load span, associated with the platform agent)[\"civic:loadAsked\"]",
+      "values": "true or false, verbatim from the span's tool.load_asked; after civic:loadOutcome, the activity's last key, on no other node (ADR-0033 amendment 3).",
+      "absent": "Absent on every activity that is not a load, and on a load whose span carried no tool.load_asked (every record before harness 0.12.0); absent reads as not recorded, never as false.",
+      "carriedBy": "considered-golden.json (false, then true).",
+      "sentence": "The graph's statement of trace.loadSpan.loadAsked; a host reading the graph rather than the trace derives the same words from it, under the same condition.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.searchOutcome",
+      "path": "provenance[\"@graph\"][] (prov:Activity, the tool call of a search span, associated with the platform agent)[\"civic:searchOutcome\"]",
+      "values": "One of searched, limit-reached, verbatim from the span's tool.search_outcome; on the tool-call activity of a search span, which is associated with the platform agent and states no civic:sourceId; on no other node (ADR-0033 amendment 5).",
+      "absent": "Absent on every activity that is not a search span's; a graph never states a find_source call without it.",
+      "carriedBy": "search-golden.json (searched); emitted by the harness since 0.14.0 (capture/provenance.ts:681).",
+      "sentence": "The graph's statement of trace.searchSpan.searchOutcome; a host reading the graph rather than the trace derives the same words from it.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.searchQuery",
+      "path": "provenance[\"@graph\"][] (prov:Activity, the tool call of a search span, associated with the platform agent)[\"civic:searchQuery\"]",
+      "values": "The query the model sent with a find_source call, verbatim from the span's tool.search_query: a string, which may be empty. Stated on the tool-call activity of a search span, of either outcome; that activity is associated with the platform agent and states no civic:sourceId. On no other node; civic:searchHits follows it when the activity states one (ADR-0033 amendment 5).",
+      "absent": "Absent on every activity that is not a search span's; a graph never states a find_source call without it.",
+      "carriedBy": "search-golden.json; emitted by the harness since 0.14.0 (capture/provenance.ts:682).",
+      "sentence": "The graph's statement of trace.searchSpan.searchQuery; a host reading the graph rather than the trace derives the same words from it, choosing them by the activity's civic:searchOutcome.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.searchHits",
+      "path": "provenance[\"@graph\"][] (prov:Activity, the tool call of a search span, associated with the platform agent)[\"civic:searchHits\"]",
+      "values": "A JSON array of non-empty strings, no id twice: the hits' source ids in the order of the span's tool.search_hits, which is the search's rank order, best first; [] is stated when the search ran and returned none. Stated on the tool-call activity of a search span whose outcome is searched, after civic:searchQuery, on no other node (ADR-0033 amendment 5). The order is the order of the record's JSON: the graph's @context declares no @list, so a JSON-LD processor that expands the graph reads the hits as a set. A host reads the order from the record's JSON.",
+      "absent": "Absent on every activity that is not a search span's, and on the activity of a search span whose outcome is limit-reached, where no search ran. A graph never states a search that ran without it: a search that returned none states [].",
+      "carriedBy": "search-golden.json (two hits); emitted by the harness since 0.14.0 (capture/provenance.ts:683).",
+      "sentence": "The graph's statement of trace.searchSpan.searchHits; a host reading the graph rather than the trace derives the same words from it, in the order of the record's JSON.",
+      "class": "may-show"
+    },
+    {
+      "id": "civic.citeOutcome",
+      "path": "provenance[\"@graph\"][] (prov:Activity, the tool call of a citing span, associated with the platform agent)[\"civic:citeOutcome\"]",
+      "values": "One of accepted, partly-accepted or refused, verbatim from the span's tool.cite_outcome; on the tool-call activity of a citing span, which is associated with the platform agent and states no civic:sourceId, as its last key; on no other node (ADR-0033 amendment 7).",
+      "absent": "Absent on every activity that is not a citing span's. The civic layer's graph builder names the term, so a graph it builds never states a citing call without it. A run with no citing span has a graph that states none.",
+      "carriedBy": "packages/civic-typed-harness/src/capture/citing-span.test.ts pins the citing activity's whole key list for each of the three outcomes; no golden holds one.",
+      "sentence": "The graph's statement of trace.citingSpan.citeOutcome; a host reading the graph rather than the trace derives the same words from it.",
+      "class": "may-show"
+    },
+    {
+      "id": "skillMetadata.skillText",
+      "path": "skillMetadata.skillText",
+      "values": "The composed system prompt the model ran under (spec section 8.1.1 admits string | BlobRef; section 8.7.1 requirement 2 requires it non-empty on a datHere record). On a new record of this producer, executed run and comparison run alike, a BlobRef whose content hashes to skillMetadata.systemPromptHash: the final request's system prompt; on an in-loop run whose loads or searches recomposed the prompt, the earlier prompts are not carried as text and each is identified by gen_ai.system_prompt_hash on its llm_inference span. The reference host stores one blob per distinct composed prompt, deduplicated by hash (website src/lib/evidence/prompt-blob.ts at 4777b79); no prose in the signed bytes (website #694 ruled C on 2026-10-30; the reason of website ruling #411 D3). A verifier resolves and hash-checks the BlobRef through spec section 9.2 check #9.",
+      "absent": "Records published before the website phase that carries it (website #694's fix, planned before this producer declares the subtype): the text was not carried; the hash where present; the composition names the prompt's pieces by guidanceHash and guidanceOrigin (composition.components). Measured 2026-10-30 over the reference host's 61 public records: the 17 executed-run records published since September carry neither text nor hash; 33 older records carry text and hash; one comparison record carries the hash only. Since that phase, a new record carries systemPromptHash with no skillText when the run-end write of the text failed, or when at publish the stored text could not be read or did not hash to systemPromptHash (website src/lib/evidence/prompt-blob.ts at 4777b79). A datHere record without the text is reported by spec section 9.2 check #17 as skillText_absent, attention and never a failure; every published record keeps its verdicts.",
+      "carriedBy": "The 33 older public records of the reference host (text and hash). No executed-run record and no fixture of this producer carries it at 2026-10-30; the harness fixture legacy-blobref-trace-skill-override (reference-golden.json) carries a BlobRef skillText from an override and is not a record of this host.",
+      "sentence": "Text present inline: 'The text of the system prompt the model was given, as the signed record includes it.' Text present as a BlobRef: 'The text of the system prompt the model was given, kept outside the signed record. It is shown only if it matches the hash this record states.', and the host shows the text only when its bytes hash to the reference. Absent: 'This record does not include the text of the system prompt (the instructions the model was given before the question).' when systemPromptHash is present, and 'This record does not include the text of the system prompt (the instructions the model was given before the question), or a hash of it.' when it is not, with the composition's components listed by id, version and guidance hash in either case. When the trace's llm_inference spans state more than one distinct gen_ai.system_prompt_hash: 'The model was given {count} system prompts during this question. This section describes the last one.', {count} including the last. A host never shows a prompt it reconstructs from the components as if the record carried it.",
+      "class": "shows"
+    },
+    {
+      "id": "skillMetadata.systemPromptHash",
+      "path": "skillMetadata.systemPromptHash",
+      "values": "Lowercase hex SHA-256 of the composed system prompt as a whole (ADR-0033 section E: components[].guidanceHash is each piece's; this is the whole's). The trace of every measured record carries gen_ai.system_prompt_hash on an llm_inference span; the executed_notebook span's analysis.prompt_hash is the notebook author's prompt, a different hash in every measured record.",
+      "absent": "On every new record of this producer the hash is carried inline beside the skillText BlobRef when the text was stored (see skillMetadata.skillText's absence rule), as website #694 ruled C on 2026-10-30. Before that phase: the 17 executed-run records published since September carry no hash (skillMetadata is {}, while the trace's llm_inference span carries gen_ai.system_prompt_hash); the 33 older records and the one comparison record carry it. A host MAY show the trace's hash as the trace's, never as skillMetadata's.",
+      "carriedBy": "The 33 older public records and the one comparison record of the reference host. Not carried by the executed-run records at 2026-10-30 (the hash is in each one's trace only: record-2f32d9, record-397939, record-d887c1 at website 567a7c2).",
+      "sentence": "Present: 'System prompt hash {systemPromptHash short}' in the Model + environment card; with skillText absent, the hash-only state of skillMetadata.skillText's sentence. Absent: nothing, or 'not recorded' where the card has a row for it.",
+      "class": "may-show"
+    }
+  ],
+  "neverCarried": [
+    {
+      "id": "consent.who",
+      "fact": "Who consented to a source (the reader's identity).",
+      "rule": "Never enters a record of this subtype and no host states it from one. The consent itself is kept in the app's own store (the MCP-sources design, sections 1.6 and 4.4; ADR-0036). A record states only that a load was asked for, how it ended, and, where it carries trace.loadSpan.loadAsked, whether a question was put; never who answered it."
+    },
+    {
+      "id": "consent.when",
+      "fact": "When consent was given or withdrawn.",
+      "rule": "Never enters a record; no host states a consent time from one. The load span's own timing is the call's, not the consent's."
+    },
+    {
+      "id": "consent.account",
+      "fact": "The reader's account (the consent row's account column).",
+      "rule": "Never enters a record. A record's signer is the platform or the publisher, never the consenting reader."
+    },
+    {
+      "id": "consent.perSourceStates",
+      "fact": "The reader's per-source consent states (On, Ask first, Off) as stored.",
+      "rule": "Never enters a record as a field. For a source the AI was shown or loaded, sourcesOffered[].reason states the state's effect on the run (not-consented), which is an outcome for one run and not the stored state. On this producer's runs a source the reader had turned off when the run began is neither shown to the AI nor loaded (see composition.sourcesOffered, composition.considered, trace.searchSpan.operationType and trace.loadSpan.loadOutcome), so a record of this subtype has no entry for it, and so no reason. reason still admits the value reader-off; no run of this producer states it on a record of this subtype. A record's notebook text, written at run time, may name the setting the site applied (the reference host's notebook says a declined source was 'not used, set to Ask first', website src/lib/notebook-author/tool-to-cell.ts:1169 at 4777b79); no host derives a consent state from that text or from any other part of a record, and a host never reconstructs the consent panel from a record."
+    },
+    {
+      "id": "consent.flowsVersionRow",
+      "fact": "The flows-version row of the consent store (which statement version the reader consented under).",
+      "rule": "Never enters a record. flowsStatement names the statement in force for the run by url, hash and date; it does not say the reader consented under it."
+    },
+    {
+      "id": "consent.sessionCookie",
+      "fact": "The anonymous reader's session cookie or any session identifier.",
+      "rule": "Never enters a record; no host states one from a record."
+    },
+    {
+      "id": "flowsStatement.text",
+      "fact": "The flows statement's text (the recipients, what each receives, the postures their holders state).",
+      "rule": "Never enters a record: the harness refuses a flowsStatement with any key beyond url, hash and date (format/dathere.ts). A host that shows the statement fetches it by url and checks the hash; it never presents the text as if the record carried it."
+    },
+    {
+      "id": "citedValues.writtenText",
+      "fact": "The answer text as the model wrote it, on a record whose answer text the site changed.",
+      "rule": "Never enters such a record. output is the text after the site's changes, and the trace states the written text's SHA-256 alone (see trace.synthesisSpan.outputWrittenHash). No host rebuilds the written text from output and the cited values, and none presents a rebuilt text as the model's."
+    }
+  ]
+}
