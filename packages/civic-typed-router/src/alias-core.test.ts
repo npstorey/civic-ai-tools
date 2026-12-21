@@ -149,7 +149,7 @@ test('names (c): each refusal also happens at construction', () => {
   }
 });
 
-// --- (d) The fifty-nine names in view ---------------------------------------------
+// --- (d) The sixty names in view ---------------------------------------------------
 
 /** The upstream names a committed capture lists, in its order. */
 const capturedNames = (fixture: string): string[] =>
@@ -157,7 +157,7 @@ const capturedNames = (fixture: string): string[] =>
     (t) => t.name,
   );
 
-test('names (d): the fifty-nine names in view are unchanged by normalization', () => {
+test('names (d): the sixty names in view are unchanged by normalization', () => {
   // Since 0.3.0 the civic manifest holds the fifth source's five itself
   // (alias `nyc_charter`); through 0.2.0 this test added a stub for them.
   // Since 0.6.0 it holds the three hosted sources' after them, named from
@@ -168,11 +168,14 @@ test('names (d): the fifty-nine names in view are unchanged by normalization', (
   // 0.12.0 the hosted CKAN server (alias `ckan`) follows NYS Open
   // Legislation with seven of its own tools; in 0.11.0 it declared none, and
   // the Boston pack over it (alias `boston`, retired in 0.12.0) held six.
+  // Since the Data Commons entry took the server's v2 surface (hub issue
+  // 255), its three lead with `resolve_entities`; it held two before.
   const map = dispatchMap(CIVIC_MANIFEST);
   const expected = [
     'socrata__get_data',
     'socrata__search',
     'socrata__fetch',
+    'data_commons__resolve_entities',
     'data_commons__search_indicators',
     'data_commons__get_observations',
     'boston_opencontext__ckan__search_datasets',
@@ -198,7 +201,7 @@ test('names (d): the fifty-nine names in view are unchanged by normalization', (
     'ckan__ckan_datastore_search_sql',
     'ckan__ckan_status_show',
   ];
-  assert.equal(expected.length, 59);
+  assert.equal(expected.length, 60);
   assert.deepEqual([...map.keys()], expected);
   assert.deepEqual([...map.values()].filter((t) => t.sourceId === 'nyc-charter').map((t) => t.upstreamName), CHARTER_TOOLS);
   for (const target of map.values()) {

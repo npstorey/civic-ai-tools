@@ -57,6 +57,23 @@
 // configuration, as a hosted source's are; in 0.11.0 the server declared no
 // tools and the Boston pack's six held that place.
 //
+// The Data Commons entry moved to the hosted server's v2 tool surface (hub
+// issue 255, ruling D1 = A), a stated delta of its own (`DATA_COMMONS_V2`,
+// `__fixtures__/data-commons-v2-delta.mjs`): in every golden, the three Data
+// Commons spans the website captured, each found once and pinned by its hash,
+// are replaced by the entry's own, and nothing else moves:
+//   - a tools array's two Data Commons schemas (`search_indicators`,
+//     `get_observations`) by the entry's three bare schemas
+//     (`resolve_entities` first), in their place;
+//   - a prompt's Data Commons preamble entry by the entry's (its `Tools:`
+//     list names the three), and its embedded Data Commons guidance by the
+//     guidance the router composes for the capture's publication host;
+//   - the vocabulary's two Data Commons names by the three, in their place,
+//     so `resolve_entities` is Data Commons' and the hosted sources' new
+//     names are counted after it as before.
+// Every other comparison is the one above, byte for byte, over the golden
+// with this delta applied.
+//
 // The fixture is read, never written: its two files' blobs are pinned at the
 // gate, and the capture script beside it is how they are regenerated.
 
@@ -68,9 +85,12 @@ import { dirname, join } from 'node:path';
 
 import {
   CIVIC_MANIFEST,
+  civicPreambleEntry,
   civicRouter,
   createCivicRouter,
   CKAN_SERVER_ENTRY,
+  DATA_COMMONS_ENTRY,
+  dataCommonsSkill,
   NYC_RECORD_ENTRY,
   readMcpEnv,
   type CivicManifest,
@@ -78,6 +98,7 @@ import {
   type CivicRouter,
   type McpRegistryEnv,
 } from './index.ts';
+import { dataCommonsV2Names, dataCommonsV2Prompt, dataCommonsV2Tools, OLD_TOOL_NAMES } from './__fixtures__/data-commons-v2-delta.mjs';
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__', 'app-goldens.json');
 
@@ -212,8 +233,22 @@ const hostedNewNames = (goldenNames: readonly string[]): [string, string][] => {
   return owned;
 };
 
-/** A golden vocabulary's bytes with the hosted sources' schemas appended. */
-const withHostedTools = (output: string): string => JSON.stringify([...(JSON.parse(output) as unknown[]), ...HOSTED.tools]);
+/** The Data Commons delta (hub issue 255): each golden output with its Data
+ *  Commons spans, pinned, replaced by the entry's own
+ *  (`__fixtures__/data-commons-v2-delta.mjs`). */
+const DATA_COMMONS_V2 = {
+  tools: (output: string): string => dataCommonsV2Tools(output, DATA_COMMONS_ENTRY.tools),
+  prompt: (capture: { output: string; publicationHost: string | null }): string =>
+    dataCommonsV2Prompt(capture.output, capture.publicationHost, {
+      entry: civicPreambleEntry('data-commons'),
+      skill: dataCommonsSkill(capture.publicationHost),
+    }),
+  names: (names: readonly string[]): string[] => dataCommonsV2Names(names, DATA_COMMONS_ENTRY.toolNames),
+};
+
+/** A golden vocabulary's bytes, with the Data Commons delta, and the hosted
+ *  sources' schemas appended. */
+const withHostedTools = (output: string): string => JSON.stringify([...(JSON.parse(DATA_COMMONS_V2.tools(output)) as unknown[]), ...HOSTED.tools]);
 
 /** The fixture writes `undefined` as `{"$undefined": true}`. */
 function decode(value: Encoded): unknown {
@@ -289,7 +324,7 @@ async function checkPrompt(router: CivicRouter, capture: PromptCapture): Promise
     selection,
   );
 
-  assert.ok(prompt === capture.output, `the composed prompt, the pack left out, differs from the golden for configuration ${capture.id}`);
+  assert.ok(prompt === DATA_COMMONS_V2.prompt(capture), `the composed prompt, the pack left out, differs from the golden (with the Data Commons delta) for configuration ${capture.id}`);
   assert.deepEqual(calls, capture.clientCalls, `the fetcher calls differ from the golden for configuration ${capture.id}`);
 
   // The pack's delta: the default composition offers it, and carries its
@@ -323,11 +358,12 @@ function checkTools(router: CivicRouter, capture: ToolsCapture): void {
   const bare = router.mcpToolsFor(lockedPortal);
   const offered = router.offeredMcpTools(bare, configured, lessPack(router, configured));
 
-  assert.ok(JSON.stringify(offered) === capture.output, `the tools array, the pack left out, differs from the golden for configuration ${capture.id}`);
+  const golden = DATA_COMMONS_V2.tools(capture.output);
+  assert.ok(JSON.stringify(offered) === golden, `the tools array, the pack left out, differs from the golden (with the Data Commons delta) for configuration ${capture.id}`);
   // The pack's delta: the default offer is the golden with the pack's two
   // bare schemas appended (the sources after it are withheld).
   assert.ok(
-    JSON.stringify(router.offeredMcpTools(bare, configured)) === JSON.stringify([...(JSON.parse(capture.output) as unknown[]), ...PACK.tools]),
+    JSON.stringify(router.offeredMcpTools(bare, configured)) === JSON.stringify([...(JSON.parse(golden) as unknown[]), ...PACK.tools]),
     `the default tools array is the golden with the pack's schemas appended (${capture.id})`,
   );
   // The hosted sources are withheld in every capture, so the offered array is
@@ -377,16 +413,23 @@ function checkFacts(router: CivicRouter): void {
   const facts = goldens.facts;
 
   // The fact's tool list is mcpTools' names, then one name no tool has; the
-  // vocabulary now ends with the hosted sources' names (the stated delta).
-  const goldenNames = facts.sourceIdForToolName.slice(0, -1).map((f) => f.tool);
+  // vocabulary now ends with the hosted sources' names (the stated delta),
+  // and holds the Data Commons entry's three names where the golden has two
+  // (`DATA_COMMONS_V2`).
+  const goldenNames = DATA_COMMONS_V2.names(facts.sourceIdForToolName.slice(0, -1).map((f) => f.tool));
   assert.deepEqual(
     [...goldenNames, ...HOSTED.vocabularyNames],
     router.mcpTools.map((t) => t.function.name),
-    'fact: the tool names, in mcpTools order, then the four later entries\' names',
+    'fact: the tool names, in mcpTools order (with the Data Commons delta), then the four later entries\' names',
   );
   // Every golden answer holds, `search` (Socrata's) included.
   for (const { tool, sourceId } of facts.sourceIdForToolName) {
     assert.equal(router.sourceIdForToolName(tool), decode(sourceId), `fact: the source of tool "${tool}"`);
+  }
+  // The Data Commons delta's names no golden has are Data Commons'.
+  const goldenFacts = new Set(facts.sourceIdForToolName.map((f) => f.tool));
+  for (const tool of DATA_COMMONS_ENTRY.toolNames.filter((name) => !goldenFacts.has(name))) {
+    assert.equal(router.sourceIdForToolName(tool), 'data-commons', `fact: the source of tool "${tool}", Data Commons' (the Data Commons delta)`);
   }
   const newNames = hostedNewNames(goldenNames);
   // Every hosted name but `search` (which Charter and NYS Open Legislation
@@ -433,6 +476,18 @@ test('goldens: the fixture is the website capture at d1919a8, 42 prompts and 5 t
   assert.equal(goldens.prompts.length, 42);
   assert.equal(goldens.tools.length, 5);
   assert.equal(new Set(goldens.prompts.map((c) => c.id)).size, 42, 'prompt capture ids are distinct');
+});
+
+test('goldens: the Data Commons delta (DATA_COMMONS_V2) replaces the two v1 schemas with the three v2 ones, and moves every output', () => {
+  assert.deepEqual([...DATA_COMMONS_ENTRY.toolNames], ['resolve_entities', ...OLD_TOOL_NAMES]);
+  for (const capture of goldens.tools) {
+    const moved = JSON.parse(DATA_COMMONS_V2.tools(capture.output)) as { function: { name: string } }[];
+    assert.equal(moved.length, (JSON.parse(capture.output) as unknown[]).length + 1, `${capture.id}: one schema more`);
+    assert.ok(moved.some((t) => t.function.name === 'resolve_entities'), `${capture.id}: resolve_entities offered`);
+  }
+  for (const capture of goldens.prompts) {
+    assert.notEqual(DATA_COMMONS_V2.prompt(capture), capture.output, `${capture.id}: the Data Commons spans moved`);
+  }
 });
 
 // --- The default router, one test per capture ------------------------------

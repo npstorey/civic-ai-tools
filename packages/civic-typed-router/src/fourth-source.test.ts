@@ -197,7 +197,7 @@ test('selection: a source left out of the selection is left out of the prompt, t
   assert.doesNotMatch(prompt, /Boston OpenContext server instructions/);
 
   const tools = civicRouter.offeredMcpTools(civicRouter.mcpTools, ALL_CONFIGURED, selection);
-  assert.deepEqual(tools.map((t) => t.function.name), ['get_data', 'search', 'fetch', 'search_indicators', 'get_observations']);
+  assert.deepEqual(tools.map((t) => t.function.name), ['get_data', 'search', 'fetch', 'resolve_entities', 'search_indicators', 'get_observations']);
   assert.deepEqual(civicRouter.offeredSkillSources(ALL_CONFIGURED, selection), selection);
   assert.deepEqual(civicRouter.aliasedWithheldToolNames(ALL_CONFIGURED, selection), [
     'boston_opencontext__ckan__search_datasets',

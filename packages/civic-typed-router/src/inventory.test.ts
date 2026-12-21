@@ -48,10 +48,13 @@ import { dirname, join } from 'node:path';
 
 import {
   canonicalJson,
+  civicPreambleEntry,
   CIVIC_INVENTORY,
   CIVIC_KINDS,
   CKAN_SERVER_ENTRY,
   CIVIC_MANIFEST,
+  DATA_COMMONS_ENTRY,
+  dataCommonsSkill,
   civicKinds,
   civicRouter,
   createCivicRouter,
@@ -76,6 +79,7 @@ import {
   routesByApi,
 } from './index.ts';
 import { HUNDRED, hundredInventory } from './__fixtures__/hundred-inventory.mjs';
+import { dataCommonsV2Names, dataCommonsV2Prompt, dataCommonsV2Tools, OLD_TOOLS_SHA256 } from './__fixtures__/data-commons-v2-delta.mjs';
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(SRC, '__fixtures__');
@@ -327,7 +331,12 @@ test("A0.3: the tools' hash is S1's definition: each server entry's toolsRef.sha
     // City Record's 7.json entry is router 0.6.0's server (the benchmark's
     // frozen copy); the pack's tools are the Socrata kind's, hashed the same way.
     if (item.kind === 'pack') assert.notEqual(item.toolsRef!.sha256, s1?.toolsRef.sha256, `${item.sourceId}: the pack's tools are not the old server's`);
-    else assert.equal(item.toolsRef!.sha256, s1?.toolsRef.sha256, `${item.sourceId}: the same hash as S1's 7.json`);
+    // Data Commons' tools moved to the hosted server's v2 surface (version 9,
+    // hub issue 255): its hash is no longer S1's, and S1's is the v1 pair's.
+    else if (item.sourceId === 'data-commons') {
+      assert.notEqual(item.toolsRef!.sha256, s1?.toolsRef.sha256, `${item.sourceId}: the v2 tools are not S1's`);
+      assert.equal(s1?.toolsRef.sha256, OLD_TOOLS_SHA256, `${item.sourceId}: S1's hash is the v1 pair's`);
+    } else assert.equal(item.toolsRef!.sha256, s1?.toolsRef.sha256, `${item.sourceId}: the same hash as S1's 7.json`);
   }
 });
 
@@ -440,7 +449,19 @@ const HOSTED = ['nyc-charter', 'nyc-checkbook', PACK_ID, 'nys-legislation', CKAN
 const HOSTED_NAMES = HOSTED.flatMap((s) => s.toolNames);
 /** The withheld names: the hosted sources', not the pack's. */
 const WITHHELD_HOSTED_NAMES = HOSTED.filter((s) => s.sourceId !== PACK_ID).flatMap((s) => s.toolNames);
-const withHostedTools = (output: string): string => JSON.stringify([...(JSON.parse(output) as unknown[]), ...HOSTED.flatMap((s) => s.tools)]);
+/** The Data Commons delta (hub issue 255), as `router-goldens.test.ts`
+ *  states it: each golden output with its Data Commons spans, pinned,
+ *  replaced by the entry's own (`__fixtures__/data-commons-v2-delta.mjs`). */
+const DATA_COMMONS_V2 = {
+  tools: (output: string): string => dataCommonsV2Tools(output, DATA_COMMONS_ENTRY.tools),
+  prompt: (capture: { output: string; publicationHost: string | null }): string =>
+    dataCommonsV2Prompt(capture.output, capture.publicationHost, {
+      entry: civicPreambleEntry('data-commons'),
+      skill: dataCommonsSkill(capture.publicationHost),
+    }),
+  names: (names: readonly string[]): string[] => dataCommonsV2Names(names, DATA_COMMONS_ENTRY.toolNames),
+};
+const withHostedTools = (output: string): string => JSON.stringify([...(JSON.parse(DATA_COMMONS_V2.tools(output)) as unknown[]), ...HOSTED.flatMap((s) => s.tools)]);
 /** The sources `configured` offers, the pack left out: the selection the
  *  goldens hold under. */
 const lessPack = (router: CivicRouter, configured: McpRegistryEnv): string[] =>
@@ -535,13 +556,13 @@ async function goldenFailures(router: CivicRouter): Promise<string[]> {
       configured,
       selection,
     );
-    if (prompt !== capture.output) failures.push(`prompt ${capture.id}`);
+    if (prompt !== DATA_COMMONS_V2.prompt(capture)) failures.push(`prompt ${capture.id}`);
     if (JSON.stringify(calls) !== JSON.stringify(capture.clientCalls)) failures.push(`prompt ${capture.id}: fetcher calls`);
   }
   for (const capture of goldens.tools) {
     const configured = configuredOf(capture);
     const offered = router.offeredMcpTools(router.mcpToolsFor(resolvedOf(capture).lockedPortal), configured, lessPack(router, configured));
-    if (JSON.stringify(offered) !== capture.output) failures.push(`tools ${capture.id}`);
+    if (JSON.stringify(offered) !== DATA_COMMONS_V2.tools(capture.output)) failures.push(`tools ${capture.id}`);
   }
   for (const alias of goldens.aliases) {
     const target = goldens.tools.find((t) => t.id === alias.aliasOf)!;
@@ -552,7 +573,7 @@ async function goldenFailures(router: CivicRouter): Promise<string[]> {
       if (bytes !== withHostedTools(target.output)) failures.push(`alias ${alias.name}${id ? ` in ${id}` : ''}`);
     }
   }
-  const goldenNames = goldens.facts.sourceIdForToolName.slice(0, -1).map((f) => f.tool);
+  const goldenNames = DATA_COMMONS_V2.names(goldens.facts.sourceIdForToolName.slice(0, -1).map((f) => f.tool));
   if (JSON.stringify(router.mcpTools.map((t) => t.function.name)) !== JSON.stringify([...goldenNames, ...HOSTED_NAMES])) failures.push('fact: tool names');
   for (const { tool, sourceId } of goldens.facts.sourceIdForToolName) {
     if (router.sourceIdForToolName(tool) !== decode(sourceId)) failures.push(`fact: source of ${tool}`);
