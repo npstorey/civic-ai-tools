@@ -1,9 +1,9 @@
 {
   "form": "civic-inventory-version-seed/1",
-  "version": "2026-12-10.2",
+  "version": "2026-12-20.1",
   "addedOn": "2026-12-10",
   "entries": "100",
-  "note": "Version 8 (S6a's curated revision, hub issue 346): version 7's entries, with two curated freshness lines corrected to what the Socrata server reuses, the Socrata server's and City Record's pack's (which moves to 1.2). Every other entry is unchanged.",
+  "note": "Version 9 (hub issue 255): version 8's entries, with the Data Commons server's toolsRef moved to the hosted server's v2 tools, resolve_entities, search_indicators and get_observations. Every other entry is unchanged.",
   "directory": {
     "path": "inventory/sources/socrata-portals.json",
     "file": "data/portals/socrata.json",

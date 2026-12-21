@@ -10,33 +10,34 @@ Data Commons is a unified knowledge graph of aggregated statistics from authorit
 - **Use Socrata when** the question is about city operational data (311, permits, crime, inspections, licenses, payroll, violations) or data that changes daily.
 - **Use both when** equity questions need operational data joined against demographic context. See *Cross-source decision logic* below.
 
-## Two-tool workflow
+## Three-tool workflow
 
-Data Commons exposes two tools:
+Data Commons exposes three tools:
 
 | Tool | Purpose |
 |------|---------|
-| `search_indicators` | Discover the variable DCID matching a natural-language request, scoped to places given by name |
-| `get_observations` | Retrieve actual values for a variable DCID at a place DCID (with an optional date range) |
+| `resolve_entities` | Resolve place and other entity names to DCIDs, and name the types of the places inside a place |
+| `search_indicators` | Find the variable DCIDs matching one concept, kept to variables with data for the entity DCIDs given |
+| `get_observations` | Retrieve values, with their source, for variable DCIDs at entity DCIDs (latest, a date, or a date range) |
 
-**The default workflow is two-step: search first, then fetch.** Do not skip `search_indicators`. Data Commons has hundreds of thousands of statistical variables with precise, non-obvious names, and guessing a DCID burns tool calls on empty responses.
+**The default workflow is three steps: resolve the places, find the variable, then get the observations.** A place goes to `search_indicators` and `get_observations` as an entity DCID in `entity_dcids`, never as a name, and every DCID comes from a tool result. Do not skip `search_indicators`: Data Commons has hundreds of thousands of statistical variables with precise, non-obvious names, and a guessed DCID burns tool calls on empty responses or returns the wrong series.
 
 ### Worked example
 
 User: *"What was the median household income for Manhattan?"*
 
-1. Call `search_indicators` with "median household income" and the place "New York County, New York" (Manhattan). The response includes candidate variable DCIDs — typically `Median_Income_Household` and close relatives — and, for each, the DCIDs of the requested places that have data (here `geoId/36061`).
-2. Call `get_observations` with that variable DCID and place DCID. The response is observations from ACS 5-Year Estimates.
+1. Call `resolve_entities` with the qualified name "New York County, New York, United States" (Manhattan). Check the candidate's name and type: its DCID is `geoId/36061`.
+2. Call `search_indicators` with the query "median household income" and `entity_dcids` `["geoId/36061"]`. The response lists candidate variable DCIDs — typically `Median_Income_Household` and close relatives — kept to those with data for that county.
+3. Call `get_observations` with `variable_dcids` `["Median_Income_Household"]` and `entity_dcids` `["geoId/36061"]`, and no `date`, for the latest observation. The response gives the value, its date, and its `source_metadata`.
+4. Report the figure with its source (`import_name`, and `provenance_url` when present) and its vintage (e.g., 2020-2024).
 
-`search_indicators` takes places by name, qualified so the name is unambiguous ("New York City, USA", not "New York"); never pass it a DCID, which it answers with "no place found". `get_observations` takes the place DCID.
+Give `resolve_entities` every name fully qualified, with its type word and parent places ("Cook County, Illinois, United States", not "Cook"), and check each candidate's name and type before using its DCID. A row with an empty `dcid` means the name was not resolved.
 
-3. Report the figure with source (ACS 5-Year Estimates) and vintage (e.g., 2020-2024).
-
-Echo the DCID you picked back to the user so variable-selection mistakes get caught before they propagate.
+Echo the DCIDs you picked back to the user so selection mistakes get caught before they propagate.
 
 ## DCID patterns
 
-Every place and every statistical variable in Data Commons has a **DCID** (Data Commons identifier). Two families matter most.
+Every place and every statistical variable in Data Commons has a **DCID** (Data Commons identifier). Two families matter most. The patterns below help you read and check the DCIDs that `resolve_entities` and `search_indicators` return; take each DCID from a tool result, never build one from a pattern.
 
 ### Place DCIDs
 
@@ -67,7 +68,7 @@ Never invent a variable DCID from pattern-matching against similar-looking ones.
 
 Data Commons natively supports **US census tract**, **US census block group**, **ZCTA** (`zip/XXXXX`), county, state, and country place types.
 
-`get_observations` returns observations for the one place its place DCID names. These tools cannot list a place's children, so "every tract in Manhattan" is not one call: query the specific tracts the question needs, one call per tract DCID, or say that the breakdown is not available here. Never report a parent place's value as if it were each child's.
+For every place of a type inside a place ("every county in New York State", "every tract in Manhattan"), resolve only the parent place, with `child_entity_type_hints` (e.g. `["county"]`). The result's `candidate_child_entity_types` names the types the places under the parent have, each with a `child_entity_type_dcid` (e.g. `County`). Pass the parent as the only DCID in `entity_dcids` and that type as `child_entity_type_dcid` to `search_indicators`, then to `get_observations`, which returns one row per child place (with at most 2 variables per call). Do not resolve the children one by one, and never report a parent place's value as if it were each child's.
 
 Data Commons does **NOT** natively support NYC community districts, city council districts, Neighborhood Tabulation Areas, Chicago community areas, or arbitrary municipal boundaries beyond incorporated-place FIPS codes.
 
@@ -82,8 +83,9 @@ To prevent silent wrong answers:
 1. **Verify the variable matches intent.** If the user asks for "poverty rate," return the percent variable (`Percent_Person_BelowPovertyLevelInThePast12Months`), not the raw count. When `search_indicators` returns multiple candidates, echo the top 2-3 and narrate your choice.
 2. **Confirm the place type.** A "Manhattan" answer at county resolution is a different number than at block-group resolution. State which place type you queried: *"I queried at the county level (NY County, `geoId/36061`)."*
 3. **Surface the vintage.** ACS releases annually; "2023" could be ACS 1-Year 2023 or ACS 5-Year 2019-2023 depending on availability. Put the vintage inline with the value, not in a footnote.
-4. **Cite the source provider.** Every observation includes provenance — dataset, statistical agency, release. Surface these alongside the number. A figure without its source is not a Data Commons answer.
-5. **Flag ambiguity.** If `search_indicators` returns several plausible variables and you cannot confidently narrow, stop and ask the user to clarify before returning a number.
+4. **Cite the source.** Each variable in a `get_observations` result carries `source_metadata`: `import_name` (the dataset), `provenance_url` (where its publisher serves it), and its unit and measurement method. Surface these alongside the number. A figure without its source is not a Data Commons answer.
+5. **Read the scale.** A `scaling_factor` in `source_metadata` is the denominator of a rate: a value of 28.4 with `scaling_factor` "100" is 28.4%.
+6. **Flag ambiguity.** If `search_indicators` returns several plausible variables and you cannot confidently narrow, stop and ask the user to clarify before returning a number.
 
 ## Cross-source decision logic
 
@@ -99,16 +101,16 @@ If a question is genuinely ambiguous — "how many New Yorkers earn under $50k?"
 
 ## Attribution and provenance
 
-Attribute every Data Commons observation with the **source dataset** (e.g., "ACS 5-Year Estimates, 2020-2024"), the **statistical agency** (e.g., "U.S. Census Bureau"), and the **place DCID** and **variable DCID** used, so the answer is reproducible.
+Attribute every Data Commons observation with the **source dataset** (its `import_name`, from `source_metadata`), the **statistical agency** (e.g., "U.S. Census Bureau"), the `provenance_url` when present, and the **entity DCID** and **variable DCID** used, so the answer is reproducible.
 
 When a Data Commons call is part of an analysis published as a record package on civicaitools.org, the provenance graph captures the DCIDs, variable, vintage, and place type automatically. It emits Data Commons as a distinct `prov:Agent` alongside Socrata agents so a reader verifying the package can tell exactly which numbers came from which source.
 
 ## Empty or unrelated results
 
-If `search_indicators` returns empty or obviously irrelevant variables, it usually means one of:
+`search_indicators` returns its closest matches even when none of them fits, so compare their names against the question. If it returns nothing, or nothing that fits, it usually means one of:
 
 1. The variable exists but is suppressed at that resolution (ACS small-area non-publication)
-2. The place is wrong — `search_indicators` needs a qualified place name, not a DCID; for `get_observations`, re-check the FIPS pattern
+2. The place is wrong — re-check what `resolve_entities` returned for it (an empty `dcid`, or a candidate of another type). Do not drop `entity_dcids` and retry: the variables it leaves out have no data for that place
 3. The question cannot be answered from Data Commons and needs a different source (Socrata, a direct API, or web search)
 
-Do not fabricate a value. Report the empty result, state the DCID and query you tried, and suggest a narrower geography or an alternative source.
+Stop after three attempts at one concept that find nothing that fits. Do not fabricate a value. Report the empty result, state the DCID and query you tried, and suggest a narrower geography or an alternative source.

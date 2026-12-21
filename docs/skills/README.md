@@ -1,6 +1,6 @@
 # Skill Guidance — Modular Structure
 
-This directory contains the companion skill guidance for the MCP servers the civic-ai-tools stack uses. The Socrata skill is split into a base document plus modality overlays (web / local). The Data Commons skill is a single peer document — the second MCP server's two-tool surface is narrow enough that it does not need per-modality overlays.
+This directory contains the companion skill guidance for the MCP servers the civic-ai-tools stack uses. The Socrata skill is split into a base document plus modality overlays (web / local). The Data Commons skill is a single peer document — the second MCP server's three-tool surface is narrow enough that it does not need per-modality overlays.
 
 ## Files
 
@@ -10,7 +10,7 @@ This directory contains the companion skill guidance for the MCP servers the civ
 | `web.md` | Socrata web overlay (deployment-neutral): aggressive date defaults, deployment-declared limits guidance, token-conscious formatting, local-client suggestion, reproducible-notebook mode |
 | `web-reference-demo.md` | Socrata posture overlay for the reference deployment (civicaitools.org public demo): specific demo limits (row / tool-call / findings caps, no cross-portal comparisons) and the Local Tools CTA. Appended after `web.md` when the server sets `SKILL_POSTURE=reference-demo` |
 | `local.md` | Socrata local overlay: relaxed date defaults, full capabilities, cross-portal comparisons encouraged, extended analysis OK |
-| `data-commons.md` | Google Data Commons skill: two-tool workflow, DCID patterns, small-area coverage, aggregation-semantics risks, cross-source decision logic, attribution |
+| `data-commons.md` | Google Data Commons skill: three-tool workflow (resolve places, find the variable, get observations), DCID patterns, small-area coverage, aggregation-semantics risks, cross-source decision logic, attribution |
 | `boston.md` | Boston OpenContext skill: CKAN-vs-Socrata cheat sheet, Boston geographies (neighborhoods ≠ Census tracts, BPD districts, parcel IDs), resource-UUID citation. No embedded server copy — not drift-checked. |
 | `ckan.md` | Hosted CKAN server skill, for any CKAN portal: `server_url` on every call, `https://data.boston.gov` for Boston, the seven-tool workflow, CKAN-vs-Socrata, Boston geographies, the server's answer reuse, citation. The civic router embeds it verbatim (`CKAN_GUIDANCE`) and its tests hold the two equal; no server copy — not drift-checked. |
 

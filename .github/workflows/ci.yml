@@ -139,16 +139,18 @@ jobs:
       - name: Inventory check
         run: npm run check:inventory
 
-      # The routing benchmark (benchmark/, S1): the dry run with its inputs'
-      # hashes and cost bounds, the same dry run under a no-network preload,
-      # the scorer against the committed copy of R5's run, the inventory
-      # rebuild, the run path against an in-process stub of the model API,
-      # and the digit-run and tracking checks over benchmark/. Hermetic: no
-      # key, no network (the preload refuses both a fetch and a socket). The
-      # owner's local copies (benchmark/_local/, ignored: R5's originals and
-      # the registry pages) are absent here, so two tests print a named skip
-      # line: the originals test and the sources' re-extraction (extract
-      # --check).
+      # The routing benchmark (benchmark/, S1). The step first installs
+      # benchmark/'s pinned packages (router, verify-core, produce-core) from
+      # the npm registry, by `npm ci` over benchmark/'s own lock file. Then the
+      # tests: the dry run with its inputs' hashes and cost bounds, the same
+      # dry run under a no-network preload, the scorer against the committed
+      # copy of R5's run, the inventory rebuild, the run path against an
+      # in-process stub of the model API, and the digit-run and tracking
+      # checks over benchmark/. The tests remain hermetic: no key, no network
+      # (the preload refuses both a fetch and a socket). The owner's local
+      # copies (benchmark/_local/, ignored: R5's originals and the registry
+      # pages) are absent here, so two tests print a named skip line: the
+      # originals test and the sources' re-extraction (extract --check).
       - name: Benchmark checks
         run: npm run check:benchmark
 
