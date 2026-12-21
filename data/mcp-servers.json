@@ -2169,5 +2169,34 @@
     "verificationStatus": "community",
     "dateModified": "2026-10-19",
     "version": "1.3.1"
+  },
+  {
+    "id": "flashpoint-mcp",
+    "name": "flashpoint-mcp",
+    "description": "Population demographics (US Census and international) plus primary surveys, AI-moderated interviews, and real or synthetic respondent panels for population data collection and polling that reaches where traditional census polls cannot",
+    "repoUrl": "https://github.com/flashpoint-ai/mcp-examples",
+    "transport": [
+      "http"
+    ],
+    "categories": [
+      "open-data-portals"
+    ],
+    "governmentLevel": [
+      "federal",
+      "international"
+    ],
+    "maintainer": "Flashpoint AI",
+    "status": "active",
+    "dateAdded": "2026-12-20",
+    "dataSources": [
+      "US Census and international population demographics",
+      "Primary surveys, AI-moderated interviews, and real or synthetic respondent panels (Prolific, Dynata, Cint)"
+    ],
+    "jurisdiction": "United States and International",
+    "toolCount": 7,
+    "notes": "Hosted Streamable HTTP MCP server at https://api.flashpoint.ai/mcp. Supports browser OAuth (team subscription) or EIP-191 wallet sign-in with pay-per-call USDC on Base via x402. Tools: chat, demographics, tool_survey, tool_qual, panel, presentation, and payment_confirmation. Docs at https://docs.flashpoint.ai.",
+    "apiKeyRequired": false,
+    "verificationStatus": "community",
+    "dateModified": "2026-12-20"
   }
 ]
