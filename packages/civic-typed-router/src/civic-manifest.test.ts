@@ -92,9 +92,11 @@ test('manifest: each entry\'s configuration variable is the one the configuratio
   }
 });
 
-test('startup checks: the civic manifest passes them, and its dispatch map holds the fifty-nine', () => {
+test('startup checks: the civic manifest passes them, and its dispatch map holds the sixty', () => {
   assert.doesNotThrow(() => createCivicRouter(CIVIC_MANIFEST));
-  assert.equal(civicRouter.dispatchMap.size, 59);
+  // Sixty since the Data Commons entry took the server's v2 surface and its
+  // `resolve_entities` (hub issue 255); fifty-nine before.
+  assert.equal(civicRouter.dispatchMap.size, 60);
   assert.deepEqual(
     [...civicRouter.dispatchMap.values()].map((t) => [t.exposedName, t.upstreamName]),
     civicRouter.mcpTools.map((t) => [`${CIVIC_MANIFEST.find((e) => e.tools.includes(t))!.alias}__${t.function.name}`, t.function.name]),
@@ -107,11 +109,11 @@ test('startup checks: a name two sources share builds (their exposed names diffe
   const shared: CivicManifest = [socrata!, { ...dataCommons!, tools: [...dataCommons!.tools, socrata!.tools[0]!] }, boston!];
   assert.throws(() => assertUniqueToolNames(shared), 'the bare names do collide');
   assert.doesNotThrow(() => createCivicRouter(shared));
-  // Data Commons declares `search_indicators` twice: refused at construction.
+  // Data Commons declares its first tool, `resolve_entities`, twice: refused at construction.
   const twice: CivicManifest = [socrata!, { ...dataCommons!, tools: [...dataCommons!.tools, dataCommons!.tools[0]!] }, boston!];
   assert.throws(
     () => createCivicRouter(twice),
-    (err: unknown) => err instanceof ToolNameError && /both exposed as "data_commons__search_indicators"/.test(err.message),
+    (err: unknown) => err instanceof ToolNameError && /both exposed as "data_commons__resolve_entities"/.test(err.message),
   );
 });
 

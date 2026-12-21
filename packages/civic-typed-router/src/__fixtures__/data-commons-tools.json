@@ -1,0 +1,196 @@
+{
+  "_meta": {
+    "description": "The hosted Data Commons MCP server's tool schemas for the three tools the router offers, copied verbatim (name, description, inputSchema, annotations) from a live tools/list read, in the order the read lists them. The router's Data Commons entry carries its own descriptions as code; data-commons-v2.test.ts holds its argument schemas equal to these. get_variable_metadata, the fourth tool the server lists, is not offered (ruling D1 = A, hub issue 255) and is left out here.",
+    "source": {
+      "repository": "npstorey/civic-ai-tools-website",
+      "commit": "dbbc9e877b01b07792ea1c4b929724002d4956ef",
+      "path": "scripts/fixtures/cv-sources/data-commons/batch-2026-12-18/00-data-commons-tools-list.json",
+      "blob": "d8994711d1de7c81814a33deffd17a1c94990d9f",
+      "readOn": "2026-12-18",
+      "startedAt": "2026-12-18T00:13:36.599Z",
+      "method": "tools/list",
+      "listed": [
+        "get_observations",
+        "get_variable_metadata",
+        "resolve_entities",
+        "search_indicators"
+      ],
+      "sha256": "b861c015ba0d0efb875bd424d4436c518ebd81bcb5a5d71bc784a6630c98482e",
+      "server": "The hosted Data Commons server: scripts/fixtures/cv-sources/README.md at the same commit calls the file a record of \"a check run against the hosted Data Commons server\"; the record holds no address."
+    },
+    "upstream": {
+      "repository": "datacommonsorg/mixer",
+      "commit": "f9d6832bfd055f3e55b5709f92ff010c44b012e0",
+      "paths": [
+        "internal/server/mcp/v2_types.go",
+        "internal/server/mcp/v2.go",
+        "internal/server/mcp/version.go",
+        "internal/server/mcp/instructions/v2/tools/resolve_entities.md",
+        "internal/server/mcp/instructions/v2/tools/search_indicators.md",
+        "internal/server/mcp/instructions/v2/tools/get_observations.md"
+      ],
+      "agreement": "Measured equal: each tool's description is its instructions/v2/tools/<name>.md byte for byte; each argument's description is its jsonschema tag in v2_types.go; the JSON names match, and the required ones are the fields without omitempty (entities and name; variable_dcids and entity_dcids). v2.go lists the four tools of the v2 surface; version.go sets DefaultVersionID = \"v2\", the version behind the unversioned /mcp route."
+    },
+    "omitted": [
+      "get_variable_metadata"
+    ]
+  },
+  "tools": [
+    {
+      "name": "get_observations",
+      "description": "Fetch numerical observations and source metadata for statistical variables from `search_indicators` on entities from `resolve_entities`.\n\n- **Batching:** pass related variables that share `observation_properties` and all target entities in one call (or parallel calls when above the per-call limits) instead of calling once per entity or variable. Standard single-entity variables (empty `observation_properties` in `search_indicators`; topic `member_variables` omit `observation_properties` and are typically single-entity) use `observationAbout` and can be batched together.\n- **Child entities:** for all entities of a type inside a place (e.g. counties of California, schools in a district), pass only the parent place in `entity_dcids` and set `child_entity_type_dcid`; do not resolve or list individual child entities.\n- **Multi-entity variables:** when a variable's `observation_properties` in `search_indicators` is non-empty (e.g. `[\"donor\", \"recipient\"]` or `[\"observationAbout\", \"sourceCounty\"]`), set `entity_property` to the role constrained by `entity_dcids` (or `child_entity_type_dcid`) and pass any other constrained roles in `additional_entities`. Omit a counterpart role from `additional_entities` to fetch observations across all counterparts.\n- **Dates and sources:** primary source selection already considers all available sources within the requested date window. A call fails if it would return more than 10,000 rows, so on daily or monthly series (`observation_period` `P1D` or `P1M`) pass a bounded `date_range_start` and `date_range_end` instead of `date='all'`. When comparing entities or variables, check whether returned dates align and fetch a shared date or range if needed. Pass `source_override` only to pin a specific source (for example to align units, measurement methods, or entity coverage); to compare which years or entities each source covers, call `get_variable_metadata` once rather than trying sources one call at a time.\n\n`entity_metadata` maps every entity DCID appearing in the returned rows to its display name once across the response. `observations` lists one entry per requested variable in request order: `data` holds columns `[\"observationAbout\", \"date\", \"value\"]` (or `[<observation_properties...>, \"date\", \"value\"]` for multi-entity variables), `source_metadata` identifies the selected source (`source_id`, `import_name`, `provenance_url`, `unit`, `scaling_factor`, `measurement_method`, `observation_period`), `alternative_sources` lists other available sources in rank order (with `entities_found_count` when the primary source covers more than one entity or entity combination), and `note` explains when a variable has no observations for the requested entities or date window. `scaling_factor` is the denominator of a rate or percentage (for example, `value` `28.4` with `scaling_factor` `\"100\"` means `28.4` per `100`, or `28.4%`; `scaling_factor` `\"1000\"` means per `1,000`).\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "variable_dcids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Variable DCIDs from search_indicators sharing the same observation_properties, e.g. ['Count_Person', 'UnemploymentRate_Person']. Pass 1 to 10 per call (1 to 2 with child_entity_type_dcid); never pass topic DCIDs or DCIDs extrapolated from similar ones."
+          },
+          "entity_dcids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Entity DCIDs from resolve_entities constraining entity_property, e.g. ['geoId/06', 'country/KEN']. Pass 1 to 20 per call, or exactly 1 parent entity DCID with child_entity_type_dcid."
+          },
+          "child_entity_type_dcid": {
+            "type": "string",
+            "description": "A child entity type DCID from resolve_entities' candidate_child_entity_types, e.g. 'County'. Expands the single parent in entity_dcids to its child entities of this type on entity_property. Allows at most 2 variable_dcids per call."
+          },
+          "entity_property": {
+            "type": "string",
+            "description": "Observation property constrained by entity_dcids (or child_entity_type_dcid), e.g. 'donor' or 'sourceCounty'. Defaults to 'observationAbout'."
+          },
+          "additional_entities": {
+            "type": "object",
+            "description": "Other observation_properties to constrain, mapping each property to 1 to 20 entity DCIDs from resolve_entities, e.g. {'recipient': ['country/KEN']}. Up to 2 properties, distinct from entity_property.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "date": {
+            "type": "string",
+            "description": "Which dates to return: 'latest' (default when date_range_start and date_range_end are omitted), 'all' (only without child_entity_type_dcid; on daily or monthly series, use date_range_start and date_range_end instead), 'range', or an ISO date ('YYYY', 'YYYY-MM', or 'YYYY-MM-DD', e.g. '2023'). Omitting date when date_range_start or date_range_end is set infers 'range'."
+          },
+          "date_range_start": {
+            "type": "string",
+            "description": "Inclusive start date ('YYYY', 'YYYY-MM', or 'YYYY-MM-DD', e.g. '2018') when date is 'range' or omitted. Required for range queries with child_entity_type_dcid."
+          },
+          "date_range_end": {
+            "type": "string",
+            "description": "Inclusive end date ('YYYY', 'YYYY-MM', or 'YYYY-MM-DD', e.g. '2023') when date is 'range' or omitted."
+          },
+          "source_override": {
+            "type": "string",
+            "description": "A source_id from get_observations' source_metadata or alternative_sources, or from get_variable_metadata's sources, to fetch from that source. Applies to every variable in variable_dcids."
+          }
+        },
+        "required": [
+          "variable_dcids",
+          "entity_dcids"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "resolve_entities",
+      "description": "Resolve place and other entity names (e.g. countries, cities, organizations, schools, food banks) to Data Commons DCIDs. Resolve every entity this way before using it in other tools; never guess DCIDs. For questions about entities contained in a place (e.g. counties of Kenya, cities of the United States, schools in California), resolve only that place and set `child_entity_type_hints`. The result lists only types that entities under the place actually have, at any depth, so do not resolve intermediate regions or individual children to find or confirm them.\n\nReturns `resolved_entities` with columns `[\"query\", \"dcid\", \"name\", \"types\"]`: up to 3 candidates per query, or one row with an empty `dcid` when the name could not be resolved. When `child_entity_type_hints` is set, it also returns `candidate_child_entity_types` with columns `[\"query\", \"entity_dcid\", \"child_entity_type_dcid\", \"child_entity_type_name\"]` for each query's first candidate (an empty `child_entity_type_dcid` means no matching type), or `child_entity_types_note` if the lookup failed.\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "entities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Fully qualified entity name including its type word and parent places, e.g. 'Santa Clara County, California, United States', 'Washington State, United States', 'Madrid, Spain', 'Lincoln Elementary School, Atlanta, Georgia'."
+                },
+                "entity_type_hints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Optional type of the entity, e.g. ['state'], ['county'], ['public school'], ['food bank']. Pass one specific type."
+                },
+                "child_entity_type_hints": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Terms for the type of entities contained in this entity, for questions like 'counties of Kenya' (name 'Kenya', hints ['county', 'administrative area 1']). Depending on the country, Data Commons types subdivisions by a specific type (e.g. County, State), a generic administrative level (e.g. AdministrativeArea1), or both, and may not recognize local terms (e.g. 'autonomous community'), so pair the local term with its administrative level. Use at most 3 hints, most specific first."
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Entities to resolve, up to 20 per call."
+          }
+        },
+        "required": [
+          "entities"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "search_indicators",
+      "description": "Find the statistical variables (indicators) and topics that match a concept, or browse the topic hierarchy. Topics group related variables and sub-topics.\n\n- **Search:** pass `query` with one concept. For questions that mention several concepts, make one call per concept; calls can run in parallel. Search matches by meaning, so synonyms and rephrasings of a concept return largely the same results; if 3 searches for a concept (and a relevant topic browse) find nothing that fits, stop searching for it. Results are the closest matches (up to 10 topics and 10 variables, ranked), returned even when none of them fits the concept, so compare their names against the question instead of assuming the first one fits.\n- **Browse:** pass `topic_dcids` to see those topics, typically sub-topics from an earlier result's `member_topics` that haven't been returned yet. Omit both `query` and `topic_dcids` to list the top-level topics, e.g. for \"what data do you have?\".\n- **Entities:** in both search and browse, pass `entity_dcids` so only indicators with data for at least one of the entities are returned, and `entities_with_data` shows which ones. For questions about the world as a whole, resolve \"World\" and pass its DCID. Omit `entity_dcids` only for questions that are not about specific entities; do not retry without them when a search finds nothing that fits, since the indicators filtered out have no data for those entities.\n- **Child entities:** for questions about the entities contained in a place (e.g. counties of California, schools in a city), pass the place as the only `entity_dcids` and a type from `resolve_entities`' `candidate_child_entity_types` for that place as `child_entity_type_dcid`. Only indicators with data for entities of that type in the place are returned, and `entities_with_data` lists the place. Make one call per place.\n\nBoth search and browse return `topic_candidates` (and `note` when results are empty or unfiltered); search also returns `variable_candidates`. Each `topic_candidates` row lists the topic's direct sub-topics (`member_topics`) and its variables (`member_variables`), and `descendant_variable_count` counts the variables at any depth below it, including those under its sub-topics. A row without `member_topics` lists every one of those variables, so there are no others below that topic. A topic's row is the same in search and browse results, so browsing a topic that was already returned gives the same row; the variables below its sub-topics are in the rows of its `member_topics`. Each `variable_candidates` row includes `observation_properties`, naming the properties that identify its entities when it describes more than one (e.g. a donor and a recipient country).\n",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "One concept to search for, e.g. 'unemployment rate'. Cannot be combined with topic_dcids."
+          },
+          "topic_dcids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Topic DCIDs to browse, e.g. ['dc/topic/Health']. Up to 10. Cannot be combined with query."
+          },
+          "entity_dcids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Entity DCIDs from resolve_entities, e.g. ['geoId/06', 'country/KEN']. Up to 20, or exactly one with child_entity_type_dcid."
+          },
+          "child_entity_type_dcid": {
+            "type": "string",
+            "description": "A child entity type DCID from resolve_entities' candidate_child_entity_types, e.g. 'County'. Requires exactly one DCID in entity_dcids, the parent entity: indicators are then kept when they have data for that entity's child entities of this type, rather than for the entity itself."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      }
+    }
+  ]
+}

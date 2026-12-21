@@ -359,18 +359,20 @@ test('decoy (version 5): the CKAN server entry with no tools, and no pack naming
 // S6a A1 (hub issue 346): schema 4, inventory version 6, and a hundred-entry
 // version. Each decoy fails by its rule's name.
 
-/** The curated members version 8's read changed, by the entry's sourceId
- *  (S6a's curated revision): the eight's only reads. */
-const VERSION_8_READS = { socrata: ['freshness'], 'nyc-record': ['freshness', 'freshnessSource'] };
+/** The curated members each later version's read changed, by the entry's
+ *  sourceId: version 8's two (S6a's curated revision) and version 9's one
+ *  (the Data Commons server's v2 tools, hub issue 255), the eight's only
+ *  reads. */
+const LATER_READS = { socrata: ['freshness'], 'nyc-record': ['freshness', 'freshnessSource'], 'data-commons': ['toolsRef'] };
 
-test("S6a A1: version 6 is schema 4: its eight entries carry no generated column, and no read but version 8's two; a version-5 file (schema 3) fails the schema by name", () => {
+test("S6a A1: version 6 is schema 4: its eight entries carry no generated column, and no read but version 8's two and version 9's one; a version-5 file (schema 3) fails the schema by name", () => {
   const { inventory } = inputs();
   assert.equal(inventory.schema, 'civic-inventory/4');
   assert.equal(inputs().schema.$id, 'civic-inventory/4');
   for (const entry of inventory.entries.filter((e) => Object.hasOwn(API, e.sourceId))) {
     assert.equal(Object.hasOwn(entry, 'generated'), false, `${entry.sourceId}: no generated column`);
-    if (Object.hasOwn(VERSION_8_READS, entry.sourceId)) {
-      assert.deepEqual(entry.provenance.read.map((r) => r.changed), [VERSION_8_READS[entry.sourceId]], `${entry.sourceId}: version 8's read`);
+    if (Object.hasOwn(LATER_READS, entry.sourceId)) {
+      assert.deepEqual(entry.provenance.read.map((r) => r.changed), [LATER_READS[entry.sourceId]], `${entry.sourceId}: its one later read`);
     } else {
       assert.equal(Object.hasOwn(entry.provenance, 'read'), false, `${entry.sourceId}: no read`);
     }

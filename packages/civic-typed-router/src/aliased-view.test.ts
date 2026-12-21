@@ -24,8 +24,10 @@ import { dirname, join } from 'node:path';
 import {
   BLOCK_SEPARATOR,
   bostonSkill,
+  civicPreambleEntry,
   civicRouter,
   composePreamble,
+  DATA_COMMONS_ENTRY,
   dataCommonsSkill,
   getSkillForPortal,
   readMcpEnv,
@@ -34,6 +36,7 @@ import {
   type CivicRouter,
   type McpRegistryEnv,
 } from './index.ts';
+import { dataCommonsV2Prompt, dataCommonsV2Tools } from './__fixtures__/data-commons-v2-delta.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HUB_ROOT = join(HERE, '..', '..', '..');
@@ -123,6 +126,18 @@ function aliasedToolsText(router: CivicRouter, capture: ToolsCapture, selection?
   return JSON.stringify(router.aliasedOfferedMcpTools(router.aliasedMcpToolsFor(lockedPortal), configuredOf(capture), selection));
 }
 
+/** The Data Commons delta (hub issue 255), as `router-goldens.test.ts`
+ *  applies it: each golden output with its Data Commons spans, pinned,
+ *  replaced by the entry's own, in the bare view. */
+const DATA_COMMONS_V2 = {
+  tools: (output: string): string => dataCommonsV2Tools(output, DATA_COMMONS_ENTRY.tools),
+  prompt: (capture: { output: string; publicationHost: string | null }): string =>
+    dataCommonsV2Prompt(capture.output, capture.publicationHost, {
+      entry: civicPreambleEntry('data-commons'),
+      skill: dataCommonsSkill(capture.publicationHost),
+    }),
+};
+
 /** The City Record pack (since 0.8.0), offered in every configuration: the
  *  goldens, which have no City Record, hold with it left out of the
  *  selection. */
@@ -130,10 +145,14 @@ const lessPack = (capture: { configured: Encoded }): string[] =>
   civicRouter.offeredSkillSources(configuredOf(capture)).filter((id) => id !== 'nyc-record');
 
 const ALIAS_PREFIX = /(?<![A-Za-z0-9_-])(?:socrata|data_commons|boston_opencontext|nyc_charter|nyc_record)__/;
-const ELEVEN = [
+/** The code sources' bare tool names (twelve since the Data Commons entry
+ *  moved to the server's v2 surface and added `resolve_entities`, hub issue
+ *  255; eleven before). */
+const BARE_NAMES = [
   'get_data',
   'search',
   'fetch',
+  'resolve_entities',
   'search_indicators',
   'get_observations',
   'ckan__search_datasets',
@@ -160,7 +179,7 @@ test('aliased view: every one of the 42 prompts, un-aliased, is its golden byte 
     const aliased = await aliasedPrompt(civicRouter, capture, lessPack(capture));
     assert.notEqual(aliased, capture.output, `${capture.id}: the aliased prompt differs from the bare one`);
     assert.match(aliased, /socrata__get_data/, `${capture.id}: the aliased prompt names socrata__get_data`);
-    assert.ok(unaliasText(civicRouter.dispatchMap, aliased) === capture.output, `${capture.id}: un-aliased, the prompt is not the golden`);
+    assert.ok(unaliasText(civicRouter.dispatchMap, aliased) === DATA_COMMONS_V2.prompt(capture), `${capture.id}: un-aliased, the prompt is not the golden (with the Data Commons delta)`);
     // With the pack offered, un-aliased, it is the bare view's own output.
     const withPack = await aliasedPrompt(civicRouter, capture);
     assert.match(withPack, /nyc_record__get_data/, `${capture.id}: the pack is offered`);
@@ -174,7 +193,7 @@ test('aliased view: every one of the 5 tools arrays, un-aliased, is its golden b
     const aliased = aliasedToolsText(civicRouter, capture, lessPack(capture));
     const names = (JSON.parse(aliased) as { function: { name: string } }[]).map((t) => t.function.name);
     assert.ok(names.length > 0 && names.every((n) => civicRouter.dispatchMap.has(n)), `${capture.id}: every tool has an exposed name`);
-    assert.ok(unaliasText(civicRouter.dispatchMap, aliased) === capture.output, `${capture.id}: un-aliased, the tools array is not the golden`);
+    assert.ok(unaliasText(civicRouter.dispatchMap, aliased) === DATA_COMMONS_V2.tools(capture.output), `${capture.id}: un-aliased, the tools array is not the golden (with the Data Commons delta)`);
   }
 });
 
@@ -187,30 +206,24 @@ test('aliased view: every one of the 5 tools arrays, un-aliased, is its golden b
 const ENGLISH_USES = [
   ' from the tables below, a web search, or socrata__get_data with ty',
   " statement's own LIMIT), or a search phrase, applied as a full-tex",
-  ' two-step: search first, then fetch.** Do not skip data_commons__',
   'context__ckan__get_schema** — fetch field names/types. Run this b',
   '- To search any OTHER portal, use socrata',
   '-- Text search',
   'For type=catalog: search query. For type=metadata: the',
   'Free-text search query (e.g., "311 pothole req',
-  'Free-text search query (e.g., "median househol',
   'Full-text search phrase, e.g. "311 noise compl',
   'QL query against a dataset to fetch and filter data',
   'Socrata, a direct API, or web search)',
-  'adults" }  // free-text topic search',
   'al only, data.example.org. To search its catalog by name, socrata_',
   'd values are case-sensitive - fetch sample data first to see exac',
-  'default workflow is two-step: search first, then fetch.** Do not s',
   'et gets a v2 resource. Re-run search/get_dataset for current IDs e',
   'here may be more and offer to fetch the next page.',
   'hrase, applied as a full-text search within the data alongside the',
   // The City Record pack's guidance (since 0.8.0): text the router does not
   // own, the search recipe's sentence.
   "in with SELECT as a full-text search of the dataset (SoQL's $q), a",
-  'ings County, New York"] }  // search scoped to Brooklyn, by name',
   'ly, data.cityofnewyork.us. To search its catalog by name, socrata_',
   'ncontext__ckan__get_schema to fetch field names for querying.',
-  't of place names to scope the search to, qualified so they are una',
   'w, a curated directory, a web search — is reached with socrata__ge',
 ];
 
@@ -222,7 +235,7 @@ function stringsOf(value: unknown): string[] {
 }
 
 test('aliased view: no bare tool name in the text the router owns; every "search" and "fetch" left is a pinned English use', async () => {
-  const bare = new RegExp(`(?<![A-Za-z0-9_-])(${ELEVEN.join('|')})(?![A-Za-z0-9_-])`, 'g');
+  const bare = new RegExp(`(?<![A-Za-z0-9_-])(${BARE_NAMES.join('|')})(?![A-Za-z0-9_-])`, 'g');
   const unexpected: string[] = [];
   const english = new Set<string>();
   const scan = (where: string, text: string) => {

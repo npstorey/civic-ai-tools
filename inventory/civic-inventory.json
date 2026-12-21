@@ -1,8 +1,8 @@
 {
   "schema": "civic-inventory/4",
   "id": "civic",
-  "version": "2026-12-10.2",
-  "note": "Version 8 (S6a's curated revision, hub issue 346): version 7's entries, with two curated freshness lines corrected to what the Socrata server reuses, the Socrata server's and City Record's pack's (which moves to 1.2). Every other entry is unchanged.",
+  "version": "2026-12-20.1",
+  "note": "Version 9 (hub issue 255): version 8's entries, with the Data Commons server's toolsRef moved to the hosted server's v2 tools, resolve_entities, search_indicators and get_observations. Every other entry is unchanged.",
   "entries": [
     {
       "kind": "server",
@@ -149,14 +149,24 @@
         "addedOn": "2026-11-06",
         "from": "hand",
         "by": "the router's manifest at 0.6.0, its data fields copied as they stand; serverType, place, categories and authentication from S1's benchmark/inventories/7.json; api, in version 3, read from the codebase whose commit the hosted server reports as its version, datacommonsorg/mixer at 8aed5d1, deploy/apigee/terraform/prod/vars.tfvars:6 (api_hostname); id, in version 3, the endpoint form: the name the server at its default address reports, and that address (G0-C1 = A, hub #317)",
-        "sourceUrl": "packages/civic-typed-router/src/civic/data-commons.ts"
+        "sourceUrl": "packages/civic-typed-router/src/civic/data-commons.ts",
+        "read": [
+          {
+            "by": "an IMPL agent (Claude Opus 5.5) for hub issue 255, from the hosted server's tools/list captured on 2026-12-18 (the website's scripts/fixtures/cv-sources/data-commons/batch-2026-12-18/00-data-commons-tools-list.json at dbbc9e87) and datacommonsorg/mixer at f9d6832 (internal/server/mcp, version v2)",
+            "readOn": "2026-12-20",
+            "changed": [
+              "toolsRef"
+            ]
+          }
+        ]
       },
       "toolsRef": {
         "toolNames": [
+          "resolve_entities",
           "search_indicators",
           "get_observations"
         ],
-        "sha256": "0e3712e8e93d02b9c9476e29737b7826af46738f9e44f180d2a092160cab0185"
+        "sha256": "d706103cc63fde4f569628e49514e972085866527ce9a01dd066a8f72af50140"
       },
       "guidanceRef": {
         "kind": "embedded"

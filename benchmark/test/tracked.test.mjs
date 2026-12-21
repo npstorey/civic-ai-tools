@@ -22,6 +22,7 @@ function filesOnDisk() {
     for (const name of readdirSync(join(REPO, dir))) {
       const rel = `${dir}/${name}`;
       if (rel === 'benchmark/_local') continue;
+      if (rel === 'benchmark/node_modules') continue;
       if (statSync(join(REPO, rel)).isDirectory()) walk(rel);
       else out.push(rel);
     }

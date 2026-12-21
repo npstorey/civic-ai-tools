@@ -30,7 +30,7 @@
     "check:template-env:self-test": "node --test scripts/check-template-env.test.mjs",
     "check:inventory": "node scripts/check-inventory.mjs",
     "check:inventory:self-test": "node --test scripts/check-inventory.test.mjs",
-    "check:benchmark": "node --test \"benchmark/test/*.test.mjs\""
+    "check:benchmark": "npm ci --prefix benchmark --no-audit --no-fund && node --test \"benchmark/test/*.test.mjs\""
   },
   "devDependencies": {
     "ajv": "6.15.0"

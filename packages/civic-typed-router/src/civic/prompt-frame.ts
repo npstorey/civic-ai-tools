@@ -46,7 +46,7 @@ const PREAMBLE_ENTRIES: Record<SourceId, (view: SourceView) => string> = {
   socrata: (view) =>
     `**Socrata open data portals** — city operational data such as 311 requests, building permits, inspections, crime, housing violations, payroll, and licenses. Covers NYC, Chicago, SF, Seattle, LA, and hundreds of other portals — but not Boston. Tools: ${toolsList(view, 'socrata', ['get_data'])}.`,
   'data-commons': (view) =>
-    `**Google Data Commons** — authoritative federal and international statistical data from the U.S. Census Bureau (ACS, Decennial), BLS, CDC, Department of Education, EPA, and other official agencies. Tools: ${toolsList(view, 'data-commons', ['search_indicators', 'get_observations'])}.`,
+    `**Google Data Commons** — authoritative federal and international statistical data from the U.S. Census Bureau (ACS, Decennial), BLS, CDC, Department of Education, EPA, and other official agencies. Tools: ${toolsList(view, 'data-commons', ['resolve_entities', 'search_indicators', 'get_observations'])}.`,
   'boston-opencontext': (view) =>
     `**Boston OpenContext** — the City of Boston's CKAN-native open-data MCP, fronting data.boston.gov. 311, permits, crime, inspections, property, elections, schools, parcels, and neighborhoods for Boston specifically. Tools: ${toolsList(view, 'boston-opencontext', ['ckan__search_datasets', 'ckan__get_dataset', 'ckan__query_data', 'ckan__get_schema', 'ckan__execute_sql', 'ckan__aggregate_data'])}.`,
 };

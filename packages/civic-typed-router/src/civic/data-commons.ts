@@ -8,6 +8,18 @@
 // `src/lib/mcp/data-commons-skill.ts:21-131`, and the registry entry's text
 // from `src/lib/mcp/socrata-skill.ts:610-619`.
 //
+// Then moved to the hosted server's v2 tool surface (hub issue 255): the
+// server behind the unversioned /mcp route serves v2 (datacommonsorg/mixer at
+// f9d6832, `internal/server/mcp/version.go`, `DefaultVersionID = "v2"`), whose
+// input schemas set `additionalProperties: false` and name none of the v1
+// arguments (`variable_dcid`, `place_dcid`, `places`). The
+// entry offers three of its four tools, `resolve_entities`,
+// `search_indicators` and `get_observations` (ruling D1 = A; not
+// `get_variable_metadata`), each with exactly the arguments the server reads:
+// `data-commons-v2.test.ts` holds them to `__fixtures__/data-commons-tools.json`,
+// the server's own `tools/list` read on 2026-12-18. The descriptions are the
+// router's, naming each tool through the view.
+//
 // The guidance names the instance's publication host. The website read it
 // from its environment when the module loaded; here it is the consumer's
 // input (`CivicGuidanceContext.publicationHost`), and the text is built per
@@ -33,51 +45,105 @@ const namer =
     view.toolName(SOURCE_ID, name);
 
 // --- Google Data Commons MCP (US demographic + federal statistical data) ---
-// Two-tool surface: discover variables/topics with `search_indicators`, then
-// fetch observed values with `get_observations`. Tools hit the hosted
-// endpoint at https://api.datacommons.org/mcp. Full aggregation-semantics
-// guidance (variable DCIDs, place hierarchies, vintage, margins of error) is
-// a M9.2 concern and lives in the skill prompt, not the tool descriptions.
+// Three-tool path: resolve place names to DCIDs with `resolve_entities`, find
+// variables for those DCIDs with `search_indicators`, then get observed values
+// with `get_observations`. Tools hit the hosted endpoint at
+// https://api.datacommons.org/mcp. Full aggregation-semantics guidance
+// (variable DCIDs, place hierarchies, vintage, margins of error) lives in the
+// skill prompt, not the tool descriptions.
 export function dataCommonsTools(view: SourceView = BARE_VIEW): FunctionToolSchema[] {
   const d = namer(view);
   return [
     {
       type: 'function',
       function: {
-        name: d('search_indicators'),
-        description: `Discover statistical variables and topics available in Google Data Commons — the knowledge graph aggregating US Census Bureau (ACS, Decennial), BLS, CDC, Department of Education, EPA, and many international statistical sources.
+        name: d('resolve_entities'),
+        description: `Resolve place and other entity names (countries, states, counties, cities, schools, organizations) to Google Data Commons DCIDs (Data Commons identifiers).
 
-Use this first when the user asks for demographic, economic, health, education, or environmental statistics and you don't already know the exact variable DCID. The tool returns candidate variable DCIDs that you then pass to ${d('get_observations')}.
+Call this first for every place the question names: ${d('search_indicators')} and ${d('get_observations')} take entity DCIDs in entity_dcids, never names, and a guessed DCID silently returns wrong data or none.
 
-IMPORTANT: Data Commons uses DCIDs (Data Commons identifiers) rather than raw Census field names. Always discover the variable DCID via ${d('search_indicators')} before calling ${d('get_observations')} — guessing the DCID silently returns wrong data.
+Write each name fully qualified, with its type word and parent places: "Cook County, Illinois, United States", not "Cook". Each name returns up to 3 candidates (dcid, name, types); check the name and type before using a DCID. An empty dcid means the name was not resolved.
 
-Places are passed to this tool by name, not by DCID: a DCID in places is answered "no place found". ${d('get_observations')} is the one that takes a place DCID.
+For the places inside a place (every county of a state, every tract of a county), resolve only the parent and set child_entity_type_hints. The result's candidate_child_entity_types gives a child_entity_type_dcid (e.g. "County") to pass, with the parent's DCID, to ${d('search_indicators')} and ${d('get_observations')}. Do not resolve the children one by one.
 
 Examples:
-- { "query": "median household income", "places": ["Kings County, New York"] }  // search scoped to Brooklyn, by name
-- { "query": "asthma prevalence adults" }  // free-text topic search`,
+- { "entities": [{ "name": "Cook County, Illinois, United States", "entity_type_hints": ["county"] }] }
+- { "entities": [{ "name": "New York State, United States", "child_entity_type_hints": ["county"] }] }  // for its counties`,
+        parameters: {
+          type: 'object',
+          properties: {
+            entities: {
+              type: 'array',
+              items: {
+                type: 'object',
+                properties: {
+                  name: {
+                    type: 'string',
+                    description: 'Fully qualified name with its type word and parent places, e.g. "Cook County, Illinois, United States", "New York City, New York, United States".',
+                  },
+                  entity_type_hints: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'Optional: the one specific type of the entity, e.g. ["county"], ["state"], ["public school"].',
+                  },
+                  child_entity_type_hints: {
+                    type: 'array',
+                    items: { type: 'string' },
+                    description: 'Optional: up to 3 terms, most specific first, for the type of the places inside this one, e.g. ["county"] or ["census tract"]; pair a local term with its administrative level (e.g. ["county", "administrative area 1"]). The result then lists candidate_child_entity_types.',
+                  },
+                },
+                required: ['name'],
+                additionalProperties: false,
+              },
+              description: 'Entities to resolve, up to 20 per call.',
+            },
+          },
+          required: ['entities'],
+          additionalProperties: false,
+        },
+      },
+    },
+    {
+      type: 'function',
+      function: {
+        name: d('search_indicators'),
+        description: `Find the statistical variables (indicators) and topics in Google Data Commons that match one concept — the knowledge graph aggregating US Census Bureau (ACS, Decennial), BLS, CDC, Department of Education, EPA, and many international statistical sources.
+
+Use this before ${d('get_observations')} whenever you do not already have the exact variable DCID from an earlier result: a guessed variable DCID silently returns wrong data.
+
+- query: one concept per call (e.g. "median household income"); for a question with several concepts, make one call per concept. Results are the closest matches, returned even when none fits, so compare their names against the question.
+- entity_dcids: the place DCIDs from ${d('resolve_entities')}, so only variables with data for at least one of them are returned (entities_with_data shows which). Pass them for any question about specific places, and do not retry without them when nothing fits.
+- topic_dcids: topics to browse (e.g. an earlier result's member_topics), in place of query; never both. With neither, the top-level topics are listed.
+- child_entity_type_dcid: for the places inside a place, pass the parent as the only DCID in entity_dcids and a type from ${d('resolve_entities')}' candidate_child_entity_types.
+
+Each variable_candidates row carries observation_properties; variables that share them can go to ${d('get_observations')} in one call.
+
+Examples:
+- { "query": "median household income", "entity_dcids": ["geoId/17031"] }  // Cook County, Illinois
+- { "query": "population", "entity_dcids": ["geoId/36"], "child_entity_type_dcid": "County" }  // the counties of New York State`,
         parameters: {
           type: 'object',
           properties: {
             query: {
               type: 'string',
-              description: 'Free-text search query (e.g., "median household income", "poverty rate", "asthma prevalence")',
+              description: 'One concept, e.g. "median household income", "poverty rate", "asthma prevalence". Not with topic_dcids.',
             },
-            places: {
+            topic_dcids: {
               type: 'array',
               items: { type: 'string' },
-              description: `Optional list of place names to scope the search to, qualified so they are unambiguous (e.g., "Kings County, New York", "New York City, USA") — never DCIDs. The tool returns variables that have observations for those places, and each result's placesWithData lists the DCIDs of the requested places that have data: pass one of those to ${d('get_observations')}.`,
+              description: 'Topic DCIDs to browse, e.g. ["dc/topic/Health"]. Up to 10. Not with query.',
             },
-            per_search_limit: {
-              type: 'number',
-              description: 'Max results per category (default: 10)',
+            entity_dcids: {
+              type: 'array',
+              items: { type: 'string' },
+              description: `Entity DCIDs from ${d('resolve_entities')}, e.g. ["geoId/36061", "country/USA"]. Up to 20, or exactly one (the parent) with child_entity_type_dcid.`,
             },
-            include_topics: {
-              type: 'boolean',
-              description: 'Include topic-level results alongside individual variables (default: true)',
+            child_entity_type_dcid: {
+              type: 'string',
+              description: `A child type DCID from ${d('resolve_entities')}' candidate_child_entity_types, e.g. "County". Needs exactly one DCID in entity_dcids, the parent: variables are then kept when they have data for the parent's child places of this type.`,
             },
           },
-          required: ['query'],
+          additionalProperties: false,
         },
       },
     },
@@ -85,70 +151,94 @@ Examples:
       type: 'function',
       function: {
         name: d('get_observations'),
-        description: `Fetch statistical observations for a Data Commons variable at a specified place and time.
+        description: `Get statistical observations, with their source, for Data Commons variables at places (or other entities).
 
-Requires a variable_dcid (discovered via ${d('search_indicators')}) and a place_dcid. Common place DCID patterns:
+Requires variable_dcids (from ${d('search_indicators')}) and entity_dcids (from ${d('resolve_entities')}), both lists: 1 to 10 variables that share the same observation_properties, and 1 to 20 entities. Put related variables and all target places in one call rather than one call each.
+
+Common place DCID patterns, to read what ${d('resolve_entities')} returns (take DCIDs from its results, never build one from a pattern):
 - Country: "country/USA"
 - State: "geoId/36" (NY)
 - County: "geoId/36061" (New York County)
 - Census Tract: "geoId/36061013700" (state + county + tract FIPS)
 - ZCTA: "zip/10001"
 
-One call returns observations for the one place named in place_dcid. This tool cannot list a place's children: a question about every tract (or every county) in a place needs one call per child DCID, or an answer that says the breakdown is not available here. Never report a parent place's value as if it were each child's.
+For every place of a type inside a place (every county of a state, every tract of a county), pass only the parent in entity_dcids and set child_entity_type_dcid to a type from ${d('resolve_entities')}' candidate_child_entity_types; the result has one row per child place, and the call takes at most 2 variables. Never report a parent place's value as if it were each child's.
 
-CRITICAL: Data Commons returns wrong data silently if you pick the wrong variable, time range, or place type. Always prefer the latest vintage unless the user explicitly asks for a historical series. Cite the variable DCID and observation date in your summary.
+Dates: omit date for the latest observation; pass an ISO date ("2020"), "all" for the whole series (not with child_entity_type_dcid), or date_range_start and date_range_end for a range. For a variable whose observation_properties name more than one role (e.g. donor and recipient), set entity_property and additional_entities. source_override pins one source by the source_id from source_metadata or alternative_sources.
+
+CRITICAL: Data Commons returns wrong data silently if you pick the wrong variable, time range, or place type. Prefer the latest observation unless the user asks for a historical series. Cite the variable DCID, the observation date and the source_metadata (import_name, and provenance_url when present) in your summary.
 
 Examples:
-- Latest median household income for a NYC census tract:
-  { "variable_dcid": "Median_Income_Household", "place_dcid": "geoId/36061013700" }
-- New York County (Manhattan) as a whole:
-  { "variable_dcid": "Median_Income_Household", "place_dcid": "geoId/36061" }
+- Latest median household income for New York County (Manhattan):
+  { "variable_dcids": ["Median_Income_Household"], "entity_dcids": ["geoId/36061"] }
+- Two places in one year:
+  { "variable_dcids": ["Count_Person"], "entity_dcids": ["geoId/06", "geoId/36"], "date": "2020" }
+- Every county in New York State, latest:
+  { "variable_dcids": ["Median_Income_Household"], "entity_dcids": ["geoId/36"], "child_entity_type_dcid": "County" }
 - Historical range:
-  { "variable_dcid": "Count_Person", "place_dcid": "country/USA", "date_range_start": "2015", "date_range_end": "2023" }`,
+  { "variable_dcids": ["Count_Person"], "entity_dcids": ["country/USA"], "date_range_start": "2015", "date_range_end": "2023" }`,
         parameters: {
           type: 'object',
           properties: {
-            variable_dcid: {
-              type: 'string',
-              description: `Data Commons identifier for the statistical variable (e.g., "Median_Income_Household"). Discover via ${d('search_indicators')}.`,
+            variable_dcids: {
+              type: 'array',
+              items: { type: 'string' },
+              description: `Variable DCIDs from ${d('search_indicators')} that share the same observation_properties, e.g. ["Count_Person", "Median_Income_Household"]. 1 to 10 per call (1 to 2 with child_entity_type_dcid). Never topic DCIDs, never guessed ones.`,
             },
-            place_dcid: {
-              type: 'string',
-              description: 'Data Commons identifier for the place (e.g., "geoId/36061" for New York County, "country/USA", "zip/10001")',
+            entity_dcids: {
+              type: 'array',
+              items: { type: 'string' },
+              description: `Entity DCIDs from ${d('resolve_entities')}, e.g. ["geoId/36061", "country/USA"]. 1 to 20 per call, or exactly 1 parent with child_entity_type_dcid.`,
             },
-            source_override: {
+            child_entity_type_dcid: {
               type: 'string',
-              description: 'Optional override for the upstream data source when multiple sources provide the same variable.',
+              description: `A child type DCID from ${d('resolve_entities')}' candidate_child_entity_types, e.g. "County": expands the one parent in entity_dcids to its child places of this type. At most 2 variable_dcids then.`,
+            },
+            entity_property: {
+              type: 'string',
+              description: 'For a variable with more than one role in its observation_properties: the role entity_dcids constrains, e.g. "donor". Defaults to "observationAbout".',
+            },
+            additional_entities: {
+              type: 'object',
+              additionalProperties: { type: 'array', items: { type: 'string' } },
+              description: 'Other roles to constrain, each mapped to 1 to 20 entity DCIDs, e.g. {"recipient": ["country/KEN"]}. Up to 2 roles, not entity_property.',
             },
             date: {
               type: 'string',
-              description: 'Specific observation date (default: "LATEST"). Use ISO year or YYYY-MM format.',
+              description: 'Omit for the latest observation. Or "all" (not with child_entity_type_dcid), "range", or an ISO date ("YYYY", "YYYY-MM" or "YYYY-MM-DD", e.g. "2020"). Omitted with date_range_start or date_range_end, it means "range".',
             },
             date_range_start: {
               type: 'string',
-              description: 'Start of a date range query (inclusive). Use with date_range_end instead of date.',
+              description: 'Inclusive start ("YYYY", "YYYY-MM" or "YYYY-MM-DD", e.g. "2015") of a range. Required for a range with child_entity_type_dcid.',
             },
             date_range_end: {
               type: 'string',
-              description: 'End of a date range query (inclusive).',
+              description: 'Inclusive end ("YYYY", "YYYY-MM" or "YYYY-MM-DD", e.g. "2023") of a range.',
+            },
+            source_override: {
+              type: 'string',
+              description: 'A source_id from an earlier result\'s source_metadata or alternative_sources, to read every variable in variable_dcids from that source.',
             },
           },
-          required: ['variable_dcid', 'place_dcid'],
+          required: ['variable_dcids', 'entity_dcids'],
+          additionalProperties: false,
         },
       },
     },
   ];
 }
 
-/** The two Data Commons tool schemas in the bare view. */
+/** The three Data Commons tool schemas in the bare view. */
 export const DATA_COMMONS_TOOLS: FunctionToolSchema[] = dataCommonsTools();
 
-/** The routing list (`src/lib/mcp/registry.ts:54`). */
-export const DATA_COMMONS_TOOL_NAMES: readonly string[] = ['search_indicators', 'get_observations'];
+/** The routing list: the website routes a call by these names
+ *  (`DATA_COMMONS_TOOL_NAMES`, `src/lib/mcp/registry.ts`). */
+export const DATA_COMMONS_TOOL_NAMES: readonly string[] = ['resolve_entities', 'search_indicators', 'get_observations'];
 
 /** The embedded Data Commons guidance, naming `publicationHost` when it is
- *  non-empty and every tool through `view`. The source of truth is the hub's `docs/skills/data-commons.md`;
- *  this is the website's hand-synced copy at d1919a8. */
+ *  non-empty and every tool through `view`. The source of truth is the hub's
+ *  `docs/skills/data-commons.md`; this copy is it with code spans unmarked
+ *  (`data-commons-v2.test.ts` holds the two equal). */
 export function dataCommonsSkill(publicationHost: string | null, view: SourceView = BARE_VIEW): string {
   const d = namer(view);
   return `
@@ -164,32 +254,34 @@ Data Commons is a unified knowledge graph of aggregated statistics from authorit
 - **Use Socrata when** the question is about city operational data (311, permits, crime, inspections, licenses, payroll, violations) or data that changes daily.
 - **Use both when** equity questions need operational data joined against demographic context. See *Cross-source decision logic* below.
 
-## Two-tool workflow
+## Three-tool workflow
 
-Data Commons exposes two tools:
+Data Commons exposes three tools:
 
 | Tool | Purpose |
 |------|---------|
-| ${d('search_indicators')} | Discover the variable DCID matching a natural-language request, scoped to places given by name |
-| ${d('get_observations')} | Retrieve actual values for a variable DCID at a place DCID (with an optional date range) |
+| ${d('resolve_entities')} | Resolve place and other entity names to DCIDs, and name the types of the places inside a place |
+| ${d('search_indicators')} | Find the variable DCIDs matching one concept, kept to variables with data for the entity DCIDs given |
+| ${d('get_observations')} | Retrieve values, with their source, for variable DCIDs at entity DCIDs (latest, a date, or a date range) |
 
-**The default workflow is two-step: search first, then fetch.** Do not skip ${d('search_indicators')}. Data Commons has hundreds of thousands of statistical variables with precise, non-obvious names, and guessing a DCID burns tool calls on empty responses.
+**The default workflow is three steps: resolve the places, find the variable, then get the observations.** A place goes to ${d('search_indicators')} and ${d('get_observations')} as an entity DCID in entity_dcids, never as a name, and every DCID comes from a tool result. Do not skip ${d('search_indicators')}: Data Commons has hundreds of thousands of statistical variables with precise, non-obvious names, and a guessed DCID burns tool calls on empty responses or returns the wrong series.
 
 ### Worked example
 
 User: *"What was the median household income for Manhattan?"*
 
-1. Call ${d('search_indicators')} with "median household income" and the place "New York County, New York" (Manhattan). The response includes candidate variable DCIDs — typically Median_Income_Household and close relatives — and, for each, the DCIDs of the requested places that have data (here geoId/36061).
-2. Call ${d('get_observations')} with that variable DCID and place DCID. The response is observations from ACS 5-Year Estimates.
+1. Call ${d('resolve_entities')} with the qualified name "New York County, New York, United States" (Manhattan). Check the candidate's name and type: its DCID is geoId/36061.
+2. Call ${d('search_indicators')} with the query "median household income" and entity_dcids ["geoId/36061"]. The response lists candidate variable DCIDs — typically Median_Income_Household and close relatives — kept to those with data for that county.
+3. Call ${d('get_observations')} with variable_dcids ["Median_Income_Household"] and entity_dcids ["geoId/36061"], and no date, for the latest observation. The response gives the value, its date, and its source_metadata.
+4. Report the figure with its source (import_name, and provenance_url when present) and its vintage (e.g., 2020-2024).
 
-${d('search_indicators')} takes places by name, qualified so the name is unambiguous ("New York City, USA", not "New York"); never pass it a DCID, which it answers with "no place found". ${d('get_observations')} takes the place DCID.
-3. Report the figure with source (ACS 5-Year Estimates) and vintage (e.g., 2020-2024).
+Give ${d('resolve_entities')} every name fully qualified, with its type word and parent places ("Cook County, Illinois, United States", not "Cook"), and check each candidate's name and type before using its DCID. A row with an empty dcid means the name was not resolved.
 
-Echo the DCID you picked back to the user so variable-selection mistakes get caught before they propagate.
+Echo the DCIDs you picked back to the user so selection mistakes get caught before they propagate.
 
 ## DCID patterns
 
-Every place and every statistical variable in Data Commons has a **DCID** (Data Commons identifier). Two families matter most.
+Every place and every statistical variable in Data Commons has a **DCID** (Data Commons identifier). Two families matter most. The patterns below help you read and check the DCIDs that ${d('resolve_entities')} and ${d('search_indicators')} return; take each DCID from a tool result, never build one from a pattern.
 
 ### Place DCIDs
 
@@ -220,7 +312,7 @@ Never invent a variable DCID from pattern-matching against similar-looking ones.
 
 Data Commons natively supports **US census tract**, **US census block group**, **ZCTA** (zip/XXXXX), county, state, and country place types.
 
-${d('get_observations')} returns observations for the one place its place DCID names. These tools cannot list a place's children, so "every tract in Manhattan" is not one call: query the specific tracts the question needs, one call per tract DCID, or say that the breakdown is not available here. Never report a parent place's value as if it were each child's.
+For every place of a type inside a place ("every county in New York State", "every tract in Manhattan"), resolve only the parent place, with child_entity_type_hints (e.g. ["county"]). The result's candidate_child_entity_types names the types the places under the parent have, each with a child_entity_type_dcid (e.g. County). Pass the parent as the only DCID in entity_dcids and that type as child_entity_type_dcid to ${d('search_indicators')}, then to ${d('get_observations')}, which returns one row per child place (with at most 2 variables per call). Do not resolve the children one by one, and never report a parent place's value as if it were each child's.
 
 Data Commons does **NOT** natively support NYC community districts, city council districts, Neighborhood Tabulation Areas, Chicago community areas, or arbitrary municipal boundaries beyond incorporated-place FIPS codes.
 
@@ -235,8 +327,9 @@ To prevent silent wrong answers:
 1. **Verify the variable matches intent.** If the user asks for "poverty rate," return the percent variable (Percent_Person_BelowPovertyLevelInThePast12Months), not the raw count. When ${d('search_indicators')} returns multiple candidates, echo the top 2-3 and narrate your choice.
 2. **Confirm the place type.** A "Manhattan" answer at county resolution is a different number than at block-group resolution. State which place type you queried: *"I queried at the county level (NY County, geoId/36061)."*
 3. **Surface the vintage.** ACS releases annually; "2023" could be ACS 1-Year 2023 or ACS 5-Year 2019-2023 depending on availability. Put the vintage inline with the value, not in a footnote.
-4. **Cite the source provider.** Every observation includes provenance — dataset, statistical agency, release. Surface these alongside the number. A figure without its source is not a Data Commons answer.
-5. **Flag ambiguity.** If ${d('search_indicators')} returns several plausible variables and you cannot confidently narrow, stop and ask the user to clarify before returning a number.
+4. **Cite the source.** Each variable in a ${d('get_observations')} result carries source_metadata: import_name (the dataset), provenance_url (where its publisher serves it), and its unit and measurement method. Surface these alongside the number. A figure without its source is not a Data Commons answer.
+5. **Read the scale.** A scaling_factor in source_metadata is the denominator of a rate: a value of 28.4 with scaling_factor "100" is 28.4%.
+6. **Flag ambiguity.** If ${d('search_indicators')} returns several plausible variables and you cannot confidently narrow, stop and ask the user to clarify before returning a number.
 
 ## Cross-source decision logic
 
@@ -252,19 +345,19 @@ If a question is genuinely ambiguous — "how many New Yorkers earn under $50k?"
 
 ## Attribution and provenance
 
-Attribute every Data Commons observation with the **source dataset** (e.g., "ACS 5-Year Estimates, 2020-2024"), the **statistical agency** (e.g., "U.S. Census Bureau"), and the **place DCID** and **variable DCID** used, so the answer is reproducible.
+Attribute every Data Commons observation with the **source dataset** (its import_name, from source_metadata), the **statistical agency** (e.g., "U.S. Census Bureau"), the provenance_url when present, and the **entity DCID** and **variable DCID** used, so the answer is reproducible.
 
 When a Data Commons call is part of an analysis published as a record package${publicationHost ? ` on ${publicationHost}` : ''}, the provenance graph captures the DCIDs, variable, vintage, and place type automatically. It emits Data Commons as a distinct prov:Agent alongside Socrata agents so a reader verifying the package can tell exactly which numbers came from which source.
 
 ## Empty or unrelated results
 
-If ${d('search_indicators')} returns empty or obviously irrelevant variables, it usually means one of:
+${d('search_indicators')} returns its closest matches even when none of them fits, so compare their names against the question. If it returns nothing, or nothing that fits, it usually means one of:
 
 1. The variable exists but is suppressed at that resolution (ACS small-area non-publication)
-2. The place is wrong — ${d('search_indicators')} needs a qualified place name, not a DCID; for ${d('get_observations')}, re-check the FIPS pattern
+2. The place is wrong — re-check what ${d('resolve_entities')} returned for it (an empty dcid, or a candidate of another type). Do not drop entity_dcids and retry: the variables it leaves out have no data for that place
 3. The question cannot be answered from Data Commons and needs a different source (Socrata, a direct API, or web search)
 
-Do not fabricate a value. Report the empty result, state the DCID and query you tried, and suggest a narrower geography or an alternative source.
+Stop after three attempts at one concept that find nothing that fits. Do not fabricate a value. Report the empty result, state the DCID and query you tried, and suggest a narrower geography or an alternative source.
 `;
 }
 

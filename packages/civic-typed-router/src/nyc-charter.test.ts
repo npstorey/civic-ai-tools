@@ -272,18 +272,20 @@ test('switch on: the aliased offered tools gain exactly Charter\'s five, after t
     const off = civicRouter.aliasedOfferedMcpTools(civicRouter.aliasedMcpToolsFor(undefined), env(undefined, boston));
     const on = civicRouter.aliasedOfferedMcpTools(civicRouter.aliasedMcpToolsFor(undefined), env('sandbox', boston));
     const names = (tools: FunctionToolSchema[]) => tools.map((t) => t.function.name);
-    assert.equal(off.length, boston ? 13 : 7);
+    // Socrata's 3, Data Commons' 3 (2 before its v2 surface, hub issue 255),
+    // Boston OpenContext's 6 when set, the pack's 2.
+    assert.equal(off.length, boston ? 14 : 8);
     assert.deepEqual(names(off).slice(-2), PACK_TWO, 'the pack\'s two close the offer');
     const before = off.length - PACK_TWO.length;
     assert.deepEqual(names(on), [...names(off).slice(0, before), ...EXPOSED_FIVE, ...PACK_TWO], `Boston ${boston ? 'set' : 'unset'}: the five follow the sources before Charter`);
     assert.equal(JSON.stringify(on.slice(0, before)), JSON.stringify(off.slice(0, before)), 'the tools before them are unchanged');
     assert.equal(JSON.stringify(on.slice(-2)), JSON.stringify(off.slice(-2)), 'and the pack\'s after them');
-    // Positions: 11-15 with Boston set, 5-9 without.
-    assert.deepEqual(EXPOSED_FIVE.map((n) => names(on).indexOf(n)), boston ? [11, 12, 13, 14, 15] : [5, 6, 7, 8, 9]);
+    // Positions: 12-16 with Boston set, 6-10 without.
+    assert.deepEqual(EXPOSED_FIVE.map((n) => names(on).indexOf(n)), boston ? [12, 13, 14, 15, 16] : [6, 7, 8, 9, 10]);
   }
   // The five are the fixture's schemas under their exposed names.
   const on = civicRouter.aliasedOfferedMcpTools(civicRouter.aliasedMcpToolsFor(undefined), env('sandbox'));
-  const five = on.slice(11, 16);
+  const five = on.slice(12, 17);
   assert.deepEqual(five.map((t) => t.function.parameters), FIXTURE_TOOLS.map((t) => t.function.parameters));
   assert.deepEqual(five.map((t) => t.function.description), FIXTURE_TOOLS.map((t) => t.function.description), 'no anchored name in them to rewrite');
 });

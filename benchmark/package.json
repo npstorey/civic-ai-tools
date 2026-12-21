@@ -1,0 +1,12 @@
+{
+  "name": "civic-ai-tools-benchmark",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@typedstandards/civic-typed-router": "0.13.1",
+    "@typedstandards/produce-core": "0.10.0",
+    "@typedstandards/verify-core": "0.16.1"
+  }
+}
