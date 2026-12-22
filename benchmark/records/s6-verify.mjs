@@ -68,7 +68,7 @@ const NODES = [
 function versions() {
   const require = createRequire(import.meta.url);
   const installed = JSON.parse(readFileSync(require.resolve(`${PACKAGE}/package.json`), 'utf8')).version;
-  const pin = JSON.parse(readFileSync(join(REPO, 'package-lock.json'), 'utf8')).packages?.[`node_modules/${PACKAGE}`]?.version;
+  const pin = JSON.parse(readFileSync(join(REPO, 'benchmark/package-lock.json'), 'utf8')).packages?.[`node_modules/${PACKAGE}`]?.version;
   return { installed, pin };
 }
 

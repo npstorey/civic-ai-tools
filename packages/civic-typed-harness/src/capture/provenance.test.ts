@@ -2091,3 +2091,101 @@ test('per-portal: a per-portal source’s data response is described by its agen
     );
   }
 });
+
+// --- hub ADR-0041: the narrowing step's span (`source_selection`) ---
+//
+// THE SHAPE THAT CAN FAIL. The selecting model and the answering model differ
+// here (a Haiku model narrows the list, the run's model answers), so a graph
+// that attributed the step to the run's model, or read the span as an
+// inference, is seen. The span's attributes are the names the reference host
+// writes (`gen_ai.request.model`, `selection.cap`, `selection.outcome`).
+
+const SELECTOR = 'anthropic/claude-haiku-5.5';
+const SELECTION_ACTIVITY = `${CIVIC_URN_PREFIX}:${BASE_INPUT.packageId}:source-selection:span-sel`;
+
+function selectionSpan(model: string | undefined, spanId = 'span-sel'): SpanStub {
+  return {
+    name: 'source_selection',
+    spanId,
+    startTimeUnixNano: '1000000000',
+    endTimeUnixNano: '1100000000',
+    attributes: [
+      ...attrs({ 'gen_ai.system': 'openrouter', ...(model !== undefined ? { 'gen_ai.request.model': model } : {}) }),
+      { key: 'selection.from', value: { intValue: '30' } },
+      { key: 'selection.cap', value: { intValue: '25' } },
+      ...attrs({ 'selection.outcome': 'selected' }),
+      { key: 'selection.listed', value: { intValue: '2' } },
+    ],
+  };
+}
+
+function inferenceSpan(spanId: string): SpanStub {
+  return {
+    name: 'llm_inference',
+    spanId,
+    startTimeUnixNano: '1200000000',
+    endTimeUnixNano: '1300000000',
+    attributes: attrs({ 'gen_ai.inference_index': '0' }),
+  };
+}
+
+const nodeById = (graph: GraphNode[], id: string): GraphNode | undefined => graph.find((n) => n['@id'] === id);
+const inferenceActivities = (graph: GraphNode[]): GraphNode[] => graph.filter((n) => n['@id'].includes(':inference:'));
+
+test('ADR-0041: a source_selection span yields an activity associated with the model it names, not the run\'s model', () => {
+  const graph = buildProvenanceGraph(traceOf([selectionSpan(SELECTOR), inferenceSpan('span-inf')]), BASE_INPUT, CIVICAITOOLS_PROVENANCE_CONFIG)['@graph'] as GraphNode[];
+  const selectorUrn = `${CIVIC_URN_PREFIX}:model:anthropic-claude-haiku-5.5`;
+  const runModelUrn = `${CIVIC_URN_PREFIX}:model:openai-gpt-4o`;
+  const activity = nodeById(graph, SELECTION_ACTIVITY);
+  assert.ok(activity, 'the graph holds the selection activity');
+  assert.equal(activity!['@type'], 'prov:Activity');
+  assert.deepEqual(activity!['prov:wasAssociatedWith'], { '@id': selectorUrn });
+  assert.deepEqual(activity!['prov:used'], [{ '@id': `${CIVIC_URN_PREFIX}:${BASE_INPUT.packageId}:prompt:${BASE_INPUT.promptHash}` }]);
+  const agent = nodeById(graph, selectorUrn);
+  assert.ok(agent, 'the selecting model is an agent of the graph');
+  assert.deepEqual(agent!['@type'], ['prov:Agent', 'prov:SoftwareAgent']);
+  assert.equal(agent!['dcterms:title'], SELECTOR);
+  assert.equal(Object.hasOwn(agent!, 'dcterms:description'), false, 'the run model\'s description is not applied to another model');
+  assert.ok(nodeById(graph, runModelUrn), 'the run\'s model stays an agent');
+  // It is no inference: one inference activity, the answer's, by the run's model.
+  const inferences = inferenceActivities(graph);
+  assert.equal(inferences.length, 1);
+  assert.deepEqual(inferences[0]!['prov:wasAssociatedWith'], { '@id': runModelUrn });
+  assert.equal(JSON.stringify(inferences).includes('haiku'), false, 'no inference activity names the selecting model');
+});
+
+test('ADR-0041: the llm_inference activities, the output\'s generator and the other nodes are those of the same trace without the span', () => {
+  const without = buildProvenanceGraph(traceOf([inferenceSpan('span-inf'), toolSpan('socrata', 'get_data', 'span-tool')]), BASE_INPUT, CIVICAITOOLS_PROVENANCE_CONFIG)['@graph'] as GraphNode[];
+  const withSpan = buildProvenanceGraph(traceOf([selectionSpan(SELECTOR), inferenceSpan('span-inf'), toolSpan('socrata', 'get_data', 'span-tool')]), BASE_INPUT, CIVICAITOOLS_PROVENANCE_CONFIG)['@graph'] as GraphNode[];
+  assert.equal(JSON.stringify(inferenceActivities(withSpan)), JSON.stringify(inferenceActivities(without)));
+  const added = new Set([SELECTION_ACTIVITY, `${CIVIC_URN_PREFIX}:model:anthropic-claude-haiku-5.5`]);
+  assert.equal(JSON.stringify(withSpan.filter((n) => !added.has(n['@id']))), JSON.stringify(without));
+  assert.equal(withSpan.length, without.length + 2);
+});
+
+test('ADR-0041: a span naming the run\'s own model is associated with the run\'s model agent, and mints no second one', () => {
+  const graph = buildProvenanceGraph(traceOf([selectionSpan(BASE_INPUT.model), inferenceSpan('span-inf')]), BASE_INPUT, CIVICAITOOLS_PROVENANCE_CONFIG)['@graph'] as GraphNode[];
+  const runModelUrn = `${CIVIC_URN_PREFIX}:model:openai-gpt-4o`;
+  assert.deepEqual(nodeById(graph, SELECTION_ACTIVITY)!['prov:wasAssociatedWith'], { '@id': runModelUrn });
+  assert.equal(graph.filter((n) => n['@id'].includes(':model:')).length, 1);
+  assert.equal(inferenceActivities(graph).length, 1);
+});
+
+test('ADR-0041: a span that names no model yields an activity associated with no agent, and mints no agent', () => {
+  for (const model of [undefined, '']) {
+    const graph = buildProvenanceGraph(traceOf([selectionSpan(model), inferenceSpan('span-inf')]), BASE_INPUT, CIVICAITOOLS_PROVENANCE_CONFIG)['@graph'] as GraphNode[];
+    const activity = nodeById(graph, SELECTION_ACTIVITY);
+    assert.ok(activity, `model ${JSON.stringify(model)}: the activity is present`);
+    assert.equal(Object.hasOwn(activity!, 'prov:wasAssociatedWith'), false, `model ${JSON.stringify(model)}: no agent`);
+    assert.equal(graph.filter((n) => n['@id'].includes(':model:')).length, 1, `model ${JSON.stringify(model)}: only the run's model agent`);
+  }
+});
+
+test('ADR-0041: two spans naming the same selecting model share one agent; a span named llm_inference is still read as an inference (control)', () => {
+  const two = buildProvenanceGraph(traceOf([selectionSpan(SELECTOR, 'span-a'), selectionSpan(SELECTOR, 'span-b'), inferenceSpan('span-inf')]), BASE_INPUT, CIVICAITOOLS_PROVENANCE_CONFIG)['@graph'] as GraphNode[];
+  assert.equal(two.filter((n) => n['@id'] === `${CIVIC_URN_PREFIX}:model:anthropic-claude-haiku-5.5`).length, 1);
+  assert.equal(two.filter((n) => n['@id'].includes(':source-selection:')).length, 2);
+  const control = buildProvenanceGraph(traceOf([{ ...selectionSpan(SELECTOR), name: 'llm_inference' }, inferenceSpan('span-inf')]), BASE_INPUT, CIVICAITOOLS_PROVENANCE_CONFIG)['@graph'] as GraphNode[];
+  assert.equal(inferenceActivities(control).length, 2, 'the control: under the inference name the span is an inference');
+  assert.equal(control.some((n) => n['@id'].includes(':source-selection:')), false);
+});

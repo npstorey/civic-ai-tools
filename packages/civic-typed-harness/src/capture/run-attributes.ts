@@ -45,7 +45,7 @@ export interface ExtractedRunAttributes {
   assertedDate?: string;
   runMcpServers?: RunMcpServer[];
   toolDefinitions?: Array<Record<string, unknown>>;
-  sourcesOffered?: Array<{ sourceId: string; alias: string; reason: string }>;
+  sourcesOffered?: Array<{ sourceId: string; alias: string; reason: string; listedBy?: string }>;
   components?: Array<{ id: string; version?: string; guidanceHash?: string; guidanceOrigin?: string; reportedName?: string; reportedVersion?: string }>;
   flowsStatement?: { url: string; hash: string; date: string };
   routing?: { method: string; version: string };
@@ -340,7 +340,9 @@ export function extractRunAttributes(
 
   const offered = stringAttr(root, 'analysis.sources_offered');
   if (offered !== undefined) {
-    out.sourcesOffered = objectArray('analysis.sources_offered', offered, ['sourceId', 'alias', 'reason']) as unknown as ExtractedRunAttributes['sourcesOffered'];
+    // `listedBy` (hub ADR-0041), when present, is a string; its value set is
+    // policy, checked by the derivation.
+    out.sourcesOffered = objectArray('analysis.sources_offered', offered, ['sourceId', 'alias', 'reason'], ['listedBy']) as unknown as ExtractedRunAttributes['sourcesOffered'];
   }
 
   const components = stringAttr(root, 'analysis.components');

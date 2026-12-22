@@ -406,6 +406,54 @@ test('ADR-0033 §E amended: a seventh reason is refused with RecordFieldError', 
   }
 });
 
+// --- hub ADR-0041: what listed a source (`listedBy`, civicaitools-v2) ---
+
+test('ADR-0041: listedBy\'s values are shortlist, search and builder, in the v2 bundle\'s order', () => {
+  // Read through the namespace, so this file loads where the name is not exported.
+  assert.deepEqual((dathereModule as Record<string, unknown>).SOURCE_LISTED_BY, ['shortlist', 'search', 'builder']);
+});
+
+test('ADR-0041: an entry with listedBy keeps four members, each value stated as passed', () => {
+  for (const listedBy of ['shortlist', 'search', 'builder']) {
+    const fields = deriveDatHereEnvelopeFields({
+      model: 'm',
+      sourcesOffered: [{ sourceId: 'socrata', alias: 'socrata', reason: 'configured', listedBy }],
+    }, CIVICAITOOLS_ENVIRONMENT_CONFIG);
+    assert.equal(
+      JSON.stringify(fields.extensions),
+      `{"org.civicaitools.composition":{"sourcesOffered":[{"sourceId":"socrata","alias":"socrata","reason":"configured","listedBy":"${listedBy}"}]}}`,
+      `listedBy ${listedBy}`,
+    );
+  }
+});
+
+test('ADR-0041: a listedBy outside the three is refused with RecordFieldError, never dropped', () => {
+  for (const listedBy of ['other', 'Search', 'search ', '', 'directory-set']) {
+    assert.throws(
+      () => deriveDatHereEnvelopeFields({
+        model: 'm',
+        sourcesOffered: [{ sourceId: 'socrata', alias: 'socrata', reason: 'configured', listedBy }],
+      }, CIVICAITOOLS_ENVIRONMENT_CONFIG),
+      (e: unknown) => e instanceof RecordFieldError && e.field === 'sourcesOffered',
+      `listedBy ${JSON.stringify(listedBy)} was not refused`,
+    );
+  }
+});
+
+test('ADR-0041: an entry without listedBy stays three members, beside one with it', () => {
+  const fields = deriveDatHereEnvelopeFields({
+    model: 'm',
+    sourcesOffered: [
+      { sourceId: 'socrata', alias: 'socrata', reason: 'configured', listedBy: 'search' },
+      { sourceId: 'data-commons', alias: 'data_commons', reason: 'configured' },
+    ],
+  }, CIVICAITOOLS_ENVIRONMENT_CONFIG);
+  const offered = (fields.extensions![COMPOSITION_EXTENSION_KEY] as { sourcesOffered: Array<Record<string, unknown>> }).sourcesOffered;
+  assert.deepEqual(Object.keys(offered[0]!), ['sourceId', 'alias', 'reason', 'listedBy']);
+  assert.deepEqual(Object.keys(offered[1]!), ['sourceId', 'alias', 'reason']);
+  assert.equal(Object.hasOwn(offered[1]!, 'listedBy'), false, 'absent stays absent');
+});
+
 test('ADR-0033 §E amended: "offered" is exactly configured or selected, over the six', () => {
   assert.deepEqual(SIX_REASONS.filter(wasOffered), ['configured', 'selected']);
   assert.deepEqual(SOURCE_OFFERED_REASONS.filter(wasOffered), ['configured', 'selected']);

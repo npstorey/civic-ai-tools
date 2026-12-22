@@ -49,3 +49,14 @@ export const AI_ASSISTED_ANALYSIS_CAPTURE_METHODS: readonly CaptureMethod[] =
  * table row, not this package's.
  */
 export const CIVICAITOOLS_V1_PRODUCER_PROFILE = 'ai-assisted-analysis/civicaitools-v1';
+
+/**
+ * The Producer Profile subtype of a record whose `sourcesOffered` lists only
+ * the sources the model was shown or loaded, each entry able to state what
+ * listed it (`listedBy`), and whose trace may hold a `source_selection` span
+ * (hub ADR-0041). Passed as `producerProfile` like the v1 constant, under
+ * either content profile. Its guidance bundle and the content profiles it
+ * admits are verify-core's subtype table row, not this package's. The v1
+ * constant is unchanged: a record that declares v1 stays v1.
+ */
+export const CIVICAITOOLS_V2_PRODUCER_PROFILE = 'ai-assisted-analysis/civicaitools-v2';
