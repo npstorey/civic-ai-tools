@@ -2,6 +2,45 @@
 
 Factual record of what changed per published version.
 
+## 0.13.2 — 2026-12-22
+
+The Data Commons entry moves to the tools the hosted Data Commons server
+serves (hub issue 255); the inventory moves to version 9 (`2026-12-20.1`).
+The server behind its unversioned `/mcp` route serves v2
+(`datacommonsorg/mixer` at f9d6832, `internal/server/mcp/version.go`,
+`DefaultVersionID = "v2"`), whose input schemas set
+`additionalProperties: false` and name none of the arguments 0.13.1 taught
+(`variable_dcid`, `place_dcid`, `places`), so the server refused every Data
+Commons call the router described.
+
+- **The Data Commons tools.** `dataCommonsTools` and `DATA_COMMONS_TOOLS`
+  offer `resolve_entities`, `search_indicators` and `get_observations`, each
+  with exactly the server's arguments and required set (`entities`; none;
+  `variable_dcids` and `entity_dcids`), held by `src/data-commons-v2.test.ts`
+  to the server's own `tools/list` read on 2026-12-18. The server's fourth
+  tool, `get_variable_metadata`, is not offered. `DATA_COMMONS_TOOL_NAMES`
+  and the entry's `toolNames` name the three; the descriptions are the
+  router's, with JSON examples.
+- **The guidance.** The embedded Data Commons guidance teaches the v2 path:
+  resolve each place to a DCID with `resolve_entities`, find the variable
+  for those `entity_dcids` with `search_indicators`, get observations by
+  `variable_dcids` and `entity_dcids`, and cite the observation's
+  `source_metadata`. It is the hub's `docs/skills/data-commons.md` with code
+  spans unmarked. The Data Commons preamble entry names the three tools.
+- **`CIVIC_INVENTORY`** names version 9, `2026-12-20.1`, and its hash. In
+  version 9 the Data Commons entry's `toolsRef` names the three tools and
+  hashes them; every other entry is version 8's.
+- **The goldens.** The golden suite states the move as a delta of its own
+  (`DATA_COMMONS_V2`, `src/__fixtures__/data-commons-v2-delta.mjs`): in
+  every golden the Data Commons spans the website captured (the two v1
+  schemas, the preamble entry and the embedded guidance), each found once
+  and pinned by its hash, are replaced by the entry's own, and the
+  vocabulary's two Data Commons names by the three; nothing else moves. The
+  in-loop fixture is unchanged.
+- **devDependencies:** `@types/node` `^22.20.7`,
+  `@typescript-eslint/parser` `^8.75.0`, `eslint` `^10.16.0`. The router
+  still has no runtime dependency.
+
 ## 0.13.1 — 2026-12-11
 
 Two freshness lines of `CIVIC_MANIFEST` corrected to what the Socrata
