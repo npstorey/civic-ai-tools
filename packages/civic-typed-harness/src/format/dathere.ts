@@ -295,13 +295,29 @@ export const SOURCE_OFFERED_REASONS: readonly SourceOfferedReason[] = [
   'not-consented',
 ];
 
+/** What first put a source in front of the model, on a `sourcesOffered`
+ *  entry of a `civicaitools-v2` record (hub ADR-0041; the v2 bundle's
+ *  `composition.sourcesOffered` entry states what each value means).
+ *  `shortlist`: the source was on the first list, and a rule that calls no
+ *  model listed it. `builder`: the source was on the first list because a
+ *  narrowing step, a model's, kept it there. `search`: the source was not on
+ *  the first list, and a `find_source` call returned it. */
+export type SourceListedBy = 'shortlist' | 'search' | 'builder';
+
+/** The three `listedBy` values, in the order the v2 bundle states them. */
+export const SOURCE_LISTED_BY: readonly SourceListedBy[] = ['shortlist', 'search', 'builder'];
+
 /** One `sourcesOffered` entry as a caller passes it. `reason` is a string so
  *  the trace extractor's output is accepted as is; the derivation refuses a
- *  value outside `SOURCE_OFFERED_REASONS`. */
+ *  value outside `SOURCE_OFFERED_REASONS`. `listedBy` is optional: given, it
+ *  is stated as the entry's fourth member, and a value outside
+ *  `SOURCE_LISTED_BY` is refused; not given, the entry keeps its three
+ *  members, so a record built without it keeps its bytes. */
 export interface SourceOfferedInput {
   sourceId: string;
   alias: string;
   reason: string;
+  listedBy?: string;
 }
 
 /** Where a component's guidance text came from (Q65's three kinds):
@@ -526,7 +542,18 @@ export function buildCompositionExtension(
         throw new RecordFieldError('sourcesOffered', `entry ${i}: ${entry.sourceId} is listed twice`);
       }
       seen.add(entry.sourceId);
-      return { sourceId: entry.sourceId, alias: entry.alias, reason: entry.reason };
+      // hub ADR-0041: what listed the source, the fourth member, only when
+      // given, so an entry built without it keeps its three members.
+      // Refused, never dropped, when outside the three values.
+      if (entry.listedBy !== undefined && !(SOURCE_LISTED_BY as readonly string[]).includes(entry.listedBy)) {
+        throw new RecordFieldError('sourcesOffered', `entry ${i} (${entry.sourceId}): listedBy ${JSON.stringify(entry.listedBy)} is not one of ${SOURCE_LISTED_BY.join(', ')}`);
+      }
+      return {
+        sourceId: entry.sourceId,
+        alias: entry.alias,
+        reason: entry.reason,
+        ...(entry.listedBy !== undefined ? { listedBy: entry.listedBy } : {}),
+      };
     });
   }
 

@@ -86,6 +86,27 @@ test('ADR-0033: a present attribute that is not the named shape is refused by na
   }
 });
 
+// --- hub ADR-0041: listedBy on a sources_offered entry ---
+
+test('ADR-0041: a sources_offered entry\'s listedBy comes back as written; an entry without it stays three members', () => {
+  const offered = [
+    { sourceId: 'socrata', alias: 'socrata', reason: 'configured', listedBy: 'builder' },
+    { sourceId: 'data-commons', alias: 'data_commons', reason: 'configured' },
+  ];
+  const extracted = extractRunAttributes(traceWithRoot({ 'analysis.sources_offered': JSON.stringify(offered) }));
+  assert.deepEqual(extracted.sourcesOffered, offered);
+  assert.equal(Object.hasOwn(extracted.sourcesOffered![1]!, 'listedBy'), false);
+});
+
+test('ADR-0041: a sources_offered entry whose listedBy is not a string is refused by name', () => {
+  assert.throws(
+    () => extractRunAttributes(traceWithRoot({
+      'analysis.sources_offered': '[{"sourceId":"socrata","alias":"socrata","reason":"configured","listedBy":7}]',
+    })),
+    (e: unknown) => e instanceof RunAttributeError && e.attribute === 'analysis.sources_offered',
+  );
+});
+
 // --- ADR-0033 §E as amended 2026-10-18: analysis.flows_statement ---
 
 const FLOWS = { url: 'https://instance.example/api/flows', hash: 'c4'.repeat(32), date: '2026-10-18' };

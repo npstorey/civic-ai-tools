@@ -233,6 +233,22 @@ function getBoolAttr(attrs: OTelAttribute[], key: string): boolean | undefined {
   return typeof attr?.value?.boolValue === 'boolean' ? attr.value.boolValue : undefined;
 }
 
+/** Read an attribute the producer wrote as a non-empty STRING; any other
+ *  value shape, and the empty string, read as absent. */
+function getNonEmptyStringAttr(attrs: OTelAttribute[], key: string): string | undefined {
+  const value = attrs.find(a => a.key === key)?.value?.stringValue;
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+/** The name of the span a producer writes for a narrowing step: a call,
+ *  before the model's answer began, in which a model was given the question
+ *  and the sources and kept no more than a cap (hub ADR-0041; the v2
+ *  bundle's `trace.selectionSpan.requestModel` entry). It is not an
+ *  `llm_inference` span. Not exported: a capture module exports no value
+ *  binding (purity.test.ts), and the builder reads every span kind by its
+ *  literal name. */
+const SOURCE_SELECTION_SPAN_NAME = 'source_selection';
+
 function nanoToIso(nano: string): string {
   const ms = Math.floor(Number(nano) / 1_000_000);
   return new Date(ms).toISOString();
@@ -326,6 +342,26 @@ export function buildProvenanceGraphWith(
       ['prov:SoftwareAgent'],
     ),
   );
+
+  // THE MODEL THAT NARROWED THE LIST (hub ADR-0041). A `source_selection`
+  // span records a narrowing step, and its `gen_ai.request.model` names the
+  // model that made it, which need not be the model that answered. Each
+  // distinct selecting model other than the run's gets an agent of its own
+  // here, so the step is never attributed to the answering model. A span
+  // that names no model (the attribute absent, or not a non-empty string)
+  // mints no agent. The run's `modelAgentDescription` describes the run's
+  // model and is not applied to another. A trace with no such span emits
+  // exactly the nodes it emitted before.
+  const selectionSpans = spans.filter(s => s.name === SOURCE_SELECTION_SPAN_NAME);
+  const selectionAgentUrns = new Set<string>([modelUrn]);
+  for (const span of selectionSpans) {
+    const selector = getNonEmptyStringAttr(span.attributes, 'gen_ai.request.model');
+    if (selector === undefined) continue;
+    const selectorUrn = vocab.modelUrn(selector);
+    if (selectionAgentUrns.has(selectorUrn)) continue;
+    selectionAgentUrns.add(selectorUrn);
+    graph.push(makeAgentNode(selectorUrn, { 'dcterms:title': selector }, ['prov:SoftwareAgent']));
+  }
 
   // MCP server agents — one per distinct data source that appears in the
   // trace. A tool span's source is its `mcp.source` tag; a span with no tag
@@ -465,6 +501,33 @@ export function buildProvenanceGraphWith(
   );
 
   // --- Activities ---
+
+  // Narrowing steps (hub ADR-0041): one activity per `source_selection` span,
+  // associated with the model the span names, never with the run's model
+  // unless the span names it, and with no agent when the span names none.
+  // It used the question. It is not an inference: the `llm_inference`
+  // filter below does not read it, so it is no step of the answer, mints no
+  // `inference` id, and is not the activity that generated the output. The
+  // step's outcome and cap stay on the span the record carries in its trace;
+  // the rule is the record's `considered` and routing configuration.
+  for (const span of selectionSpans) {
+    const selector = getNonEmptyStringAttr(span.attributes, 'gen_ai.request.model');
+    graph.push(
+      makeActivityNode(vocab.urn(packageId, 'source-selection', span.spanId), {
+        // True of either outcome: the span, not this text, says whether the
+        // step narrowed the list (`selection.outcome`).
+        'dcterms:description': 'Source selection: a model was asked to narrow the list of sources before the answer',
+        ...(selector !== undefined ? provWasAssociatedWith(vocab.modelUrn(selector)) : {}),
+        'prov:used': [provRef(vocab.urn(packageId, 'prompt', promptHash))],
+        ...(span.startTimeUnixNano
+          ? { 'prov:startedAtTime': xsdDateTime(nanoToIso(span.startTimeUnixNano)) }
+          : {}),
+        ...(span.endTimeUnixNano
+          ? { 'prov:endedAtTime': xsdDateTime(nanoToIso(span.endTimeUnixNano)) }
+          : {}),
+      }),
+    );
+  }
 
   // LLM inference spans
   const inferenceSpans = spans.filter(s => s.name === 'llm_inference');
