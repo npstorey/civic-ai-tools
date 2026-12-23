@@ -2,7 +2,7 @@
 
 A map of projects, organizations, and initiatives at the intersection of artificial intelligence and civic/government data. Written to help position civic-ai-tools and identify collaboration opportunities.
 
-*Last updated: 2026-04-24*
+*Last updated: 2026-12-23. This update reordered the sections and reworded the closing ones. The projects and figures were surveyed in March and April 2026 and have not been surveyed again.*
 
 ---
 
@@ -22,7 +22,33 @@ civic-ai-tools' primary focus is component 2 (the evidence system), with committ
 
 ---
 
-## 1. Direct Peers — LLM Projects for Government Data
+## 1. Frameworks and principles
+
+Reference frameworks that appear in the broader AI-for-civic-data discussion. civic-ai-tools relates to each without adopting any as its core identity.
+
+### FAIR data principles
+
+Findable, Accessible, Interoperable, Reusable — an umbrella framework for data-stewardship discipline. Originated in scientific-data contexts (Wilkinson et al., 2016) and now a reference point for open-data and AI-ready-data conversations. civic-ai-tools' stance aligns implicitly on all four axes: MCP exposes data in discoverable and accessible forms, content-addressable evidence packages are interoperable and reusable across verification tools. Not framed as a FAIR-alignment project; the principles are a shorthand for funder and researcher audiences.
+
+### Digital Public Infrastructure (DPI)
+
+Vocabulary used in international-development and multilateral-funder contexts (World Bank, UN, India Stack) to describe shared digital rails for public services — identity, payments, data exchange. civic-ai-tools is adjacent: the verifiable-evidence layer is one candidate piece of DPI for AI-mediated public records, but the project does not claim to be DPI in full. See ROADMAP.md Section 1 for the adjacency acknowledgment.
+
+### CKAN ecosystem (`ecosystem.ckan.org`)
+
+CKAN (`ckan.org`) is the open-data-platform alternative to Socrata; the ecosystem page catalogs community-contributed extensions, clients, and adjacent tools. Relevant as a precedent for what a community-maintained registry of evidence-system extensions and clients would look like under a Path B spin-out. datHere, OKFN, and WPRDC work sits within this ecosystem.
+
+### Croissant (MLCommons) — two-sided use
+
+Croissant is an ML-dataset metadata standard from MLCommons, currently at version 1.1. ROADMAP.md Section 5 Later identifies Croissant as a potential **emitter-side extension** — evidence packages publishing Croissant metadata so ML workflows can consume them directly. The **consumer-side use** is distinct: AI clients discovering civic data through Croissant-tagged portals. The consumer side is not currently in scope as a deliverable; it is tracked as a research direction in `docs/research-agenda.md`.
+
+### Public AI and Sovereign AI
+
+Vocabulary used in AI-policy discourse to describe movements toward user-governable, publicly-accountable AI models — distinct from reliance on frontier proprietary foundation models alone. Relevant to civic-ai-tools' design discipline: the project's skill-guidance and constraint-layer architecture is mid-tier-model-friendly — the system works reasonably on governable smaller models, not only on frontier ones. The project is not specifically a Public AI or Sovereign AI project, but the adjacency is real and worth naming for funder and researcher audiences engaging those frames.
+
+---
+
+## 2. Direct Peers — LLM Projects for Government Data
 
 Projects that use AI/LLMs to query or analyze government open data, the most directly comparable to civic-ai-tools.
 
@@ -65,7 +91,7 @@ Projects that use AI/LLMs to query or analyze government open data, the most dir
 
 ---
 
-## 2. Civic Tech Organizations
+## 3. Civic Tech Organizations
 
 Major civic tech organizations and whether they are doing AI + data work.
 
@@ -98,7 +124,7 @@ Major civic tech organizations and whether they are doing AI + data work.
 
 ---
 
-## 3. Academic Projects
+## 4. Academic Projects
 
 University labs and research programs working on AI + government/civic data.
 
@@ -118,7 +144,7 @@ University labs and research programs working on AI + government/civic data.
 
 ---
 
-## 4. Government AI Initiatives
+## 5. Government AI Initiatives
 
 Government programs and policies that reference AI + open data access.
 
@@ -165,7 +191,7 @@ Government programs and policies that reference AI + open data access.
 
 ---
 
-## 5. Data Journalism Tools
+## 6. Data Journalism Tools
 
 Newsroom tools for open data exploration that use or could benefit from AI.
 
@@ -180,7 +206,7 @@ Newsroom tools for open data exploration that use or could benefit from AI.
 
 ---
 
-## 6. Adjacent Tools — LLM-Powered Data Analysis
+## 7. Adjacent Tools — LLM-Powered Data Analysis
 
 Tools not specific to civic data but relevant as comparison points or underlying technology.
 
@@ -214,94 +240,80 @@ Tools not specific to civic data but relevant as comparison points or underlying
 
 ---
 
-## 7. Frameworks and principles
+## Positioning: what civic-ai-tools brings
 
-Reference frameworks that appear in the broader AI-for-civic-data discussion. civic-ai-tools relates to each without adopting any as its core identity.
-
-### FAIR data principles
-
-Findable, Accessible, Interoperable, Reusable — an umbrella framework for data-stewardship discipline. Originated in scientific-data contexts (Wilkinson et al., 2016) and now a reference point for open-data and AI-ready-data conversations. civic-ai-tools' stance aligns implicitly on all four axes: MCP exposes data in discoverable and accessible forms, content-addressable evidence packages are interoperable and reusable across verification tools. Not framed as a FAIR-alignment project; the principles are a shorthand for funder and researcher audiences.
-
-### Digital Public Infrastructure (DPI)
-
-Vocabulary used in international-development and multilateral-funder contexts (World Bank, UN, India Stack) to describe shared digital rails for public services — identity, payments, data exchange. civic-ai-tools is adjacent: the verifiable-evidence layer is one candidate piece of DPI for AI-mediated public records, but the project does not claim to be DPI in full. See ROADMAP.md Section 1 for the adjacency acknowledgment.
-
-### CKAN ecosystem (`ecosystem.ckan.org`)
-
-CKAN (`ckan.org`) is the open-data-platform alternative to Socrata; the ecosystem page catalogs community-contributed extensions, clients, and adjacent tools. Relevant as a precedent for what a community-maintained registry of evidence-system extensions and clients would look like under a Path B spin-out. datHere, OKFN, and WPRDC work sits within this ecosystem.
-
-### Croissant (MLCommons) — two-sided use
-
-Croissant is an ML-dataset metadata standard from MLCommons, currently at version 1.1. ROADMAP.md Section 5 Later identifies Croissant as a potential **emitter-side extension** — evidence packages publishing Croissant metadata so ML workflows can consume them directly. The **consumer-side use** is distinct: AI clients discovering civic data through Croissant-tagged portals. The consumer side is not currently in scope as a deliverable; it is tracked as a research direction in `docs/research-agenda.md`.
-
-### Public AI and Sovereign AI
-
-Vocabulary used in AI-policy discourse to describe movements toward user-governable, publicly-accountable AI models — distinct from reliance on frontier proprietary foundation models alone. Relevant to civic-ai-tools' design discipline: the project's skill-guidance and constraint-layer architecture is mid-tier-model-friendly — the system works reasonably on governable smaller models, not only on frontier ones. The project is not specifically a Public AI or Sovereign AI project, but the adjacency is real and worth naming for funder and researcher audiences engaging those frames.
-
----
-
-## Positioning: What Makes civic-ai-tools Unique
+This section and the three after it describe where civic-ai-tools sits among the projects above and where shared work could help. Statements about other projects are as surveyed in March and April 2026.
 
 ### 1. MCP-native, multi-modal access
 
-civic-ai-tools is built on the Model Context Protocol from the ground up, supporting both local (stdio) and web (HTTP) use. Most competitors are either web-only (DC Compass, MyCity) or local-only (most community MCP servers). The dual-transport architecture lets the same skill guidance power both Claude Code and civicaitools.org.
+civic-ai-tools is built on the Model Context Protocol from the ground up, supporting both local (stdio) and web (HTTP) use. Many of the adjacent projects surveyed focus on one of the two: DC Compass and MyCity are web-only, and most of the community MCP servers were local-only. The dual-transport architecture lets the same skill guidance power both Claude Code and civicaitools.org.
 
 ### 2. Socrata coverage with civic domain knowledge
 
-Five Socrata MCP servers exist, but civic-ai-tools is the only one with embedded civic domain knowledge — skill guidance that teaches the AI about SoQL patterns, date handling, case-insensitive matching, zero-result verification, and dataset-specific workarounds. The others provide API access; civic-ai-tools provides informed access.
+The survey found five Socrata MCP servers. civic-ai-tools adds civic domain knowledge to that shared base: skill guidance that teaches the AI about SoQL patterns, date handling, case-insensitive matching, zero-result verification, and dataset-specific workarounds. The guidance is a separate layer from API access, so it could also be useful alongside the other servers.
 
 ### 3. Open and composable
 
-Unlike DC Compass (Esri-dependent, single city) or MyCity (proprietary, single city), civic-ai-tools works with any Socrata portal and is designed to be composed with other MCP servers. A user can combine Socrata data with Census data, Data Commons indicators, and FRED economic time series in a single conversation.
+civic-ai-tools works with any Socrata portal and is designed to be composed with other MCP servers. A user can combine Socrata data with Census data, Data Commons indicators, and FRED economic time series in a single conversation. DC Compass (built on Esri) and MyCity (proprietary) each serve a single city in depth, which is a different and complementary scope.
 
 ### 4. Verification-first approach
 
-In a landscape where the most high-profile civic AI deployment (NYC MyCity) became notorious for hallucinations, civic-ai-tools embeds accuracy safeguards directly into skill guidance: zero-result verification, uncertainty caveats, AI accuracy disclaimers, and case-insensitive matching defaults.
+NYC MyCity's incorrect answers, reported in March 2024, showed how much accuracy matters in a public deployment. civic-ai-tools embeds accuracy safeguards directly into skill guidance: zero-result verification, uncertainty caveats, AI accuracy disclaimers, and case-insensitive matching defaults.
 
 ### 5. Quantitative evidence for the approach
 
-Emerging benchmarks validate the retrieval-grounded approach civic-ai-tools uses:
+Benchmarks and deployments found in the survey bear on the retrieval-grounded approach civic-ai-tools uses:
 
 - **GRASP**: 78% accuracy on municipal budget queries (vs. 60% GPT-4o baseline, 35% Gemini)
 - **DataGemma**: 98-99% RAG accuracy on statistical claims (vs. 5-17% without retrieval)
 - **US Digital Corps MCP pilot**: near 0% → 95% accuracy with MCP on USASpending/CDC PLACES data
 - **Singapore GovTech Pair Suite**: 60,000 government users actively using LLM tools for data access (10M+ messages)
 
-These numbers consistently show that structured retrieval from authoritative data sources — the core pattern behind civic-ai-tools — dramatically outperforms raw LLM generation on civic data questions.
-
-### Gaps in the Landscape That civic-ai-tools Could Fill
-
-| Gap | Opportunity |
-|-----|------------|
-| **No tool combines municipal + federal + statistical data** | civic-ai-tools already integrates Socrata (municipal) and Data Commons (statistical). Adding Census and FRED would create the most comprehensive civic data AI toolkit. |
-| **Socrata has no native AI features** | Tyler Technologies has not added AI to their platform. civic-ai-tools fills this gap for the largest municipal open data platform in the US. |
-| **No verification-focused civic AI tool exists** | Most tools focus on access; none embed systematic accuracy guidance. This is a differentiator. |
-| **Local newsrooms need accessible data tools** | AP's Local News AI tools show demand. civic-ai-tools is simpler to set up than a custom data pipeline. |
-| **International expansion** | CKAN MCP servers could extend civic-ai-tools to hundreds of international portals. |
-
-### Potential Partners and Communities to Engage
-
-| Partner | Why | How |
-|---------|-----|-----|
-| **Code for America** | Largest US civic tech network. Summit 2026 has AI track. | Present at Summit 2026, contribute to AI Landscape Assessment. |
-| **The GovLab / Open Data Policy Lab** | Curates the definitive repository of GenAI+open data projects. | Submit civic-ai-tools to their repository. |
-| **AP Local News AI** | Shared audience (local newsrooms). Their tools + civic-ai-tools = powerful combination. | Reach out to AP's AI team about integration. |
-| **US Digital Corps** | Their MCP pilot validated the approach with dramatic accuracy numbers. | Contribute to their MCP ecosystem, offer civic-ai-tools for testing. |
-| **Chi Hack Night / Code for Chicago** | Scott Robbin (opengov-mcp-server) is a co-founder. Active civic tech community. | Attend/present, explore collaboration with srobbin. |
-| **WPRDC** | Regional data center that represents the target user. | Pilot civic-ai-tools with their community. |
-| **ODI** (Open Data Institute) | Their research validates civic-ai-tools' grounding approach. | Cite their findings, position civic-ai-tools as a solution to the unreliability problem they identified. |
-| **OKFN** | Major AI pivot, but focused on CKAN. | Explore interoperability between CKAN and Socrata MCP servers. |
+In the first three, answers based on structured retrieval from authoritative data sources, the core pattern behind civic-ai-tools, were much more accurate than answers from a model alone. The fourth shows use, not accuracy. All four are other teams' results; none of them measured civic-ai-tools.
 
 ---
 
-## Key Takeaways
+## Complementary directions
 
-1. **MCP is becoming the de facto standard for AI access to government data.** Official government servers from the Census Bureau, GPO, France, and India confirm this. The US Digital Corps pilot (0% to 95% accuracy with MCP) is the strongest quantitative evidence.
+Components that the March and April 2026 survey found under-served, where civic-ai-tools and adjacent projects could coordinate.
 
-2. **The competitive landscape is fragmented.** No single project does what civic-ai-tools does. The closest peers each cover only part of the picture: srobbin covers Socrata access, lzinga covers federal APIs, DC Compass covers a single city, datHere covers CKAN.
+| Under-served component | Complementary direction |
+|-----|------------|
+| **Municipal, federal and statistical data used together** | At the time of the survey, civic-ai-tools integrated Socrata (municipal) and Data Commons (statistical). The Census and federal-data MCP servers listed in section 2 cover the other parts, so the pieces could be used together. |
+| **AI access to Socrata portals** | The survey found no native AI features in Socrata as of March 2026. civic-ai-tools and the other Socrata MCP servers each offer a way in, and could share query patterns and known workarounds. |
+| **Accuracy guidance** | Most tools surveyed focused on access. Zero-result checks, caveats and similar safeguards could be written down once and shared across projects. |
+| **Data tools for local newsrooms** | AP's Local News AI tools show demand. civic-ai-tools can be set up without building a custom data pipeline, and could sit beside those tools. |
+| **Portals outside the US** | CKAN MCP servers could extend the same approach to hundreds of international portals, building on work already under way in the CKAN ecosystem. |
 
-3. **Accuracy is the central challenge.** NYC MyCity's hallucinations, ODI's findings on LLM unreliability for public services, and Civic Sunlight's need for human editors all reinforce that grounding AI in authoritative data sources (civic-ai-tools' approach) is essential.
+---
 
-4. **The institutional tailwinds are strong.** Code for America's AI assessment, UK's 100M+ pound National Data Library, US Commerce Dept guidelines, and federal MCP adoption all create demand for tools like civic-ai-tools.
+## Possible collaborations
 
-5. **The biggest growth opportunity is composability.** By making it easy to combine Socrata + Census + FRED + Data Commons + CKAN in a single AI conversation, civic-ai-tools could become the "civic data stack" that no single competitor offers.
+Shared work that could be useful to both sides. It takes three main shapes: evaluations written together, documentation that links in both directions, and shared standards work. These are ideas from this project's side. A listing here does not mean that an organization has been asked or has agreed to anything.
+
+| Organization | Shared interest | Possible shape |
+|---------|-----|-----|
+| **Code for America** | A civic tech network that assesses government AI readiness. | Linked documentation: verifiable AI analysis as a topic for its AI Landscape Assessment. |
+| **The GovLab / Open Data Policy Lab** | Curates a repository of generative AI and open data projects. | Linked documentation: an entry for civic-ai-tools in the repository, and use of its framework here. |
+| **AP Local News AI** | Shared audience (local newsrooms). | Linked documentation: how its tools and civic-ai-tools can be used in one newsroom workflow. |
+| **US Digital Corps** | Its MCP pilot measured accuracy with and without MCP. | An evaluation written together: the same questions and scoring method on municipal data. |
+| **Chi Hack Night / Code for Chicago** | An active civic tech community. A co-founder built the OpenGov MCP Server listed in section 2. | Shared Socrata query guidance, and an evaluation written together across Socrata MCP servers. |
+| **WPRDC** | A regional data center serving the kind of user civic-ai-tools is for. | An evaluation written together, using questions its community asks of its data. |
+| **ODI** (Open Data Institute) | Its research examines how reliable LLM answers about public services are. | An evaluation written together: how far grounding answers in authoritative data addresses the unreliability it found. |
+| **OKFN** | Works on AI-ready data infrastructure, with a focus on CKAN. | Shared standards work: interoperability between CKAN and Socrata MCP servers. |
+
+---
+
+## Key takeaways
+
+As of the March and April 2026 survey:
+
+1. **Governments were publishing their own MCP servers.** The survey found official servers from the Census Bureau, GPO, France, and India; France's was labeled experimental and India's was in beta. The US Digital Corps pilot (0% to 95% accuracy with MCP) compared results with and without MCP.
+
+2. **The work is spread across many projects, and the pieces fit together.** Each covers part of the picture: srobbin covers Socrata access, lzinga covers federal APIs, DC Compass covers a single city, datHere covers CKAN, and civic-ai-tools covers skill guidance and verifiable records of an analysis.
+
+3. **Accuracy is the shared challenge.** NYC MyCity's hallucinations, ODI's findings on LLM unreliability for public services, and Civic Sunlight's need for human editors all point to the value of grounding AI in authoritative data sources. Methods for measuring and improving accuracy would be useful to many of the projects listed here.
+
+4. **Institutions were paying attention.** Code for America's AI assessment, UK's 100M+ pound National Data Library, US Commerce Dept guidelines, and federal MCP adoption all suggest interest in work of this kind.
+
+5. **Composability is where coordination could help most.** Socrata, Census, FRED, Data Commons, and CKAN could be combined in a single AI conversation if the projects behind each connection keep their tools and guidance compatible. No one project has to build all of it.

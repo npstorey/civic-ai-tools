@@ -1,8 +1,8 @@
 # civic-ai-tools — public roadmap
 
-**Last updated:** 2026-10-12
+**Last updated:** 2026-12-23
 **Next snapshot:** v2026.Q4, cut at quarter close (see Section 8)
-**Last change:** 2026-10-12 — the v2026.Q3 snapshot cut, late, into `docs/roadmap/archive/` [civic#250]; Section 4 brought through 2026-10-12; closed Now items moved to shipped, and the Now and Next items whose fixes shipped corrected; Section 2's lead names Typed Standards as the main product; commitment 9's status line updated; links made absolute.
+**Last change:** 2026-12-23 — two items corrected after their issues closed: weekly dependency updates moved from Next to shipped [civic#136], and the skill-guidance item under Later now says which part is built [website#65]. The rest of the document was last brought up to date on 2026-10-12.
 
 *This is the **live** roadmap. It describes the maintainer's current plans and commitments and is updated as work ships, not on a fixed cycle; frozen, citable snapshots are cut at quarter ends into `docs/roadmap/archive/` (see Section 8). Items under Now and Next are committed; items under Later are scoped but not committed to a horizon. Scope, cadence, and priorities may shift in response to contributor interest, technical discovery, and maintenance capacity. The commitments in Section 3 are durable independent of feature changes.*
 
@@ -86,6 +86,7 @@ Each item is a user-visible outcome, not a feature name.
 - **The Socrata MCP server's data path, fixed and published.** `socrata-mcp-server` 0.9.1 reached npm on 2026-10-11, so `npx socrata-mcp-server` no longer installs a March build. The hosted server, ahead of the next npm release, now refuses a redirect instead of following it (a portal that has moved gets an error naming its new address), reads a blank optional field as absent, and bounds response sizes and row counts. Version 0.9.2 has followed, with these changes. [socrata-mcp#75, socrata-mcp#76, socrata-mcp#77]
 - **An October model evaluation, and a new model roster.** Nine models answered fourteen civic-data questions through the live tools, scored on the project's six-dimension rubric; the results are published as [`docs/model-evaluation-2026-10.md`](https://github.com/npstorey/civic-ai-tools-website/blob/main/docs/model-evaluation-2026-10.md) in the website repository. civicaitools.org then offered Claude Haiku 5.5 (the default), Claude Sonnet 5.5 and Claude Opus 5.5. After a November 2026 evaluation it added a fourth, the open-weight MiMo-V2.6-Flash ([`docs/model-evaluation-2026-11.md`](https://github.com/npstorey/civic-ai-tools-website/blob/main/docs/model-evaluation-2026-11.md) in the website repository). [website#583, website#584, website#760]
 - **Both sites caught up.** typedstandards.org states the specification's status, lists the published packages, and carries the third-quarter roadmap and a worked-examples page ([typedstandards#144](https://github.com/npstorey/typedstandards/pull/144)). civicaitools.org's home page listed what can be used, and its setup copy installs the published server. In November 2026 the list moved to the project page. [website#575, website#581]
+- **Dependency updates checked every week.** Since October 2026, GitHub Dependabot checks each of the four repositories weekly and groups minor and patch updates to npm packages into one pull request. These pull requests go through the same checks as any other and are not merged automatically. [civic#136]
 
 ### Shipped in 2026-Q3
 
@@ -130,8 +131,6 @@ Each item is a user-visible outcome, not a feature name.
 
 - **MCP spec-currency.** The hosted endpoint's rejection of current clients was fixed in August (Section 4) [socrata-mcp#44]. A scoping brief still decides how far to modernize transports, SDK versions, and skill wiring, and in what order. [civic#131] — *Portable across AI tools* — *all audiences.*
 
-- **Dependency currency as a standing practice.** A regular upstream-release review across the four repos, so security patches land while the patch runway exists rather than after it ends. [civic#136] — *Sustainable for solo maintenance* — *government partners, OSS contributors.*
-
 - **Documentation currency.** Conventions for keeping docs honest about their own freshness — self-declared survey dates, refresh contracts. The first concrete instance, the MCP-server directory refresh, shipped 2026-08-12 [civic#137]; the conventions remain. [civic#138] — *Openly governed* — *all audiences.*
 
 - **Heavy housekeeping pass.** File moves and repo-front-door reorganization across the four repos, deliberately sequenced after an external deployment settles so that moves do not invalidate the deploy guide at its moment of first real use. [civic#134] — *Sustainable for solo maintenance* — *OSS contributors.*
@@ -146,7 +145,7 @@ Each item is a user-visible outcome, not a feature name.
 
 - **Evolve the evidence-identity model.** Move from platform-signed to user-signed evidence with multi-signer attestations, and surface identity-strength tiers (GitHub / ORCID / institutional) so readers can calibrate. The substrate moved underneath this item in Q3 — ADR-0020 introduced per-instance keys and the unsigned tier — so it will be re-scoped against that custody layer before work starts. [website#67, website#69, website#70, civic#38] — *Disclosure not validation; Openly governed* — *researchers, journalists, academic partners.*
 
-- **Decide how skill guidance scales past three data sources.** A research memo comparing dynamic routing, per-tool descriptions, and meta-orchestrator MCP, with the chosen path recorded as an ADR. Untouched for two quarters and now partly sequenced behind the MCP spec-currency brief above, so it moves here until that brief lands. [civic#44, website#65, website#57, website#82] — *Portable across AI tools; Sustainable for solo maintenance* — *OSS contributors, government partners.*
+- **Decide how skill guidance scales past three data sources.** One part is built: the model first sees a short list of sources, and a source's guidance is sent only after the model loads that source. civicaitools.org has worked this way since October 2026 ([ADR-0037](https://github.com/npstorey/civic-ai-tools/blob/main/docs/adr/0037-the-first-step-tool.md)) [website#65, website#644]. What remains is a research memo comparing per-tool descriptions and meta-orchestrator MCP, with the chosen path recorded as an ADR. It is partly sequenced behind the MCP spec-currency brief above, so it stays here until that brief lands. [civic#44, website#57, website#82] — *Portable across AI tools; Sustainable for solo maintenance* — *OSS contributors, government partners.*
 
 - **Improve model-quality signal and shareable trace URLs.** Calibrated quality tiers for available models so users can match model to stakes, and stable shareable URLs that replay a query without re-executing. Stalled through Q3; the adjacent work that shipped is the October 2026 model evaluation and roster (Section 4). [website#27, website#26] — *Disclosure not validation; Accessible to non-programmers* — *all audiences.*
 

@@ -7,6 +7,12 @@
 - **Superseded by:** —
 - **Evolves:** [ADR-0011](0011-capturemethod-generalization.md) (whose per-profile capture vocabulary this record finds empty for a producer that is not an AI) and [ADR-0026](0026-jsonl-readback-capture-label-vs-mechanism.md) (which raised the label-versus-mechanism gap this example meets from the other side)
 
+> **2026-12-23 status note (two consequences added).** Nothing in the Decision or the Consequences below is changed. [civic-ai-tools#223](https://github.com/npstorey/civic-ai-tools/issues/223) lists points from an earlier draft of this record that this text does not carry. The two below were checked against the example repository at commit `9031a94`; the paths are files in that repository.
+>
+> **The hub's data file changed after it was pinned, and the proofs date the record of the earlier copy.** `benchmark_data.zip` was downloaded at 2026-09-13T21:47:46Z (`corpus/manifest.json`). At 22:24:02Z, 36 minutes later, the file the hub served no longer matched the pinned hash (`README.md`, "Reproduction", step 2). That is when the change was first seen; the repository does not show when the hub rebuilt the file. The retrieval record signs the SHA-256 of the copy that was used. Its RFC 3161 token (22:07:34Z) and its Rekor entry (22:07:35Z) show that the record already existed 16 minutes before the change was seen (`docs/p3-record.md`, "Proofs"). A hash written in a README has no such outside date: the reader has only the author's word for when it was written.
+>
+> **A transparency-log entry does not say who signed, and it has two index numbers.** The body of each Rekor entry holds a hash, a signature and a public key, and names no person or organisation (the `body` field in `package/proofs/retrieval.rekor-response.json` and `recomputation.rekor-response.json`). The signer is named in the signed package, in its `signer` field, and the example's README marks that name as Asserted. Each entry also has two index numbers. For the retrieval record they are 2822632280, the entry's `logIndex`, and 2700728018, its position in the tree that the inclusion proof covers (`docs/p3-record.md`, "Proofs"). The Consequences below quote the first kind, and `node verify.mjs` prints the second, as `leaf`. A page or tool that shows one of them needs to say which it is.
+
 *Numbering note: 0027 is the highest record on `main` at drafting time; 0018 remains reserved for the roadmap-governance amendment.*
 
 ## Context
