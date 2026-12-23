@@ -30,7 +30,7 @@ local-only, revocation is the dashboard. Setup keys belong in `.env`; tell a use
 
 | Command | Healthy output |
 |---|---|
-| `npm ci` | exit 0, and `packages/civic-typed-harness/dist` and `packages/civic-typed-router/dist` populated. The package and audit counts move with the lockfile; a pre-existing high-severity advisory is reported here and gates nothing |
+| `npm ci` | exit 0, and `packages/civic-typed-harness/dist` and `packages/civic-typed-router/dist` populated. The last line is the audit result: `found 0 vulnerabilities` when last measured (the date is in the note below this table). The package count moves with the lockfile, and the audit result also moves when a new advisory is published; neither gates anything |
 | `npm run build` | each package's `tsc -p tsconfig.json` echo and nothing after them, exit 0 |
 | `npm test` | `# fail 0` (`node --test` TAP; includes the golden byte-compat suite). The pass total rises as tests are added — read it from the latest merge-ref run; `# fail 0` is the gate |
 | `npm run typecheck` | no output, exit 0 — runs the build config AND `tsconfig.test.json`, so a type error in a test file fails here (civic-ai-tools#197) |
@@ -47,8 +47,9 @@ local-only, revocation is the dashboard. Setup keys belong in `.env`; tell a use
 | `python3 .claude/skills/publish-record/test_publish.py` | `OK` (`unittest`; the test total rises as tests are added) |
 
 **No cell above pins a count.** Every pass total, package count and test total in this table was wrong within a wave or
-two of being written — the `npm test` row was stale by 25 when Wave N11 P-H1 moved it, and the `npm ci` row still claimed
-`found 0 vulnerabilities` against a tree that reports one. What holds still is the invariant (`# fail 0`, exit 0, the
+two of being written — the `npm test` row was stale by 25 when Wave N11 P-H1 moved it, and the `npm ci` row once claimed
+`found 0 vulnerabilities` against a tree that reported one. That row's audit result was last measured on 2026-12-23, at
+main `567d735`, with a fresh clone and `npm ci`. What holds still is the invariant (`# fail 0`, exit 0, the
 checker's own sentence), so that is what is written down; `scripts/agents-md-gate-table.test.mjs` fails if a count comes
 back. Read a live total from the latest merge-ref run, never from this file.
 
