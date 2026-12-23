@@ -3,6 +3,45 @@
 Factual record of what changed per published version. Section references are
 to the Typed Standards specification unless noted otherwise.
 
+## 0.18.0 — 2026-12-23
+
+- **`listedBy` on a `sourcesOffered` entry**
+  ([ADR-0041](../../docs/adr/0041-civicaitools-v2-producer-profile-subtype.md)):
+  an entry may state what first put its source in front of the model, one of
+  `shortlist`, `search` or `builder` (`SOURCE_LISTED_BY`, `SourceListedBy`).
+  The derivation states it as the entry's fourth member and refuses any other
+  value with `RecordFieldError`. An entry without it keeps its three members.
+- **`extractRunAttributes`** checks and types `listedBy` on an entry of
+  `analysis.sources_offered`: a string comes back as written, and any other
+  value that is present, `null` included, is refused with
+  `RunAttributeError`. Until this release the extractor returned the member
+  unchecked and the derivation left it out of the record.
+- **The narrowing step's span** (ADR-0041): each span named
+  `source_selection`, a call in which a model was asked to narrow the list
+  of sources before the answer, becomes an activity of the provenance graph
+  that used the prompt. It is associated with the model its
+  `gen_ai.request.model` names. When that is not the run's model, the graph
+  gains one agent for it, titled with the model's name. When the span names
+  no model, the activity is associated with no agent. Until this release
+  the graph held no node for such a span. The span is not read as an
+  inference: the `llm_inference` activities and the output's generator are
+  as they were. A trace with no such span gives the graph 0.17.1 gives.
+- **`CIVICAITOOLS_V2_PRODUCER_PROFILE`**
+  (`ai-assisted-analysis/civicaitools-v2`), beside the v1 constant, which is
+  unchanged. A caller passes it as `producerProfile`; the package declares
+  neither subtype on its own.
+- **devDependencies:** `@typedstandards/verify-core` `^0.16.1` → `^0.17.0`,
+  whose subtype table holds the row for civicaitools-v2 that the tests read;
+  `@types/node`, `@typescript-eslint/parser` and `eslint` move within their
+  majors. The `@typedstandards/produce-core` range is unchanged.
+- A minor: three exports are added (`SOURCE_LISTED_BY`, `SourceListedBy` and
+  `CIVICAITOOLS_V2_PRODUCER_PROFILE`), and none is removed.
+  `SourceOfferedInput` and the `sourcesOffered` entries of
+  `ExtractedRunAttributes` gain the optional member `listedBy`. A record
+  built without `listedBy`, from a trace with no `source_selection` span,
+  keeps its bytes. `civicaitools-v2-golden.json` is a new golden, and no
+  existing golden fixture moves.
+
 ## 0.17.1 — 2026-12-10
 
 - **Dependency range widened** (anchor npstorey/civic-ai-tools-website#837):
