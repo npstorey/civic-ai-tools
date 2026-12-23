@@ -1,7 +1,6 @@
 ---
 Status: Doctrine
 Last updated: 2026-05-02
-Maintainer: [TK: leave as placeholder]
 ---
 
 *Companion: Glossary entry in `civic-ai-tools/docs/architecture/end-state-vision.md` (search for "Xanadu test (doctrine)"). The doctrine is also cited by ADRs and spec drafts; it is not itself an ADR.*

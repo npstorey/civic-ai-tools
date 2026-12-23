@@ -1,7 +1,6 @@
 ---
 Status: Companion to working-method.md
 Last updated: 2026-05-16
-Maintainer: [TK: leave as placeholder]
 ---
 
 # Working-method flow

@@ -1,7 +1,6 @@
 ---
 Status: Proposal
 Last updated: 2026-05-16
-Maintainer: [TK: leave as placeholder]
 ---
 
 # Data Concierge integration arc (Pittsburgh / WPRDC pilot)

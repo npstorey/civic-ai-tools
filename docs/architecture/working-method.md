@@ -1,7 +1,6 @@
 ---
 Status: Doctrine
 Last updated: 2026-05-03
-Maintainer: [TK: leave as placeholder]
 ---
 
 # Working method

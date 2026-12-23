@@ -1,7 +1,6 @@
 ---
 Status: Living document
 Last updated: 2026-08-22
-Maintainer: [TK: leave as placeholder]
 ---
 
 # Open questions registry

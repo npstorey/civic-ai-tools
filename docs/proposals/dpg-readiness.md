@@ -1,7 +1,6 @@
 ---
 Status: Proposal
 Last updated: 2026-05-16
-Maintainer: [TK: leave as placeholder]
 ---
 
 # Digital Public Goods Standard readiness
