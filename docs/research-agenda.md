@@ -40,4 +40,4 @@ civic-ai-tools' stance relates to several external frameworks without adopting a
 - **FAIR data principles** — implicit alignment on all four axes (Findable via MCP, Accessible via documented API, Interoperable via content-addressable packages, Reusable via cryptographic chain). Not framed as a FAIR-alignment project; the principles are a shorthand reference for funder and researcher audiences.
 - **Digital Public Infrastructure (DPI)** — the verifiable-evidence layer is a candidate DPI component for AI mediation of public records. See ROADMAP.md Section 1 for the adjacency note.
 
-A detailed cross-walk with FAIR, DPI, the CKAN ecosystem, and Croissant (two-sided) lives in `docs/research/landscape-analysis.md` § 7 — Frameworks and principles.
+A detailed cross-walk with FAIR, DPI, the CKAN ecosystem, and Croissant (two-sided) lives in `docs/research/landscape-analysis.md` § 1 — Frameworks and principles.
