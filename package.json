@@ -30,6 +30,7 @@
     "check:template-env:self-test": "node --test scripts/check-template-env.test.mjs",
     "check:inventory": "node scripts/check-inventory.mjs",
     "check:inventory:self-test": "node --test scripts/check-inventory.test.mjs",
+    "check:onboarding": "node --test scripts/onboarding/probe.test.mjs && python3 -I scripts/onboarding/posture/test_posture.py",
     "check:benchmark": "npm ci --prefix benchmark --no-audit --no-fund && node --test \"benchmark/test/*.test.mjs\""
   },
   "devDependencies": {

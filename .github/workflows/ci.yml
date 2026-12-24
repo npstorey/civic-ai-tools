@@ -143,6 +143,14 @@ jobs:
       - name: Inventory check
         run: npm run check:inventory
 
+      # The source onboarding kit (scripts/onboarding/): the probe that lists an
+      # MCP server's tools, and the posture tools that check quotes. Hermetic: the
+      # servers are the tests' own fixtures, `curl` and the package registry are
+      # stand-ins, and no credential is read. Its python tests use the python3
+      # that ubuntu-latest ships.
+      - name: Onboarding kit tests
+        run: npm run check:onboarding
+
       # The routing benchmark (benchmark/, S1). The step first installs
       # benchmark/'s pinned packages (router, verify-core, produce-core) from
       # the npm registry, by `npm ci` over benchmark/'s own lock file. Then the
