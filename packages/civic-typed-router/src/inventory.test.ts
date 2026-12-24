@@ -186,9 +186,10 @@ async function packGuidance(manifest: CivicManifest): Promise<Record<string, str
 }
 
 test('A0.3, A1-7: each entry of CIVIC_MANIFEST is the loaded entry with the same id, field for field, and the file holds them in its order', () => {
-  // The code list is eight (today's eight, the fallback for a consumer that
-  // passes no inventory); the file may hold more. Each is found by its id.
-  assert.equal(CIVIC_MANIFEST.length, 8);
+  // The code list is the fallback for a consumer that passes no inventory;
+  // the file may hold more. Each is found by its id. Which sources the code
+  // list holds is stated once, by name, in civic-manifest.test.ts.
+  assert.ok(CIVIC_MANIFEST.length > 0, 'a control: the code list holds entries');
   assert.equal(LOADED.length, CIVIC_MANIFEST.length, 'the file holds an entry with each id of the code list');
   assert.deepEqual(mirrorDifferences(ALL_LOADED), []);
   // The file's entries of the code list stand in its order.
@@ -201,8 +202,8 @@ test('A0.3, A1-7: each entry of CIVIC_MANIFEST is the loaded entry with the same
   // hosted CKAN server is retired in version 5).
   assert.equal(SOCRATA_ID, 'socrata-mcp-server@https://github.com/npstorey/socrata-mcp-server');
   assert.deepEqual(
-    codeEntries(FILE).map((e) => (e.kind === 'pack' ? `${e.sourceId} pack over ${e.base}` : e.kind)),
-    ['server', 'server', 'server', 'server', 'server', `nyc-record pack over ${SOCRATA_ID}`, 'server', 'server'],
+    codeEntries(FILE).filter((e) => e.kind !== 'server').map((e) => `${e.sourceId} ${e.kind} over ${(e as InventoryPackEntry).base}`),
+    [`nyc-record pack over ${SOCRATA_ID}`],
   );
   // The loaded pack's base is the base's sourceId, the dispatch map's key.
   assert.equal(LOADED.find((e) => e.sourceId === 'nyc-record')!.base, 'socrata');
@@ -732,13 +733,13 @@ const params = (tool: { function: { parameters?: unknown } }) => tool.function.p
 
 test('A0.5: the eight and a pack over socrata (a portal and a dataset fixed) load, and a router built over them passes the startup checks', () => {
   const manifest = manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), CIVIC_KINDS);
-  assert.equal(manifest.length, 9);
+  assert.equal(manifest.length, CIVIC_MANIFEST.length + 1);
   const router = createCivicRouter(manifest);
-  const pack = router.manifest[8]!;
+  const pack = router.manifest.at(-1)!;
   assert.equal(pack.sourceId, 'city-record');
   assert.equal(pack.base, 'socrata');
-  // The eight are unchanged by the pack: the mirror holds over them.
-  assert.deepEqual(mirrorDifferences(manifest.slice(0, 8)), []);
+  // The code list's entries are unchanged by the pack: the mirror holds over them.
+  assert.deepEqual(mirrorDifferences(manifest.slice(0, -1)), []);
   assert.deepEqual(
     manifest.flatMap((entry) => (entry.base === undefined ? [] : [entry.sourceId])),
     ['nyc-record', 'city-record'],
@@ -748,7 +749,7 @@ test('A0.5: the eight and a pack over socrata (a portal and a dataset fixed) loa
 
 test("A0.5: the pack's tools are <alias>__get_data and <alias>__fetch, each held to the pack's portal and dataset as the portal lock holds a portal", () => {
   const router = createCivicRouter(manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), CIVIC_KINDS));
-  const pack = router.manifest[8]!;
+  const pack = router.manifest.at(-1)!;
   assert.deepEqual(pack.toolNames, ['get_data', 'fetch']);
   assert.deepEqual(
     pack.tools.map((t) => t.function.name),
@@ -834,7 +835,7 @@ test("A0.5: dispatch names the base's server and the pack's id: sourceForAliased
   );
   const socrataCall = civicRouter.resolveCalledName('socrata__get_data', EVERY_SOURCE);
   assert.ok(socrataCall.ok && !Object.hasOwn(socrataCall, 'base'));
-  const pack = router.manifest[8]!;
+  const pack = router.manifest.at(-1)!;
   const socrata = router.manifest[0]!;
   assert.equal(pack.hostings, socrata.hostings);
   assert.equal(pack.consentDefault, socrata.consentDefault);
@@ -848,7 +849,7 @@ test("A0.5: dispatch names the base's server and the pack's id: sourceForAliased
 
 test("A0.5 decoy: createCivicRouter over a hand-built manifest refuses a pack whose base names no entry, with the pack's alias", () => {
   const manifest = manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), CIVIC_KINDS);
-  const orphan = [...manifest.slice(0, 8), { ...manifest[8]!, base: 'no-such-source' }];
+  const orphan = [...manifest.slice(0, -1), { ...manifest.at(-1)!, base: 'no-such-source' }];
   assert.throws(
     () => createCivicRouter(orphan),
     (error: unknown) =>
@@ -863,7 +864,7 @@ test("A0.5 decoy: createCivicRouter over a hand-built manifest refuses a pack wh
 
 test("A0.5 decoy: createCivicRouter over a hand-built manifest refuses a pack whose base is a pack, with the pack's alias", () => {
   const manifest = manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), CIVIC_KINDS);
-  const first = manifest[8]!;
+  const first = manifest.at(-1)!;
   const second = { ...first, alias: 'second_pack', sourceId: 'second-pack', base: 'city-record', tools: first.tools, toolsFor: undefined };
   assert.throws(
     () => createCivicRouter([...manifest, second]),
@@ -880,7 +881,7 @@ test("A0.5: the pack's guidance is its own text, as text the router does not own
   const router = createCivicRouter(
     manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET }, { guidance: { kind: 'inline', text, blockSha256: sha256Hex(text) } })), CIVIC_KINDS),
   );
-  const pack = router.manifest[8]!;
+  const pack = router.manifest.at(-1)!;
   assert.equal(await pack.guidance.fetchText({ publicationHost: null, fetchPrompt: async () => '', fetchInstructions: async () => null }), text);
   const prompt = await router.aliasedBuildSystemPrompt({
     configured: EVERY_SOURCE,
@@ -912,9 +913,9 @@ test("A0.5 decoys: a pack whose base names no entry, a pack, or a kind with no p
   refuses(withPacks(packEntry({ portal: PORTAL, where: 'x' })), /city_record: filter\.where: a Socrata pack fixes only portal and dataset_id/);
   refuses(withPacks(packEntry({ dataset_id: DATASET })), /city_record: filter\.portal: a Socrata pack fixes its portal/);
   // A toolsRef on a pack holds the tools the loader builds.
-  const built = manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), CIVIC_KINDS)[8]!;
+  const built = manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), CIVIC_KINDS).at(-1)!;
   const ref = { toolNames: ['get_data', 'fetch'], sha256: toolsSha256(built.tools) };
-  assert.equal(manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET }, { toolsRef: ref })), CIVIC_KINDS).length, 9);
+  assert.equal(manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET }, { toolsRef: ref })), CIVIC_KINDS).length, CIVIC_MANIFEST.length + 1);
   refuses(withPacks(packEntry({ portal: PORTAL }, { toolsRef: ref })), /city_record: toolsRef\.sha256: /);
 });
 

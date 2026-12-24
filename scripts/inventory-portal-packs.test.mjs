@@ -39,6 +39,17 @@ const HELD_PATH = 'inventory/sources/nyc-record-server.json';
 const DIRECTORY_BYTES = readFileSync(join(REPO, DIRECTORY_PATH));
 const ROWS = JSON.parse(DIRECTORY_BYTES.toString('utf8'));
 const DOMAINS = candidates(ROWS);
+/** The committed live check's log: a second statement of the directory's rows and domains. */
+const LOG = JSON.parse(readFileSync(join(REPO, 'inventory/sources/live-check.log.json'), 'utf8'));
+const readJson = (path) => JSON.parse(readFileSync(join(REPO, path), 'utf8'));
+/** The portal packs a stub version takes: this file's own choice, fewer than the directory's domains. The
+ *  inventory's own number is no concern of these tests. */
+const PACKS = 91;
+/** The entries a stub version keeps from the inventory: all but its portal packs and the held server the stub
+ *  seed names (the generator's rule, written again here). */
+const CURATED = checkInputs().inventory.entries.filter((e) => e.provenance.from !== 'portal-catalog' && e.id !== readJson(HELD_PATH).id);
+/** A stub version's entries: those kept, the held server, then the packs. */
+const ENTRIES = CURATED.length + 1 + PACKS;
 const WEBSITE_COMMIT = 'd040fb7161f45fb5b0dfe6459858cebc21fdc8d6';
 const WEBSITE_BLOB = '719cf64d65ce5cdb719a769ba34b8e5ef2bd6e89';
 const scratch = () => mkdtempSync(join(tmpdir(), 'portal-packs-'));
@@ -66,7 +77,7 @@ function stubLog({ refused = {}, counts = {} } = {}) {
 }
 
 /** The domains the cut takes from `log` (the generator's rule, written again
- *  here): those left in that pass, by count and then by domain, 91 of them. */
+ *  here): those left in that pass, by count and then by domain, `PACKS` of them. */
 function takenFrom(log, exclude) {
   const left = exclude === undefined ? new Map() : excluded({ exclude }, DOMAINS);
   const resultOf = new Map(log.results.map((r) => [r.domain, r]));
@@ -76,7 +87,7 @@ function takenFrom(log, exclude) {
       const cb = BigInt(resultOf.get(b).count);
       return ca > cb ? -1 : ca < cb ? 1 : byCodePoint(a, b);
     })
-    .slice(0, 91);
+    .slice(0, PACKS);
 }
 
 /** For each domain the cut takes whose row the template guards
@@ -110,8 +121,8 @@ function inputsWith(log, reads = {}, exclude = undefined) {
       form: 'civic-inventory-version-seed/1',
       version: '2026-12-09.1',
       addedOn: '2026-12-09',
-      entries: '100',
-      note: 'A test version: the eight, the held server and portal packs.',
+      entries: String(ENTRIES),
+      note: 'A test version: the kept entries, the held server and portal packs.',
       directory: { path: DIRECTORY_PATH, file: 'data/portals/socrata.json', commit: WEBSITE_COMMIT, gitBlob: WEBSITE_BLOB },
       log: { path: 'inventory/sources/live-check.log.json', sha256: createHash('sha256').update(logBytes).digest('hex') },
       held: [HELD_PATH],
@@ -125,10 +136,13 @@ function inputsWith(log, reads = {}, exclude = undefined) {
 }
 const generate = (log, reads) => generateVersion(inputsWith(log, reads));
 
-test("the directory copy is the website's data/portals/socrata.json at d040fb7, blob 719cf64d: 364 rows, 217 United States domains marked active", () => {
+test("the directory copy is the website's data/portals/socrata.json at d040fb7, blob 719cf64d, with the rows and the United States domains marked active that the live check's log counted", () => {
   assert.equal(digests(DIRECTORY_BYTES).gitBlob, WEBSITE_BLOB);
-  assert.equal(ROWS.length, 364);
-  assert.equal(DOMAINS.length, 217);
+  assert.equal(LOG.directory.gitBlob, WEBSITE_BLOB, 'the log checked this copy');
+  assert.ok(DOMAINS.length > PACKS, 'a control: more domains than a stub version takes');
+  assert.equal(String(ROWS.length), LOG.directory.rows);
+  assert.equal(String(DOMAINS.length), LOG.directory.domains);
+  assert.equal(DOMAINS.length, LOG.results.length);
 });
 
 test('A2-1: two rebuilds from the same directory, log and seed, in separate copies, are byte-equal, and so are their .sha256', () => {
@@ -154,7 +168,7 @@ test('A2-1: the command writes the same two files twice, in two directories', ()
     spawnSync('mkdir', ['-p', out]);
     const run = spawnSync(process.execPath, [join(REPO, 'scripts/inventory-portal-packs.mjs'), '--seed', seedPath, '--out', out, '--table', join(out, 'table.tsv')], { cwd: REPO, encoding: 'utf8' });
     assert.equal(run.status, 0, run.stderr);
-    assert.match(run.stdout, /wrote the version 2026-12-09\.1: 100 entries, 91 portal packs; sha256 [0-9a-f]{64}\.\n$/);
+    assert.match(run.stdout, new RegExp(`wrote the version 2026-12-09\\.1: ${ENTRIES} entries, ${PACKS} portal packs; sha256 [0-9a-f]{64}\\.\\n$`));
   }
   for (const name of ['civic-inventory.json', 'civic-inventory.json.sha256', 'table.tsv']) {
     assert.equal(readFileSync(join(outs[0], name), 'utf8'), readFileSync(join(outs[1], name), 'utf8'), name);
@@ -185,26 +199,32 @@ test("A2-1: the cut ranks by the log's count, ties by domain; a decoy log with t
   assert.deepEqual(moved, predicted);
 });
 
-test('the cut: the eight, then the held server, then packs until a hundred; a portal that fails is skipped and the next is taken', () => {
+test('the cut: the kept entries, then the held server, then packs up to the number of entries the seed states; a portal that fails is skipped and the next is taken', () => {
   const all = generate(stubLog());
   const largest = all.taken[0];
   const refusedOne = generate(stubLog({ refused: { [largest]: 'redirect' } }));
-  assert.equal(refusedOne.doc.entries.length, 100);
+  assert.equal(refusedOne.doc.entries.length, ENTRIES);
   assert.equal(refusedOne.taken.includes(largest), false, 'the refused portal is skipped');
-  assert.deepEqual(refusedOne.taken, [...all.taken.slice(1), all.ranking.filter((r) => r.rank !== '')[91].domain], 'the next is taken');
+  assert.deepEqual(refusedOne.taken, [...all.taken.slice(1), all.ranking.filter((r) => r.rank !== '')[PACKS].domain], 'the next is taken');
   const kinds = all.doc.entries.map((e) => (e.provenance.from === 'portal-catalog' ? 'pack' : e.sourceId));
-  assert.deepEqual(kinds.slice(0, 9), ['socrata', 'data-commons', 'boston-opencontext', 'nyc-charter', 'nyc-checkbook', 'nyc-record', 'nys-legislation', 'ckan-server', 'nyc-record-server']);
-  assert.deepEqual(new Set(kinds.slice(9)), new Set(['pack']));
-  assert.equal(all.taken.length, 91);
-  assert.throws(() => generate(stubLog({ refused: Object.fromEntries(DOMAINS.slice(0, 130).map((d) => [d, 'http-404'])) })), /87 domains passed the live check; the version needs 91/);
+  assert.deepEqual(kinds.slice(0, CURATED.length + 1), [...CURATED.map((e) => e.sourceId), 'nyc-record-server']);
+  const codeList = router.CIVIC_MANIFEST.map((e) => e.sourceId);
+  assert.ok(codeList.length > 0, "a control: the router's code list");
+  assert.deepEqual(kinds.filter((k) => codeList.includes(k)), codeList, "the kept entries hold the router's code list, in its order");
+  assert.deepEqual(new Set(kinds.slice(CURATED.length + 1)), new Set(['pack']));
+  assert.equal(all.taken.length, PACKS);
+  // One domain short: every domain past the first PACKS - 1 refused.
+  assert.throws(() => generate(stubLog({ refused: Object.fromEntries(DOMAINS.slice(PACKS - 1).map((d) => [d, 'http-404'])) })), new RegExp(`: ${PACKS - 1} domains passed the live check; the version needs ${PACKS}$`));
 });
 
-test("every portal pack: the check's rules pass, a non-empty place.names, a country, a level, provenance from portal-catalog, a hash equal to packHash, and the held server's line", () => {
+test("every portal pack: the check's rules pass, a non-empty place.names, a country, a level, provenance from portal-catalog, a hash equal to packHash, and a held line for each server the inventory's seed names as held", () => {
   const { doc, sha256 } = generate(stubLog());
   const given = checkInputs();
   const problems = inventoryProblems({ ...given, inventory: doc, sha256Text: `${sha256}\n`, changelog: `${given.changelog}- \`${doc.version}\`: a test version.\n`, router });
   assert.deepEqual(problems, []);
-  assert.deepEqual(heldLines({ inventory: doc, router }).map((line) => line.split(':')[1].trim()), ['nyc_record_server (nyc-record-server)']);
+  const held = readJson('inventory/sources/version-seed.json').held.map(readJson).map((e) => `${e.alias} (${e.sourceId})`);
+  assert.ok(held.includes('nyc_record_server (nyc-record-server)'), 'a control: the held server');
+  assert.deepEqual(heldLines({ inventory: doc, router }).map((line) => line.split(':')[1].trim()).sort(), held.sort());
   for (const pack of doc.entries.filter((e) => e.provenance.from === 'portal-catalog')) {
     assert.ok(pack.place.names.length > 0 && pack.place.names.every((n) => n.trim() !== ''), pack.alias);
     assert.equal(pack.place.country, 'US');
@@ -340,19 +360,19 @@ test('the place line: one rule from the place members, written after the reads; 
   assert.deepEqual(pack.provenance.read[0].changed.includes('description'), true, 'the read moved the description; the place line is the template\'s');
 });
 
-test("the names: over the directory's 217 domains every alias fits the router's pattern with no __, and alias, sourceId and id are each unique and held by no curated entry of the file", () => {
+test("the names: over the directory's domains every alias fits the router's pattern with no __, and alias, sourceId and id are each unique and held by no curated entry of the file", () => {
   const ALIAS = /^[A-Za-z_][A-Za-z0-9_-]{0,31}$/;
   const aliases = DOMAINS.map(aliasOf);
   for (const alias of aliases) {
     assert.match(alias, ALIAS);
     assert.ok(!alias.includes('__'), alias);
   }
-  assert.equal(new Set(aliases).size, 217);
-  assert.equal(new Set(DOMAINS.map(sourceIdOf)).size, 217);
-  assert.equal(new Set(DOMAINS.map(idOf)).size, 217);
+  assert.equal(new Set(aliases).size, DOMAINS.length);
+  assert.equal(new Set(DOMAINS.map(sourceIdOf)).size, DOMAINS.length);
+  assert.equal(new Set(DOMAINS.map(idOf)).size, DOMAINS.length);
   // The file's curated entries: a portal pack the file may hold is one of these names.
   const file = checkInputs().inventory.entries.filter((e) => e.provenance.from !== 'portal-catalog');
-  assert.ok(file.length >= 8, 'a control: the eight');
+  assert.ok(file.length >= router.CIVIC_MANIFEST.length && file.length > 0, "a control: the router's code list at least");
   for (const [member, of] of [['alias', aliasOf], ['sourceId', sourceIdOf], ['id', idOf]]) {
     const held = new Set(file.map((e) => e[member]));
     assert.deepEqual(DOMAINS.filter((d) => held.has(of(d))), [], member);
@@ -397,7 +417,7 @@ test("the generator refuses a directory copy, a log or a seed that is not the on
   assert.throws(() => generateVersion({ ...given, logBytes: Buffer.concat([given.logBytes, Buffer.from(' ')]) }), /the log's SHA-256 is [0-9a-f]{64}; the seed names /);
   const short = stubLog();
   short.results.pop();
-  assert.throws(() => generate(short), /the log's domains are not the directory's 217, in order/);
+  assert.throws(() => generate(short), new RegExp(`the log's domains are not the directory's ${DOMAINS.length}, in order`));
   assert.throws(() => generateVersion({ ...given, seed: { ...given.seed, version: '2026-12-09' } }), /the seed's version is not YYYY-MM-DD\.N/);
 });
 
@@ -406,7 +426,7 @@ test('the table for the read: one line per domain, ranked first, then the refuse
   const text = rankingTable(ranking);
   assert.ok(text.endsWith('\n'));
   const lines = text.slice(0, -1).split('\n');
-  assert.equal(lines.length, 218);
+  assert.equal(lines.length, DOMAINS.length + 1, 'the header and a line for each domain');
   assert.equal(lines[0], 'rank\tdomain\tdirectoryCount\tlogCount\tverdict\ttaken');
   assert.equal(lines[1], '1\tdata.cityofnewyork.us\t2405\t2405\tanswered\ttaken');
   assert.equal(lines.at(-1), '\tdata.bayareametro.gov\t1993\t\trefused: http-404\t');
@@ -445,11 +465,11 @@ test("the seed's exclusion rules (F4 = A; flags 2 and 3 = A): each rule's listed
   const byPattern = { name: 'by-pattern', rule, pattern, domains: { [first]: 'demo: a test', [second]: 'internal: a test' } };
   const oneHost = { name: 'one-host', rule: 'One host per catalog (a test).', domains: { [third]: 'one catalog: a test' }, keeps: { [third]: fourth } };
   const out = withRules([byPattern, oneHost]);
-  assert.equal(out.doc.entries.length, 100);
+  assert.equal(out.doc.entries.length, ENTRIES);
   assert.deepEqual([first, second, third].filter((d) => out.taken.includes(d)), [], 'all three are left out');
   assert.ok(out.taken.includes(fourth), 'the kept host is taken');
   const ranked = all.ranking.filter((r) => r.rank !== '').map((r) => r.domain);
-  assert.deepEqual(out.taken, ranked.slice(3, 94), 'the next three are taken');
+  assert.deepEqual(out.taken, ranked.slice(3, 3 + PACKS), 'the next three are taken');
   const row = (domain) => out.ranking.find((r) => r.domain === domain);
   assert.deepEqual([row(first).rank, row(first).taken], ['', 'excluded: demo: a test']);
   assert.deepEqual([row(second).rank, row(second).taken], ['', 'excluded: internal: a test']);

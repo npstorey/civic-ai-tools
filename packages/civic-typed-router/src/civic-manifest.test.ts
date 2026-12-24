@@ -92,11 +92,13 @@ test('manifest: each entry\'s configuration variable is the one the configuratio
   }
 });
 
-test('startup checks: the civic manifest passes them, and its dispatch map holds the sixty', () => {
+test('startup checks: the civic manifest passes them, and its dispatch map holds one name for each tool the entries\' routing lists name', () => {
   assert.doesNotThrow(() => createCivicRouter(CIVIC_MANIFEST));
-  // Sixty since the Data Commons entry took the server's v2 surface and its
-  // `resolve_entities` (hub issue 255); fifty-nine before.
-  assert.equal(civicRouter.dispatchMap.size, 60);
+  // The map is built from each entry's schemas; the routing lists state the
+  // same tools a second time.
+  const named = CIVIC_MANIFEST.flatMap((entry) => entry.toolNames);
+  assert.ok(named.length > 0, 'a control: the entries name tools');
+  assert.equal(civicRouter.dispatchMap.size, named.length);
   assert.deepEqual(
     [...civicRouter.dispatchMap.values()].map((t) => [t.exposedName, t.upstreamName]),
     civicRouter.mcpTools.map((t) => [`${CIVIC_MANIFEST.find((e) => e.tools.includes(t))!.alias}__${t.function.name}`, t.function.name]),
@@ -127,7 +129,7 @@ test('views: each civic entry\'s tools are its toolsFor in the bare view, byte f
   // so it has one, and its tools are its toolsFor in the bare view. The
   // hosted CKAN server's (since 0.12.0; in 0.11.0, the Boston pack's) are
   // the server's text: no toolsFor.
-  assert.equal(hosted.length, 5, 'five entries after the three');
+  assert.ok(hosted.length > 0, 'a control: entries after the three');
   for (const entry of hosted) {
     if (entry.base !== 'socrata') assert.equal(entry.toolsFor, undefined, `${entry.sourceId} has no toolsFor`);
     else assert.equal(JSON.stringify(entry.toolsFor!(BARE_VIEW)), JSON.stringify(entry.tools), `${entry.sourceId}: toolsFor in the bare view`);

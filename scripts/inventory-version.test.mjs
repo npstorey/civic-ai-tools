@@ -1,10 +1,13 @@
-// Tests over the repository's inventory version 7 (S6a A2, hub issue 346):
-// the hundred entries the generator writes from the portal directory, the
-// live check's log and the seed. Criteria A2-1, A2-2, A2-3, A2-5, A2-6 and
-// A2-7, read from the file itself; the generator's and the live check's own
-// tests are in their test files, against stubs. No network. Version 8
-// (S6a's curated revision) keeps version 7's entries and moves two curated
-// freshness lines, so these tests hold over it with the seed's new version.
+// Tests over the repository's inventory from version 7 on (S6a A2, hub issue
+// 346): the entries the generator writes from the portal directory, the live
+// check's log and the seed. No count of entries or packs is typed here: each
+// is held to a second source (the seed's own count, held files and reads; the
+// log's answers; the router's code list), so a new version edits no test.
+// Criteria A2-1, A2-2, A2-3, A2-5, A2-6 and A2-7, read from the file itself;
+// the generator's and the live check's own tests are in their test files,
+// against stubs. No network. Version 8 (S6a's curated revision) keeps version
+// 7's entries and moves two curated freshness lines, so these tests hold over
+// it with the seed's new version.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { candidates, passes } from './inventory-live-check.mjs';
+import { byCodePoint, candidates, passes } from './inventory-live-check.mjs';
 import { excluded, generateVersion, READABLE, readInputs as generatorInputs, serialize, STATES } from './inventory-portal-packs.mjs';
 import { heldLines, inventoryProblems, readInputs, REPO } from './check-inventory.mjs';
 
@@ -25,27 +28,39 @@ const LOG_SHA256 = '46e81e543a5613d107454a9ae45d04a23c943605bf6b4b962eb73c6e6d45
 const HELD_PATH = 'inventory/sources/nyc-record-server.json';
 const HELD_ID = '@betanyc/nyc-record-mcp@https://github.com/BetaNYC/nyc-record-mcp';
 const HELD_LINE = 'held: nyc_record_server (nyc-record-server): sourceId: the npm-package kind has no code for "nyc-record-server" (it knows nyc-charter, nyc-checkbook, nys-legislation); the router offers it nowhere';
-/** Version 6's eight, by sourceId. */
-const EIGHT = ['socrata', 'data-commons', 'boston-opencontext', 'nyc-charter', 'nyc-checkbook', 'nyc-record', 'nys-legislation', 'ckan-server'];
 const LEVELS = ['federal', 'state', 'local', 'international', 'multiple'];
 
 const file = () => readInputs().inventory;
+const seedFile = () => JSON.parse(readFileSync(join(REPO, SEED), 'utf8'));
+/** The held entries, each from the source file the seed names. */
+const heldSources = () => seedFile().held.map((path) => JSON.parse(readFileSync(join(REPO, path), 'utf8')));
 const portalPacks = (inventory = file()) => inventory.entries.filter((entry) => entry.kind === 'pack' && entry.provenance?.from === 'portal-catalog');
+/** The file's portal packs, not none, and one for each portal the seed records a read of. */
+function packsToCheck() {
+  const packs = portalPacks();
+  assert.ok(packs.length > 0, 'a control: the packs to check');
+  assert.deepEqual(packs.map((p) => p.filter.portal).sort(byCodePoint), Object.keys(seedFile().reads).sort(byCodePoint), 'the packs are the portals the seed records a read of');
+  return packs;
+}
 
-test('A2-6: the version holds a hundred entries, fewer than 274: the eight, the held server, then 91 portal packs', () => {
-  const { entries } = file();
-  assert.equal(entries.length, 100);
+test("A2-6: the version holds as many entries as its seed states, fewer than 274: the curated entries, the router's code list among them in its order; the held servers, as their source files state them; then the portal packs", () => {
+  const inventory = file();
+  const { entries } = inventory;
+  assert.equal(String(entries.length), seedFile().entries);
+  // The bound of criterion A2-6: a reader's consent cookie holds a setting for at most 274 sources.
   assert.ok(entries.length < 274);
-  assert.deepEqual(entries.slice(0, 8).map((e) => e.sourceId), EIGHT);
-  assert.equal(entries[8].sourceId, 'nyc-record-server');
-  assert.equal(portalPacks().length, 91);
-  assert.deepEqual(entries.slice(9), portalPacks(), 'every entry after the held server is a portal pack');
+  const held = heldSources();
+  const packs = portalPacks(inventory);
+  const curated = entries.filter((e) => !packs.includes(e) && !held.some((h) => h.id === e.id));
+  const codeIds = router.CIVIC_MANIFEST.map((e) => e.id);
+  assert.ok(codeIds.length > 0, "a control: the router's code list");
+  assert.deepEqual(curated.map((e) => e.id).filter((id) => codeIds.includes(id)), codeIds, "each entry of the router's code list, in its order");
+  assert.deepEqual(entries, [...curated, ...held, ...packsToCheck()]);
 });
 
 test("A2-2: check:inventory's rules pass on the file; every portal pack has a non-empty place.names, the country US, a level, provenance from portal-catalog, and a hash equal to packHash", () => {
   assert.deepEqual(inventoryProblems({ ...readInputs(), router }), []);
-  const packs = portalPacks();
-  assert.equal(packs.length, 91, 'a control: the packs to check');
+  const packs = packsToCheck();
   for (const pack of packs) {
     assert.ok(Array.isArray(pack.place.names) && pack.place.names.length > 0, `${pack.alias}: place.names`);
     assert.ok(pack.place.names.every((name) => typeof name === 'string' && name.trim() !== ''), `${pack.alias}: a blank name`);
@@ -57,8 +72,7 @@ test("A2-2: check:inventory's rules pass on the file; every portal pack has a no
 });
 
 test("the owner's place line and the research checks' freshness line: every portal pack's description names its country, a local pack's names hold its state, a place line writes New York and Washington as \"New York State\" and \"Washington State\", and its freshness states that a row fetched by its ID may be reused for five minutes", () => {
-  const packs = portalPacks();
-  assert.equal(packs.length, 91, 'a control: the packs to check');
+  const packs = packsToCheck();
   for (const pack of packs) {
     assert.match(pack.description, /\bUnited States\b/, `${pack.alias}: its country`);
     assert.equal(pack.freshness, `Live: queries reach ${pack.filter.portal} when they are made (a row fetched by its ID may be reused for up to five minutes); each dataset updates on its publisher's schedule.`);
@@ -70,7 +84,7 @@ test("the owner's place line and the research checks' freshness line: every port
   assert.ok(packs.some((p) => p.description.endsWith(' Place: Washington State, United States.')), 'a control: a pack in Washington State');
 });
 
-test("A2-3: the live check's log is committed byte-equal (sha256 46e81e54…), the seed names it, and every pack's portal answered it with a count, the pack's generated.datasetCount", () => {
+test("A2-3: the live check's log is committed byte-equal (sha256 46e81e54…), the seed names it, every pack's portal answered it with a count, the pack's generated.datasetCount, and the packs are the log's first by that count, less the domains the seed leaves out", () => {
   assert.ok(existsSync(join(REPO, LOG)), `${LOG} is committed`);
   const bytes = readFileSync(join(REPO, LOG));
   assert.equal(createHash('sha256').update(bytes).digest('hex'), LOG_SHA256);
@@ -79,8 +93,7 @@ test("A2-3: the live check's log is committed byte-equal (sha256 46e81e54…), t
   assert.deepEqual(seed.log, { path: LOG, sha256: LOG_SHA256 });
   const log = JSON.parse(bytes.toString('utf8'));
   const resultOf = new Map(log.results.map((r) => [r.domain, r]));
-  const packs = portalPacks();
-  assert.equal(packs.length, 91, 'a control: the packs to check');
+  const packs = packsToCheck();
   for (const pack of packs) {
     const result = resultOf.get(pack.filter.portal);
     assert.ok(result, `${pack.filter.portal} is in the log`);
@@ -91,13 +104,15 @@ test("A2-3: the live check's log is committed byte-equal (sha256 46e81e54…), t
   const refused = log.results.filter((r) => !passes(r)).map((r) => r.domain);
   assert.ok(refused.length > 0, 'a control: the log holds refused domains');
   assert.deepEqual(packs.filter((p) => refused.includes(p.filter.portal)), [], 'no refused domain has a pack');
+  const left = excluded(seed, log.results.map((r) => r.domain));
+  const ranked = log.results.filter((r) => passes(r) && !left.has(r.domain)).sort((a, b) => Number(b.count) - Number(a.count) || byCodePoint(a.domain, b.domain));
+  assert.deepEqual(packs.map((p) => p.filter.portal), ranked.slice(0, packs.length).map((r) => r.domain), "the packs are the log's first, by count and then by domain");
 });
 
 test("A2-5: every portal pack carries provenance.read: who read it, when, and the curated members the read changed; each read is the seed's", (t) => {
   assert.ok(existsSync(join(REPO, SEED)), `${SEED} is committed`);
   const seed = JSON.parse(readFileSync(join(REPO, SEED), 'utf8'));
-  const packs = portalPacks();
-  assert.equal(packs.length, 91, 'a control: the packs to check');
+  const packs = packsToCheck();
   const counts = {};
   for (const pack of packs) {
     const reads = pack.provenance.read;
@@ -126,7 +141,8 @@ test('A2-1: the file and its .sha256 are what the seed generates from the direct
   assert.equal(`${first.sha256}\n`, readFileSync(join(REPO, 'inventory/civic-inventory.json.sha256'), 'utf8'));
   const check = spawnSync(process.execPath, [join(REPO, 'scripts/inventory-portal-packs.mjs'), '--seed', SEED, '--check'], { cwd: REPO, encoding: 'utf8' });
   assert.equal(check.status, 0, check.stderr);
-  assert.match(check.stdout, /the version 2026-12-20\.1 is what the seed generates \(100 entries, 91 portal packs\)\./);
+  const seed = seedFile();
+  assert.ok(check.stdout.includes(`the version ${seed.version} is what the seed generates (${seed.entries} entries, ${Object.keys(seed.reads).length} portal packs).`), check.stdout);
 });
 
 test("the seed's exclusion rules (F4 = A; flags 2 and 3 = A): each leaves out the domains it lists, each with a reason; one host per catalog keeps the host it names; none left out has a pack", () => {
@@ -134,17 +150,19 @@ test("the seed's exclusion rules (F4 = A; flags 2 and 3 = A): each leaves out th
   const seed = JSON.parse(readFileSync(join(REPO, SEED), 'utf8'));
   const domains = candidates(JSON.parse(readFileSync(join(REPO, seed.directory.path), 'utf8')));
   assert.ok(Array.isArray(seed.exclude), 'the seed states its exclusion rules as a list');
-  assert.deepEqual(seed.exclude.map((x) => [x.name, Object.keys(x.domains).length]), [
-    ['not-public-production', 13],
-    ['one-host-per-catalog', 3],
-    ['platform-vendor-catalog', 1],
-  ]);
+  assert.deepEqual(seed.exclude.map((x) => x.name), ['not-public-production', 'one-host-per-catalog', 'platform-vendor-catalog']);
   const left = excluded(seed, domains);
-  assert.equal(left.size, 17);
+  // Each rule's list against its own second source: the directory's domains its pattern finds, the hosts it
+  // keeps in their place (below), and the vendor's one catalog (below).
+  const labelled = domains.filter((domain) => new RegExp(seed.exclude[0].pattern, 'u').test(domain));
+  assert.ok(labelled.length > 0, "a control: the directory holds a domain the first rule's pattern finds");
+  assert.deepEqual(Object.keys(seed.exclude[0].domains).sort(byCodePoint), labelled.sort(byCodePoint));
+  assert.deepEqual([...left.keys()].sort(byCodePoint), seed.exclude.flatMap((x) => Object.keys(x.domains)).sort(byCodePoint), 'the domains left out are the three lists, no domain in two');
   const reasons = { 'not-public-production': /^(demo|internal|pre-staging|not on Socrata): /, 'one-host-per-catalog': /^one catalog: /, 'platform-vendor-catalog': /^vendor catalog: / };
   for (const x of seed.exclude) for (const [domain, reason] of Object.entries(x.domains)) assert.match(reason, reasons[x.name], domain);
   const [, oneHost, vendor] = seed.exclude;
   assert.deepEqual(oneHost.keeps, { 'bloomington.data.socrata.com': 'data.bloomington.in.gov', 'chicago.socrata.com': 'data.cityofchicago.org', 'chronicdata.cdc.gov': 'data.cdc.gov' });
+  assert.deepEqual(Object.keys(oneHost.domains).sort(byCodePoint), Object.keys(oneHost.keeps).sort(byCodePoint));
   assert.deepEqual(Object.keys(vendor.domains), ['opendata.socrata.com']);
   const portals = new Set(portalPacks().map((p) => p.filter.portal));
   assert.deepEqual([...left.keys()].filter((d) => portals.has(d)), []);
@@ -171,7 +189,9 @@ test("A2-7: City Record's dedicated server is in the file, held, as its source f
     assert.equal(inventory.entries.filter((entry) => entry[member] === held[member]).length, 1, `${member} is held by no other entry`);
   }
   const manifest = router.manifestFromInventory(inventory, router.CIVIC_KINDS);
-  assert.deepEqual(router.heldEntries(manifest).map((h) => [h.id, h.sourceId, h.alias]), [[HELD_ID, 'nyc-record-server', 'nyc_record_server']]);
+  const heldNames = router.heldEntries(manifest).map((h) => [h.id, h.sourceId, h.alias]);
+  assert.deepEqual(heldNames, heldSources().map((h) => [h.id, h.sourceId, h.alias]), 'the entries the loader holds are those the seed names as held, and no other');
+  assert.ok(heldNames.some(([id, sourceId, alias]) => id === HELD_ID && sourceId === 'nyc-record-server' && alias === 'nyc_record_server'));
   const loaded = router.createCivicRouter(manifest);
   const socrata = 'https://socrata-mcp.example.org';
   const every = { SOCRATA_MCP_URL: socrata, BOSTON_OPENCONTEXT_MCP_URL: 'https://boston-mcp.example.org/mcp', NYC_CHARTER_HOSTING: 'sandbox', NYC_CHECKBOOK_HOSTING: 'sandbox', NYS_LEGISLATION_HOSTING: 'sandbox' };
@@ -195,8 +215,10 @@ test("A2-7: City Record's dedicated server is in the file, held, as its source f
     }
     assert.equal(loaded.isSourceOffered(configured, 'nyc-record-server'), false, name);
   }
-  assert.deepEqual(heldLines({ inventory, router }), [HELD_LINE]);
+  const lines = heldLines({ inventory, router });
+  assert.equal(lines.length, heldSources().length);
+  assert.ok(lines.includes(HELD_LINE), lines.join('\n'));
   const run = spawnSync(process.execPath, [join(REPO, 'scripts', 'check-inventory.mjs')], { cwd: REPO, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
-  assert.equal(run.stdout, `check-inventory: ${HELD_LINE}\nInventory check passed.\n`);
+  assert.equal(run.stdout, `${lines.map((line) => `check-inventory: ${line}\n`).join('')}Inventory check passed.\n`);
 });

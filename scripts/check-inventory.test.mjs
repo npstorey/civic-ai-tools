@@ -186,12 +186,12 @@ const withPack = (given, change) => {
   pack.hash = router.packHash(pack);
 };
 
-test('A1.1: the repository inventory holds the eight of version 5 (civic-inventory/4 since version 6), each with its api; the pack over the Socrata entry by id, pinned, derived from the dedicated server, with the owed names', () => {
+test("A1.1: the repository inventory holds each entry of the router's code list (civic-inventory/4 since version 6), each with its api; the pack over the Socrata entry by id, pinned, derived from the dedicated server, with the owed names", () => {
   const { inventory } = inputs();
   assert.equal(inventory.schema, 'civic-inventory/4');
-  const eight = inventory.entries.filter((e) => Object.hasOwn(API, e.sourceId));
-  assert.equal(eight.length, 8);
-  assert.deepEqual(Object.fromEntries(eight.map((e) => [e.sourceId, e.api])), API);
+  assert.deepEqual(Object.keys(API), router.CIVIC_MANIFEST.map((e) => e.sourceId), "the table states an api for each entry of the router's code list");
+  const listed = inventory.entries.filter((e) => Object.hasOwn(API, e.sourceId));
+  assert.deepEqual(listed.map((e) => [e.sourceId, e.api]), Object.entries(API));
   const pack = inventory.entries[PACK()];
   assert.equal(inventory.entries[0].id, SOCRATA_ID);
   assert.equal(pack.base, SOCRATA_ID);
@@ -416,7 +416,7 @@ test('decoy (rule 9): a read that names a generated column, the provenance or th
 
 test("S6a A1-3: a server entry its kind has no code for passes the check, held; heldLines names it after the repository inventory's own (version 7: City Record's dedicated server)", () => {
   const own = heldLines(inputs());
-  assert.deepEqual(own.map((line) => line.split(':')[1].trim()), ['nyc_record_server (nyc-record-server)']);
+  assert.deepEqual(own.map((line) => line.split(':')[1].trim()), seededHeld().map((e) => `${e.alias} (${e.sourceId})`));
   const given = inputs();
   const held = { ...structuredClone(given.inventory.entries[1]), id: 'held-remote@https://example.org/mcp', alias: 'held_remote', sourceId: 'held-remote' };
   given.inventory.entries.push(held);
@@ -468,6 +468,12 @@ test("decoy (A2-4): an entry stating authentication.kind reader-sign-in fails by
 
 const HELD_PATH = 'inventory/sources/nyc-record-server.json';
 const HELD = () => JSON.parse(readFileSync(join(REPO, HELD_PATH), 'utf8'));
+/** Every held entry, from the source files the inventory's seed names; City Record's is one. */
+function seededHeld() {
+  const seed = JSON.parse(readFileSync(join(REPO, 'inventory/sources/version-seed.json'), 'utf8'));
+  assert.ok(seed.held.includes(HELD_PATH), "a control: the seed names City Record's dedicated server");
+  return seed.held.map((path) => JSON.parse(readFileSync(join(REPO, path), 'utf8')));
+}
 /** The repository inputs holding the held server: the file as it is when it
  *  holds it (A2b's version), else the file with it after the entries, the
  *  hash restated. */
@@ -509,9 +515,11 @@ test("S6a A2: City Record's dedicated server keeps version 1's id, which the pac
 test("S6a A2: in a copy of the file, the held server passes every rule, schema 4 included, and the check prints its held line", () => {
   const given = withHeld();
   assert.deepEqual(inventoryProblems(given), []);
-  assert.deepEqual(heldLines(given), [HELD_LINE]);
+  const lines = heldLines(given);
+  assert.ok(lines.includes(HELD_LINE), lines.join('\n'));
+  assert.equal(lines.length, seededHeld().length, 'no line but those of the held entries the seed names');
   const manifest = router.manifestFromInventory(given.inventory, router.CIVIC_KINDS);
-  assert.deepEqual(router.heldEntries(manifest).map((h) => h.sourceId), ['nyc-record-server']);
+  assert.deepEqual(router.heldEntries(manifest).map((h) => h.sourceId), seededHeld().map((e) => e.sourceId));
 });
 
 test('S6a A2: the held server is not-configured in sourcesOffered in every configuration A1 uses, NYC_RECORD_HOSTING set included, and isSourceOffered is false', () => {
