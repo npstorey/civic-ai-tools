@@ -157,7 +157,7 @@ const capturedNames = (fixture: string): string[] =>
     (t) => t.name,
   );
 
-test('names (d): the sixty names in view are unchanged by normalization', () => {
+test('names (d): the names in view are unchanged by normalization', () => {
   // Since 0.3.0 the civic manifest holds the fifth source's five itself
   // (alias `nyc_charter`); through 0.2.0 this test added a stub for them.
   // Since 0.6.0 it holds the three hosted sources' after them, named from
@@ -201,7 +201,6 @@ test('names (d): the sixty names in view are unchanged by normalization', () => 
     'ckan__ckan_datastore_search_sql',
     'ckan__ckan_status_show',
   ];
-  assert.equal(expected.length, 60);
   assert.deepEqual([...map.keys()], expected);
   assert.deepEqual([...map.values()].filter((t) => t.sourceId === 'nyc-charter').map((t) => t.upstreamName), CHARTER_TOOLS);
   for (const target of map.values()) {
