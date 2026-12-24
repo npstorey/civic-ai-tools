@@ -108,9 +108,10 @@ test('directory: a description without closing punctuation gains a period, and o
 
 // --- The current entries ---------------------------------------------------------------------
 
-test('directory: for the eight current entries the model reads each line is the rule over the entry\'s alias, description and freshness, in manifest order', () => {
+test('directory: for the current entries the model reads, each line is the rule over the entry\'s alias, description and freshness, in manifest order', () => {
   const directory = civicRouter.directoryPrompt({ configured: EVERY_SOURCE, today: TODAY });
-  assert.equal(LISTED.length, 8);
+  assert.ok(LISTED.length > 0, 'a control: the entries listed');
+  assert.deepEqual(LISTED.map((entry) => entry.sourceId), CIVIC_MANIFEST.map((entry) => entry.sourceId), 'every entry has tools, so each is listed');
   assert.equal(directory, expectedDirectory(TODAY, LISTED));
   assert.deepEqual(entryLines(directory), LISTED.map(lineOf));
 });
