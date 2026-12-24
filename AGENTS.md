@@ -41,6 +41,7 @@ local-only, revocation is the dashboard. Setup keys belong in `.env`; tell a use
 | `npm run check:verifier-subtype-set` | `Verifier-subtype-set check passed.` — twin `check:verifier-subtype-set:self-test` → `# fail 0` |
 | `npm run check:gate-table` | `# fail 0` — guards this table: no pinned count, and the same command set as `ci.yml`; and holds any other gate list in the repository's markdown to that set, so point here rather than copy it |
 | `npm run check:inventory` | `Inventory check passed.` — twin `check:inventory:self-test` → `# fail 0` |
+| `npm run check:onboarding` | `# fail 0`, then `OK` (the source onboarding kit in `scripts/onboarding/`: the probe's `node --test` suite, then the posture tools' `unittest` suite; offline, against local stand-ins) |
 | `npm run check:benchmark` | `# fail 0` (first installs `benchmark/` from its own lock file, which pins the router, verify-core and produce-core, then runs `node --test` over `benchmark/test/`; where the owner's local copies under `benchmark/_local/` are absent, as in CI, two tests print a named skip line and pass: the originals test, `SKIP A…`, and the sources' re-extraction, `extract --check: SKIPPED`) |
 | `npm run check:skill-drift` | `Skill-drift check passed — every embedded copy matches its source of truth.` — twin `check:skill-drift:self-test` → `# fail 0` |
 | `npm run check:template-env` | `Template-env check passed — every name a template sets for the server has a reader.` — twin `check:template-env:self-test` → `# fail 0` |
