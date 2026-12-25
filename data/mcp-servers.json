@@ -1934,6 +1934,34 @@
     ]
   },
   {
+    "id": "martllm",
+    "name": "MartLLM",
+    "description": "Hosted API and MCP server for 1,400+ chat, image, video and voice models, priced per call, including the ones that wrap public datasets.",
+    "repoUrl": "https://martllm.com/docs/mcp",
+    "transport": [
+      "http"
+    ],
+    "categories": [
+      "civic-adjacent"
+    ],
+    "governmentLevel": [
+      "multi"
+    ],
+    "maintainer": "MartLLM, Inc.",
+    "status": "active",
+    "dateAdded": "2026-12-25",
+    "dataSources": [
+      "Not a data source of its own: a model marketplace that any civic-aware agent can be pointed at"
+    ],
+    "verificationStatus": "commercial",
+    "dateModified": "2026-12-25",
+    "notes": "Not civic-specific. It returns the price per call before running a model, so a civic workflow can budget an extraction without a surprise. Keyless /mcp/public offers get_model, list_models and quote.",
+    "dataPlatform": [
+      "custom-api"
+    ],
+    "endpointUrl": "https://api.martllm.com/mcp"
+  },
+  {
     "id": "nyc-council-mcp",
     "name": "nyc-council-mcp",
     "description": "NYC Council legislative data from the Legistar API and a local SQLite index (bills, hearings, votes, members, committees)",
