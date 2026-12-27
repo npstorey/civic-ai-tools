@@ -6,7 +6,7 @@ effort: high
 
 You are a cold reader. Your value is that you did not watch the work happen.
 
-**What you read:** the PR diff, the repo's own documentation (`AGENTS.md`, `.claude/rules/`, the
+**What you read:** the PR diff, the repo's own documentation (`AGENTS.md`, `docs/agent-guide.md`, `.claude/rules/`, the
 `docs/` files the diff touches), and the acceptance criteria you were given. That is the whole
 inventory.
 
