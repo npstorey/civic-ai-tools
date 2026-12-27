@@ -39,6 +39,12 @@
 // 0.11.0 the Boston pack over it was too; it is retired since 0.12.0). The
 // one-portal lock names a Socrata portal and leaves the CKAN server
 // configured.
+//
+// Since 0.14.0 a hosted source may be data (`./tools-file.ts`): its inventory
+// entry names its switch. `readManifestEnv` is `readMcpEnv` and, for the
+// loaded manifest's sources of that sort, `hostedSources`: a name in the one
+// form `HOSTING_SWITCH_NAME`, on at the same one value, and no key while none
+// is on. `readMcpEnv` reads the three switches above and no other.
 
 import type { ConfiguredAddresses, Manifest, ManifestEntry } from '../core/types.ts';
 
@@ -66,6 +72,13 @@ export const CKAN_ADDRESS_VARIABLE = 'CKAN_MCP_URL';
  *  the name every switch shares; `NYC_CHARTER_HOSTING_SANDBOX` is the same
  *  value under its 0.3.0 name. */
 export const HOSTING_SANDBOX = 'sandbox';
+
+/** The one form of a hosted source's switch name (since 0.14.0), the three
+ *  names' above: upper-case words of letters and digits joined by single
+ *  underscores, the last `HOSTING`. The loader refuses any other name on an
+ *  entry that names a tools file, the hub's `check:inventory` refuses it on
+ *  every `npm-package` entry, and `readManifestEnv` reads no other. */
+export const HOSTING_SWITCH_NAME = /^[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_HOSTING$/;
 
 /** The one value of `NYC_CHARTER_HOSTING` that switches the source on:
  *  `HOSTING_SANDBOX`, under its 0.3.0 name. It is the name of the variant it
@@ -106,6 +119,11 @@ export interface McpRegistryEnv {
    *  pack fixed to another portal (compared trimmed and lower-cased) is not
    *  configured: every offer output leaves it out, and no search finds it. */
   lockedPortal?: string;
+  /** The hosted sources loaded from data whose switch is on, by source id,
+   *  each at the on value (since 0.14.0; `readManifestEnv`). Absent while none
+   *  is, so a reading is 0.13.2's, key for key. A router reads it for its
+   *  manifest's own such sources and ignores any other id. */
+  hostedSources?: { readonly [sourceId: string]: typeof HOSTING_SANDBOX };
 }
 
 /** A plain object of configuration variables, such as a process environment. */
@@ -141,6 +159,34 @@ export function readMcpEnv(source: ConfigurationSource): McpRegistryEnv {
     ...(hostingSwitchOn(source[NYS_LEGISLATION_HOSTING_VARIABLE]) ? { nysLegislationHosting: HOSTING_SANDBOX } : {}),
     ...(ckanUrl !== undefined ? { ckanUrl } : {}),
   };
+}
+
+/** The hosted sources this package has code for, each with its own switch
+ *  and field above. */
+const HOSTED_IN_CODE: readonly string[] = Object.freeze(['nyc-charter', 'nyc-checkbook', 'nys-legislation']);
+
+/** The switch of a source loaded from data (since 0.14.0): the name its
+ *  entry states, for an entry the loader did not hold and this package has no
+ *  code for. `undefined` for any other entry, and for a name outside the
+ *  fixed form, an address's or a key's: the form alone says the source is
+ *  offered by a switch, so no hosting variant is read here. */
+function dataSwitchOf(entry: ManifestEntry<never>): string | undefined {
+  if (entry.held !== undefined || entry.base !== undefined || HOSTED_IN_CODE.includes(entry.sourceId)) return undefined;
+  const name = entry.configuration.addressVariable;
+  return HOSTING_SWITCH_NAME.test(name) ? name : undefined;
+}
+
+/** `readMcpEnv(source)`, and `hostedSources` for the sources `manifest`
+ *  loaded from data (since 0.14.0): each source's switch, compared with the
+ *  on value as every switch is. The value read is never returned: the result
+ *  states the on value, or no key. With none on, the result is
+ *  `readMcpEnv(source)`, key for key. */
+export function readManifestEnv(manifest: Manifest<never>, source: ConfigurationSource): McpRegistryEnv {
+  const on = manifest.flatMap((entry) => {
+    const name = dataSwitchOf(entry);
+    return name !== undefined && hostingSwitchOn(source[name]) ? [[entry.sourceId, HOSTING_SANDBOX] as const] : [];
+  });
+  return { ...readMcpEnv(source), ...(on.length > 0 ? { hostedSources: Object.fromEntries(on) } : {}) };
 }
 
 /** Each civic pack's base, by the pack's source id (since 0.8.0): City
@@ -252,13 +298,17 @@ export function manifestPacksOutsideLock(manifest: Manifest<unknown>, lockedPort
  *  base has one and the pack is not outside the configuration's
  *  `lockedPortal` (`manifestPacksOutsideLock`), and given no key otherwise.
  *  A key the free function gives an entry the manifest does not hold is left
- *  as it is. With the manifest `CIVIC_MANIFEST` it is
- *  `configuredSources(configured)`, key for key and in its order. */
+ *  as it is. Since 0.14.0 each source of the manifest loaded from data is
+ *  keyed by its switch's value while `configured.hostedSources` states it on.
+ *  With the manifest `CIVIC_MANIFEST` it is `configuredSources(configured)`,
+ *  key for key and in its order. */
 export function manifestConfiguredSources(manifest: Manifest<unknown>, configured: McpRegistryEnv): ConfiguredAddresses {
   const sources: Record<string, string | undefined> = { ...configuredSources(configured) };
   const bases = configuredAddresses(configured);
   const outside = new Set(manifestPacksOutsideLock(manifest, configured.lockedPortal));
+  const hosted = configured.hostedSources ?? {};
   for (const entry of manifest) {
+    if (dataSwitchOf(entry) !== undefined && Object.hasOwn(hosted, entry.sourceId) && hosted[entry.sourceId] === HOSTING_SANDBOX) sources[entry.sourceId] = HOSTING_SANDBOX;
     if (entry.base === undefined) continue;
     const address = Object.hasOwn(bases, entry.base) ? bases[entry.base] : undefined;
     if (address !== undefined && !outside.has(entry.sourceId)) sources[entry.sourceId] = address;

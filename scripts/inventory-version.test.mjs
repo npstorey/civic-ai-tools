@@ -243,7 +243,8 @@ test("A2-7: City Record's dedicated server is in the file, held, as its source f
   for (const member of ['id', 'sourceId', 'alias']) {
     assert.equal(inventory.entries.filter((entry) => entry[member] === held[member]).length, 1, `${member} is held by no other entry`);
   }
-  const manifest = router.manifestFromInventory(inventory, router.CIVIC_KINDS);
+  const { toolsFiles } = readInputs();
+  const manifest = router.manifestFromInventory(inventory, router.civicKinds({ toolsFiles }));
   const heldNames = router.heldEntries(manifest).map((h) => [h.id, h.sourceId, h.alias]);
   assert.deepEqual(heldNames, heldSources().map((h) => [h.id, h.sourceId, h.alias]), 'the entries the loader holds are those the seed names as held, and no other');
   assert.ok(heldNames.some(([id, sourceId, alias]) => id === HELD_ID && sourceId === 'nyc-record-server' && alias === 'nyc_record_server'));
@@ -270,7 +271,7 @@ test("A2-7: City Record's dedicated server is in the file, held, as its source f
     }
     assert.equal(loaded.isSourceOffered(configured, 'nyc-record-server'), false, name);
   }
-  const lines = heldLines({ inventory, router });
+  const lines = heldLines({ inventory, toolsFiles, router });
   assert.equal(lines.length, heldSources().length);
   assert.ok(lines.includes(HELD_LINE), lines.join('\n'));
   const run = spawnSync(process.execPath, [join(REPO, 'scripts', 'check-inventory.mjs')], { cwd: REPO, encoding: 'utf8' });

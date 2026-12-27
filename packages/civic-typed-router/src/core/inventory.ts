@@ -54,10 +54,15 @@ export function toolsSha256(tools: readonly FunctionToolSchema[]): string {
 // --- The document, as the loader reads it ---------------------------------------------
 
 /** A reference to an entry's tools: their names in routing order and their
- *  hash (`toolsSha256`). The schemas themselves are the kind's mirror. */
+ *  hash (`toolsSha256`). The schemas themselves are the kind's mirror, or,
+ *  where `file` names one (since 0.14.0), a tools file's. */
 export interface InventoryToolsRef {
   readonly toolNames: readonly string[];
   readonly sha256: string;
+  /** The path of the entry's tools file, relative to the inventory. The kind
+   *  reads the file, or refuses the entry; the loader checks what the kind
+   *  returns as it checks any entry's tools. */
+  readonly file?: string;
   readonly [field: string]: unknown;
 }
 

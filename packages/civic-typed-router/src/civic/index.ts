@@ -17,6 +17,7 @@ export {
   type SourceHit,
 } from './router.ts';
 export { CIVIC_INVENTORY, CIVIC_KINDS, civicKinds, type CivicKindsOptions } from './inventory.ts';
+export { TOOLS_FILE_SCHEMA, toolsFilePath, type CivicToolsFile, type CivicToolsFiles } from './tools-file.ts';
 export type {
   CivicGuidanceContext,
   CivicManifest,
@@ -35,12 +36,14 @@ export {
   DATA_COMMONS_DEFAULT_ADDRESS,
   DATA_COMMONS_KEY_VARIABLE,
   HOSTING_SANDBOX,
+  HOSTING_SWITCH_NAME,
   manifestConfiguredSources,
   manifestPacksOutsideLock,
   NYC_CHARTER_HOSTING_SANDBOX,
   NYC_CHARTER_HOSTING_VARIABLE,
   NYC_CHECKBOOK_HOSTING_VARIABLE,
   NYS_LEGISLATION_HOSTING_VARIABLE,
+  readManifestEnv,
   readMcpEnv,
   SOCRATA_ADDRESS_VARIABLE,
   socrataPackPortal,

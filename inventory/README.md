@@ -24,6 +24,7 @@ pack; version 1, `2026-11-06.1`, held the seven as `server` entries.
 | `civic-inventory.json.sha256` | Its hash (below), one line |
 | `schema.json` | The schema, `$id: civic-inventory/4` (JSON Schema draft-07) |
 | `CHANGELOG.md` | One line per version |
+| `tools/` | The tools files entries name, `civic-tools/1` ("What an entry is", below); not there while no entry names one |
 | `sources/` | The generator's inputs: the portal directory, the live check's log, the seed and the held entry ("Portal packs", below) |
 
 ## The format and the hash
@@ -110,6 +111,17 @@ any column of it. `serverType` names the entry's kind: the code the router
 supplies for it (the tool schemas as a code mirror of the server's own `tools/list`, `toolsFor`, the guidance entry,
 the preamble entry where a source has its own, the portal lock). A kind is code; a new instance of a known kind is
 data.
+
+**A server whose tools are data** (router 0.14.0) is an `npm-package` entry the router has no code for. Its
+`toolsRef.file` is `tools/<sourceId>.json`, a path relative to this directory: the tools file, released with the
+inventory at its tag, `{ schema: "civic-tools/1", package, version, tools: [{ name, description, inputSchema }] }`, in
+the server's own order, with no other member at either level. `toolsRef.sha256` is `toolsSha256` over the function
+tools read from it, as on every entry, so the entry's hash holds the file. `package` and `version` are the ones its
+`npm-package` variant pins. The file is JSON as the server states it, numbers and booleans included: it is not hashed
+with `canonicalJson`. Its `guidanceRef` is `none` or `inline` (`text`, `blockSha256`), and its
+`configuration.addressVariable` is its switch, in the one form the router reads: upper-case words joined by single
+underscores, the last `HOSTING`. No version through `2026-12-27.1` holds such an entry. An older router holds one
+(router 0.13) and offers it nowhere.
 
 **A pack** is a base server's tools called with fixed arguments (`filter`), plus text (design §4.1's three-part rule).
 Its `configuration`, hosting variants and consent default are its base's; it names its base by the base's `id`, and the
@@ -238,6 +250,9 @@ as follows.
   members the read changed (a nested member as a dotted path, `place.names`), possibly none.
 
 - `general` in the values of `categories`, from version 10, alone when present ("The categories", above).
+- `toolsRef.file`, optional, from router 0.14.0: the entry's tools file ("What an entry is", above); and
+  `guidanceRef.kind: inline` on the server entry that states one. The schema keeps its id: every earlier version
+  validates as it did.
 
 **Changed:**
 - The schema's `schema` member is `civic-inventory/4`.
@@ -322,13 +337,13 @@ vocabulary (`text`, `alias`, `sha256`, `date`, `configuration`, `place`, `catego
 ## Adding a source today
 
 Until the onboarding kit (S6, G0-9 A), a source the instance runs from a pinned npm package takes four steps, each in
-the repository named:
+the repository named. Since router 0.14.0 the hub's two are data: no router code and no router release.
 
-1. **Pin its tools** (hub): a capture script under `packages/civic-typed-router/src/__fixtures__/`
-   (`pin-<server>-tools.mjs`, one per server) installs the exact package version into a temporary directory, reads its
-   `gitHead`, runs `initialize` and `tools/list` over stdio, and writes `<server>-tools.json`. The router carries the
-   same schemas as code (`src/civic/<server>.ts`), held equal to the fixture by its tests (router README, "Re-running
-   the captures").
+1. **Pin its tools** (hub): install the exact package version into a temporary directory, read its `gitHead`, run
+   `initialize` and `tools/list` over stdio, and write the tools file, `inventory/tools/<sourceId>.json` ("What an
+   entry is", above). The capture scripts of the three sources in code
+   (`packages/civic-typed-router/src/__fixtures__/pin-<server>-tools.mjs`) do the first three; no script writes a
+   tools file yet.
 2. **Generate its lockfile** (website): `scripts/generate-hosted-lockfiles.ts` resolves the pin's `package.json` with
    `npm install --package-lock-only` and writes `src/lib/mcp/hosting/lockfiles.generated.ts`; the sandbox installs from
    it with `npm ci --ignore-scripts`.
@@ -338,9 +353,9 @@ the repository named:
    instance turns the source on with its switch (`<SOURCE>_HOSTING=sandbox`), which the website's preflight and
    deployment notes list.
 4. **Write its inventory entry** (hub): a `server` entry here with its hosting variant, logging postures read and
-   dated, consent default, `toolsRef` (names and `toolsSha256` of the schemas) and a `CHANGELOG.md` line under a new
-   version; and, while the app runs `CIVIC_MANIFEST` (until S3), the same values in the router's mirror and an
-   `npm-package` kind entry for its `sourceId`.
+   dated, consent default, `toolsRef` (names, `toolsSha256` of the schemas, and `file`), `guidanceRef` (`none`, or its
+   own text) and a `CHANGELOG.md` line under a new version. A consumer passes the file to the router
+   (`civicKinds({ toolsFiles })`) and reads the switch with `readManifestEnv`.
 
 ## Checks
 
@@ -349,7 +364,9 @@ against `schema.json` (ajv 6.15.0), holds only strings, arrays and objects, has 
 `canonicalJson` SHA-256, a `YYYY-MM-DD.N` version (a calendar date, a counter with no leading zero) with a
 `CHANGELOG.md` line, a `hash` on every pack equal to its `packHash`, an `id`, a `sourceId` and an `alias` each unique
 across the entries, no server entry with no tools that no pack names as its base, no read (`provenance.read`) naming a
-generated column, the provenance or the hash, and loads with the router's `manifestFromInventory(file, CIVIC_KINDS)`.
+generated column, the provenance or the hash, every tools file an entry names in `tools/` and no file there that no
+entry names, a switch of the one form on every `npm-package` entry and on no two the same, and loads with the router's
+`manifestFromInventory(file, civicKinds({ toolsFiles }))`, which holds each tools file to its entry.
 For each entry the loader holds, it prints a `check-inventory: held: ...` line before its sentence. Its self-test,
 `check:inventory:self-test`, runs it on the file, on decoys, and on a hundred-entry version (the eight and 92
 synthetic portal-only Socrata packs, `packages/civic-typed-router/src/__fixtures__/hundred-inventory.mjs`).

@@ -5,11 +5,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { heldLines, inventoryProblems, nonStrings, PATHS, readInputs, REPO } from './check-inventory.mjs';
+import { heldLines, inventoryProblems, nonStrings, PATHS, readInputs, readToolsFiles, REPO } from './check-inventory.mjs';
 import { HUNDRED, hundredInventory } from '../packages/civic-typed-router/src/__fixtures__/hundred-inventory.mjs';
+import { EXAMPLE_TOOLS_PATH, exampleEntry, exampleToolsFile } from '../packages/civic-typed-router/src/__fixtures__/example-source.mjs';
 // The inventory's two tools (S6a A2, hub issue 346), and the tests over the
 // version they write: they run with this self-test, `check:inventory:self-test`,
 // the gate CI runs for the inventory.
@@ -458,9 +460,10 @@ test("S6a A1-7: a hundred-entry version (the eight, then portal-only Socrata pac
     inventory: doc,
     sha256Text: `${router.sha256Hex(router.canonicalJson(doc))}\n`,
     changelog: `${given.changelog}- \`${doc.version}\`: a hundred-entry test version.\n`,
+    toolsFiles: {}, // the eight are code and the packs name none
   });
   assert.deepEqual(problems, []);
-  assert.deepEqual(heldLines({ ...given, inventory: doc }), []);
+  assert.deepEqual(heldLines({ ...given, inventory: doc, toolsFiles: {} }), []);
 });
 
 
@@ -537,12 +540,13 @@ test("S6a A2: in a copy of the file, the held server passes every rule, schema 4
   const lines = heldLines(given);
   assert.ok(lines.includes(HELD_LINE), lines.join('\n'));
   assert.equal(lines.length, seededHeld().length, 'no line but those of the held entries the seed names');
-  const manifest = router.manifestFromInventory(given.inventory, router.CIVIC_KINDS);
+  const manifest = router.manifestFromInventory(given.inventory, router.civicKinds({ toolsFiles: given.toolsFiles }));
   assert.deepEqual(router.heldEntries(manifest).map((h) => h.sourceId), seededHeld().map((e) => e.sourceId));
 });
 
 test('S6a A2: the held server is not-configured in sourcesOffered in every configuration A1 uses, NYC_RECORD_HOSTING set included, and isSourceOffered is false', () => {
-  const loaded = router.createCivicRouter(router.manifestFromInventory(withHeld().inventory, router.CIVIC_KINDS));
+  const given = withHeld();
+  const loaded = router.createCivicRouter(router.manifestFromInventory(given.inventory, router.civicKinds({ toolsFiles: given.toolsFiles })));
   const configurations = {
     unset: {},
     socrata: { SOCRATA_MCP_URL: 'https://socrata-mcp.example.org' },
@@ -564,5 +568,83 @@ test('S6a A2: the held server is not-configured in sourcesOffered in every confi
       assert.deepEqual(row, { sourceId: 'nyc-record-server', alias: 'nyc_record_server', reason: 'not-configured' }, `${name}, ${JSON.stringify(selection)}`);
     }
     assert.equal(loaded.isSourceOffered(configured, 'nyc-record-server'), false, name);
+  }
+});
+
+
+// Tools as data (router 0.14.0; hub issue 379): an entry names its tools file
+// (`toolsRef.file`), the file lies in `inventory/tools/`, and a hosted
+// source's switch has the one form. The source is invented; no released
+// version holds it.
+
+/** The repository's inputs with the invented source and its tools file added,
+ *  then changed by `change`, the hash restated. */
+const withDataSource = (change = () => {}) =>
+  problemsWith((given) => {
+    given.inventory.entries.push(exampleEntry(router));
+    given.toolsFiles[EXAMPLE_TOOLS_PATH] = exampleToolsFile();
+    change(given, given.inventory.entries.at(-1));
+    given.sha256Text = `${router.sha256Hex(router.canonicalJson(given.inventory))}\n`;
+  });
+
+test('tools as data: a source whose tools file is there and matches passes, held by nothing, numbers and booleans in its schemas included', () => {
+  assert.deepEqual(withDataSource(), []);
+  const given = inputs();
+  given.inventory.entries.push(exampleEntry(router));
+  given.toolsFiles[EXAMPLE_TOOLS_PATH] = exampleToolsFile();
+  assert.deepEqual(heldLines(given), heldLines(inputs()), 'the added source is not held');
+});
+
+test('decoy: a tools file an entry names and the directory lacks fails by name', () => {
+  const problems = withDataSource((given) => delete given.toolsFiles[EXAMPLE_TOOLS_PATH]);
+  assert.ok(problems.includes('tools-file: example_widgets: names inventory/tools/example-widgets.json, which is not there'), problems.join('\n'));
+  assert.ok(problems.some((p) => p.startsWith('load: manifestFromInventory: example_widgets: toolsRef.file: ')), 'the loader refuses it too');
+});
+
+test('decoy: a file in the directory that no entry names fails by name', () => {
+  for (const path of ['tools/other.json', 'tools/README.md']) {
+    const problems = withDataSource((given) => (given.toolsFiles[path] = undefined));
+    assert.deepEqual(problems, [`tools-file: inventory/${path}: no entry names this file (toolsRef.file)`]);
+  }
+});
+
+test('decoy: a tools file that differs from its entry fails the load by name', () => {
+  const version = withDataSource((given) => (given.toolsFiles[EXAMPLE_TOOLS_PATH].version = '1.2.4'));
+  assert.deepEqual(version, [`load: manifestFromInventory: example_widgets: toolsRef.file: tools/example-widgets.json: version is "1.2.4"; the entry's hosting pins "1.2.3"`]);
+  const text = withDataSource((given) => (given.toolsFiles[EXAMPLE_TOOLS_PATH].tools[1].description = 'Another text.'));
+  assert.equal(text.length, 1, text.join('\n'));
+  assert.ok(text[0].startsWith('load: manifestFromInventory: example_widgets: toolsRef.sha256: '), text[0]);
+});
+
+test("decoy: a hosted source's switch of another form, or of another entry, fails by name, on a held entry too", () => {
+  const other = withDataSource((given, entry) => (entry.configuration.addressVariable = 'EXAMPLE_WIDGETS_URL'));
+  assert.ok(other.includes('switch: example_widgets: configuration.addressVariable "EXAMPLE_WIDGETS_URL" is not upper-case words joined by single underscores ending in _HOSTING'), other.join('\n'));
+  const held = problemsWith((given) => (given.inventory.entries.find((e) => e.sourceId === 'nyc-record-server').configuration.addressVariable = 'PATH'));
+  assert.ok(held.some((p) => p.startsWith('switch: nyc_record_server: configuration.addressVariable "PATH" ')), held.join('\n'));
+  const shared = withDataSource((given, entry) => (entry.configuration.addressVariable = 'NYC_CHARTER_HOSTING'));
+  assert.deepEqual(shared, ['switch: NYC_CHARTER_HOSTING is stated by nyc_charter and example_widgets; a switch turns on one source']);
+});
+
+test('decoy: a toolsRef.file of another form fails the schema by name', () => {
+  for (const file of ['tools/Example.json', '../tools/example-widgets.json', 'tools/a/b.json', 'https://example.org/tools.json']) {
+    const problems = withDataSource((given, entry) => (entry.toolsRef.file = file));
+    assert.ok(problems.some((p) => p.startsWith('schema: ') && p.includes('.toolsRef.file should match pattern')), `${file}: ${problems.join('\n')}`);
+  }
+});
+
+test("the repository's tools files are read from inventory/tools, each under the path an entry names it by", () => {
+  const { inventory, toolsFiles } = inputs();
+  assert.deepEqual(Object.keys(toolsFiles).sort(), inventory.entries.flatMap((entry) => entry.toolsRef?.file ?? []).sort());
+  const root = mkdtempSync(join(tmpdir(), 'inventory-'));
+  try {
+    assert.deepEqual(readToolsFiles(root), {}, 'no directory: no file');
+    mkdirSync(join(root, 'inventory/tools'), { recursive: true });
+    writeFileSync(join(root, 'inventory/tools/a.json'), '{"schema":"civic-tools/1"}');
+    writeFileSync(join(root, 'inventory/tools/notes.txt'), 'x');
+    assert.deepEqual(readToolsFiles(root), { 'tools/a.json': { schema: 'civic-tools/1' }, 'tools/notes.txt': undefined });
+    writeFileSync(join(root, 'inventory/tools/b.json'), '{');
+    assert.throws(() => readToolsFiles(root), /inventory\/tools\/b\.json is not JSON/);
+  } finally {
+    rmSync(root, { recursive: true });
   }
 });

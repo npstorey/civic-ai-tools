@@ -36,8 +36,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import {
-  CIVIC_KINDS,
   CIVIC_MANIFEST,
+  civicKinds,
   civicRouter,
   configuredSources,
   createCivicRouter,
@@ -54,11 +54,14 @@ import {
   type McpListedTool,
   type McpRegistryEnv,
 } from './index.ts';
+import { REPOSITORY_TOOLS_FILES } from './__fixtures__/repository-tools.mjs';
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 const REPO = join(SRC, '..', '..', '..');
 const readInventory = (): InventoryDocument => JSON.parse(readFileSync(join(REPO, 'inventory', 'civic-inventory.json'), 'utf8'));
 const FILE = readInventory();
+/** The civic kinds, given the repository's tools files. */
+const KINDS = civicKinds({ toolsFiles: REPOSITORY_TOOLS_FILES });
 const CAPTURE: { initialize: { serverInfo: { name: string; version: string } }; tools: McpListedTool[] } = JSON.parse(
   readFileSync(join(SRC, '__fixtures__', 'socrata-tools.json'), 'utf8'),
 );
@@ -118,7 +121,7 @@ const fileWith = (...extra: unknown[]): InventoryDocument => {
   return { ...file, entries: [...file.entries, ...(extra as InventoryDocument['entries'])] };
 };
 
-const WITH_PACK = createCivicRouter(manifestFromInventory(fileWith(portalPack()), CIVIC_KINDS));
+const WITH_PACK = createCivicRouter(manifestFromInventory(fileWith(portalPack()), KINDS));
 
 const SET = readMcpEnv({ SOCRATA_MCP_URL: SOCRATA_URL });
 const UNSET = readMcpEnv({});
@@ -264,14 +267,14 @@ for (const [serverType, from, knows] of HELD_CASES) {
     const held = unknownServer(serverType, from);
     let manifest: CivicManifest = [];
     assert.doesNotThrow(() => {
-      manifest = manifestFromInventory(fileWith(held), CIVIC_KINDS);
+      manifest = manifestFromInventory(fileWith(held), KINDS);
     }, 'the inventory loads');
     const entry = manifest.find((e) => e.sourceId === held.sourceId)!;
     assert.deepEqual(entry.held, { field: 'sourceId', reason: `the ${serverType} kind has no code for "${held.sourceId}" (it knows ${knows})` });
     assert.deepEqual([entry.toolNames, entry.tools], [[], []], 'no tools');
     // The file may hold entries of its own (inventory version 7 holds City Record's dedicated server): the held
     // entries are the file's, then the test's.
-    const fileHeld = heldEntries(manifestFromInventory(FILE, CIVIC_KINDS));
+    const fileHeld = heldEntries(manifestFromInventory(FILE, KINDS));
     assert.deepEqual(heldEntries(manifest), [...fileHeld, { id: held.id, sourceId: held.sourceId, alias: held.alias, field: 'sourceId', reason: entry.held!.reason }]);
     assert.deepEqual(heldEntries(manifest.filter((e) => e !== entry)), fileHeld, "without the test's entry, the file's own");
 
@@ -296,7 +299,7 @@ for (const [serverType, from, knows] of HELD_CASES) {
 test('A1-3: a held entry is not offered where the configuration has an address for its sourceId', () => {
   // The CKAN server filed under a known serverType that has no code for it: its sourceId keeps a configured address.
   const entries = FILE.entries.map((e) => (e.sourceId === 'ckan-server' ? { ...e, serverType: 'mcp-remote' } : e)) as InventoryDocument['entries'];
-  const router = createCivicRouter(manifestFromInventory({ ...FILE, entries }, CIVIC_KINDS));
+  const router = createCivicRouter(manifestFromInventory({ ...FILE, entries }, KINDS));
   assert.ok(heldEntries(router.manifest).some((e) => e.sourceId === 'ckan-server'), 'the entry is held');
   const configured = readMcpEnv({ CKAN_MCP_URL: 'https://ckan.example.org/mcp' });
   assert.equal(router.configuredSources(configured)['ckan-server'], 'https://ckan.example.org/mcp', 'its address is configured');
@@ -311,18 +314,18 @@ test('A1-3: a pack over a held server is refused, naming the pack and its base; 
   const pack = { ...portalPack(), base: held.id as string };
   const over = { ...pack, hash: packHash(pack) };
   assert.throws(
-    () => manifestFromInventory(fileWith(held, over), CIVIC_KINDS),
+    () => manifestFromInventory(fileWith(held, over), KINDS),
     (error: unknown) => error instanceof InventoryLoadError && error.alias === PACK_ALIAS && error.field === 'base' && /is held \(the socrata kind has no code for "held-socrata"/.test(error.message),
   );
   assert.throws(
-    () => manifestFromInventory(fileWith({ ...held, serverType: 'socrataa' }), CIVIC_KINDS),
+    () => manifestFromInventory(fileWith({ ...held, serverType: 'socrataa' }), KINDS),
     (error: unknown) => error instanceof InventoryLoadError && error.field === 'serverType' && /no kind for "socrataa"/.test(error.message),
   );
 });
 
 // --- A1-4 -------------------------------------------------------------------------------
 
-const LOADED_EIGHT = createCivicRouter(codeListOf(manifestFromInventory(FILE, CIVIC_KINDS)));
+const LOADED_EIGHT = createCivicRouter(codeListOf(manifestFromInventory(FILE, KINDS)));
 
 /** The configurations A1-1 and A1-2 name, and the lock's decoys. */
 const CONFIGURATIONS: [string, McpRegistryEnv][] = [
@@ -356,7 +359,7 @@ test("A1-4: for today's eight, every output of the router over the code list's e
 // --- A1-6 -------------------------------------------------------------------------------
 
 test("A1-6: a loaded server entry and a loaded pack each carry their file entry's place, deep-equal", () => {
-  const loaded = manifestFromInventory(fileWith(portalPack()), CIVIC_KINDS);
+  const loaded = manifestFromInventory(fileWith(portalPack()), KINDS);
   for (const sourceId of ['socrata', 'boston-opencontext', RECORD, PACK]) {
     const entry = loaded.find((e) => e.sourceId === sourceId)!;
     assert.deepEqual(entry.place, sourceId === PACK ? portalPack().place : entryIn(FILE, sourceId).place, `${sourceId}: place`);
@@ -367,7 +370,7 @@ test("A1-6: a loaded server entry and a loaded pack each carry their file entry'
 });
 
 test("A1-6: the members a loaded entry carries beyond the code list's entry with its id are place and api, and no other; the code list's carry neither", () => {
-  const loaded = codeListOf(manifestFromInventory(FILE, CIVIC_KINDS));
+  const loaded = codeListOf(manifestFromInventory(FILE, KINDS));
   assert.equal(loaded.length, CIVIC_MANIFEST.length);
   for (const [i, entry] of loaded.entries()) {
     const code = CIVIC_MANIFEST[i]!;

@@ -524,7 +524,7 @@
       }
     },
     "toolsRef": {
-      "description": "The entry's tools by reference: their names in routing order and the tools' hash (SHA-256 of JSON.stringify of the bare-view schemas, S1's definition; the router's toolsSha256). The schemas are the kind's code mirror; `fixture` names a pinned tools/list capture: the one a hosted source's mirror is held to, or the one a pack's basePins over this server were read from. No package version: the hash moves only when a schema does. `toolNames` may be empty only on a server entry some pack names as its base (check:inventory).",
+      "description": "The entry's tools by reference: their names in routing order and the tools' hash (SHA-256 of JSON.stringify of the bare-view schemas, S1's definition; the router's toolsSha256). The schemas are the kind's code mirror, or, where `file` is stated, that tools file's; `fixture` names a pinned tools/list capture: the one a hosted source's mirror is held to, or the one a pack's basePins over this server were read from. No package version: the hash moves only when a schema does. `toolNames` may be empty only on a server entry some pack names as its base (check:inventory).",
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -544,11 +544,16 @@
         },
         "fixture": {
           "$ref": "#/definitions/text"
+        },
+        "file": {
+          "description": "The entry's tools file, relative to the inventory: tools/<sourceId>.json, released at the inventory's tag. An npm-package server entry the router has no code for states it (router 0.14.0); the router loads the file's tools, held to `sha256`. No other entry states it.",
+          "type": "string",
+          "pattern": "^tools/[a-z0-9][a-z0-9-]*\\.json$"
         }
       }
     },
     "guidanceRef": {
-      "description": "Where the source's guidance comes from: `prompt`, the server serves it by name (`fetch`); `embedded`, this package's text; `inline`, a pack's own text, carried here with its SHA-256; `none`.",
+      "description": "Where the source's guidance comes from: `prompt`, the server serves it by name (`fetch`); `embedded`, this package's text; `inline`, the entry's own text, a pack's or that of a server entry whose tools are a file's (`toolsRef.file`), carried here with its SHA-256; `none`.",
       "type": "object",
       "additionalProperties": false,
       "required": [

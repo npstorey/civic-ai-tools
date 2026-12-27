@@ -25,8 +25,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import {
-  CIVIC_KINDS,
   CIVIC_MANIFEST,
+  civicKinds,
   civicRouter,
   configuredAddresses,
   createCivicRouter,
@@ -37,12 +37,15 @@ import {
   type InventoryDocument,
   type McpRegistryEnv,
 } from './index.ts';
+import { REPOSITORY_TOOLS_FILES } from './__fixtures__/repository-tools.mjs';
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 const REPO = join(SRC, '..', '..', '..');
 const FILE = JSON.parse(readFileSync(join(REPO, 'inventory', 'civic-inventory.json'), 'utf8')) as InventoryDocument;
+/** The civic kinds, given the repository's tools files. */
+const KINDS = civicKinds({ toolsFiles: REPOSITORY_TOOLS_FILES });
 /** The whole file, loaded: every pack it holds (S6a A1-7: a later version may hold a hundred). */
-const ALL_LOADED = manifestFromInventory(FILE, CIVIC_KINDS);
+const ALL_LOADED = manifestFromInventory(FILE, KINDS);
 /** The router over the code list's entries as loaded from the file, by `id`
  *  (S6a A1-7): the outputs below compare it with `civicRouter`. */
 const LOADED_ROUTER = createCivicRouter(CIVIC_MANIFEST.flatMap((code) => ALL_LOADED.filter((entry) => entry.id === code.id)));
