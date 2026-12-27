@@ -5,7 +5,7 @@
 // Record is a pack over the Socrata server, mirrored in
 // `src/civic/nyc-record.ts`.
 //
-//   A0.2  `createCivicRouter(manifestFromInventory(file, CIVIC_KINDS))`
+//   A0.2  `createCivicRouter(manifestFromInventory(file, KINDS))`
 //         reproduces every golden of `router-goldens.test.ts` and the in-loop
 //         fixture byte for byte, and gives the same harness definitions as
 //         `civicRouter`. Decoy: the file with one description changed by one
@@ -78,6 +78,7 @@ import {
   mcpToolSchemaSha256,
   routesByApi,
 } from './index.ts';
+import { REPOSITORY_TOOLS_FILES } from './__fixtures__/repository-tools.mjs';
 import { HUNDRED, hundredInventory } from './__fixtures__/hundred-inventory.mjs';
 import { dataCommonsV2Names, dataCommonsV2Prompt, dataCommonsV2Tools, OLD_TOOLS_SHA256 } from './__fixtures__/data-commons-v2-delta.mjs';
 
@@ -88,6 +89,8 @@ const INVENTORY_PATH = join(REPO, 'inventory', 'civic-inventory.json');
 
 const readInventory = (): InventoryDocument => JSON.parse(readFileSync(INVENTORY_PATH, 'utf8'));
 const FILE = readInventory();
+/** The civic kinds, given the repository's tools files. */
+const KINDS = civicKinds({ toolsFiles: REPOSITORY_TOOLS_FILES });
 
 /** The code list's `id`s, in its order. */
 const CODE_IDS: readonly string[] = CIVIC_MANIFEST.map((entry) => entry.id);
@@ -106,7 +109,7 @@ const codeListOf = (manifest: CivicManifest): CivicManifest =>
   CIVIC_MANIFEST.flatMap((code) => manifest.filter((entry) => entry.id === code.id));
 
 /** The whole file, loaded. */
-const ALL_LOADED: CivicManifest = manifestFromInventory(FILE, CIVIC_KINDS);
+const ALL_LOADED: CivicManifest = manifestFromInventory(FILE, KINDS);
 /** The code list's entries, as loaded from the file. */
 const LOADED: CivicManifest = codeListOf(ALL_LOADED);
 const LOADED_ROUTER = createCivicRouter(LOADED);
@@ -247,11 +250,11 @@ test("B2 decoy: the file with the pack's filter (and its api) moved by one chara
   };
   // With its toolsRef, the loader refuses the tools by name.
   assert.throws(
-    () => manifestFromInventory(moved(true), CIVIC_KINDS),
+    () => manifestFromInventory(moved(true), KINDS),
     (error: unknown) => error instanceof InventoryLoadError && error.alias === 'nyc_record' && error.field === 'toolsRef.sha256',
   );
   // Without it, the mirror refuses them.
-  const differences = mirrorDifferences(manifestFromInventory(moved(false), CIVIC_KINDS));
+  const differences = mirrorDifferences(manifestFromInventory(moved(false), KINDS));
   assert.ok(differences.includes('nyc-record.tools'), differences.join(', '));
   assert.ok(differences.includes('nyc-record.pack'), 'the hash moved with the filter');
 });
@@ -261,7 +264,7 @@ test('F-E decoy: manifestFromInventory refuses a pack whose stated hash is not i
     const copy = readInventory();
     change(entryIn(copy, 'nyc-record') as unknown as Record<string, unknown>);
     assert.throws(
-      () => manifestFromInventory(copy, CIVIC_KINDS),
+      () => manifestFromInventory(copy, KINDS),
       (error: unknown) => error instanceof InventoryLoadError && error.alias === 'nyc_record' && error.field === 'hash' && pattern.test(error.message),
     );
   };
@@ -271,7 +274,7 @@ test('F-E decoy: manifestFromInventory refuses a pack whose stated hash is not i
   // The provenance and the tools' reference are outside the hash.
   const copy = readInventory();
   (entryIn(copy, 'nyc-record') as unknown as { provenance: { by: string } }).provenance.by += ' (edited)';
-  assert.equal(manifestFromInventory(copy, CIVIC_KINDS).length, FILE.entries.length);
+  assert.equal(manifestFromInventory(copy, KINDS).length, FILE.entries.length);
 });
 
 /** 0.7.0's switch for City Record, spelled so that no line of this package's
@@ -367,7 +370,7 @@ test('A0.3 decoy: the file with two entries swapped fails on order', () => {
   const entries = [...swapped.entries];
   const [a, b] = [entries.findIndex((e) => e.sourceId === 'data-commons'), entries.findIndex((e) => e.sourceId === 'boston-opencontext')];
   [entries[a], entries[b]] = [entries[b]!, entries[a]!];
-  const differences = mirrorDifferences(manifestFromInventory({ ...swapped, entries }, CIVIC_KINDS));
+  const differences = mirrorDifferences(manifestFromInventory({ ...swapped, entries }, KINDS));
   assert.equal(differences.length, 1, differences.join('; '));
   assert.match(differences[0]!, /^order: socrata, boston-opencontext, data-commons, /);
 });
@@ -382,7 +385,7 @@ test('A0.3 decoy: one hosting variant, consent default or publisher changed in t
   for (const [sourceId, change, named] of cases) {
     const copy = readInventory();
     change(entryIn(copy, sourceId) as unknown as Record<string, unknown>);
-    assert.deepEqual(mirrorDifferences(manifestFromInventory(copy, CIVIC_KINDS)), [named]);
+    assert.deepEqual(mirrorDifferences(manifestFromInventory(copy, KINDS)), [named]);
   }
 });
 
@@ -631,7 +634,7 @@ test('A0.2: the goldens are what this test expects (42 prompts, 5 tools arrays, 
   assert.deepEqual(await goldenFailures(civicRouter), []);
 });
 
-test('A0.2: createCivicRouter(manifestFromInventory(file, CIVIC_KINDS)) reproduces every golden and the in-loop fixture byte for byte', async () => {
+test('A0.2: createCivicRouter(manifestFromInventory(file, the civic kinds)) reproduces every golden and the in-loop fixture byte for byte', async () => {
   await assertGoldens(LOADED_ROUTER);
 });
 
@@ -650,7 +653,7 @@ test('A0.2 decoy: the file with one description changed by one character fails t
   const copy = readInventory();
   const entry = entryIn(copy, 'socrata') as { description: string };
   entry.description = `${entry.description.slice(0, -1)}!`;
-  const router = createCivicRouter(codeListOf(manifestFromInventory(copy, CIVIC_KINDS)));
+  const router = createCivicRouter(codeListOf(manifestFromInventory(copy, KINDS)));
   const failures = await goldenFailures(router);
   assert.ok(failures.includes('in-loop fixture in-loop-one-source.json'), `the goldens bite: ${failures.join(', ')}`);
   await assert.rejects(assertGoldens(router), /the manifest differs from CIVIC_MANIFEST at: socrata\.description$/);
@@ -662,7 +665,7 @@ test('manifestFromInventory refuses, naming the alias and the field: an unknown 
   const refused = (sourceId: string, change: (entry: Record<string, unknown>) => void, pattern: RegExp) => {
     const copy = readInventory();
     change(entryIn(copy, sourceId) as unknown as Record<string, unknown>);
-    assert.throws(() => manifestFromInventory(copy, CIVIC_KINDS), (error: unknown) => error instanceof InventoryLoadError && pattern.test(error.message));
+    assert.throws(() => manifestFromInventory(copy, KINDS), (error: unknown) => error instanceof InventoryLoadError && pattern.test(error.message));
   };
   refused('socrata', (e) => (e.kind = 'widget'), /: socrata: kind: "widget" is neither/);
   refused('data-commons', (e) => (e.serverType = 'arcgis'), /: data_commons: serverType: no kind for "arcgis"/);
@@ -680,7 +683,7 @@ test("manifestFromInventory holds a server's toolsRef to its kind's schemas: eve
     const copy = readInventory();
     Object.assign(entryIn(copy, 'nyc-charter').toolsRef!, ref);
     assert.throws(
-      () => manifestFromInventory(copy, CIVIC_KINDS),
+      () => manifestFromInventory(copy, KINDS),
       (error: unknown) => error instanceof InventoryLoadError && error.alias === 'nyc_charter' && error.field === field,
       `${field}: ${JSON.stringify(ref)}`,
     );
@@ -750,7 +753,7 @@ type Parameters = { properties: Record<string, { enum?: string[]; pattern?: stri
 const params = (tool: { function: { parameters?: unknown } }) => tool.function.parameters as Parameters;
 
 test('A0.5: the eight and a pack over socrata (a portal and a dataset fixed) load, and a router built over them passes the startup checks', () => {
-  const manifest = manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), CIVIC_KINDS);
+  const manifest = manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), KINDS);
   assert.equal(manifest.length, CIVIC_MANIFEST.length + 1);
   const router = createCivicRouter(manifest);
   const pack = router.manifest.at(-1)!;
@@ -766,7 +769,7 @@ test('A0.5: the eight and a pack over socrata (a portal and a dataset fixed) loa
 });
 
 test("A0.5: the pack's tools are <alias>__get_data and <alias>__fetch, each held to the pack's portal and dataset as the portal lock holds a portal", () => {
-  const router = createCivicRouter(manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), CIVIC_KINDS));
+  const router = createCivicRouter(manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), KINDS));
   const pack = router.manifest.at(-1)!;
   assert.deepEqual(pack.toolNames, ['get_data', 'fetch']);
   assert.deepEqual(
@@ -821,7 +824,7 @@ test('A0.5: the __search rule. A dataset pack exposes no __search on any instanc
 });
 
 test("A0.5: dispatch names the base's server and the pack's id: sourceForAliasedName and resolveCalledName carry base; the pack's hostings and consent default are the base's", () => {
-  const router = createCivicRouter(manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), CIVIC_KINDS));
+  const router = createCivicRouter(manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), KINDS));
   assert.deepEqual(router.sourceForAliasedName('city_record__get_data'), {
     exposedName: 'city_record__get_data',
     sourceId: 'city-record',
@@ -866,7 +869,7 @@ test("A0.5: dispatch names the base's server and the pack's id: sourceForAliased
 });
 
 test("A0.5 decoy: createCivicRouter over a hand-built manifest refuses a pack whose base names no entry, with the pack's alias", () => {
-  const manifest = manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), CIVIC_KINDS);
+  const manifest = manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), KINDS);
   const orphan = [...manifest.slice(0, -1), { ...manifest.at(-1)!, base: 'no-such-source' }];
   assert.throws(
     () => createCivicRouter(orphan),
@@ -881,7 +884,7 @@ test("A0.5 decoy: createCivicRouter over a hand-built manifest refuses a pack wh
 });
 
 test("A0.5 decoy: createCivicRouter over a hand-built manifest refuses a pack whose base is a pack, with the pack's alias", () => {
-  const manifest = manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), CIVIC_KINDS);
+  const manifest = manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), KINDS);
   const first = manifest.at(-1)!;
   const second = { ...first, alias: 'second_pack', sourceId: 'second-pack', base: 'city-record', tools: first.tools, toolsFor: undefined };
   assert.throws(
@@ -897,7 +900,7 @@ test("A0.5 decoy: createCivicRouter over a hand-built manifest refuses a pack wh
 test("A0.5: the pack's guidance is its own text, as text the router does not own; composed into the prompt with the base's", async () => {
   const text = 'Read `get_data` with type "query" for the notices.';
   const router = createCivicRouter(
-    manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET }, { guidance: { kind: 'inline', text, blockSha256: sha256Hex(text) } })), CIVIC_KINDS),
+    manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET }, { guidance: { kind: 'inline', text, blockSha256: sha256Hex(text) } })), KINDS),
   );
   const pack = router.manifest.at(-1)!;
   assert.equal(await pack.guidance.fetchText({ publicationHost: null, fetchPrompt: async () => '', fetchInstructions: async () => null }), text);
@@ -913,14 +916,14 @@ test("A0.5: the pack's guidance is its own text, as text the router does not own
   assert.ok(prompt.includes('**City Record (a test pack)** — A test pack'), 'a preamble entry composed from its display name and description');
   // A text whose hash is not its blockSha256 is refused.
   assert.throws(
-    () => manifestFromInventory(withPacks(packEntry({ portal: PORTAL }, { guidance: { kind: 'inline', text, blockSha256: '0'.repeat(64) } })), CIVIC_KINDS),
+    () => manifestFromInventory(withPacks(packEntry({ portal: PORTAL }, { guidance: { kind: 'inline', text, blockSha256: '0'.repeat(64) } })), KINDS),
     /city_record: guidance\.blockSha256: the text hashes to /,
   );
 });
 
 test("A0.5 decoys: a pack whose base names no entry, a pack, or a kind with no pack is refused with the pack's alias; a filter argument a Socrata pack cannot fix is refused", () => {
   const refuses = (doc: InventoryDocument, pattern: RegExp) =>
-    assert.throws(() => manifestFromInventory(doc, CIVIC_KINDS), (error: unknown) => error instanceof InventoryLoadError && error.alias === 'city_record' && pattern.test(error.message));
+    assert.throws(() => manifestFromInventory(doc, KINDS), (error: unknown) => error instanceof InventoryLoadError && error.alias === 'city_record' && pattern.test(error.message));
   refuses(withPacks(packEntry({ portal: PORTAL }, { base: 'no-such-source' })), /city_record: base: "no-such-source" names no server entry's id$/);
   refuses(
     withPacks(packEntry({ portal: PORTAL }, { alias: 'other_pack', sourceId: 'other-pack', id: 'other-pack@example' }), packEntry({ portal: PORTAL }, { base: 'other-pack@example' })),
@@ -931,14 +934,14 @@ test("A0.5 decoys: a pack whose base names no entry, a pack, or a kind with no p
   refuses(withPacks(packEntry({ portal: PORTAL, where: 'x' })), /city_record: filter\.where: a Socrata pack fixes only portal and dataset_id/);
   refuses(withPacks(packEntry({ dataset_id: DATASET })), /city_record: filter\.portal: a Socrata pack fixes its portal/);
   // A toolsRef on a pack holds the tools the loader builds.
-  const built = manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), CIVIC_KINDS).at(-1)!;
+  const built = manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), KINDS).at(-1)!;
   const ref = { toolNames: ['get_data', 'fetch'], sha256: toolsSha256(built.tools) };
-  assert.equal(manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET }, { toolsRef: ref })), CIVIC_KINDS).length, CIVIC_MANIFEST.length + 1);
+  assert.equal(manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET }, { toolsRef: ref })), KINDS).length, CIVIC_MANIFEST.length + 1);
   refuses(withPacks(packEntry({ portal: PORTAL }, { toolsRef: ref })), /city_record: toolsRef\.sha256: /);
 });
 
 test('A0.5: a pack offered with its base, under the base\'s configuration (a required base: always)', () => {
-  const router = createCivicRouter(manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), CIVIC_KINDS));
+  const router = createCivicRouter(manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET })), KINDS));
   assert.deepEqual(router.offeredSkillSources(readMcpEnv({ SOCRATA_MCP_URL: 'https://socrata-mcp.example.org' })), ['socrata', 'data-commons', 'nyc-record', 'city-record']);
   const tool = router.aliasedLoadSourceTool({ configured: EVERY_SOURCE });
   assert.match(JSON.stringify(tool), /"city_record"/);
@@ -1007,7 +1010,7 @@ test('A1.5: manifestFromInventory refuses a second id, naming the entry and the 
   const bostonId = entryIn(copy, 'boston-opencontext').id;
   (entryIn(copy, 'nyc-checkbook') as { id: string }).id = bostonId;
   assert.throws(
-    () => manifestFromInventory(copy, CIVIC_KINDS),
+    () => manifestFromInventory(copy, KINDS),
     (error: unknown) =>
       error instanceof InventoryLoadError &&
       error.alias === 'nyc_checkbook' &&
@@ -1015,7 +1018,7 @@ test('A1.5: manifestFromInventory refuses a second id, naming the entry and the 
       error.message === `manifestFromInventory: nyc_checkbook: id: "${bostonId}" is also boston_opencontext's id; an id is unique in the file`,
   );
   // A pack's id counts too.
-  assert.throws(() => manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET }, { id: FILE_PACK().id, alias: 'other', sourceId: 'other' })), CIVIC_KINDS), /: other: id: .* is also nyc_record's id/);
+  assert.throws(() => manifestFromInventory(withPacks(packEntry({ portal: PORTAL, dataset_id: DATASET }, { id: FILE_PACK().id, alias: 'other', sourceId: 'other' })), KINDS), /: other: id: .* is also nyc_record's id/);
 });
 
 /** The file with the pack changed by `change`, its hash restated. */
@@ -1028,7 +1031,7 @@ const packChanged = (change: (pack: Record<string, unknown>) => void): Inventory
 };
 const refusedPack = (doc: InventoryDocument, field: string, pattern: RegExp) =>
   assert.throws(
-    () => manifestFromInventory(doc, CIVIC_KINDS),
+    () => manifestFromInventory(doc, KINDS),
     (error: unknown) => error instanceof InventoryLoadError && error.alias === 'nyc_record' && error.field === field && pattern.test(error.message),
     `${field}: ${pattern}`,
   );
@@ -1051,7 +1054,7 @@ test('A1.5: manifestFromInventory refuses a pack with no basePins, a malformed p
   refusedPack(packChanged((p) => (p.basePins = [pin(), { ...pin(), tools: { ...pin().tools, query: 'd'.repeat(64) } }])), 'basePins[1].tools.query', /is not a tool of the base/);
   // A pin may also name search, a base tool this dataset pack does not call; two pins load.
   const both = packChanged((p) => (p.basePins = [pin(), { ...pin(), serverVersion: '0.9.3', tools: { ...pin().tools, search: 'e'.repeat(64) } }]));
-  assert.equal(manifestFromInventory(both, CIVIC_KINDS).find((e) => e.sourceId === 'nyc-record')!.pack!.basePins.length, 2);
+  assert.equal(manifestFromInventory(both, KINDS).find((e) => e.sourceId === 'nyc-record')!.pack!.basePins.length, 2);
 });
 
 test("A1.5: the Socrata kind holds a pack's api to its filter: platform socrata, host its portal, dataset its dataset_id", () => {
@@ -1062,8 +1065,8 @@ test("A1.5: the Socrata kind holds a pack's api to its filter: platform socrata,
   refusedPack(packChanged((p) => ((p.api as Record<string, string>).platform = 'ckan')), 'api.platform', /is "ckan"/);
   refusedPack(packChanged((p) => delete p.api), 'api', /is missing/);
   // A portal-only pack states no dataset.
-  assert.equal(manifestFromInventory(withPacks(packEntry({ portal: PORTAL })), CIVIC_KINDS).length, CIVIC_MANIFEST.length + 1);
-  assert.throws(() => manifestFromInventory(withPacks(packEntry({ portal: PORTAL }, { api: { platform: 'socrata', host: PORTAL, dataset: DATASET } })), CIVIC_KINDS), /city_record: api\.dataset: is "dg92-zbpx"; the filter fixes no dataset_id/);
+  assert.equal(manifestFromInventory(withPacks(packEntry({ portal: PORTAL })), KINDS).length, CIVIC_MANIFEST.length + 1);
+  assert.throws(() => manifestFromInventory(withPacks(packEntry({ portal: PORTAL }, { api: { platform: 'socrata', host: PORTAL, dataset: DATASET } })), KINDS), /city_record: api\.dataset: is "dg92-zbpx"; the filter fixes no dataset_id/);
 });
 
 test("manifestFromInventory holds a pack's inline guidance to its blockSha256: a wrong one and an absent one are each refused", () => {
@@ -1101,7 +1104,7 @@ const HUNDRED_DOC: InventoryDocument = hundredInventory({
 test("A1-7: a hundred-entry version loads; each entry of the code list is its entry with the same id, field for field; the goldens hold over those entries; and each of its packs is read as City Record is", async () => {
   assert.equal(HUNDRED, 100);
   assert.equal(HUNDRED_DOC.entries.length, HUNDRED);
-  const all = manifestFromInventory(HUNDRED_DOC, CIVIC_KINDS);
+  const all = manifestFromInventory(HUNDRED_DOC, KINDS);
   assert.equal(all.length, HUNDRED);
   assert.deepEqual(mirrorDifferences(all), []);
   await assertGoldens(createCivicRouter(codeListOf(all)));

@@ -29,8 +29,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import {
-  CIVIC_KINDS,
   CIVIC_MANIFEST,
+  civicKinds,
   civicRouter,
   CKAN_ADDRESS_VARIABLE,
   CKAN_SERVER_ENTRY,
@@ -52,6 +52,7 @@ import {
   type McpListedTool,
   type McpRegistryEnv,
 } from './index.ts';
+import { REPOSITORY_TOOLS_FILES } from './__fixtures__/repository-tools.mjs';
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 const FIXTURES = join(SRC, '__fixtures__');
@@ -82,6 +83,8 @@ const captured = (name: string): McpListedTool => {
 
 const readInventory = (): InventoryDocument => JSON.parse(readFileSync(join(REPO, 'inventory', 'civic-inventory.json'), 'utf8'));
 const FILE = readInventory();
+/** The civic kinds, given the repository's tools files. */
+const KINDS = civicKinds({ toolsFiles: REPOSITORY_TOOLS_FILES });
 const fileEntry = (file: InventoryDocument, sourceId: string) => {
   const entry = file.entries.find((e) => e.sourceId === sourceId);
   assert.ok(entry, `the inventory holds ${sourceId}`);
@@ -312,7 +315,7 @@ async function serverEverywhere(router: CivicRouter, configured: McpRegistryEnv,
 }
 
 test("AO: a one-portal lock to a Socrata portal (City Record's or another) leaves the CKAN server in every offer output pack-lock.test.ts's A6 lists, and both searches find it", async () => {
-  const loaded = createCivicRouter(manifestFromInventory(FILE, CIVIC_KINDS));
+  const loaded = createCivicRouter(manifestFromInventory(FILE, KINDS));
   for (const [name, router] of [['civicRouter', civicRouter], ['the router over the inventory file', loaded]] as const) {
     for (const portal of ['data.cityofnewyork.us', 'data.cityofchicago.org']) {
       assert.deepEqual(await serverEverywhere(router, { ...ON, lockedPortal: portal }, portal), [], `${name}, locked to ${portal}`);
@@ -340,7 +343,7 @@ test("AO: the ckan kind takes no pack: version 4's Boston pack, put back into th
   pack.hash = packHash(pack as unknown as InventoryPackEntry);
   (withPack.entries as unknown[]).push(pack);
   assert.throws(
-    () => manifestFromInventory(withPack, CIVIC_KINDS),
+    () => manifestFromInventory(withPack, KINDS),
     (error: unknown) => error instanceof InventoryLoadError && error.alias === 'boston' && error.field === 'base' && /\(ckan\) takes no pack$/.test(error.message),
   );
 });
@@ -349,7 +352,7 @@ test("AO: the ckan kind holds the server entry's guidanceRef to embedded: none, 
   const stale = readInventory();
   (stale.entries.find((e) => e.sourceId === 'ckan-server') as unknown as { guidanceRef: unknown }).guidanceRef = { kind: 'none' };
   assert.throws(
-    () => manifestFromInventory(stale, CIVIC_KINDS),
+    () => manifestFromInventory(stale, KINDS),
     (error: unknown) => error instanceof InventoryLoadError && error.alias === 'ckan' && error.field === 'guidanceRef.kind' && /this source's guidance is embedded$/.test(error.message),
   );
 });

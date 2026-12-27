@@ -25,7 +25,8 @@
 //   - `socrata`: the Socrata server, and packs over it (City Record);
 //   - `mcp-remote`: Google Data Commons and Boston OpenContext;
 //   - `npm-package`: the three sources an instance runs from a pinned
-//     package, with no guidance (none of the three servers sends any);
+//     package, with no guidance (none of the three servers sends any); and,
+//     since 0.14.0, any source whose tools are data (below);
 //   - `ckan` (since 0.11.0): the hosted CKAN server. Through 0.11.0 it
 //     declared no tools and took packs (Boston), each a portal with
 //     `server_url` fixed; since 0.12.0 it offers seven of its own tools,
@@ -35,9 +36,15 @@
 // Each kind holds code for the sources it knows, by `sourceId`. Through
 // 0.12.0 it refused any other; since 0.13.0 it returns the entry's code held
 // (`held`, no tools, no guidance), so the loader loads the inventory and the
-// router offers the entry nowhere (`heldEntries` lists it). A new server is
-// still code until its tools and guidance are data; a new instance of a
-// known kind that needs no code (a Socrata pack) is data.
+// router offers the entry nowhere (`heldEntries` lists it). A new instance of
+// a known kind that needs no code (a Socrata pack) is data. Since 0.14.0 so is
+// a new server an instance runs from an npm package: an `npm-package` entry
+// whose `toolsRef.file` names a tools file loads from that file and the
+// entry's own text (`codeFromFile`; `./tools-file.ts`), with no code here and
+// no release of this package. The consumer supplies the parsed files
+// (`civicKinds({ toolsFiles })`); a file not supplied, and any mismatch, stops
+// the load. A source is known in code or in data, never both. A new server of
+// another kind is still code.
 
 import { BARE_VIEW } from '../core/alias.ts';
 import { InventoryLoadError, type EntryCode, type EntryKind, type EntryKinds, type InventoryPackEntry, type InventoryServerEntry, type PackCode } from '../core/inventory.ts';
@@ -47,11 +54,13 @@ import { BOSTON_OPENCONTEXT_ENTRY } from './boston.ts';
 import { CKAN_SERVER_ENTRY, CKAN_SERVER_SOURCE_ID } from './ckan.ts';
 import type { CivicGuidanceContext, CivicManifestEntry, CivicPromptParts } from './context.ts';
 import { DATA_COMMONS_ENTRY } from './data-commons.ts';
+import { HOSTING_SANDBOX, HOSTING_SWITCH_NAME } from './env.ts';
 import { NYC_CHARTER_ENTRY } from './nyc-charter.ts';
 import { NYC_CHECKBOOK_ENTRY } from './nyc-checkbook.ts';
 import { NYS_LEGISLATION_ENTRY } from './nys-legislation.ts';
 import { lockedFetch, lockedGetData, lockedSearch } from './portal-lock.ts';
 import { SOCRATA_ENTRY, SOCRATA_TOOL_NAMES, socrataTools } from './socrata.ts';
+import { toolsFromFile, type CivicToolsFiles } from './tools-file.ts';
 
 /** The inventory version `CIVIC_MANIFEST` was last held to: the hub's
  *  `inventory/civic-inventory.json` at that version, and its hash (the
@@ -114,6 +123,23 @@ function codeFrom(source: CivicManifestEntry, entry: InventoryServerEntry, guida
  *  none for it. */
 function knownSource(table: Readonly<Record<string, CivicManifestEntry>>, entry: InventoryServerEntry): CivicManifestEntry | undefined {
   return Object.hasOwn(table, entry.sourceId) ? table[entry.sourceId] : undefined;
+}
+
+/** Refuse a tools file on an entry whose kind, `serverType`, reads none
+ *  (since 0.14.0): its tools would be the code's, or nobody's, while the file
+ *  says otherwise. */
+function refuseToolsFile(entry: InventoryServerEntry, serverType: string): void {
+  if (entry.toolsRef.file === undefined) return;
+  refuseCodeSource(entry);
+  throw new InventoryLoadError(entry.alias, 'toolsRef.file', `the ${serverType} kind reads no tools file`);
+}
+
+/** Refuse a tools file on a source this package has code for, of any kind:
+ *  a source is known in code or in data, never both. */
+function refuseCodeSource(entry: InventoryServerEntry): void {
+  if (codeSourceIds().includes(entry.sourceId)) {
+    throw new InventoryLoadError(entry.alias, 'toolsRef.file', `the router has code for "${entry.sourceId}"; its tools are not read from a file`);
+  }
 }
 
 /** The code of a server entry its kind has no code for (since 0.13.0): held,
@@ -234,6 +260,11 @@ export interface CivicKindsOptions {
    *  portal-only pack over that portal exposes `search`; with this absent,
    *  no pack does. */
   readonly socrataPortal?: string;
+  /** The inventory's tools files, parsed, each under the path an entry's
+   *  `toolsRef.file` states (`tools/<sourceId>.json`; since 0.14.0). An entry
+   *  that names a file not here does not load. A file no entry names is
+   *  ignored. */
+  readonly toolsFiles?: CivicToolsFiles;
 }
 
 /** The Socrata kind's pack builder, for an instance that knows `options` of
@@ -242,6 +273,7 @@ export interface CivicKindsOptions {
  *  builds City Record's mirror with it. */
 export function socrataPack(options: CivicKindsOptions) {
   return (entry: InventoryPackEntry, base: CivicManifestEntry): PackCode<CivicManifestEntry> => {
+    if (entry.toolsRef?.file !== undefined) throw new InventoryLoadError(entry.alias, 'toolsRef.file', "a pack's tools are its base's; it names no tools file");
     const filter = entry.filter;
     if (filter === null || typeof filter !== 'object' || Array.isArray(filter)) throw new InventoryLoadError(entry.alias, 'filter', 'is not an object');
     for (const [key, value] of Object.entries(filter)) {
@@ -277,7 +309,7 @@ export function socrataPack(options: CivicKindsOptions) {
         });
     };
 
-    const guidance = packGuidance(entry);
+    const guidance = ownGuidance(entry, 'guidance', entry.guidance ?? { kind: 'none' }, 'a pack');
     return {
       toolNames,
       code: {
@@ -290,14 +322,16 @@ export function socrataPack(options: CivicKindsOptions) {
   };
 }
 
-/** A pack's guidance: its own text (`guidance.kind: inline`, held to
- *  `guidance.blockSha256`), as text the router does not own; or none. */
-function packGuidance(entry: InventoryPackEntry): GuidanceEntry<CivicGuidanceContext> {
-  const ref = entry.guidance as { kind?: unknown; text?: unknown; blockSha256?: unknown } | undefined;
-  if (ref === undefined || ref.kind === 'none') return NO_GUIDANCE;
-  if (ref.kind !== 'inline' || typeof ref.text !== 'string') throw new InventoryLoadError(entry.alias, 'guidance', 'a pack carries its guidance inline, or none');
+/** The guidance an entry carries itself, in its member `field`: its own text
+ *  (`kind: inline`, held to its `blockSha256`), as text the router does not
+ *  own; or none. A pack's `guidance`, and, since 0.14.0, the `guidanceRef` of
+ *  a source whose tools are data. */
+function ownGuidance(entry: InventoryPackEntry | InventoryServerEntry, field: string, guidance: unknown, whose: string): GuidanceEntry<CivicGuidanceContext> {
+  const ref = guidance as { kind?: unknown; text?: unknown; blockSha256?: unknown } | null | undefined;
+  if (ref?.kind === 'none') return NO_GUIDANCE;
+  if (ref?.kind !== 'inline' || typeof ref.text !== 'string') throw new InventoryLoadError(entry.alias, field, `${whose} carries its guidance inline, or none`);
   const hash = sha256Hex(ref.text);
-  if (ref.blockSha256 !== hash) throw new InventoryLoadError(entry.alias, 'guidance.blockSha256', `the text hashes to ${hash}`);
+  if (ref.blockSha256 !== hash) throw new InventoryLoadError(entry.alias, `${field}.blockSha256`, `the text hashes to ${hash}`);
   const text = ref.text;
   return {
     async fetchText(_context, view = BARE_VIEW) {
@@ -325,8 +359,37 @@ function mirroredPackage(source: CivicManifestEntry): string {
   return variant && variant.kind === 'npm-package' ? `${variant.package}@${variant.version}` : '';
 }
 
-const npmPackageKind: EntryKind<CivicManifestEntry> = {
+/** The code half of an entry whose tools are data (since 0.14.0): the tools
+ *  of its file, its own guidance and the file's prompt strings. A hosted
+ *  source is offered by its switch alone, so it is `optional`, has no default
+ *  address, names its switch in the one form, and pins one package, under the
+ *  variant the switch turns on. */
+function codeFromFile(entry: InventoryServerEntry, files: CivicToolsFiles): EntryCode<CivicManifestEntry> {
+  refuseCodeSource(entry);
+  const fail = (field: string, message: string): never => {
+    throw new InventoryLoadError(entry.alias, field, message);
+  };
+  const configuration = entry.configuration as Partial<CivicManifestEntry['configuration']> | undefined;
+  if (!configuration) return fail('configuration', 'is missing');
+  if (configuration.requirement !== 'optional') fail('configuration.requirement', `is ${JSON.stringify(configuration.requirement)}; a source offered by a switch is optional`);
+  if (configuration.defaultAddress !== undefined) fail('configuration.defaultAddress', 'is stated; a source offered by a switch has no address');
+  if (typeof configuration.addressVariable !== 'string' || !HOSTING_SWITCH_NAME.test(configuration.addressVariable)) {
+    fail('configuration.addressVariable', `is ${JSON.stringify(configuration.addressVariable)}; a hosted source's switch is upper-case words joined by single underscores and ends in _HOSTING`);
+  }
+  const variants = (entry.hostings ?? []).filter((variant) => variant.kind === 'npm-package');
+  const [pinned] = variants;
+  if (variants.length !== 1 || !pinned) return fail('hostings', `states ${variants.length} npm-package variants; a source whose tools are data pins one package`);
+  if (pinned.variant !== HOSTING_SANDBOX) fail('hostings', `names its npm-package variant ${JSON.stringify(pinned.variant)}; its switch turns on "${HOSTING_SANDBOX}"`);
+  return {
+    tools: toolsFromFile(entry, files, pinned),
+    guidance: ownGuidance(entry, 'guidanceRef', entry.guidanceRef, 'a source whose tools are data'),
+    ...promptOf(undefined, promptStringsOf(entry)),
+  };
+}
+
+const npmPackageKind = (toolsFiles: CivicToolsFiles): EntryKind<CivicManifestEntry> => ({
   server(entry) {
+    if (entry.toolsRef.file !== undefined) return codeFromFile(entry, toolsFiles);
     const source = knownSource(PACKAGE_SOURCES, entry);
     if (!source) return heldCode(PACKAGE_SOURCES, 'npm-package', entry);
     // The mirror is one package version's `tools/list`: an entry that pins
@@ -339,10 +402,11 @@ const npmPackageKind: EntryKind<CivicManifestEntry> = {
     checkGuidanceRef(entry, 'none');
     return { tools: source.tools, guidance: NO_GUIDANCE, ...promptOf(undefined, promptStringsOf(entry)) };
   },
-};
+});
 
 const remoteKind: EntryKind<CivicManifestEntry> = {
   server(entry) {
+    refuseToolsFile(entry, 'mcp-remote');
     const source = knownSource(REMOTE_SOURCES, entry);
     return source ? codeFrom(source, entry, 'embedded') : heldCode(REMOTE_SOURCES, 'mcp-remote', entry);
   },
@@ -356,23 +420,31 @@ const CKAN_SOURCES: Readonly<Record<string, CivicManifestEntry>> = Object.freeze
  *  with the Boston pack). */
 const ckanKind: EntryKind<CivicManifestEntry> = {
   server(entry) {
+    refuseToolsFile(entry, 'ckan');
     const source = knownSource(CKAN_SOURCES, entry);
     return source ? codeFrom(source, entry, 'embedded') : heldCode(CKAN_SOURCES, 'ckan', entry);
   },
 };
 
+/** The source ids this package has code for: every kind's, and City
+ *  Record's pack, which it mirrors (`./nyc-record.ts`) and keys by the
+ *  Socrata address (`./env.ts`). */
+const codeSourceIds = (): string[] => [SOCRATA_SOURCES, REMOTE_SOURCES, PACKAGE_SOURCES, CKAN_SOURCES].flatMap((table) => Object.keys(table)).concat('nyc-record');
+
 /** The civic kinds, for an instance that knows `options` of its servers. */
 export function civicKinds(options: CivicKindsOptions = {}): EntryKinds<CivicManifestEntry> {
   const socrataKind: EntryKind<CivicManifestEntry> = {
     server(entry) {
+      refuseToolsFile(entry, 'socrata');
       const source = knownSource(SOCRATA_SOURCES, entry);
       return source ? codeFrom(source, entry, 'prompt') : heldCode(SOCRATA_SOURCES, 'socrata', entry);
     },
     pack: socrataPack(options),
   };
-  return Object.freeze({ socrata: socrataKind, 'mcp-remote': remoteKind, 'npm-package': npmPackageKind, ckan: ckanKind });
+  return Object.freeze({ socrata: socrataKind, 'mcp-remote': remoteKind, 'npm-package': npmPackageKind(options.toolsFiles ?? {}), ckan: ckanKind });
 }
 
 /** The civic kinds with nothing known of the instance's servers: no pack
- *  exposes `search`. */
+ *  exposes `search`. No tools file is supplied either, so an inventory with an
+ *  entry that names one loads with `civicKinds({ toolsFiles })` only. */
 export const CIVIC_KINDS: EntryKinds<CivicManifestEntry> = civicKinds();

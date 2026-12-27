@@ -228,7 +228,7 @@ test("every portal pack: the check's rules pass, a non-empty place.names, a coun
   assert.deepEqual(problems, []);
   const held = readJson('inventory/sources/version-seed.json').held.map(readJson).map((e) => `${e.alias} (${e.sourceId})`);
   assert.ok(held.includes('nyc_record_server (nyc-record-server)'), 'a control: the held server');
-  assert.deepEqual(heldLines({ inventory: doc, router }).map((line) => line.split(':')[1].trim()).sort(), held.sort());
+  assert.deepEqual(heldLines({ inventory: doc, toolsFiles: given.toolsFiles, router }).map((line) => line.split(':')[1].trim()).sort(), held.sort());
   for (const pack of doc.entries.filter((e) => e.provenance.from === 'portal-catalog')) {
     assert.ok(pack.place.names.length > 0 && pack.place.names.every((n) => n.trim() !== ''), pack.alias);
     assert.equal(pack.place.country, 'US');

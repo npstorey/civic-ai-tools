@@ -32,8 +32,8 @@ import {
   BOSTON_OPENCONTEXT_TOOL_NAMES,
   canonicalJson,
   CIVIC_INVENTORY,
-  CIVIC_KINDS,
   CIVIC_MANIFEST,
+  civicKinds,
   civicRouter,
   CKAN_BOSTON_RULE,
   CKAN_GUIDANCE,
@@ -51,6 +51,7 @@ import {
   type InventoryDocument,
   type McpRegistryEnv,
 } from './index.ts';
+import { REPOSITORY_TOOLS_FILES } from './__fixtures__/repository-tools.mjs';
 
 const SRC = dirname(fileURLToPath(import.meta.url));
 const REPO = join(SRC, '..', '..', '..');
@@ -59,6 +60,8 @@ const readText = (...path: string[]): string | undefined => {
   return existsSync(file) ? readFileSync(file, 'utf8') : undefined;
 };
 const FILE: InventoryDocument = JSON.parse(readText('inventory', 'civic-inventory.json')!);
+/** The civic kinds, given the repository's tools files. */
+const KINDS = civicKinds({ toolsFiles: REPOSITORY_TOOLS_FILES });
 
 /** The seven tools the server offers, in routing order (D2 = B). */
 const SEVEN = [
@@ -131,7 +134,7 @@ test('A1 (R1, K1): with CKAN_MCP_URL set, selected or not, the offered tools inc
 test('A2 (R2): boston-ckan is in neither CIVIC_MANIFEST nor the inventory; the inventory is version 5 or later, its .sha256 the canonicalJson SHA-256 of the file; its CHANGELOG line states the retirement', () => {
   assert.equal(CIVIC_MANIFEST.some((e) => e.sourceId === 'boston-ckan' || e.id === PACK_ID), false, 'not in CIVIC_MANIFEST');
   assert.equal(FILE.entries.some((e) => e.sourceId === 'boston-ckan' || e.id === PACK_ID), false, 'not in the inventory');
-  assert.equal(manifestFromInventory(FILE, CIVIC_KINDS).some((e) => e.sourceId === 'boston-ckan'), false, 'not in the loaded manifest');
+  assert.equal(manifestFromInventory(FILE, KINDS).some((e) => e.sourceId === 'boston-ckan'), false, 'not in the loaded manifest');
   // Version 5 or a later one (S6a A1 writes version 6, schema 4; CIVIC_INVENTORY
   // names the version the code list was last held to, src/inventory.test.ts).
   assert.ok(FILE.version >= VERSION_5 && CIVIC_INVENTORY.version >= VERSION_5, `${FILE.version}, ${CIVIC_INVENTORY.version}`);
@@ -233,7 +236,7 @@ test("A4 (R6): retiredPack resolves the pack's id and its source id to Analyze B
 
 test('A5 (G6): no router read attributes a bare Boston OpenContext tool name to the CKAN server: the dispatch map and resolveCalledName, with both configured, with the server alone and with neither', () => {
   assert.ok(BOSTON_OPENCONTEXT_TOOL_NAMES.every((name) => name.startsWith('ckan__')), "each OpenContext name begins with the server's alias and the separator");
-  const routers = [civicRouter, createCivicRouter(manifestFromInventory(FILE, CIVIC_KINDS))];
+  const routers = [civicRouter, createCivicRouter(manifestFromInventory(FILE, KINDS))];
   for (const router of routers) {
     for (const name of BOSTON_OPENCONTEXT_TOOL_NAMES) {
       // The map: the bare name is no exposed name; its exposed form is OpenContext's.

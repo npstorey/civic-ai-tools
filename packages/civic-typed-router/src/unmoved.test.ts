@@ -1,0 +1,115 @@
+// The byte-for-byte check against the published router (tools as data, router
+// 0.14.0): over inventory versions 9 and 10, every output a consumer reads
+// from a router built by this source is what the published 0.13.2 gave.
+//
+// `__fixtures__/inventory-outputs-0.13.2.json` holds the published package's
+// outputs, by name and SHA-256 (`capture-inventory-outputs.mjs`), over each
+// inventory as released, and with an invented npm-package entry the published
+// router holds (`example-source.mjs`). Three cases an inventory:
+//
+//   1. as released: no output differs;
+//   2. with the invented entry naming no tools file: held, as in 0.13.2, and
+//      no output differs;
+//   3. with the invented entry naming its tools file, supplied and matching:
+//      the entry loads from data. The outputs that differ are the ones named
+//      in EXCEPTIONS below, each by a stated delta, and no other. Its switch
+//      is unset in every configuration here, so no list that states or
+//      composes what a run is offered may move.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+import * as router from './index.ts';
+import { EXAMPLE_ALIAS, EXAMPLE_SOURCE_ID, EXAMPLE_TOOLS_PATH, exampleFunctionTools, exampleHeldEntry, exampleToolsFile, withExample } from './__fixtures__/example-source.mjs';
+import { bytesOf, FROZEN_INVENTORIES, outputsOf } from './__fixtures__/inventory-outputs.mjs';
+
+const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__');
+type Hashes = Record<string, string>;
+const PUBLISHED: { version: string; inventories: Record<string, { released: Hashes; withHeldExample: Hashes }> } = JSON.parse(
+  readFileSync(join(FIXTURES, 'inventory-outputs-0.13.2.json'), 'utf8'),
+);
+const frozen = (version: string): router.InventoryDocument => JSON.parse(readFileSync(join(FIXTURES, 'inventories', `${version}.json`), 'utf8'));
+const hashesOf = (outputs: Record<string, unknown>): Hashes => Object.fromEntries(Object.entries(outputs).map(([name, value]) => [name, router.sha256Hex(bytesOf(value))]));
+/** The names whose value differs, or that one side lacks. */
+const differing = (a: Hashes, b: Hashes): string[] => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((name) => a[name] !== b[name]);
+
+const TOOLS = exampleFunctionTools();
+const NAMES = TOOLS.map((tool) => tool.function.name);
+const CONFIGURATIONS = ['unset', 'on', 'locked'];
+const SELECTIONS = ['all', 'picked'];
+
+/** Case 3's exceptions: every output that differs from 0.13.2's when an
+ *  entry 0.13.2 held loads from data, by name. */
+const EXCEPTIONS = [
+  // The entry itself: its tools and guidance, and no `held`.
+  `entry: ${EXAMPLE_SOURCE_ID}`,
+  // It is held no longer.
+  'held entries',
+  // The vocabulary, not a run's offer: every entry's tools.
+  'tools, bare',
+  'tools, aliased',
+  'dispatch map',
+  // The reader's search finds an unoffered source; its index covers every
+  // entry not held.
+  ...CONFIGURATIONS.map((configuration) => `${configuration}: searches`),
+  // The entry's switch is unset, so its tools are named as withheld.
+  ...CONFIGURATIONS.flatMap((configuration) => SELECTIONS.map((selection) => `${configuration}, ${selection}: withheld names`)),
+];
+
+test('the frozen inventories are the released ones, and the fixture covers each', () => {
+  for (const [version, hash] of Object.entries(FROZEN_INVENTORIES)) {
+    const doc = frozen(version);
+    assert.equal(doc.version, version);
+    assert.equal(router.sha256Hex(router.canonicalJson(doc)), hash);
+  }
+  assert.equal(PUBLISHED.version, '0.13.2');
+  assert.deepEqual(Object.keys(PUBLISHED.inventories), Object.keys(FROZEN_INVENTORIES));
+});
+
+for (const version of Object.keys(FROZEN_INVENTORIES)) {
+  const published = PUBLISHED.inventories[version]!;
+
+  test(`inventory ${version}, as released: every output is the published 0.13.2's, byte for byte`, async () => {
+    const outputs = hashesOf(await outputsOf(router, frozen(version)));
+    assert.ok(Object.keys(outputs).length > 100, 'a control: the outputs were read');
+    assert.deepEqual(differing(published.released, outputs), []);
+    // Supplying a tools file no entry names moves nothing either.
+    const supplied = hashesOf(await outputsOf(router, frozen(version), router.civicKinds({ toolsFiles: { [EXAMPLE_TOOLS_PATH]: exampleToolsFile() } })));
+    assert.deepEqual(differing(published.released, supplied), []);
+  });
+
+  test(`inventory ${version}, with an invented entry that names no tools file: held, and every output is 0.13.2's`, async () => {
+    const outputs = await outputsOf(router, withExample(frozen(version), router, exampleHeldEntry(router)));
+    assert.deepEqual(differing(published.withHeldExample, hashesOf(outputs)), []);
+    assert.ok((outputs['held entries'] as router.HeldEntry[]).some((held) => held.sourceId === EXAMPLE_SOURCE_ID));
+  });
+
+  test(`inventory ${version}, with the invented entry loaded from data: the outputs that differ from 0.13.2's are the named exceptions, each by its stated delta`, async () => {
+    const kinds = router.civicKinds({ toolsFiles: { [EXAMPLE_TOOLS_PATH]: exampleToolsFile() } });
+    const loaded = await outputsOf(router, withExample(frozen(version), router), kinds);
+    assert.deepEqual(differing(published.withHeldExample, hashesOf(loaded)).sort(), [...EXCEPTIONS].sort());
+
+    // The held case above is 0.13.2's byte for byte, so its values stand for 0.13.2's here.
+    const before = await outputsOf(router, withExample(frozen(version), router, exampleHeldEntry(router)));
+    const was = <T>(name: string) => before[name] as T;
+    const is = <T>(name: string) => loaded[name] as T;
+    assert.deepEqual(is('held entries'), was<router.HeldEntry[]>('held entries').filter((held) => held.sourceId !== EXAMPLE_SOURCE_ID));
+    assert.deepEqual(is('tools, bare'), [...was<unknown[]>('tools, bare'), ...TOOLS]);
+    const aliased = is<{ function: { name: string } }[]>('tools, aliased');
+    assert.equal(bytesOf(aliased.slice(0, -TOOLS.length)), bytesOf(was('tools, aliased')));
+    const exposed = NAMES.map((name) => `${EXAMPLE_ALIAS}__${name}`);
+    assert.deepEqual(aliased.slice(-TOOLS.length).map((tool) => tool.function.name), exposed);
+    assert.deepEqual(is('dispatch map'), [...was<unknown[]>('dispatch map'), ...NAMES.map((upstreamName, i) => ({ exposedName: exposed[i], sourceId: EXAMPLE_SOURCE_ID, alias: EXAMPLE_ALIAS, upstreamName, normalized: false }))]);
+    for (const configuration of CONFIGURATIONS) {
+      const hits = (searches: router.SourceHit[][]) => searches.map((list) => list.map((hit) => hit.sourceId).filter((id) => id !== EXAMPLE_SOURCE_ID).sort());
+      assert.deepEqual(hits(is(`${configuration}: searches`)), hits(was(`${configuration}: searches`)), 'the same other sources are found; the order may move with the index');
+      for (const selection of SELECTIONS) {
+        const [bare, names] = was<string[][]>(`${configuration}, ${selection}: withheld names`);
+        assert.deepEqual(is(`${configuration}, ${selection}: withheld names`), [[...bare!, ...NAMES], [...names!, ...exposed]]);
+      }
+    }
+  });
+}

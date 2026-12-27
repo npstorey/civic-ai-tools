@@ -18,8 +18,8 @@
  *   5. every pack states its hash, and the hash is the router's `packHash`
  *      of the entry: the `canonicalJson` SHA-256 of the entry with `hash`,
  *      `provenance` and `toolsRef` removed (S2-B, G0-B6);
- *   6. it loads: `manifestFromInventory(file, CIVIC_KINDS)` from the built
- *      router package, which holds every entry's tools to its `toolsRef`
+ *   6. it loads: `manifestFromInventory(file, civicKinds({ toolsFiles }))` from
+ *      the built router package, which holds every entry's tools to its `toolsRef`
  *      with the router's `toolsSha256` and every pack to its hash, resolves
  *      each pack's `base` by the server entry's `id`, holds its `basePins`
  *      to the tools it calls and (the Socrata kind) its `api` to its
@@ -35,20 +35,28 @@
  *      classes);
  *  10. no entry states `authentication.kind: reader-sign-in`: the schema
  *      names the kind, and the inventory holds no entry that asks a reader to
- *      sign in (S6a A2, hub issue 346, criterion A2-4).
+ *      sign in (S6a A2, hub issue 346, criterion A2-4);
+ *  11. every tools file an entry names (`toolsRef.file`, since router 0.14.0)
+ *      is in `inventory/tools/`, and every file there is named by an entry.
+ *      Rule 6 loads with them, so a file that differs from its entry (its
+ *      package, version, tools or their hash) fails there;
+ *  12. the switch of every `npm-package` entry (`configuration.addressVariable`),
+ *      held entries included, has the router's one form
+ *      (`HOSTING_SWITCH_NAME`), and turns on one entry.
  *
  * An entry the router's loader holds (a server entry whose kind has no code
  * for it, since router 0.13.0) passes rule 6: the command prints one
  * `check-inventory: held: ...` line for each, before its sentence, so a
  * mistyped `sourceId` is seen.
  *
- * Hermetic: four file reads and one local import, no network. The router is
+ * Hermetic: four file reads, the files of `inventory/tools/` and one local
+ * import, no network. The router is
  * the package `npm ci` builds (`packages/civic-typed-router/dist`).
  *
  * Run via `npm run check:inventory`; self-test `npm run check:inventory:self-test`.
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import process from 'node:process';
@@ -62,6 +70,7 @@ export const PATHS = Object.freeze({
   sha256: 'inventory/civic-inventory.json.sha256',
   schema: 'inventory/schema.json',
   changelog: 'inventory/CHANGELOG.md',
+  tools: 'inventory/tools',
 });
 
 /** Every value in `value` that is not a string, an array or an object, by path. */
@@ -85,9 +94,10 @@ export function isCalendarDate(year, month, day) {
 /**
  * Every problem with an inventory, as named lines; `[]` when it passes.
  * `router` is the router package's exports (`canonicalJson`, `sha256Hex`,
- * `packHash`, `manifestFromInventory`, `CIVIC_KINDS`, `createCivicRouter`).
+ * `packHash`, `manifestFromInventory`, `civicKinds`, `HOSTING_SWITCH_NAME`,
+ * `createCivicRouter`); `toolsFiles` is `readToolsFiles`' result.
  */
-export function inventoryProblems({ inventory, sha256Text, schema, changelog, router }) {
+export function inventoryProblems({ inventory, sha256Text, schema, changelog, toolsFiles, router }) {
   const problems = [];
 
   const validate = new Ajv({ allErrors: true }).compile(schema);
@@ -189,8 +199,36 @@ export function inventoryProblems({ inventory, sha256Text, schema, changelog, ro
     problems.push(`authentication: ${label}: states authentication.kind "reader-sign-in"; the inventory holds no entry that asks a reader to sign in (hub issue 346, A2-4)`);
   }
 
+  const named = new Set();
+  for (const [i, entry] of entries.entries()) {
+    const file = entry?.toolsRef?.file;
+    if (file === undefined) continue;
+    named.add(file);
+    if (typeof file !== 'string' || !Object.hasOwn(toolsFiles, file)) {
+      problems.push(`tools-file: ${typeof entry.alias === 'string' ? entry.alias : `entries[${i}]`}: names inventory/${file}, which is not there`);
+    }
+  }
+  for (const path of Object.keys(toolsFiles)) {
+    if (!named.has(path)) problems.push(`tools-file: inventory/${path}: no entry names this file (toolsRef.file)`);
+  }
+
+  const switches = new Map();
+  for (const [i, entry] of entries.entries()) {
+    if (entry?.serverType !== 'npm-package') continue;
+    const label = typeof entry.alias === 'string' ? entry.alias : `entries[${i}]`;
+    const name = entry.configuration?.addressVariable;
+    if (typeof name !== 'string' || !router.HOSTING_SWITCH_NAME.test(name)) {
+      problems.push(`switch: ${label}: configuration.addressVariable ${JSON.stringify(name)} is not upper-case words joined by single underscores ending in _HOSTING`);
+      continue;
+    }
+    switches.set(name, [...(switches.get(name) ?? []), label]);
+  }
+  for (const [name, labels] of switches) {
+    if (labels.length > 1) problems.push(`switch: ${name} is stated by ${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}; a switch turns on one source`);
+  }
+
   try {
-    router.createCivicRouter(router.manifestFromInventory(inventory, router.CIVIC_KINDS));
+    router.createCivicRouter(router.manifestFromInventory(inventory, router.civicKinds({ toolsFiles })));
   } catch (error) {
     problems.push(`load: ${error.message}`);
   }
@@ -204,14 +242,33 @@ const NOT_CURATED = ['generated', 'provenance', 'hash'];
 
 /** The entries the router's loader holds, one line each (`[]` when none),
  *  for an inventory that loads. */
-export function heldLines({ inventory, router }) {
+export function heldLines({ inventory, toolsFiles, router }) {
   let manifest;
   try {
-    manifest = router.manifestFromInventory(inventory, router.CIVIC_KINDS);
+    manifest = router.manifestFromInventory(inventory, router.civicKinds({ toolsFiles }));
   } catch {
     return [];
   }
   return router.heldEntries(manifest).map((held) => `held: ${held.alias} (${held.sourceId}): ${held.field}: ${held.reason}; the router offers it nowhere`);
+}
+
+/** Every file of `inventory/tools/`, under the path an entry names it by
+ *  (`tools/<name>`), parsed when its name ends in `.json` and `undefined`
+ *  otherwise; none when there is no such directory. The names come from the
+ *  directory, never from an entry. */
+export function readToolsFiles(root = REPO) {
+  const directory = join(root, PATHS.tools);
+  if (!existsSync(directory)) return {};
+  return Object.fromEntries(
+    readdirSync(directory).sort().map((name) => {
+      if (!name.endsWith('.json')) return [`tools/${name}`, undefined];
+      try {
+        return [`tools/${name}`, JSON.parse(readFileSync(join(directory, name), 'utf8'))];
+      } catch (error) {
+        throw new Error(`${PATHS.tools}/${name} is not JSON (${error.message})`);
+      }
+    }),
+  );
 }
 
 /** The repository's own inputs. */
@@ -222,6 +279,7 @@ export function readInputs(root = REPO) {
     sha256Text: read(PATHS.sha256),
     schema: JSON.parse(read(PATHS.schema)),
     changelog: read(PATHS.changelog),
+    toolsFiles: readToolsFiles(root),
   };
 }
 
