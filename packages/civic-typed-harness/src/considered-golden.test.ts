@@ -385,6 +385,15 @@ test('considered: a total that is a string, a hash that is not 64 lowercase hex,
   refusedAsConsidered(consideredWith((c) => { c.rule = ''; }), /rule must be a non-empty string/);
 });
 
+test('considered: a version whose build metadata differs from the hash in any one of its twelve characters is refused', () => {
+  const twelve = INVENTORY_HASH.slice(0, 12);
+  assert.doesNotThrow(() => buildCompositionExtension({ considered: consideredWith((c) => { (c.inventory as Record<string, unknown>).version = `2026-11-07.1+${twelve}`; }) }));
+  for (let i = 0; i < twelve.length; i++) {
+    const wrong = `${twelve.slice(0, i)}${twelve[i] === '0' ? '1' : '0'}${twelve.slice(i + 1)}`;
+    refusedAsConsidered(consideredWith((c) => { (c.inventory as Record<string, unknown>).version = `2026-11-07.1+${wrong}`; }), /is not the first twelve characters of inventory\.hash/);
+  }
+});
+
 test('considered: every other value outside the record\'s form is refused, by name', () => {
   const cases: Array<[string, (c: Record<string, unknown>) => void, RegExp]> = [
     ['an extra key', (c) => { c.shortlist = []; }, /carries inventory, total, listed, rule and ruleVersion only/],

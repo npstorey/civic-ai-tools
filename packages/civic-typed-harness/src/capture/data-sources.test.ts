@@ -560,6 +560,24 @@ test('shape B on the shipped civic registry: a rejected Data Commons call marks 
   assert.equal(entries.length, 0, 'the run reached no source it can state it accessed');
 });
 
+test('a call recorded as failed with no failureKind asserts no access, dataset-keyed or aggregate', () => {
+  // `failed` is the assertion; `failureKind` is an optional label on it.
+  const toolCalls: ToolCallSummary[] = [
+    { name: 'get_data', args: { type: 'query', portal: 'data.city.example', dataset_id: 'abcd-1234' } },
+    { name: 'get_data', args: { type: 'query', portal: 'data.city.example', dataset_id: 'efab-5678' }, failed: true },
+    { name: 'search_indicators', args: { query: 'population' }, failed: true },
+  ];
+  const trace = traceWithToolSpans([
+    toolSpan('socrata', { 'tool.dataset_id': 'abcd-1234', 'tool.portal_domain': 'data.city.example' }),
+    toolSpan('socrata', { 'tool.dataset_id': 'efab-5678', 'tool.portal_domain': 'data.city.example' }),
+    toolSpan('data-commons'),
+  ]);
+
+  const entries = buildDataSources(toolCalls, trace, 'data.run-portal.example', NOW);
+
+  assert.deepEqual(entries.map((e) => [e.sourceId, e.datasetId]), [['socrata', 'abcd-1234']]);
+});
+
 // --- The converse: absent is absent, and a recorded success is a success ---
 
 test('a summary carrying no failure key behaves exactly as it did before the key existed', () => {
