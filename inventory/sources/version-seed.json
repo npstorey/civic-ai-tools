@@ -1,9 +1,9 @@
 {
   "form": "civic-inventory-version-seed/1",
-  "version": "2026-12-20.1",
+  "version": "2026-12-27.1",
   "addedOn": "2026-12-10",
   "entries": "100",
-  "note": "Version 9 (hub issue 255): version 8's entries, with the Data Commons server's toolsRef moved to the hosted server's v2 tools, resolve_entities, search_indicators and get_observations. Every other entry is unchanged.",
+  "note": "Version 10 (hub issue 371): version 9's entries, with the category general, new in this version's schema, on 53 portal packs, each now at version 1.1, and on the Socrata, Data Commons, Boston OpenContext and hosted CKAN servers. Every other entry is unchanged.",
   "directory": {
     "path": "inventory/sources/socrata-portals.json",
     "file": "data/portals/socrata.json",
@@ -60,6 +60,61 @@
       }
     }
   ],
+  "versions": {
+    "data.ny.gov": "1.1",
+    "opendata.maryland.gov": "1.1",
+    "data.austintexas.gov": "1.1",
+    "data.cityofnewyork.us": "1.1",
+    "data.buffalony.gov": "1.1",
+    "open.piercecountywa.gov": "1.1",
+    "opendata.ramseycountymn.gov": "1.1",
+    "data.fultoncountyga.gov": "1.1",
+    "data.wa.gov": "1.1",
+    "datahub.austintexas.gov": "1.1",
+    "data.cityofchicago.org": "1.1",
+    "data.sccgov.org": "1.1",
+    "data.colorado.gov": "1.1",
+    "data.ct.gov": "1.1",
+    "data.texas.gov": "1.1",
+    "data.smcgov.org": "1.1",
+    "data.oregon.gov": "1.1",
+    "datahub.smcgov.org": "1.1",
+    "data.lacity.org": "1.1",
+    "data.sf.gov": "1.1",
+    "datacatalog.cookcountyil.gov": "1.1",
+    "data.montgomerycountymd.gov": "1.1",
+    "data.pa.gov": "1.1",
+    "data.oaklandca.gov": "1.1",
+    "data.mo.gov": "1.1",
+    "data.seattle.gov": "1.1",
+    "data.nj.gov": "1.1",
+    "data.sandiegocounty.gov": "1.1",
+    "opendata.howardcountymd.gov": "1.1",
+    "data.kingcounty.gov": "1.1",
+    "data.brla.gov": "1.1",
+    "performance.cityofcamas.us": "1.1",
+    "data.cambridgema.gov": "1.1",
+    "data.kcmo.org": "1.1",
+    "data.bloomington.in.gov": "1.1",
+    "data.delaware.gov": "1.1",
+    "data.everettwa.gov": "1.1",
+    "data.providenceri.gov": "1.1",
+    "data.nola.gov": "1.1",
+    "data.vermont.gov": "1.1",
+    "data.princegeorgescountymd.gov": "1.1",
+    "performance.ci.janesville.wi.us": "1.1",
+    "data.norfolk.gov": "1.1",
+    "datainsights.encinitasca.gov": "1.1",
+    "data.roseville.ca.us": "1.1",
+    "data.cityofgainesville.org": "1.1",
+    "cookcounty.data.socrata.com": "1.1",
+    "data.modestogov.com": "1.1",
+    "data.cincinnati-oh.gov": "1.1",
+    "data.sonomacounty.ca.gov": "1.1",
+    "dashboard.plano.gov": "1.1",
+    "data.dumfriesva.gov": "1.1",
+    "springfield.data.socrata.com": "1.1"
+  },
   "reads": {
     "healthdata.gov": [
       {
@@ -98,6 +153,15 @@
             "transportation"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "opendata.maryland.gov": [
@@ -119,6 +183,15 @@
             "transportation"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.austintexas.gov": [
@@ -130,6 +203,15 @@
             "Austin",
             "City of Austin",
             "Texas"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list (one category, 3 datasets) and dataset list in the platform's catalog API; the evidence was partial: 27 of the portal's 3658 datasets were legible; general by the owner's ruling (comment 7889681143)",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -209,6 +291,15 @@
             "New York"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "performance.fultoncountyga.gov": [
@@ -245,6 +336,15 @@
             "New York"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "open.piercecountywa.gov": [
@@ -257,6 +357,15 @@
             "Pierce County",
             "Pierce County, Washington",
             "Washington"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the first part of the portal's dataset list, most viewed first, in the platform's catalog API; the portal had no usable category list",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -275,6 +384,15 @@
             "Minnesota"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the first part of the portal's dataset list, most viewed first, in the platform's catalog API; the portal had no usable category list",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.fultoncountyga.gov": [
@@ -289,6 +407,15 @@
             "Fulton County",
             "Fulton County, Georgia",
             "Georgia"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list and dataset list in the platform's catalog API; the evidence was partial: the category list covers 64 of the portal's 2228 datasets, and 12 entries of the dataset list were legible; general by the owner's ruling (comment 7889681143)",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -332,6 +459,15 @@
             "transportation"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "datahub.austintexas.gov": [
@@ -348,6 +484,15 @@
             "Texas"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.cityofchicago.org": [
@@ -362,6 +507,15 @@
             "Chicago",
             "City of Chicago",
             "Illinois"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -436,6 +590,15 @@
             "California"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.colorado.gov": [
@@ -457,6 +620,15 @@
             "transportation"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.ct.gov": [
@@ -472,6 +644,15 @@
             "health",
             "public-safety",
             "transportation"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -525,6 +706,15 @@
             "transportation"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.smcgov.org": [
@@ -539,6 +729,15 @@
             "San Mateo County",
             "County of San Mateo",
             "California"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -558,6 +757,15 @@
             "transportation"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "datahub.smcgov.org": [
@@ -569,6 +777,15 @@
             "San Mateo County",
             "County of San Mateo",
             "California"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -584,6 +801,15 @@
             "California"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.sf.gov": [
@@ -596,6 +822,15 @@
             "San Francisco",
             "City and County of San Francisco",
             "California"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list (4 categories, each of 1 or 2 datasets) and dataset list in the platform's catalog API; the evidence was partial: about 15 of the portal's 1231 datasets were legible; general by the owner's ruling (comment 7889681143)",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -652,6 +887,15 @@
             "Illinois"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "performance.princegeorgescountymd.gov": [
@@ -688,6 +932,15 @@
             "Maryland"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.pa.gov": [
@@ -708,6 +961,15 @@
             "health",
             "public-safety",
             "transportation"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -741,6 +1003,15 @@
             "California"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.mo.gov": [
@@ -761,6 +1032,15 @@
             "transportation"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.seattle.gov": [
@@ -772,6 +1052,15 @@
             "City of Seattle",
             "Seattle",
             "Washington"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the first part of the portal's dataset list, most viewed first, in the platform's catalog API; the portal had no usable category list",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -795,6 +1084,15 @@
             "transportation"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.sandiegocounty.gov": [
@@ -806,6 +1104,15 @@
             "San Diego County",
             "County of San Diego",
             "California"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list (one category, 2 datasets) and dataset list in the platform's catalog API; the evidence was partial: 19 of the portal's 624 datasets were legible; general by the owner's ruling (comment 7889681143)",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -838,6 +1145,15 @@
             "Howard County",
             "Howard County, Maryland",
             "Maryland"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -889,6 +1205,15 @@
             "Washington"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.brla.gov": [
@@ -901,6 +1226,15 @@
             "Baton Rouge",
             "East Baton Rouge Parish",
             "Louisiana"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -916,6 +1250,15 @@
             "Washington"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.cambridgema.gov": [
@@ -928,6 +1271,15 @@
             "Cambridge",
             "Cambridge, Massachusetts",
             "Massachusetts"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -978,6 +1330,15 @@
             "Missouri"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.bloomington.in.gov": [
@@ -989,6 +1350,15 @@
             "Bloomington",
             "Bloomington, Indiana",
             "Indiana"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -1009,6 +1379,15 @@
             "health",
             "public-safety",
             "transportation"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -1046,6 +1425,15 @@
             "Washington"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.providenceri.gov": [
@@ -1057,6 +1445,15 @@
             "Providence",
             "Providence, Rhode Island",
             "Rhode Island"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -1111,6 +1508,15 @@
             "Louisiana"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.vermont.gov": [
@@ -1128,6 +1534,15 @@
             "transportation"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.princegeorgescountymd.gov": [
@@ -1142,6 +1557,15 @@
             "Prince George's County",
             "Prince George's County, Maryland",
             "Maryland"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -1206,6 +1630,15 @@
             "Wisconsin"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the first part of the portal's dataset list, most viewed first, in the platform's catalog API; the portal had no usable category list",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.myneighborhooddata.org": [
@@ -1244,6 +1677,15 @@
             "Virginia"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "datainsights.encinitasca.gov": [
@@ -1255,6 +1697,15 @@
             "Encinitas",
             "Encinitas, California",
             "California"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -1286,6 +1737,15 @@
             "California"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.cityofgainesville.org": [
@@ -1297,6 +1757,15 @@
             "Gainesville",
             "Gainesville, Florida",
             "Florida"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -1368,6 +1837,15 @@
             "Illinois"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.modestogov.com": [
@@ -1379,6 +1857,15 @@
             "Modesto",
             "Modesto, California",
             "California"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -1468,6 +1955,15 @@
             "Ohio"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.sonomacounty.ca.gov": [
@@ -1482,6 +1978,15 @@
             "Sonoma County",
             "County of Sonoma",
             "California"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }
@@ -1500,6 +2005,15 @@
             "Texas"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "data.dumfriesva.gov": [
@@ -1514,6 +2028,15 @@
             "Virginia"
           ]
         }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
+          ]
+        }
       }
     ],
     "springfield.data.socrata.com": [
@@ -1525,6 +2048,15 @@
             "Springfield",
             "Springfield, Missouri",
             "Missouri"
+          ]
+        }
+      },
+      {
+        "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+        "readOn": "2026-12-20",
+        "set": {
+          "categories": [
+            "general"
           ]
         }
       }

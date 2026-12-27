@@ -14,7 +14,8 @@
  *      every domain the directory gives;
  *   4. the seed (`inventory/sources/version-seed.json`): the version, the date,
  *      the number of entries, the directory's and the log's paths and hashes,
- *      the held entries' files, the domains it excludes and why, and the reads.
+ *      the held entries' files, the domains it excludes and why, the reads,
+ *      and the versions of the packs that have moved past `1.0`.
  *
  * Deterministic: the same inputs give the same bytes. Nothing here reads a
  * clock, a network or an environment variable.
@@ -49,7 +50,7 @@
  * them: a portal-only pack calls it where the instance's Socrata server is
  * configured for its portal). `generated` is the log's count and the
  * directory's status, refreshed on the log's start date. `hash` is the
- * router's `packHash`.
+ * router's `packHash`. `categories` is empty: a read sets them.
  *
  * THE READS. The seed's `reads` names, per domain, each read in order: who,
  * when, and the curated members it sets (`displayName`, `description`,
@@ -57,7 +58,12 @@
  * `place.level`, `categories`). The pack's `provenance.read` records each read
  * with `changed`, the members whose value the read moved, in code-point order.
  * A read naming a domain the cut did not take is refused. Where a row's own
- * text cannot be trusted (`readsRequired`), a read must set the member.
+ * text cannot be trusted (`readsRequired`), a read must set the member. A read
+ * must set every pack's `categories`: a pack whose reads set none is refused.
+ *
+ * THE VERSIONS. A pack's `version` is the one the seed's `versions` states for
+ * its domain, `<major>.<minor>` (ADR-0039), and `1.0` where it states none. A
+ * version for a domain the cut did not take is refused.
  *
  * THE PLACE LINE. After the reads, a pack's description ends with its place,
  * from its `place` members (`placeLine`): the country in words, a local pack's
@@ -92,6 +98,8 @@ export const READABLE = Object.freeze(['displayName', 'description', 'freshness'
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const VERSION = /^\d{4}-\d{2}-\d{2}\.[1-9]\d*$/;
+/** A pack's version (ADR-0039): `<major>.<minor>`, neither with a leading zero. */
+const PACK_VERSION = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 const DIGITS = /^[1-9]\d*$/;
 const SHA1 = /^[0-9a-f]{40}$/;
 const SHA256 = /^[0-9a-f]{64}$/;
@@ -264,8 +272,9 @@ export function withPlaceLine(pack) {
   return line === '' ? pack : { ...pack, description: `${pack.description} ${line}` };
 }
 
-/** One pack from its row, before any read: every member but `hash`. */
-export function templatePack(row, { socrata, pin, result, addedOn, refreshedOn, directory }) {
+/** One pack from its row, before any read: every member but `hash`. Its
+ *  `categories` is empty, which no written pack's may be: a read sets them. */
+export function templatePack(row, { socrata, pin, result, addedOn, refreshedOn, directory, version = '1.0' }) {
   const domain = row.id;
   const lines = templateLines(row);
   const level = LEVELS.has(row.government_level) ? row.government_level : 'unstated';
@@ -282,10 +291,10 @@ export function templatePack(row, { socrata, pin, result, addedOn, refreshedOn, 
     filter: { portal: domain },
     api: { platform: 'socrata', host: domain },
     author: 'civic-ai-tools: the portal-pack template',
-    version: '1.0',
+    version,
     prompt: { citation: lines.citation },
     place: { country: row.country, level, names: placeNames(row), portalDomain: domain },
-    categories: [...socrata.categories],
+    categories: [],
     provenance: {
       addedOn,
       from: 'portal-catalog',
@@ -355,6 +364,12 @@ export function checkSeed(seed) {
   if (typeof seed.log?.path !== 'string' || typeof seed.log.sha256 !== 'string' || !SHA256.test(seed.log.sha256)) fail('log is not { path, sha256 }');
   if (!Array.isArray(seed.held) || !seed.held.every((p) => typeof p === 'string')) fail('held is not a list of paths');
   if (seed.reads === null || typeof seed.reads !== 'object' || Array.isArray(seed.reads)) fail('reads is not an object');
+  if (seed.versions !== undefined) {
+    if (seed.versions === null || typeof seed.versions !== 'object' || Array.isArray(seed.versions)) fail("versions is not an object of domains, each with its pack's version");
+    for (const [domain, version] of Object.entries(seed.versions)) {
+      if (typeof version !== 'string' || !PACK_VERSION.test(version)) fail(`versions.${domain} is not <major>.<minor>`);
+    }
+  }
   if (seed.exclude !== undefined) {
     const text = (v) => typeof v === 'string' && v !== '';
     const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -485,14 +500,20 @@ export function generateVersion({ inventory, directoryBytes, logBytes, seed, hel
   for (const domain of Object.keys(seed.reads)) {
     if (!taken.includes(domain)) throw new Error(`${GENERATOR}: the seed reads ${domain}, which the cut did not take`);
   }
+  for (const domain of Object.keys(seed.versions ?? {})) {
+    if (!taken.includes(domain)) throw new Error(`${GENERATOR}: the seed states a version for ${domain}, which the cut did not take`);
+  }
   const refreshedOn = log.startedAt.slice(0, 10);
   const packs = taken.map((domain) => {
-    const draft = templatePack(rowOf.get(domain), { socrata, pin, result: resultOf.get(domain), addedOn: seed.addedOn, refreshedOn, directory: seed.directory });
+    const draft = templatePack(rowOf.get(domain), { socrata, pin, result: resultOf.get(domain), addedOn: seed.addedOn, refreshedOn, directory: seed.directory, version: seed.versions?.[domain] });
     const reads = seed.reads[domain] ?? [];
     for (const [member, why] of readsRequired(rowOf.get(domain))) {
       if (!reads.some((r) => Object.hasOwn(r?.set ?? {}, member))) {
         throw new Error(`${GENERATOR}: ${domain}: ${why}, so a read must set ${member}, and none does`);
       }
+    }
+    if (!reads.some((r) => Object.hasOwn(r?.set ?? {}, 'categories'))) {
+      throw new Error(`${GENERATOR}: ${domain}: the template gives no categories, so a read must set categories, and none does`);
     }
     const read = withPlaceLine(applyReads(draft, reads, domain));
     const { provenance, generated, ...covered } = read;
