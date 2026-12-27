@@ -8,7 +8,7 @@ to this file's entry with the same `id` by the router's tests (hub #309, G0-5 A;
 since router 0.13.0), and the router's `CIVIC_INVENTORY` names the version it was last held to. Version `2026-12-10.1`
 (version 7, schema `civic-inventory/4`, no router release) holds a hundred entries: version 6's eight unchanged, City
 Record's dedicated server as a held server entry, and 91 Socrata portal packs generated from the portal directory
-("Portal packs", below; S6a A2, hub issue 346). Version `2026-12-10.2` (version 8) corrects two curated freshness lines, the Socrata server's and City Record's pack's (now 1.2), and changes nothing else. Version `2026-12-20.1` (version 9) moves the Data Commons server's `toolsRef` to the hosted server's v2 tools (`resolve_entities`, `search_indicators`, `get_observations`; hub issue 255) and changes nothing else. Version `2026-12-08.1`
+("Portal packs", below; S6a A2, hub issue 346). Version `2026-12-10.2` (version 8) corrects two curated freshness lines, the Socrata server's and City Record's pack's (now 1.2), and changes nothing else. Version `2026-12-20.1` (version 9) moves the Data Commons server's `toolsRef` to the hosted server's v2 tools (`resolve_entities`, `search_indicators`, `get_observations`; hub issue 255) and changes nothing else. Version `2026-12-27.1` (version 10, no router release) puts the category `general` on 53 portal packs, each now at version `1.1`, and on four servers ("The categories", below; hub issue 371) and changes nothing else. Version `2026-12-08.1`
 (version 6, router 0.13.0, schema `civic-inventory/4`) holds version 5's eight entries with no entry's data changed
 (S6a A1, hub issue 346). Version `2026-11-18.1` (version 5, router 0.12.0, schema `civic-inventory/3`)
 held the router's eight sources in `CIVIC_MANIFEST`'s order: seven `server` entries, among them the hosted CKAN server
@@ -97,7 +97,8 @@ page, and its version, commit, file and file hash where it has them. `provenance
 what, outside the hash.
 
 **A pack's `version`** is `<major>.<minor>`: the minor moves when the pack's hashed entry changes and its recipes do not;
-the major moves when a recipe changes. The version `1`, released before this rule, reads as `1.0`.
+the major moves when a recipe changes. The version `1`, released before this rule, reads as `1.0`. A portal pack's version
+is `1.0` until the seed's `versions` states another ("Portal packs", below).
 
 ## What an entry is
 
@@ -133,6 +134,22 @@ named "NYC City Record"). Version 4 adds the Boston pack over the hosted CKAN se
 `server_url` fixed to `https://data.boston.gov`, the hub's Boston guidance rewritten for them as its guidance. Version
 5 retires it: a record that names it reads through the router's `retiredPack`, by the pack's `id` or `sourceId`.
 
+## The categories
+
+`categories` lists the subjects an entry covers, one or more of the values `schema.json` names. **`general`** is the value
+for a source that is not limited to a few subjects, such as a city's or a state's whole open data portal, and it is alone
+when present: the schema refuses it beside another value.
+
+`general` is in the vocabulary from inventory version `2026-12-27.1` (version 10) on, and the schema's id stays
+`civic-inventory/4`. **A file that holds `general` does not pass the `/4` schema of an earlier tag**
+(`civic-inventory/2026-12-08.1` to `civic-inventory/2026-12-20.1`), so check a file against the `schema.json` of its own
+tag or a later one. Every earlier `/4` file passes this one.
+
+In version 10, 57 entries hold `general`: 53 portal packs, and the Socrata, Data Commons, Boston OpenContext and hosted
+CKAN servers. Each pack's read names what was read, the portal's category list, or its dataset list where it had no usable
+category list. Four of those reads rest on partial evidence and say how much was read: `data.austintexas.gov`,
+`data.fultoncountyga.gov`, `data.sandiegocounty.gov` and `data.sf.gov`.
+
 ## Portal packs (version 7)
 
 `scripts/inventory-portal-packs.mjs` writes the version from four inputs and nothing else: this file's curated entries,
@@ -143,7 +160,7 @@ byte-equal, and `--check` fails when the file and its `.sha256` are not what the
 |---|---|
 | `sources/socrata-portals.json` | The portal directory: the website's `data/portals/socrata.json` at `d040fb7161f4`, byte-equal (blob `719cf64d65ce`), 364 rows |
 | `sources/live-check.log.json` | The live check's log (`scripts/inventory-live-check.mjs`, run once from a terminal that reaches the portals): one catalog request to each of the directory's 217 United States portals marked `active`, and its answer |
-| `sources/version-seed.json` | The seed: the version, the date, the number of entries, the two files' hashes, the held entries, the exclusion rules and each domain they leave out, and the reads |
+| `sources/version-seed.json` | The seed: the version, the date, the number of entries, the two files' hashes, the held entries, the exclusion rules and each domain they leave out, the packs' versions past `1.0`, and the reads |
 | `sources/nyc-record-server.json` | City Record's dedicated server, the held entry |
 
 **The cut.** The directory's United States rows marked `active`, less the domains the seed's exclusion rules leave out.
@@ -168,8 +185,8 @@ from a generated value. `sourceId` is the domain with
 each `.` written `-`; `alias` is the domain with each `.` and `-` written `_` (past 32 characters, its first 23, `_`
 and 8 hex characters of the domain's SHA-256); `id` is `<sourceId>@https://<domain>`. `filter` is `{ portal }`, `api`
 `{ platform: socrata, host }`, and the one base pin is read from the Socrata entry's capture. `place` is the row's
-country and `government_level`, its names by the benchmark's place-name rule, and its `portalDomain`; `categories` are
-the Socrata entry's. The description writes "the" before an owner in a government's form ("the City of Austin", "the
+country and `government_level`, its names by the benchmark's place-name rule, and its `portalDomain`; `categories` is
+empty, and a read sets it. The description writes "the" before an owner in a government's form ("the City of Austin", "the
 Town of Dumfries": City and County, City, Town, Village, County, State, Commonwealth, Borough, Township, Parish,
 Municipality, District or Government, each followed by "of"). The freshness line is "Live: queries reach <domain> when
 they are made (a row fetched by its ID may be reused for up to five minutes); each dataset updates on its publisher's
@@ -181,7 +198,13 @@ and reads a dataset's metadata from the portal on each request.
 no other member. Each read is written in the seed; the pack's `provenance.read` records who read it, when, and which
 members the read changed. Where a row's own text cannot be trusted, the generator refuses to write the pack unless a
 read sets the member: a `name` holding " | " (`displayName`), an `owner_name` beginning "Unknown" (`description`), and an
-`owner_type` of Academy or Business, or a "State of" owner the row marks local (`place.level`).
+`owner_type` of Academy or Business, or a "State of" owner the row marks local (`place.level`). No row states what its
+portal covers, so a read must set every pack's `categories`: the generator refuses, by its domain, a pack whose reads set
+none.
+
+**The versions.** The seed's `versions`, optional, maps a domain to its pack's `version`, `<major>.<minor>`; a pack it does
+not name is at `1.0`. When a new read changes a released pack's hashed entry, its minor moves there (ADR-0039). The
+generator refuses a domain the cut did not take, and a value of another form.
 
 **The place line.** After the reads, each pack's description ends with its place, from its `place` members: "Place:
 Texas, United States." for a local pack (its state, the member of `place.names` that is one of its country's states,
@@ -203,7 +226,8 @@ count reads as 10000 or more; the portal ranks first either way, since the next 
 
 ## Against civic-inventory/3
 
-`/4` (version 6) keeps `/3`'s vocabulary, its hash definitions and every entry of version 5, and differs as follows.
+`/4` (version 6) keeps every value of `/3`'s vocabulary, its hash definitions and every entry of version 5, and differs
+as follows.
 
 **Added:**
 - `generated`, optional on a server entry and a pack: the entry's generated columns, `{ refreshedOn, from, sourceUrl,
@@ -212,6 +236,8 @@ count reads as 10000 or more; the portal ranks first either way, since the next 
   digits: the router's `canonicalJson` refuses numbers. Outside a pack's hash.
 - `provenance.read`, optional: a list of reads, each `{ by, readOn, changed }`, `changed` the names of the curated
   members the read changed (a nested member as a dotted path, `place.names`), possibly none.
+
+- `general` in the values of `categories`, from version 10, alone when present ("The categories", above).
 
 **Changed:**
 - The schema's `schema` member is `civic-inventory/4`.
