@@ -397,7 +397,7 @@ An instance locked to one Socrata portal does not offer, list or find a pack ove
 
 ## Tools as data (since 0.14.0)
 
-An `npm-package` server entry whose `toolsRef.file` names a tools file loads from data: its tools are the file's, its guidance is the entry's own text, and this package has no code for it. The three hosted sources in code stay in code, and no released inventory version names a tools file yet.
+An `npm-package` server entry whose `toolsRef.file` names a tools file loads from data: its tools are the file's, its guidance is the entry's own text, and this package has no code for it. The three hosted sources in code stay in code, and no inventory version through `2026-12-27.1` names a tools file.
 
 ```ts
 import { civicKinds, createCivicRouter, manifestFromInventory, readManifestEnv } from '@typedstandards/civic-typed-router';
