@@ -2,6 +2,51 @@
 
 Factual record of what changed per published version.
 
+## 0.14.0 — 2026-12-28
+
+A source's tools and guidance as data (hub issue 379): an inventory entry
+for a server an instance runs from a pinned npm package can load with no
+code for it in this package. For `CIVIC_MANIFEST`, `civicRouter` and the
+inventory's versions 9 and 10 (`2026-12-20.1`, `2026-12-27.1`) every output
+is 0.13.2's, byte for byte, held by `src/unmoved.test.ts` against the
+published 0.13.2. A consumer that changes nothing sees no change.
+
+- **The tools file.** An `npm-package` server entry may name one,
+  `toolsRef.file` (`InventoryToolsRef.file`, `tools/<sourceId>.json`,
+  relative to the inventory). It states `schema` (`civic-tools/1`),
+  `package`, `version` and `tools`, each tool its `name`, `description` and
+  `inputSchema`, in the server's order, and no other member. The consumer
+  parses the files and passes them, **`civicKinds({ toolsFiles })`**, each
+  under its path; the router reads no file. `CIVIC_KINDS` has none.
+- **The guidance.** Such an entry's `guidanceRef` is `none`, or `inline`
+  with a `text` held to its `blockSha256`, as a pack's is.
+- **No fallback.** A tools file that is not supplied, or that differs from
+  its entry in shape, package, version, tool names or hash, stops the load:
+  `InventoryLoadError` names the entry and the field, and no manifest is
+  built. So does a file named by a source this package has code for, by a
+  pack, or by a server of another kind, and an entry whose configuration,
+  hosting variant or switch does not fit. An entry that names no file is
+  loaded from code or held, as in 0.13.2.
+- **The switch.** The entry names its own, in one form,
+  **`HOSTING_SWITCH_NAME`**: upper-case words of letters and digits joined
+  by single underscores, the last `HOSTING`. New
+  **`readManifestEnv(manifest, source)`** is `readMcpEnv(source)`, and
+  `hostedSources` (`McpRegistryEnv.hostedSources`, optional) for the
+  sources loaded from data whose switch is exactly `sandbox` after
+  trimming; the key is absent while none is. `manifestConfiguredSources`
+  reads it for its manifest's own such sources. `readMcpEnv` and
+  `configuredSources` are unchanged.
+- **New exports:** `TOOLS_FILE_SCHEMA`, `toolsFilePath`,
+  `HOSTING_SWITCH_NAME`, `readManifestEnv`, and the types `CivicToolsFile`
+  and `CivicToolsFiles`.
+- **What does not move.** The three hosted sources in code stay in code.
+  `CIVIC_INVENTORY` still names version 9: of the entries `CIVIC_MANIFEST`
+  mirrors, version 10 changed `categories` and `provenance` only, and a
+  manifest entry carries neither.
+- **devDependencies:** `@types/node` `^22.20.8`,
+  `@typescript-eslint/parser` `^8.76.0`, `eslint` `^10.17.0`. The router
+  still has no runtime dependency.
+
 ## 0.13.2 — 2026-12-22
 
 The Data Commons entry moves to the tools the hosted Data Commons server
