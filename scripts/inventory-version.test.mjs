@@ -132,6 +132,61 @@ test("A2-5: every portal pack carries provenance.read: who read it, when, and th
   t.diagnostic(`members changed, by count of packs: ${JSON.stringify(counts)}`);
 });
 
+/** The curated entries that state the category general: the servers that serve
+ *  any subject (the owner's ruling, hub issue 371, comment 7889681143). */
+const GENERAL_SERVERS = ['socrata', 'data-commons', 'boston-opencontext', 'ckan-server'];
+/** The portals whose read of 2026-12-20 rests on partial evidence, by the same ruling. */
+const PARTIAL_READS = ['data.austintexas.gov', 'data.fultoncountyga.gov', 'data.sandiegocounty.gov', 'data.sf.gov'];
+const isGeneral = (categories) => categories.includes('general');
+/** The last categories a list of the seed's reads sets, or undefined. */
+const categoriesSet = (reads) => reads.map((r) => r.set.categories).filter((c) => c !== undefined).at(-1);
+
+test('the category general (hub issue 371): the entries that hold it are the packs whose last categories read in the seed sets it and the four servers of the ruling, each alone; every pack holds the categories its reads set', () => {
+  const { reads } = seedFile();
+  const packs = packsToCheck();
+  for (const pack of packs) assert.deepEqual(pack.categories, categoriesSet(reads[pack.filter.portal]), `${pack.alias}: the categories its reads set`);
+  const general = file().entries.filter((e) => isGeneral(e.categories));
+  const seeded = packs.filter((p) => isGeneral(categoriesSet(reads[p.filter.portal]) ?? []));
+  assert.ok(seeded.length > 0, 'a control: the seed holds a read that sets general');
+  assert.ok(seeded.length < packs.length, 'a control: a pack whose reads set other categories');
+  assert.deepEqual(general.map((e) => e.sourceId), [...GENERAL_SERVERS, ...seeded.map((p) => p.sourceId)]);
+  for (const entry of general) assert.deepEqual(entry.categories, ['general'], entry.alias);
+  for (const entry of general.filter((e) => e.kind === 'server')) {
+    const read = entry.provenance.read.filter((r) => r.changed.includes('categories')).at(-1);
+    assert.match(read.by, /\b7889681143\b/, `${entry.alias}: its read names the ruling`);
+  }
+});
+
+test("the categories guard over the seed (hub issue 371): the seed less its reads that set general, version 9's reads, is refused by the name of the first pack that has no other", () => {
+  const given = generatorInputs(SEED);
+  const without = Object.fromEntries(Object.entries(given.seed.reads).map(([domain, reads]) => [domain, reads.filter((r) => !isGeneral(r.set.categories ?? []))]));
+  const first = portalPacks(given.inventory).map((p) => p.filter.portal).find((domain) => categoriesSet(without[domain]) === undefined);
+  assert.ok(first, 'a control: a pack no other read gives categories');
+  assert.throws(() => generateVersion({ ...given, seed: { ...given.seed, reads: without }, router }), new RegExp(`: ${first.replaceAll('.', '\\.')}: the template gives no categories, so a read must set categories, and none does$`));
+});
+
+test("a pack's version (ADR-0039; hub issue 371): a pack that one read changed after its first release is at 1.1, as the seed states, with hash equal to packHash; the reads on partial evidence say so, with the portal's own count", () => {
+  const { addedOn, versions } = seedFile();
+  const packs = packsToCheck();
+  const later = (pack) => pack.provenance.read.filter((r) => r.readOn > addedOn && r.changed.length > 0);
+  const once = packs.filter((p) => later(p).length === 1);
+  assert.ok(once.length > 0, 'a control: a pack one later read changed');
+  for (const pack of once) {
+    assert.equal(pack.version, '1.1', pack.alias);
+    assert.equal(versions[pack.filter.portal], '1.1', pack.alias);
+    assert.equal(pack.hash, router.packHash(pack), pack.alias);
+  }
+  for (const pack of packs.filter((p) => later(p).length === 0)) assert.equal(pack.version, versions[pack.filter.portal] ?? '1.0', `${pack.alias}: no later change`);
+  for (const pack of packs.filter((p) => isGeneral(p.categories))) assert.ok(once.includes(pack), `${pack.alias}: a pack holding general is one of them`);
+  const partial = packs.filter((p) => p.provenance.read.some((r) => /\bpartial\b/.test(r.by)));
+  assert.deepEqual(partial.map((p) => p.filter.portal).sort(byCodePoint), PARTIAL_READS);
+  for (const pack of partial) {
+    const read = pack.provenance.read.find((r) => /\bpartial\b/.test(r.by));
+    assert.deepEqual(read.changed, ['categories'], pack.alias);
+    assert.match(read.by, new RegExp(`\\b\\d+ of the portal's ${pack.generated.datasetCount} datasets\\b`), `${pack.alias}: how much was read`);
+  }
+});
+
 test('A2-1: the file and its .sha256 are what the seed generates from the directory and the log; the command agrees (--check)', () => {
   assert.ok(existsSync(join(REPO, SEED)), `${SEED} is committed`);
   const first = generateVersion({ ...generatorInputs(SEED), router });

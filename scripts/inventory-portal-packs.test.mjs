@@ -29,6 +29,7 @@ import {
   sourceIdOf,
   STATE_WORDS,
   templateLines,
+  templatePack,
 } from './inventory-portal-packs.mjs';
 import { heldLines, inventoryProblems, readInputs as checkInputs } from './check-inventory.mjs';
 
@@ -90,18 +91,21 @@ function takenFrom(log, exclude) {
     .slice(0, PACKS);
 }
 
-/** For each domain the cut takes whose row the template guards
- *  (`readsRequired`), a read setting each guarded member to the template's own
- *  value: the guards ask that a read set it, not that it move it. */
+/** The categories a stub read sets: this file's own choice. */
+const STUB_CATEGORIES = ['education'];
+
+/** For each domain the cut takes, a read setting its categories, which the
+ *  template leaves empty, and each member the template guards for its row
+ *  (`readsRequired`) to the template's own value: the guards ask that a read
+ *  set it, not that it move it. */
 function guardReads(log, exclude) {
   const reads = {};
   for (const domain of takenFrom(log, exclude)) {
     const row = rowOf(domain);
     const required = readsRequired(row);
-    if (required.length === 0) continue;
     const lines = templateLines(row);
     const value = { displayName: lines.displayName, description: lines.description, 'place.level': row.government_level };
-    reads[domain] = [{ by: 'a test read', readOn: '2026-12-09', set: Object.fromEntries(required.map(([member]) => [member, value[member]])) }];
+    reads[domain] = [{ by: 'a test read', readOn: '2026-12-09', set: { ...Object.fromEntries(required.map(([member]) => [member, value[member]])), categories: STUB_CATEGORIES } }];
   }
   return reads;
 }
@@ -326,6 +330,52 @@ test('the template guards: a row whose name holds " | ", whose owner begins "Unk
   assert.doesNotThrow(() => generate(raised), 'with every guard read in place, the version is written');
 });
 
+test('the categories guard (hub issue 371): the template gives a pack no categories, and the generator refuses, by name, a taken domain whose reads set none', () => {
+  const given = inputsWith(stubLog());
+  const { taken } = generateVersion(given);
+  const socrata = given.inventory.entries.find((e) => e.sourceId === 'socrata');
+  assert.ok(socrata.categories.length > 0, 'a control: the Socrata server entry has categories');
+  const draft = templatePack(rowOf(taken[0]), { socrata, pin: {}, result: { count: '1' }, addedOn: '2026-12-09', refreshedOn: '2026-12-09', directory: given.seed.directory });
+  assert.deepEqual(draft.categories, []);
+  // Domains no other guard holds, so the refusal can only be this one: the first taken and the last.
+  const plain = taken.filter((d) => readsRequired(rowOf(d)).length === 0);
+  const withReads = (domain, reads) => generateVersion({ ...given, seed: { ...given.seed, reads: { ...given.seed.reads, [domain]: reads } } });
+  for (const domain of [plain[0], plain.at(-1)]) {
+    const refusal = new RegExp(`: ${domain.replaceAll('.', '\\.')}: the template gives no categories, so a read must set categories, and none does$`);
+    const { [domain]: _, ...others } = given.seed.reads;
+    assert.throws(() => generateVersion({ ...given, seed: { ...given.seed, reads: others } }), refusal, 'no read of it');
+    const other = { by: 'a test read', readOn: '2026-12-09', set: { displayName: 'A Portal' } };
+    assert.throws(() => withReads(domain, [other]), refusal, 'a read of another member');
+    const pack = withReads(domain, [other, { by: 'a later test read', readOn: '2026-12-10', set: { categories: ['health'] } }]).doc.entries.find((e) => e.filter?.portal === domain && e.provenance.from === 'portal-catalog');
+    assert.deepEqual(pack.categories, ['health'], 'a later read may be the one that sets them');
+    assert.deepEqual(pack.provenance.read.map((r) => r.changed), [['displayName'], ['categories']]);
+  }
+});
+
+test("the seed's versions (hub issue 371): a pack takes the version the seed states for its domain, inside its hash; a seed with none generates every pack at 1.0; a domain the cut did not take and a value not <major>.<minor> are refused", () => {
+  const given = inputsWith(stubLog());
+  assert.equal(Object.hasOwn(given.seed, 'versions'), false, 'a control: the stub seed states no versions');
+  const portalPacks = ({ doc }) => doc.entries.filter((e) => e.provenance.from === 'portal-catalog');
+  const base = generateVersion(given);
+  assert.deepEqual([...new Set(portalPacks(base).map((p) => p.version))], ['1.0']);
+  const withVersions = (versions) => generateVersion({ ...given, seed: { ...given.seed, versions } });
+  const [first, second] = base.taken;
+  const moved = withVersions({ [first]: '1.1', [second]: '2.10' });
+  assert.deepEqual(portalPacks(moved).slice(0, 3).map((p) => p.version), ['1.1', '2.10', '1.0']);
+  for (const [i, pack] of portalPacks(moved).entries()) {
+    const before = portalPacks(base)[i];
+    assert.equal(pack.hash, router.packHash(pack), pack.alias);
+    if (i < 2) assert.notEqual(pack.hash, before.hash, `${pack.alias}: the version is inside the hash`);
+    assert.deepEqual({ ...pack, version: before.version, hash: before.hash }, before, `${pack.alias}: nothing else moves`);
+  }
+  const untaken = base.ranking.find((r) => r.taken === '').domain;
+  assert.throws(() => withVersions({ [untaken]: '1.1' }), new RegExp(`the seed states a version for ${untaken.replaceAll('.', '\\.')}, which the cut did not take`));
+  for (const value of ['1', '1.', '.1', '01.1', '1.01', '1.1.0', 'v1.1', ' 1.1', '1.1\n', '', 1.1, null, ['1.1']]) {
+    assert.throws(() => withVersions({ [first]: value }), new RegExp(`the seed's versions\\.${first.replaceAll('.', '\\.')} is not <major>\\.<minor>$`), JSON.stringify(value));
+  }
+  for (const versions of [null, [], ['1.1'], '1.1']) assert.throws(() => withVersions(versions), /the seed's versions is not an object of domains, each with its pack's version$/, JSON.stringify(versions));
+});
+
 test('the place line: one rule from the place members, written after the reads; a United States city, a state, a federal agency, a portal in another country, and one tied to no country', () => {
   const plain = 'Open data that someone publishes on its Socrata portal.';
   assert.equal(placeLine({ country: 'US', level: 'local', names: ['Austin', 'City of Austin', 'Texas'] }, plain), 'Place: Texas, United States.');
@@ -390,7 +440,7 @@ test("the reads: each recorded with who, when and the members it moved; a read n
   const domain = all.taken[0];
   const reads = {
     [domain]: [
-      { by: 'an agent', readOn: '2026-12-09', set: { displayName: 'NYC Open Data', 'place.names': ['New York City', 'NYC'], 'place.level': 'local' } },
+      { by: 'an agent', readOn: '2026-12-09', set: { displayName: 'NYC Open Data', 'place.names': ['New York City', 'NYC'], 'place.level': 'local', categories: STUB_CATEGORIES } },
       { by: 'the owner', readOn: '2026-12-10', set: {} },
     ],
   };
@@ -398,13 +448,13 @@ test("the reads: each recorded with who, when and the members it moved; a read n
   const portalPack = (doc) => doc.entries.find((e) => e.provenance.from === 'portal-catalog' && e.filter.portal === domain);
   const pack = portalPack(read.doc);
   assert.deepEqual(pack.provenance.read, [
-    { by: 'an agent', readOn: '2026-12-09', changed: ['displayName', 'place.names'] },
+    { by: 'an agent', readOn: '2026-12-09', changed: ['categories', 'displayName', 'place.names'] },
     { by: 'the owner', readOn: '2026-12-10', changed: [] },
   ]);
   assert.equal(pack.displayName, 'NYC Open Data');
   assert.notEqual(pack.hash, portalPack(all.doc).hash, 'a read that moves a routing line moves the hash');
   for (const path of ['generated.datasetCount', 'alias', 'id', 'filter.portal', 'provenance.by', 'hash', 'place.country']) {
-    assert.throws(() => generate(stubLog(), { [domain]: [{ by: 'an agent', readOn: '2026-12-09', set: { [path]: 'x' } }] }), /a read sets displayName, /, path);
+    assert.throws(() => generate(stubLog(), { [domain]: [{ by: 'an agent', readOn: '2026-12-09', set: { categories: STUB_CATEGORIES, [path]: 'x' } }] }), /a read sets displayName, /, path);
   }
   const untaken = all.ranking.find((r) => r.taken === '').domain;
   assert.throws(() => generate(stubLog(), { [untaken]: [{ by: 'an agent', readOn: '2026-12-09', set: {} }] }), new RegExp(`the seed reads ${untaken.replaceAll('.', '\\.')}, which the cut did not take`));
