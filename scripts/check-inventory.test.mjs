@@ -359,20 +359,26 @@ test('decoy (version 5): the CKAN server entry with no tools, and no pack naming
 // S6a A1 (hub issue 346): schema 4, inventory version 6, and a hundred-entry
 // version. Each decoy fails by its rule's name.
 
-/** The curated members each later version's read changed, by the entry's
- *  sourceId: version 8's two (S6a's curated revision) and version 9's one
- *  (the Data Commons server's v2 tools, hub issue 255), the eight's only
- *  reads. */
-const LATER_READS = { socrata: ['freshness'], 'nyc-record': ['freshness', 'freshnessSource'], 'data-commons': ['toolsRef'] };
+/** The curated members each later version's reads changed, read by read, by
+ *  the entry's sourceId: version 8's two (S6a's curated revision), version
+ *  9's one (the Data Commons server's v2 tools, hub issue 255) and version
+ *  10's four (the category general, hub issue 371), the eight's only reads. */
+const LATER_READS = {
+  socrata: [['freshness'], ['categories']],
+  'nyc-record': [['freshness', 'freshnessSource']],
+  'data-commons': [['toolsRef'], ['categories']],
+  'boston-opencontext': [['categories']],
+  'ckan-server': [['categories']],
+};
 
-test("S6a A1: version 6 is schema 4: its eight entries carry no generated column, and no read but version 8's two and version 9's one; a version-5 file (schema 3) fails the schema by name", () => {
+test("S6a A1: version 6 is schema 4: its eight entries carry no generated column, and no read but version 8's two, version 9's one and version 10's four; a version-5 file (schema 3) fails the schema by name", () => {
   const { inventory } = inputs();
   assert.equal(inventory.schema, 'civic-inventory/4');
   assert.equal(inputs().schema.$id, 'civic-inventory/4');
   for (const entry of inventory.entries.filter((e) => Object.hasOwn(API, e.sourceId))) {
     assert.equal(Object.hasOwn(entry, 'generated'), false, `${entry.sourceId}: no generated column`);
     if (Object.hasOwn(LATER_READS, entry.sourceId)) {
-      assert.deepEqual(entry.provenance.read.map((r) => r.changed), [LATER_READS[entry.sourceId]], `${entry.sourceId}: its one later read`);
+      assert.deepEqual(entry.provenance.read.map((r) => r.changed), LATER_READS[entry.sourceId], `${entry.sourceId}: its later reads`);
     } else {
       assert.equal(Object.hasOwn(entry.provenance, 'read'), false, `${entry.sourceId}: no read`);
     }
@@ -401,6 +407,19 @@ test("S6a A1: schema 4 admits an entry's generated columns and a read, and the p
   assert.ok(count.some((p) => p.startsWith(`schema: .entries[${PACK()}].generated.datasetCount should match pattern`)), count.join('\n'));
   const extra = problemsWith((given) => (given.inventory.entries[PACK()].generated = { ...generated, description: 'a curated line' }));
   assert.ok(extra.some((p) => p.startsWith(`schema: .entries[${PACK()}].generated should NOT have additional properties`)), extra.join('\n'));
+});
+
+test('the category general (hub issue 371): the schema admits it alone, on a server entry and on a pack, and refuses it beside another value by name', () => {
+  const schemaProblems = (i, categories) => problemsWith((given) => (given.inventory.entries[i].categories = categories)).filter((p) => p.startsWith('schema: '));
+  for (const i of [1, PACK()]) {
+    assert.deepEqual(schemaProblems(i, ['education', 'health']), [], 'a control: two other values');
+    assert.deepEqual(schemaProblems(i, ['general']), []);
+    for (const both of [['general', 'health'], ['health', 'general'], ['education', 'general', 'health']]) {
+      const problems = schemaProblems(i, both);
+      assert.ok(problems.includes(`schema: .entries[${i}].categories should NOT have more than 1 items`), `${both}: ${problems.join('\n')}`);
+      assert.ok(!problems.some((p) => p.includes('should be equal to one of the allowed values')), `${both}: each value is in the vocabulary: ${problems.join('\n')}`);
+    }
+  }
 });
 
 test('decoy (rule 9): a read that names a generated column, the provenance or the hash fails by name; one naming curated columns passes', () => {

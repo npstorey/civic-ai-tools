@@ -1,8 +1,8 @@
 {
   "schema": "civic-inventory/4",
   "id": "civic",
-  "version": "2026-12-20.1",
-  "note": "Version 9 (hub issue 255): version 8's entries, with the Data Commons server's toolsRef moved to the hosted server's v2 tools, resolve_entities, search_indicators and get_observations. Every other entry is unchanged.",
+  "version": "2026-12-27.1",
+  "note": "Version 10 (hub issue 371): version 9's entries, with the category general, new in this version's schema, on 53 portal packs, each now at version 1.1, and on the Socrata, Data Commons, Boston OpenContext and hosted CKAN servers. Every other entry is unchanged.",
   "entries": [
     {
       "kind": "server",
@@ -49,13 +49,7 @@
         "names": []
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
       "provenance": {
         "addedOn": "2026-11-06",
@@ -68,6 +62,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "freshness"
+            ]
+          },
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 371, from the owner's ruling recorded in that issue's comment 7889681143",
+            "readOn": "2026-12-27",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -139,11 +140,7 @@
         "names": []
       },
       "categories": [
-        "demographics",
-        "economy-labor",
-        "health",
-        "education",
-        "environment"
+        "general"
       ],
       "provenance": {
         "addedOn": "2026-11-06",
@@ -156,6 +153,13 @@
             "readOn": "2026-12-20",
             "changed": [
               "toolsRef"
+            ]
+          },
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 371, from the owner's ruling recorded in that issue's comment 7889681143",
+            "readOn": "2026-12-27",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -222,19 +226,22 @@
         ]
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "property-land",
-        "elections",
-        "education"
+        "general"
       ],
       "provenance": {
         "addedOn": "2026-11-06",
         "from": "hand",
         "by": "the router's manifest at 0.6.0, its data fields copied as they stand; serverType, place, categories and authentication from S1's benchmark/inventories/7.json; api, in version 3, read from its freshness line",
-        "sourceUrl": "packages/civic-typed-router/src/civic/boston.ts"
+        "sourceUrl": "packages/civic-typed-router/src/civic/boston.ts",
+        "read": [
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 371, from the owner's ruling recorded in that issue's comment 7889681143",
+            "readOn": "2026-12-27",
+            "changed": [
+              "categories"
+            ]
+          }
+        ]
       },
       "toolsRef": {
         "toolNames": [
@@ -649,19 +656,22 @@
         "names": []
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "property-land",
-        "elections",
-        "education"
+        "general"
       ],
       "provenance": {
         "addedOn": "2026-11-13",
         "from": "hand",
         "by": "CKAN-1 P2 (hub issue 314, inventory version 4): the hosted CKAN server, a fork of the open-source ckan-mcp-server at github.com/npstorey/ckan-mcp-server, pinned at 7b0ac8a (upstream 0.4.139). Its id is ADR-0039's form for a server run from published source: the upstream's package name and the fork's repository. Its tools/list, read over stdio with an empty environment, is the fixture its toolsRef names; its initialize result carries no instructions. api is the curator's statement: any CKAN portal. CKAN-2 P2 (hub issue 329, inventory version 5): it offers seven of its tools (D2 = B), each schema the fixture's with server_url open, the statement rule added to ckan_datastore_search_sql's sql argument (CKAN-1 D3 = A); its guidance is the router's embedded text, kept at docs/skills/ckan.md; its words are rewritten as facts read at the fork's pin 39ae5695 (D8 = A); its prompt states a citation and a lock mention. The fixture stays the capture at 7b0ac8a: the pin's two later commits change no file under src/.",
-        "sourceUrl": "https://github.com/npstorey/ckan-mcp-server"
+        "sourceUrl": "https://github.com/npstorey/ckan-mcp-server",
+        "read": [
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 371, from the owner's ruling recorded in that issue's comment 7889681143",
+            "readOn": "2026-12-27",
+            "changed": [
+              "categories"
+            ]
+          }
+        ]
       },
       "toolsRef": {
         "toolNames": [
@@ -866,7 +876,7 @@
         "host": "data.ny.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.ny.gov (for New York Open Data)"
       },
@@ -880,15 +890,9 @@
         "portalDomain": "data.ny.gov"
       },
       "categories": [
-        "budget-finance",
-        "economy-labor",
-        "education",
-        "environment",
-        "health",
-        "public-safety",
-        "transportation"
+        "general"
       ],
-      "hash": "90355ae811ad6714f2cf5cfbc49dd447e75416a3beabf77bbde022a7a9a45bc9",
+      "hash": "538bbb02ec5487d9c51edb27234d37aa4e2cc9544db88bb38be4c1b48167494c",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -901,6 +905,13 @@
             "changed": [
               "categories",
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -941,7 +952,7 @@
         "host": "opendata.maryland.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on opendata.maryland.gov (for Maryland Open Data)"
       },
@@ -955,15 +966,9 @@
         "portalDomain": "opendata.maryland.gov"
       },
       "categories": [
-        "budget-finance",
-        "economy-labor",
-        "education",
-        "environment",
-        "health",
-        "public-safety",
-        "transportation"
+        "general"
       ],
-      "hash": "af1c2bf576ffc07544abc1694c90f193f9e93da890058cc46e4652970eb470a1",
+      "hash": "d5c0696fee15a159988258c77ba3047571c6242492964574af4598e73676025b",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -979,6 +984,13 @@
               "displayName",
               "place.level",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -1019,7 +1031,7 @@
         "host": "data.austintexas.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.austintexas.gov (for City of Austin Open Data Portal)"
       },
@@ -1034,15 +1046,9 @@
         "portalDomain": "data.austintexas.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "152b027764c263797dbeec1737b916faef5289801fe62046de451a2af6dba577",
+      "hash": "77c4582116c3dc84df8eb117a5d4e8cb13bca240359f98221bac7939879f79b1",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -1054,6 +1060,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list (one category, 3 datasets) and dataset list in the platform's catalog API; the evidence was partial: 27 of the portal's 3658 datasets were legible; general by the owner's ruling (comment 7889681143)",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -1319,7 +1332,7 @@
         "host": "data.cityofnewyork.us"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.cityofnewyork.us (for NYC Open Data Portal)"
       },
@@ -1335,15 +1348,9 @@
         "portalDomain": "data.cityofnewyork.us"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "7bc16aa95a46116cfe2c15655f14c29ac04c288f2aa03f3d0137c2ea113d1a21",
+      "hash": "9235763c2fbd3622d9e550bad516fae1de894edc4e2923f53f8697dceba8b967",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -1355,6 +1362,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -1469,7 +1483,7 @@
         "host": "data.buffalony.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.buffalony.gov (for OpenData Buffalo)"
       },
@@ -1484,15 +1498,9 @@
         "portalDomain": "data.buffalony.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "832aa16b52fd34cc81a4069ed594e2017e2717bc146133870e974356e0a412a8",
+      "hash": "ff215710220d641909c301d44344bf5f2ecd21890d7d7d5b3561e879cb377548",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -1507,6 +1515,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -1547,7 +1562,7 @@
         "host": "open.piercecountywa.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on open.piercecountywa.gov (for Open Pierce County)"
       },
@@ -1562,15 +1577,9 @@
         "portalDomain": "open.piercecountywa.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "24bc5738d6e2f5b8f2a65c56755ad4bf7be666fd4b8d74fe446cef1bc0dc8b14",
+      "hash": "2df272a23ceb9960619d577eaa17258b60734dfe19166462b222fdbe7084d4fe",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -1583,6 +1592,13 @@
             "changed": [
               "description",
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the first part of the portal's dataset list, most viewed first, in the platform's catalog API; the portal had no usable category list",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -1623,7 +1639,7 @@
         "host": "opendata.ramseycountymn.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on opendata.ramseycountymn.gov (for Ramsey County, Minnesota Open Data)"
       },
@@ -1638,15 +1654,9 @@
         "portalDomain": "opendata.ramseycountymn.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "e60af92ca1cfff496365c6700a5ad1bb4be2981fe2d9b6619cd654619d11970a",
+      "hash": "91c6cee7fa3b527ef846f8081f73f553418867ea1798f03d8eaeacae7ee4fde7",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -1661,6 +1671,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the first part of the portal's dataset list, most viewed first, in the platform's catalog API; the portal had no usable category list",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -1701,7 +1718,7 @@
         "host": "data.fultoncountyga.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.fultoncountyga.gov (for Fulton County, Georgia Open Data)"
       },
@@ -1716,15 +1733,9 @@
         "portalDomain": "data.fultoncountyga.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "d354f59b2c4428e44c1fd91383fdefc0e06811c97c87aeb1064d7706b3e97315",
+      "hash": "2886dcbb6b71c2c9d5a1ecdf9348917f8b5b4aaa0a64b6315d9d13939d3c2aac",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -1739,6 +1750,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list and dataset list in the platform's catalog API; the evidence was partial: the category list covers 64 of the portal's 2228 datasets, and 12 entries of the dataset list were legible; general by the owner's ruling (comment 7889681143)",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -1853,7 +1871,7 @@
         "host": "data.wa.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.wa.gov (for Washington State Open Data Portal)"
       },
@@ -1867,15 +1885,9 @@
         "portalDomain": "data.wa.gov"
       },
       "categories": [
-        "budget-finance",
-        "economy-labor",
-        "education",
-        "environment",
-        "health",
-        "public-safety",
-        "transportation"
+        "general"
       ],
-      "hash": "451f570eb928215b528b5425a2e9f98651c5fa43d7b45c4cee97d6b0cfa4977f",
+      "hash": "6de5d71fbdd68463ac63274dec23567ce391588f0aa7c538882220cd6924b722",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -1888,6 +1900,13 @@
             "changed": [
               "categories",
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -1928,7 +1947,7 @@
         "host": "datahub.austintexas.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on datahub.austintexas.gov (for City of Austin Data Hub)"
       },
@@ -1943,15 +1962,9 @@
         "portalDomain": "datahub.austintexas.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "aa51ff010d59b86d8a6780fab44a64257e38a3f235288790f2c052a37c323ac0",
+      "hash": "3f4255809a4f59207693566e47a8d2f14542fd8271732dd0939e13341ab7ab23",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -1966,6 +1979,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -2006,7 +2026,7 @@
         "host": "data.cityofchicago.org"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.cityofchicago.org (for Chicago Open Data)"
       },
@@ -2021,15 +2041,9 @@
         "portalDomain": "data.cityofchicago.org"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "a9f62bfddb70c39aaa1e1b49bef4eed05f31a19c60137d21daa8be446e3041f7",
+      "hash": "e1218cbb4b3fa0bdf8476e47a9b7f130a664948bd5702bffb2fdbac3286f7fa8",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -2044,6 +2058,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -2305,7 +2326,7 @@
         "host": "data.sccgov.org"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.sccgov.org (for County of Santa Clara Open Data Portal)"
       },
@@ -2320,15 +2341,9 @@
         "portalDomain": "data.sccgov.org"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "b1e5eb4e20f80359ff2afe75716114ed198cb1fb502af5f1dc10e0ca7c4c937a",
+      "hash": "ab2453065808d6d01babf60dabc603725cf3b9b5cfd869400689e847710ed0cc",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -2340,6 +2355,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -2380,7 +2402,7 @@
         "host": "data.colorado.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.colorado.gov (for Colorado Information Marketplace)"
       },
@@ -2394,15 +2416,9 @@
         "portalDomain": "data.colorado.gov"
       },
       "categories": [
-        "budget-finance",
-        "economy-labor",
-        "education",
-        "environment",
-        "health",
-        "public-safety",
-        "transportation"
+        "general"
       ],
-      "hash": "b7390a7ee627bd63ef4191205670cfc3ea6975be3ea9dae6a9ce4133091118c3",
+      "hash": "fb653a23802b8772d33032d7d9c449326ce54b87feaf47e886bf816e27134a74",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -2415,6 +2431,13 @@
             "changed": [
               "categories",
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -2455,7 +2478,7 @@
         "host": "data.ct.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.ct.gov (for Connecticut Open Data)"
       },
@@ -2469,15 +2492,9 @@
         "portalDomain": "data.ct.gov"
       },
       "categories": [
-        "budget-finance",
-        "economy-labor",
-        "education",
-        "environment",
-        "health",
-        "public-safety",
-        "transportation"
+        "general"
       ],
-      "hash": "5ea379920be509b4b11daa038b7750a9172cb3dfb6eb84fd5df7082259d63737",
+      "hash": "eea25edceb1a8246c8252cc05baffb485001668fc4ec2f58a7a0a18e1d09deea",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -2487,6 +2504,13 @@
           {
             "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
             "readOn": "2026-12-10",
+            "changed": [
+              "categories"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
             "changed": [
               "categories"
             ]
@@ -2671,7 +2695,7 @@
         "host": "data.texas.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.texas.gov (for Texas Open Data Portal)"
       },
@@ -2685,15 +2709,9 @@
         "portalDomain": "data.texas.gov"
       },
       "categories": [
-        "budget-finance",
-        "economy-labor",
-        "education",
-        "environment",
-        "health",
-        "public-safety",
-        "transportation"
+        "general"
       ],
-      "hash": "27ff7e3dee02e417a5fb26c7a8a67872150457ad0f1b65280aba1c1631667047",
+      "hash": "354aec8c215007b2d0404eccbf5219aca7010059d01588f127a6ee356f5862aa",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -2703,6 +2721,13 @@
           {
             "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
             "readOn": "2026-12-10",
+            "changed": [
+              "categories"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
             "changed": [
               "categories"
             ]
@@ -2745,7 +2770,7 @@
         "host": "data.smcgov.org"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.smcgov.org (for San Mateo County, CA Open Data)"
       },
@@ -2760,15 +2785,9 @@
         "portalDomain": "data.smcgov.org"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "d3ba904133e91fc01f0a771862dc2212a7f8ce3e494d611fe098eced0d8057f2",
+      "hash": "d5183039fb9ec37d22d2218f356c12665408a584f304f5eed990447e9235a905",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -2783,6 +2802,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -2823,7 +2849,7 @@
         "host": "data.oregon.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.oregon.gov (for Oregon Open Data)"
       },
@@ -2837,15 +2863,9 @@
         "portalDomain": "data.oregon.gov"
       },
       "categories": [
-        "budget-finance",
-        "economy-labor",
-        "education",
-        "environment",
-        "health",
-        "public-safety",
-        "transportation"
+        "general"
       ],
-      "hash": "415c359ee8ab2c3c036acd5f943a9dde5d9593210749fed72c5418589dda2bf2",
+      "hash": "9ee3261ee27216157a6153ba75d9649cf3d1323d20afea7c9caeb7f4c7715a56",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -2855,6 +2875,13 @@
           {
             "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
             "readOn": "2026-12-10",
+            "changed": [
+              "categories"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
             "changed": [
               "categories"
             ]
@@ -2897,7 +2924,7 @@
         "host": "datahub.smcgov.org"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on datahub.smcgov.org (for San Mateo County Data Catalog)"
       },
@@ -2912,15 +2939,9 @@
         "portalDomain": "datahub.smcgov.org"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "7738c3345e64b37e2787753221df0fd98b89ad156f65792708ca8bc89088d8bd",
+      "hash": "78ca7c944f855b247465fa142d3e6f501f393c4f647f9b0eb73b8c9ac7813e24",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -2932,6 +2953,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -2972,7 +3000,7 @@
         "host": "data.lacity.org"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.lacity.org (for Los Angeles Open Data)"
       },
@@ -2987,15 +3015,9 @@
         "portalDomain": "data.lacity.org"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "c1a1863bd4363d82fac866d272066963ac1a71a1193b285edd8e5571226e1ba0",
+      "hash": "108a9875a1fea282272d3ea75e98177f5bf9c82d7d2dddc8d60dcc3fb4c40360",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -3007,6 +3029,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -3047,7 +3076,7 @@
         "host": "data.sf.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.sf.gov (for San Francisco Open Data Portal)"
       },
@@ -3062,15 +3091,9 @@
         "portalDomain": "data.sf.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "a3ac9295b337128c23a528219f58ae993c1f0e73da7bb6272db2a1edae046709",
+      "hash": "ca9bb6a01c0c0e29a1548540bf1427fef0347df377ed3f9a02f36a625391407d",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -3083,6 +3106,13 @@
             "changed": [
               "description",
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list (4 categories, each of 1 or 2 datasets) and dataset list in the platform's catalog API; the evidence was partial: about 15 of the portal's 1231 datasets were legible; general by the owner's ruling (comment 7889681143)",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -3271,7 +3301,7 @@
         "host": "datacatalog.cookcountyil.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on datacatalog.cookcountyil.gov (for Cook County Government Open Data)"
       },
@@ -3286,15 +3316,9 @@
         "portalDomain": "datacatalog.cookcountyil.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "43ee1e426764009e71ba8a8494fcc1ba05f00d198a2d7d7de476d11f37d5342b",
+      "hash": "d2ad3d8b87a99d51ce58aa289d19f43f6b328426c2813bc54428fe0ff8e6288e",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -3307,6 +3331,13 @@
             "changed": [
               "description",
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -3421,7 +3452,7 @@
         "host": "data.montgomerycountymd.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.montgomerycountymd.gov (for Montgomery County, MD Open Data)"
       },
@@ -3436,15 +3467,9 @@
         "portalDomain": "data.montgomerycountymd.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "ae5b24f79f895d738a0fa2840a0cd9ef5461492950e9ee6a305305a192bfb032",
+      "hash": "9e5a9cc943f54738694a2f2ec84bc06f1252535e6d5c28e35f3189df20cb9531",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -3459,6 +3484,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -3499,7 +3531,7 @@
         "host": "data.pa.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.pa.gov (for Open Data Pennsylvania)"
       },
@@ -3513,15 +3545,9 @@
         "portalDomain": "data.pa.gov"
       },
       "categories": [
-        "budget-finance",
-        "economy-labor",
-        "education",
-        "environment",
-        "health",
-        "public-safety",
-        "transportation"
+        "general"
       ],
-      "hash": "05bcbd6466c2b79421b2620394461f73e74e6065917379fd9b8e89d3e638e5b3",
+      "hash": "baa67e6ba0c3c7de6afb789cab6f8081241243c977f5f1b6ad1cc18657248866",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -3535,6 +3561,13 @@
               "categories",
               "description",
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -3647,7 +3680,7 @@
         "host": "data.oaklandca.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.oaklandca.gov (for City of Oakland Open Data Platform)"
       },
@@ -3662,15 +3695,9 @@
         "portalDomain": "data.oaklandca.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "68c70b01c877771a6e4d16a693ab1ca084f6406eb0cdac925f2547c891f3df98",
+      "hash": "8a9d522348ba72e5e83de5f2bab339b41345b3132948393f76b117fd8242fea6",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -3682,6 +3709,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -3722,7 +3756,7 @@
         "host": "data.mo.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.mo.gov (for State of Missouri Open Data Portal)"
       },
@@ -3736,15 +3770,9 @@
         "portalDomain": "data.mo.gov"
       },
       "categories": [
-        "budget-finance",
-        "economy-labor",
-        "education",
-        "environment",
-        "health",
-        "public-safety",
-        "transportation"
+        "general"
       ],
-      "hash": "c201fd5db740e4b059c3f118e1abb4963a7667ebae8895f9d9b45ee71889376e",
+      "hash": "18785547f115bd1e5450dbd1efa3bebba0cc8d267de6186fca1b1c129514d7a4",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -3759,6 +3787,13 @@
               "description",
               "displayName",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -3799,7 +3834,7 @@
         "host": "data.seattle.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.seattle.gov (for Seattle Open Data)"
       },
@@ -3814,15 +3849,9 @@
         "portalDomain": "data.seattle.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "a7ccc1966513ed9ba518bcd0fdaa6e1d2670dc37cbb55d89f585ceebbb024322",
+      "hash": "97b3ee0857479b19980679d93eb5bea70ccc28c41738bb1b4c0abcf5fcef26b4",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -3834,6 +3863,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the first part of the portal's dataset list, most viewed first, in the platform's catalog API; the portal had no usable category list",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -3874,7 +3910,7 @@
         "host": "data.nj.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.nj.gov (for NJOIT Open Data Center)"
       },
@@ -3888,15 +3924,9 @@
         "portalDomain": "data.nj.gov"
       },
       "categories": [
-        "budget-finance",
-        "economy-labor",
-        "education",
-        "environment",
-        "health",
-        "public-safety",
-        "transportation"
+        "general"
       ],
-      "hash": "78cdbaaa8027849c7bbd5ab1187b2ad8a8005a80ba1f68a1186440bb7dad4cd5",
+      "hash": "f2bd47f16236fa3ed560de436857df3d611458ab162aa16124969561ce8d934e",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -3909,6 +3939,13 @@
             "changed": [
               "categories",
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -3949,7 +3986,7 @@
         "host": "data.sandiegocounty.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.sandiegocounty.gov (for San Diego County Data Portal)"
       },
@@ -3964,15 +4001,9 @@
         "portalDomain": "data.sandiegocounty.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "c41975a5e69dbeb3edfe394d78d94b853a252118e35bcb417d586adb03d85c66",
+      "hash": "c4dbc072aaceb2a5054abaf71c17e12cccded7db7d3128bb62654a250713e5c1",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -3984,6 +4015,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list (one category, 2 datasets) and dataset list in the platform's catalog API; the evidence was partial: 19 of the portal's 624 datasets were legible; general by the owner's ruling (comment 7889681143)",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -4094,7 +4132,7 @@
         "host": "opendata.howardcountymd.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on opendata.howardcountymd.gov (for Howard County Open Data Portal)"
       },
@@ -4109,15 +4147,9 @@
         "portalDomain": "opendata.howardcountymd.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "dc1ea9c40df0012d7f5dcb32fbb68f7c6338f7ee8dc8e2c887a5d419e9d67f51",
+      "hash": "34a440c4cc294bfd616006722c384449eba076ed525bdb852158e0fd4f4af12c",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -4132,6 +4164,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -4315,7 +4354,7 @@
         "host": "data.kingcounty.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.kingcounty.gov (for King County Open Data)"
       },
@@ -4330,15 +4369,9 @@
         "portalDomain": "data.kingcounty.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "9e74018418414e09fe7f325ed0aa465747271a69c596a49413750087a33a0ec6",
+      "hash": "9442324df6df0d0ab579297538418d4279d36eb4f972a3de30ca20e6758424d1",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -4351,6 +4384,13 @@
             "changed": [
               "description",
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -4391,7 +4431,7 @@
         "host": "data.brla.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.brla.gov (for Open Data Baton Rouge)"
       },
@@ -4406,15 +4446,9 @@
         "portalDomain": "data.brla.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "eeaeeccf0183a8ec0e28e138c92de1f03fba7d5673e8adbbdd3e1ca0834a7d5a",
+      "hash": "16361d21553a5e36b7f08954be4b8e3f703bee4b8d669cb26b5cc8d17deea778",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -4427,6 +4461,13 @@
             "changed": [
               "description",
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -4467,7 +4508,7 @@
         "host": "performance.cityofcamas.us"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on performance.cityofcamas.us (for City of Camas Open Data Portal)"
       },
@@ -4482,15 +4523,9 @@
         "portalDomain": "performance.cityofcamas.us"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "204027d12ba4f4b409af3eaa0946d7e494d683f150d14d4a37684d4a676a060f",
+      "hash": "dae99d464083244c31a9ba74bdac04dc555d117889e6728b0a7e110f79a5c4af",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -4502,6 +4537,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -4542,7 +4584,7 @@
         "host": "data.cambridgema.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.cambridgema.gov (for City of Cambridge, MA Open Data Catalog)"
       },
@@ -4557,15 +4599,9 @@
         "portalDomain": "data.cambridgema.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "f5fc3af07576808838906fee4456e842405c1c65a31716b98b387264245ea6d2",
+      "hash": "86caa5f60bcda8b221c873d2bb0aa8b927e76aa34e5f0d62c71a16c1a70b6289",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -4578,6 +4614,13 @@
             "changed": [
               "description",
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -4761,7 +4804,7 @@
         "host": "data.kcmo.org"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.kcmo.org (for Open Data KC)"
       },
@@ -4776,15 +4819,9 @@
         "portalDomain": "data.kcmo.org"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "7c36ada115586e153aabb1fd6c03dd6b607c55fda2decb9f27fa4cd18dd1c72f",
+      "hash": "a4ede5420e8fb33585723ce11d17418d2d7b6cbf3ddfbfefa9cfe970bd6cdb78",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -4796,6 +4833,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -4836,7 +4880,7 @@
         "host": "data.bloomington.in.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.bloomington.in.gov (for City of Bloomington Open Data Portal)"
       },
@@ -4851,15 +4895,9 @@
         "portalDomain": "data.bloomington.in.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "a1e10852a04f55df7b5301089466befafe63aebf6110ba4f9c5522c3c6f6a9cc",
+      "hash": "25146e075ce0fc29acfc877f81e5fb4bc924c5364b077c15e527daaa355e400a",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -4871,6 +4909,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -4911,7 +4956,7 @@
         "host": "data.delaware.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.delaware.gov (for Delaware Open Data Portal)"
       },
@@ -4925,15 +4970,9 @@
         "portalDomain": "data.delaware.gov"
       },
       "categories": [
-        "budget-finance",
-        "economy-labor",
-        "education",
-        "environment",
-        "health",
-        "public-safety",
-        "transportation"
+        "general"
       ],
-      "hash": "7083adbe8157d0bf5368c61e47fbea480bf9d6eab545b132409f524e81f6a112",
+      "hash": "32551763cceec986cf455426d64aabd7d98122d2874199af2c94c15bf19eac61",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -4948,6 +4987,13 @@
               "description",
               "displayName",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -5063,7 +5109,7 @@
         "host": "data.everettwa.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.everettwa.gov (for Everett Open Data Portal)"
       },
@@ -5078,15 +5124,9 @@
         "portalDomain": "data.everettwa.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "2ad96a0e274474bfe05f886dcc3ebb4ce5d29e5f375e4a3feff23c4ab61defc5",
+      "hash": "46e6d245206357c800774926fcdbc74e1d556b18f7aaf82cc73fd5a1405e439d",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -5099,6 +5139,13 @@
             "changed": [
               "description",
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -5139,7 +5186,7 @@
         "host": "data.providenceri.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.providenceri.gov (for City of Providence Open Data Portal)"
       },
@@ -5154,15 +5201,9 @@
         "portalDomain": "data.providenceri.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "3580113f1c7f32cc7cc2615b36e3e2fe0bd5d0efe36cc099ba64fa8959695d76",
+      "hash": "296611b32029897cbfc88103651e7278cc399f7dbb986c11a18ed02290cf6b45",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -5174,6 +5215,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -5358,7 +5406,7 @@
         "host": "data.nola.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.nola.gov (for New Orleans, LA Open Data)"
       },
@@ -5373,15 +5421,9 @@
         "portalDomain": "data.nola.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "fe4637fefe60e4dbd1dfd5077036087faa70482314516b5d6c9a99b9b058dd55",
+      "hash": "3ea8de7c8aaebe9bc037f3285e5773f87e4be14b5327b4d8d70c756e63ed1c53",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -5396,6 +5438,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -5436,7 +5485,7 @@
         "host": "data.vermont.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.vermont.gov (for Vermont Open Data Portal)"
       },
@@ -5450,15 +5499,9 @@
         "portalDomain": "data.vermont.gov"
       },
       "categories": [
-        "budget-finance",
-        "economy-labor",
-        "education",
-        "environment",
-        "health",
-        "public-safety",
-        "transportation"
+        "general"
       ],
-      "hash": "c5fe8e429ff2a6c58e25fcd2e49d8b8117396ad37a8e8c26a0d6a211eb8367d7",
+      "hash": "5898dfa7992ef46181d3ff46390d7993c1050b95390919de244b375ba85e0740",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -5468,6 +5511,13 @@
           {
             "by": "an IMPL agent (Claude Opus 5.5) for hub issue 346, reading the directory row and its live-check result; no portal was reached",
             "readOn": "2026-12-10",
+            "changed": [
+              "categories"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
             "changed": [
               "categories"
             ]
@@ -5510,7 +5560,7 @@
         "host": "data.princegeorgescountymd.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.princegeorgescountymd.gov (for Prince George's County, MD Open Data (OpenPGC))"
       },
@@ -5525,15 +5575,9 @@
         "portalDomain": "data.princegeorgescountymd.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "f139169c98631fa6ebf840ddcdf2489514e511dae037bf8fba6e9b97bf185637",
+      "hash": "49e0e53020bafde9c33fc0311b2ea3cd5fe2d379586936ab39094f0c95d5ee31",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -5548,6 +5592,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -5799,7 +5850,7 @@
         "host": "performance.ci.janesville.wi.us"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on performance.ci.janesville.wi.us (for City of Janesville Open Data Portal)"
       },
@@ -5814,15 +5865,9 @@
         "portalDomain": "performance.ci.janesville.wi.us"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "57b3d86108671952e37c5adab2c6ff69e8e6666c835cf32c8a7eed0e4c318da9",
+      "hash": "0f47623f839fca606911551ee8f64011c5d2c22581a1c76adfd52dd17a1027bd",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -5834,6 +5879,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the first part of the portal's dataset list, most viewed first, in the platform's catalog API; the portal had no usable category list",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -5950,7 +6002,7 @@
         "host": "data.norfolk.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.norfolk.gov (for City of Norfolk Open Data)"
       },
@@ -5965,15 +6017,9 @@
         "portalDomain": "data.norfolk.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "76ba807007bcf1348e31a070d8f5a469c34fb76d100097ac302afc7b415205a4",
+      "hash": "0a3e29b4536d1af6b1a51837278a91a1f0a85735f05b01efcdb645ecdb4a0e95",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -5988,6 +6034,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -6028,7 +6081,7 @@
         "host": "datainsights.encinitasca.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on datainsights.encinitasca.gov (for Encinitas Data & Insights)"
       },
@@ -6043,15 +6096,9 @@
         "portalDomain": "datainsights.encinitasca.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "cd7e829d02742f4881928ffe2a6c661c77b2be26a42d8f26486ff5d70bfcde79",
+      "hash": "20c10a9989f4621d373ef697ba2ae49adc617c8b72b24a8b9050f21c9f093313",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -6063,6 +6110,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -6173,7 +6227,7 @@
         "host": "data.roseville.ca.us"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.roseville.ca.us (for Roseville Open Data)"
       },
@@ -6188,15 +6242,9 @@
         "portalDomain": "data.roseville.ca.us"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "707991c3fc9dbc6a86299a28c5374e366cf19960cb5f84a20f798aa113c7751a",
+      "hash": "dfd2da4c43457a837806a898f762af92ddd83c0d57df17c52c27417f90d41595",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -6208,6 +6256,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -6248,7 +6303,7 @@
         "host": "data.cityofgainesville.org"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.cityofgainesville.org (for DataGNV - Gainesville's Open Data Portal)"
       },
@@ -6263,15 +6318,9 @@
         "portalDomain": "data.cityofgainesville.org"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "e3c64dac20bb55a588046b585d33340338ddfb2f207c5bb8b4dcd8fe05ecc215",
+      "hash": "51c4f6667d7ff99d79f1f5f3e03e3137aa52e7e1f837a41796486eaf5ac9169b",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -6283,6 +6332,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -6540,7 +6596,7 @@
         "host": "cookcounty.data.socrata.com"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on cookcounty.data.socrata.com (for Cook County Open Data Catalog)"
       },
@@ -6555,15 +6611,9 @@
         "portalDomain": "cookcounty.data.socrata.com"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "1035dc38aeff65706d1197b66c0404f8009e2b417081b6a19c7b76cd8ecb3f67",
+      "hash": "4b0652c917e59bc4e4e171b973a69dae3a413a9d07f7bf837c9f1e2235ff3fea",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -6576,6 +6626,13 @@
             "changed": [
               "description",
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -6616,7 +6673,7 @@
         "host": "data.modestogov.com"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.modestogov.com (for Modesto City View)"
       },
@@ -6631,15 +6688,9 @@
         "portalDomain": "data.modestogov.com"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "5eb9bede3942697248c8eda56eb585a4e0aa85b4cacffa0c1b97bf5bc16a965d",
+      "hash": "4ac6f4004cbdec4652d1fafebf39b4ee9172b90964b6e322c7f056985182552a",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -6651,6 +6702,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -6977,7 +7035,7 @@
         "host": "data.cincinnati-oh.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.cincinnati-oh.gov (for Cincinnati Open Data Portal)"
       },
@@ -6992,15 +7050,9 @@
         "portalDomain": "data.cincinnati-oh.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "4ef3c661a6c0feb64e766cdecf63a9b10ba1c4fa5ffd797f010ac5fa01743d74",
+      "hash": "4384a72bf2b0f4974fb677da8f61b91907b388807a4bc4ad1cd45472bb79a248",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -7015,6 +7067,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -7055,7 +7114,7 @@
         "host": "data.sonomacounty.ca.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.sonomacounty.ca.gov (for Sonoma County Open Data)"
       },
@@ -7070,15 +7129,9 @@
         "portalDomain": "data.sonomacounty.ca.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "21d2a76fd89dad3b6b7cca754331c7e8de72fd267a4022110dbdfa444b1659e2",
+      "hash": "7efef08579be234f29025e05b82e621c6635f6e865e4060e8045ac8d58ae07f9",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -7093,6 +7146,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -7133,7 +7193,7 @@
         "host": "dashboard.plano.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on dashboard.plano.gov (for City of Plano Open Data Portal)"
       },
@@ -7148,15 +7208,9 @@
         "portalDomain": "dashboard.plano.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "31d0e968677d8817a03ae8db432ea233581465b5a18eb5f8832b54e53cf411e3",
+      "hash": "b2e317582bebb39fee5cab8699440c5770747c630120cf2751a1a2ddd43d322b",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -7171,6 +7225,13 @@
               "displayName",
               "place.names",
               "prompt.citation"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -7211,7 +7272,7 @@
         "host": "data.dumfriesva.gov"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on data.dumfriesva.gov (for Dumfries Open Data Portal)"
       },
@@ -7226,15 +7287,9 @@
         "portalDomain": "data.dumfriesva.gov"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "5c00526e650433bf523915a7156501c2b5d0c3e8a774a591be84f67ba357cecd",
+      "hash": "d11878a52efbb02a332f7adb117223c16976b5e6a5fe71e05592e9a1c7e92695",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -7246,6 +7301,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]
@@ -7286,7 +7348,7 @@
         "host": "springfield.data.socrata.com"
       },
       "author": "civic-ai-tools: the portal-pack template",
-      "version": "1.0",
+      "version": "1.1",
       "prompt": {
         "citation": "the dataset ID on springfield.data.socrata.com (for Springfield Open Data)"
       },
@@ -7301,15 +7363,9 @@
         "portalDomain": "springfield.data.socrata.com"
       },
       "categories": [
-        "311-service-requests",
-        "permits-licensing",
-        "inspections",
-        "public-safety",
-        "housing",
-        "transportation",
-        "payroll-workforce"
+        "general"
       ],
-      "hash": "d450ae8f38b703cccab48c0ac58d52446131e32355808e00382ed0f1294c2fd6",
+      "hash": "a80ebd10f425cfc8a899210b1274fe85354145f6302e687e63fc4b38163b85c7",
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "portal-catalog",
@@ -7321,6 +7377,13 @@
             "readOn": "2026-12-10",
             "changed": [
               "place.names"
+            ]
+          },
+          {
+            "by": "an agent for hub issue 371, reading the portal's category list in the platform's catalog API",
+            "readOn": "2026-12-20",
+            "changed": [
+              "categories"
             ]
           }
         ]

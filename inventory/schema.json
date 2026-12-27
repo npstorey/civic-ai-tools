@@ -120,6 +120,7 @@
       }
     },
     "categories": {
+      "description": "The subjects an entry covers. `general`, in the vocabulary since inventory version 10, is a source not limited to a few subjects, and is alone when present.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
@@ -144,8 +145,17 @@
           "environment",
           "elections",
           "property-land",
-          "government-operations"
+          "government-operations",
+          "general"
         ]
+      },
+      "if": {
+        "contains": {
+          "const": "general"
+        }
+      },
+      "then": {
+        "maxItems": 1
       }
     },
     "registry": {
