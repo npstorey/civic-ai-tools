@@ -293,6 +293,19 @@ for (const [serverType, from, knows] of HELD_CASES) {
   });
 }
 
+test('A1-3: a held entry is not offered where the configuration has an address for its sourceId', () => {
+  // The CKAN server filed under a known serverType that has no code for it: its sourceId keeps a configured address.
+  const entries = FILE.entries.map((e) => (e.sourceId === 'ckan-server' ? { ...e, serverType: 'mcp-remote' } : e)) as InventoryDocument['entries'];
+  const router = createCivicRouter(manifestFromInventory({ ...FILE, entries }, CIVIC_KINDS));
+  assert.ok(heldEntries(router.manifest).some((e) => e.sourceId === 'ckan-server'), 'the entry is held');
+  const configured = readMcpEnv({ CKAN_MCP_URL: 'https://ckan.example.org/mcp' });
+  assert.equal(router.configuredSources(configured)['ckan-server'], 'https://ckan.example.org/mcp', 'its address is configured');
+  assert.equal(router.isSourceOffered(configured, 'ckan-server'), false);
+  for (const selection of [undefined, ['ckan-server']]) {
+    assert.equal(router.sourcesOffered(configured, selection).find((r) => r.sourceId === 'ckan-server')?.reason, 'not-configured');
+  }
+});
+
 test('A1-3: a pack over a held server is refused, naming the pack and its base; a serverType with no kind still throws', () => {
   const held = unknownServer('socrata', 'socrata');
   const pack = { ...portalPack(), base: held.id as string };

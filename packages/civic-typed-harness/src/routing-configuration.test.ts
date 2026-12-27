@@ -282,6 +282,15 @@ test('A11 routing configuration: a hash of the right form that is not the SHA-25
   derivationRefuses(edited((v) => { v.hash = hash('routing configuration'); }), 'a hash of other text');
 });
 
+test('A11 routing configuration: a hash that differs from the SHA-256 of the four members in any one of its 64 digits is refused', () => {
+  const right = GOOD().hash as string;
+  assert.doesNotThrow(() => buildCompositionExtension({ routingConfiguration: GOOD() as unknown as RoutingConfigurationInput }));
+  for (let i = 0; i < right.length; i++) {
+    const wrong = `${right.slice(0, i)}${right[i] === '0' ? '1' : '0'}${right.slice(i + 1)}`;
+    derivationRefuses(edited((v) => { v.hash = wrong; }), `the hash changed at digit ${i + 1} of 64`);
+  }
+});
+
 test('A11 routing configuration: changing any one member moves the hash, so the recorded hash no longer matches and the value is refused', () => {
   const edits: Array<[string, (v: Record<string, any>) => void]> = [
     ['rule.id', (v) => { v.rule.id = 'flat'; }],

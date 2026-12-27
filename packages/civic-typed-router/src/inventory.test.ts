@@ -674,6 +674,24 @@ test('manifestFromInventory refuses, naming the alias and the field: an unknown 
   refused('data-commons', (e) => ((e.prompt as Record<string, unknown>).preambleEntry = 'text'), /: data_commons: prompt\.preambleEntry: /);
 });
 
+test("manifestFromInventory holds a server's toolsRef to its kind's schemas: every name, and the whole hash", () => {
+  const FILE_REF = entryIn(readInventory(), 'nyc-charter').toolsRef!;
+  const refused = (ref: { toolNames?: readonly string[]; sha256?: string }, field: string) => {
+    const copy = readInventory();
+    Object.assign(entryIn(copy, 'nyc-charter').toolsRef!, ref);
+    assert.throws(
+      () => manifestFromInventory(copy, CIVIC_KINDS),
+      (error: unknown) => error instanceof InventoryLoadError && error.alias === 'nyc_charter' && error.field === field,
+      `${field}: ${JSON.stringify(ref)}`,
+    );
+  };
+  // The right count and the right hash, with one name that is not the server's.
+  refused({ toolNames: ['no_such_tool', ...FILE_REF.toolNames.slice(1)] }, 'toolsRef.toolNames');
+  // The right start, with the last character changed, and cut short.
+  refused({ sha256: `${FILE_REF.sha256.slice(0, -1)}${FILE_REF.sha256.endsWith('0') ? '1' : '0'}` }, 'toolsRef.sha256');
+  refused({ sha256: FILE_REF.sha256.slice(0, 8) }, 'toolsRef.sha256');
+});
+
 // --- A0.5: the pack kind ----------------------------------------------------------------
 
 const PORTAL = 'data.cityofnewyork.us';
@@ -1038,6 +1056,7 @@ test('A1.5: manifestFromInventory refuses a pack with no basePins, a malformed p
 
 test("A1.5: the Socrata kind holds a pack's api to its filter: platform socrata, host its portal, dataset its dataset_id", () => {
   refusedPack(packChanged((p) => ((p.api as Record<string, string>).host = 'data.cityofchicago.org')), 'api.host', /is "data\.cityofchicago\.org"; a Socrata pack's host is its filter\.portal, "data\.cityofnewyork\.us"$/);
+  refusedPack(packChanged((p) => delete (p.api as Record<string, string>).host), 'api.host', /is absent; a Socrata pack's host is its filter\.portal, "data\.cityofnewyork\.us"$/);
   refusedPack(packChanged((p) => ((p.api as Record<string, string>).dataset = 'erm2-nwe9')), 'api.dataset', /its filter\.dataset_id, "dg92-zbpx"$/);
   refusedPack(packChanged((p) => delete (p.api as Record<string, string>).dataset), 'api.dataset', /is absent; a Socrata pack's dataset is its filter\.dataset_id, "dg92-zbpx"$/);
   refusedPack(packChanged((p) => ((p.api as Record<string, string>).platform = 'ckan')), 'api.platform', /is "ckan"/);
@@ -1045,6 +1064,13 @@ test("A1.5: the Socrata kind holds a pack's api to its filter: platform socrata,
   // A portal-only pack states no dataset.
   assert.equal(manifestFromInventory(withPacks(packEntry({ portal: PORTAL })), CIVIC_KINDS).length, CIVIC_MANIFEST.length + 1);
   assert.throws(() => manifestFromInventory(withPacks(packEntry({ portal: PORTAL }, { api: { platform: 'socrata', host: PORTAL, dataset: DATASET } })), CIVIC_KINDS), /city_record: api\.dataset: is "dg92-zbpx"; the filter fixes no dataset_id/);
+});
+
+test("manifestFromInventory holds a pack's inline guidance to its blockSha256: a wrong one and an absent one are each refused", () => {
+  const guidance = (p: Record<string, unknown>) => p.guidance as { kind: string; blockSha256?: string };
+  assert.equal(guidance(FILE_PACK() as unknown as Record<string, unknown>).kind, 'inline');
+  refusedPack(packChanged((p) => (guidance(p).blockSha256 = '0'.repeat(64))), 'guidance.blockSha256', /the text hashes to [0-9a-f]{64}$/);
+  refusedPack(packChanged((p) => delete guidance(p).blockSha256), 'guidance.blockSha256', /the text hashes to [0-9a-f]{64}$/);
 });
 
 test("A1.7 (G0-C1 = A): the Data Commons entry's id is the endpoint form in the file and the mirror, and its freshnessSource no longer names agent-toolkit's server", () => {

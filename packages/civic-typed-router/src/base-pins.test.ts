@@ -81,6 +81,26 @@ test('A1.4: a difference names the member, the pinned value and the observed one
   assert.deepEqual(differs(observed((o) => o.tools.push(structuredClone(tool('fetch'))))), [{ pin: 0, member: 'tools.fetch', pinned: PIN.tools.fetch, observed: 'listed 2 times' }]);
 });
 
+test('checkBasePins: a base that states no server name differs from the pin, with nothing observed', () => {
+  assert.deepEqual(checkBasePins([PIN], observed((o) => delete o.serverName)), { ok: false, differences: [{ pin: 0, member: 'serverName', pinned: PIN.serverName }] });
+});
+
+test("checkBasePins: a called tool's schema is held to the whole pinned hash, not to its first characters", () => {
+  const limited = (maximum: number): McpListedTool => ({ name: 't', inputSchema: { type: 'object', properties: { limit: { type: 'integer', maximum } } } });
+  // Two schemas, found by search, whose hashes share their first eight characters.
+  const pinned = mcpToolSchemaSha256(limited(35714));
+  const live = mcpToolSchemaSha256(limited(40600));
+  assert.equal(live.slice(0, 8), pinned.slice(0, 8));
+  assert.notEqual(live, pinned);
+  const pin: BasePin = { serverName: 'base', serverVersion: '1.0.0', tools: { t: pinned } };
+  const base = (tool: McpListedTool): ObservedBase => ({ serverName: 'base', serverVersion: '1.0.0', tools: [tool] });
+  assert.deepEqual(checkBasePins([pin], base(limited(35714))), { ok: true, pin: 0 });
+  assert.deepEqual(checkBasePins([pin], base(limited(40600))), { ok: false, differences: [{ pin: 0, member: 'tools.t', pinned, observed: live }] });
+  // A pin wrong in its last character only is a difference too.
+  const lastWrong = `${pinned.slice(0, -1)}${pinned.endsWith('0') ? '1' : '0'}`;
+  assert.deepEqual(checkBasePins([{ ...pin, tools: { t: lastWrong } }], base(limited(35714))), { ok: false, differences: [{ pin: 0, member: 'tools.t', pinned: lastWrong, observed: pinned }] });
+});
+
 test('A1.4: with two pins, an observation equal to the second matches it; one equal to neither names each pin\'s first difference', () => {
   const next: BasePin = { ...PIN, serverVersion: '0.9.3' };
   assert.deepEqual(checkBasePins([PIN, next], observed((o) => (o.serverVersion = '0.9.3'))), { ok: true, pin: 1 });
