@@ -331,7 +331,7 @@ test('civicaitools-v2 bundle: bundle.md and specification Appendices E and G nam
   assert.equal(bundleMdRow('URL'), `\`${v2.url}\``);
   assert.ok(bundleMdRow('Revision').startsWith(`${v2.revision}, dated ${v2.date}`), bundleMdRow('Revision'));
   const spec = readFileSync(SPEC_PATH, 'utf8');
-  assert.ok(spec.includes(`Version: v0.1.20\nTag: ${SPEC_TAG}\n`), 'the specification is at the tag the URL names');
+  assert.ok(spec.includes(`\n- **2026-12-20** — Producer-profile subtype patch revision (v0.1.20; decision record [ADR-0041](../adr/${ADR_FILE})`), 'Appendix G records the revision at the tag the URL names');
   assert.ok(spec.includes(`(SHA-256 \`${digest}\`)`), 'Appendix E records the digest');
   assert.ok(spec.includes(`is at revision 1, at this revision's tag, SHA-256 \`${digest}\`. It has sixty-one entries:`), 'Appendix G records the digest and the count');
   assert.equal(spec.split(digest).length - 1, 2, 'the digest is stated twice in the specification');

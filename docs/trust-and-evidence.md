@@ -6,7 +6,7 @@
 
 ## What this document is, and what it is not
 
-The [Typed Standards Specification](architecture/typed-standards-specification.md) already carries the protocol-level threat model. §10.1 names the adversaries the envelope is designed to detect. §10.2 names the threats it explicitly does not address. §9.2 enumerates the sixteen checks a verifier performs on a node (fifteen until v0.1.9 added #16, the content-profile label). §9.3 names what no verifier can determine from any combination of public sources.
+The [Typed Standards Specification](architecture/typed-standards-specification.md) already carries the protocol-level threat model. §10.1 names the adversaries the envelope is designed to detect. §10.2 names the threats it explicitly does not address. §9.2 enumerates the seventeen checks a verifier performs on a node (fifteen until v0.1.9 added #16, the content-profile label, and v0.1.13 added #17, the content-profile system prompt). §9.3 names what no verifier can determine from any combination of public sources.
 
 This document is the **reference-implementation companion** to those sections. It describes what a signature on a record published by *this* codebase establishes — by capture method, by field, by visibility state, by signing tier — and it **cites the specification rather than restating it**. Nothing here is normative. Where a sentence below and the specification appear to disagree, the specification governs; treat the disagreement as a defect in this document and report it.
 
@@ -22,6 +22,8 @@ Every statement about what the code does was read off source at a fixed point. N
 | `civic-ai-tools-website` (the reference implementation) | `f943e98` | 2026-08-21, re-verified 2026-08-22 |
 | `typedstandards` (the portable verifier) | `08d6af9` | 2026-08-21, re-verified 2026-08-22 |
 | `typedstandards` (both cores, for the self-certified signer and the v0.1.9 additions only) | `fb411a2` | 2026-09-21 |
+| `typedstandards` (check #6 only) | `b09ad8f` | 2026-12-28 |
+| `civic-ai-tools-website` (check #6 only) | `95c6764` | 2026-12-28 |
 
 Passages that cite `fb411a2` say so; they cite specification v0.1.9 by section, and the neutral verifier's code by function name, since its lines were changing when those passages were written.
 
@@ -158,12 +160,12 @@ Check #1 is worth singling out because it is where a naive implementation would 
 
 **This is a measured gap, stated plainly.** §9.2 defines a conformant verifier as one that "performs every check in §9.2" (`:1389`). All three environments named above were read, and all three are represented below — the portable library and the reference implementation's server-side verify for #6, the portable library for #13, and the neutral verifier for its own record of both:
 
-- **#6** (`metadata.signingKeyId` consistency, `:1400`) is **absent in both** — zero occurrences of `signingKeyId` in `typedstandards/packages/verify-core/src/`, and zero in the reference implementation's `src/lib/evidence/verify.ts`.
+- **#6** (`metadata.signingKeyId` consistency) is **performed by the portable library and not shown on the record page.** The library compares the envelope's `kid` with `metadata.signingKeyId` (`checkSigningKeyIdConsistency` in `verify-core/src/checks.ts`, `typedstandards` `b09ad8f`), and the neutral verifier shows the result as a status of its own. The reference implementation's verify route does not return that result, and its record page's badge takes no input from it (`civic-ai-tools-website` `95c6764`).
 - **#13** (`nodeId` cross-check, `:1407`) **recomputes the value but does not perform the cross-check.** The envelope hash is recomputed and returned as `nodeId` (`verify-core/src/verify.ts:183-184`, populated at `:364`; `checks.ts:33` records that the recompute "drives both check #1 … and check #13"). What is not performed is comparing an attestation's `targetNodeId` against that recomputed value.
 
-The neutral verifier documents both as not surfaced as discrete status codes (`typedstandards/apps/web/src/lib/trust-signal.ts:697-704`); the reference implementation carries the same note (`civic-ai-tools-website/src/lib/evidence/trust-signal.ts:766-773`). This is a statement about the three environments read, not about every verifier that might exist. Registered as [Q71](architecture/open-questions.md#q71--92-conformance-vs-implementation-checks-6-and-13-in-the-measured-verifier-environments); no fix is asserted here.
+The neutral verifier documents #13 as not surfaced as a discrete status code (`typedstandards/apps/web/src/lib/trust-signal.ts`, `b09ad8f`); the reference implementation documents both #6 and #13 so (`civic-ai-tools-website/src/lib/evidence/trust-signal.ts`, `95c6764`). This is a statement about the three environments read, not about every verifier that might exist. Registered as [Q71](architecture/open-questions.md#q71--92-conformance-vs-implementation-checks-6-and-13-in-the-measured-verifier-environments); no fix is asserted here.
 
-**What the record page's badge shows while those two do not run.** It shows the green tier, labeled `Integrity verified`.
+**What the record page's badge shows without those two.** It shows the green tier, labeled `Integrity verified`.
 
 The badge is a worst-tier-wins roll-up over the checks that emit a status (`civic-ai-tools-website/src/lib/evidence/trust-signal.ts:728-737`); if none alarms and none needs attention, and the package is signed, it resolves to `Integrity verified` / "The integrity checks ran cleanly. You can re-run them yourself in the independent verifier." (`:658-662`), rendered as the `verified` tier with a check glyph and the aria-label `Verified` (`:49`, `:81`).
 
@@ -173,7 +175,7 @@ The badge is a worst-tier-wins roll-up over the checks that emit a status (`civi
 - **#11 capture method** is excluded deliberately — it is a label, never assigned a tier (`:488-493`), for the reasons given earlier in this document.
 - **#6 and #13** are excluded because they emit nothing to roll up. They are not inputs to the badge's data shape at all (`:675-691`).
 
-So the honest reading of a green `Integrity verified` badge is: *the eleven checks that ran, ran cleanly.* It is not a statement about #6 or #13, and a reader cannot tell from the badge that two checks in the specification's list produced no verdict. Whether a badge should distinguish "passed" from "did not run" is part of what Q71 leaves open. The badge's own detail text points a reader at the independent verifier for the full breakdown, which is where the per-check list is visible.
+So the honest reading of a green `Integrity verified` badge is: *the eleven checks that ran, ran cleanly.* It is not a statement about #6 or #13, and a reader cannot tell from the badge that it holds no verdict for two checks in the specification's list. Whether a badge should distinguish "passed" from "did not run" is part of what Q71 leaves open. The badge's own detail text points a reader at the independent verifier for the full breakdown, which is where the per-check list is visible.
 
 ## User-attested records are a legitimate trust shape
 
@@ -249,7 +251,7 @@ Four independent mechanisms carry them, each checkable without trusting civicait
 
 - **What it confirms:** the same key signed everything under that identifier (§8.5.1).
 - **What it does not confirm:** who holds the key. No registry vouches for it, and there is no rotation and no revocation: a compromised key can only be abandoned, a new key is a new identifier with no link to the old one, and nothing in a record signed under the old key says it was abandoned (§8.5.1; §10.2).
-- **What can raise it:** only a registry fetched from an `https:` URL the record declares (`trustRegistryUrl`), which can lower the status or raise it to what that registry says. A registry carried in the bundle, or obtained any other way, can only lower it (`revoked`, `deprecated_invalid`) and never raise it above `self_certified` (§8.3.3 rule 3; §9.4). The portable library does not decide where a registry came from: the caller states it, and an unstated source is treated as carried in the bundle (`trust-registry.ts:52-67`; `verify.ts:173-177`, `:347-367`; `self-certifying.ts:64-73`). In the neutral verifier, `registryProvenanceOf` (`apps/web/src/lib/verify-flow.ts`) states it.
+- **What can raise it:** only a registry fetched from an `https:` URL the record declares (`trustRegistryUrl`), which can lower the status or raise it to what that registry says. A registry carried in the bundle, or obtained any other way, can only lower it (`revoked`, `deprecated_invalid`, `unknown_status`) and never raise it above `self_certified` (§8.3.3 rule 3; §9.4). The portable library does not decide where a registry came from: the caller states it, and an unstated source is treated as carried in the bundle (`trust-registry.ts:52-67`; `verify.ts:173-177`, `:347-367`; `self-certifying.ts:64-73`). In the neutral verifier, `registryProvenanceOf` (`apps/web/src/lib/verify-flow.ts`) states it.
 - **How it is shown:** as `self_certified`, never as "Verified". The portable library reports it with `verified: false` (`trust-registry.ts:69-75`; `self-certifying.ts:107-111`). The neutral verifier renders its `self_certified` entry in `KEY_TRUST_SIGNALS` (`apps/web/src/lib/trust-signal.ts`) at the calm `normal` tier, and `rollupVerdict` (`verify-flow.ts`) gives an intact, validly signed self-certified record a `normal` headline that names the self-certified signer, never the `verified` tier or its "Verified" headline.
 
 **Offline verification — the precise scope.** Zero-network, full-depth verification is a **demonstrated property of the self-contained commitment bundle** (the `?inline=1` form), which carries the proofs and the publisher's trust registry inline (§9.4, `:1422`). It is *not* a property of the bare package: the canonical single-blob package "still does not embed its own proofs, so a bare package handed to a verifier without its accompanying commitment view still depends on an out-of-band proof carrier" (§9.4, `:1431`).
@@ -307,7 +309,7 @@ An author can withdraw a record: a signed, public action with a stated reason. W
 
 ## Key rotation
 
-Signing keys rotate per the runbook at `civic-ai-tools-website/docs/key-rotation.md`. Older keys stay in the trust registry indefinitely, and records signed under a **retired** key remain verifiable — the registry's per-key status semantics are what §9.2 #5 applies (`:1399`).
+Signing keys rotate per the runbook at `civic-ai-tools-website/docs/key-rotation.md`. Older keys stay in the trust registry indefinitely. A record signed under a **retired** (`deprecated`) key stays trusted when a proved time, a verified timestamp or the log's time under the log's own signature, shows that the package existed before the key's `deprecatedAt`; without one, check #5 reports `deprecated_invalid`, which rejects the record (specification §8.3.3 and §9.1.1). The registry's per-key status semantics are what §9.2 #5 applies (`:1399`).
 
 **A compromised key is a different case, and the specification declines it as a threat.** §10.2 (`:1458`) states it plainly: a signing key disclosed to an adversary can produce valid signatures under that `kid` until the registry entry is moved to `revoked` status. The registry's `revoked` status is the mitigation the specification names (§8.3.3), and check #5 reports it — but pre-revocation signatures may have been produced by the legitimate signer or by the adversary, and, in the specification's words, "the distinction lives in the timestamp's relationship to the disclosure event — a forensic question, not a protocol guarantee." An offline verifier working from a bundle generated before the revocation cannot see it at all (§9.4, `:1433`). A self-certified signer (see *How to verify a record*) has no registry entry to revoke, so this mitigation does not reach it unless a registry lists its key (§8.5.1; §10.2).
 
