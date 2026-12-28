@@ -2,7 +2,7 @@
   "schema": "civic-inventory/4",
   "id": "civic",
   "version": "2026-12-28.1",
-  "note": "Version 11 (hub issue 379): version 10's entries, and the U.S. Census server (us-census), a curated server entry whose tools are data (tools/us-census.json). Every other entry is unchanged.",
+  "note": "Version 11 (hub issue 379): version 10's entries, and the U.S. Census server (us-census), a curated server entry whose tools are data (tools/us-census.json). The Data Commons server's description now says that where a U.S. Census Bureau source is listed, that source is used for Census figures. Every other entry is unchanged.",
   "entries": [
     {
       "kind": "server",
@@ -93,7 +93,7 @@
       "alias": "data_commons",
       "sourceId": "data-commons",
       "displayName": "Google Data Commons MCP Server",
-      "description": "Google Data Commons: statistical series from the U.S. Census Bureau (ACS, Decennial), BLS, CDC, the Department of Education, EPA and other official agencies, for countries, states, counties, cities, census tracts and ZIP code areas. Cannot return city operational records such as 311 requests, permits or inspections, and has no figures for city-drawn areas such as community districts, council districts or neighborhoods.",
+      "description": "Google Data Commons: statistical series from the U.S. Census Bureau (ACS, Decennial), BLS, CDC, the Department of Education, EPA and other official agencies, for countries, states, counties, cities, census tracts and ZIP code areas. Where a U.S. Census Bureau source is listed, use that source for Census figures; otherwise use Data Commons. Cannot return city operational records such as 311 requests, permits or inspections, and has no figures for city-drawn areas such as community districts, council districts or neighborhoods.",
       "freshness": "Live API over published statistical releases: a figure changes only when an agency publishes a new release, and each carries its release vintage (the ACS releases annually).",
       "freshnessSource": "The Data Commons guidance this package embeds (src/civic/data-commons.ts, hand-synced from the hub's docs/skills/data-commons.md): \"ACS releases annually\" and \"Surface the vintage\". The server at the default address is the MCP server built into Google's Data Commons Mixer (github.com/datacommonsorg/mixer, internal/server/mcp): it reported its version as 8aed5d1, a mixer commit, on 2026-11-12, and mixer's deploy/apigee/README.md states that it \"runs inside Mixer and is served by the same Cloud Endpoints (ESP) service as the Mixer API\".",
       "configuration": {
@@ -160,6 +160,13 @@
             "readOn": "2026-12-27",
             "changed": [
               "categories"
+            ]
+          },
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 379: the description states which source answers for Census figures where a U.S. Census Bureau source is listed",
+            "readOn": "2026-12-28",
+            "changed": [
+              "description"
             ]
           }
         ]

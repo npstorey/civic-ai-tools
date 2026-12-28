@@ -78,7 +78,7 @@ import { toolsFromFile, type CivicToolsFiles } from './tools-file.ts';
 export const CIVIC_INVENTORY = Object.freeze({
   id: 'civic',
   version: '2026-12-28.1',
-  hash: '02be3538ff019c51c88d5889e6ba867ddebda91a31fdfa65fb9f19d257b883bd',
+  hash: '612f255eb4071a852058eac30616b243b8b1fc33312e1f93bb9c9a32bd8a89db',
 });
 
 /** What the civic inventory's entries carry for the prompt frame: strings

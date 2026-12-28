@@ -248,11 +248,11 @@ Universal guidance for querying federal and international statistical data throu
 
 ## Purpose and when to use
 
-Data Commons is a unified knowledge graph of aggregated statistics from authoritative sources: U.S. Census Bureau (ACS, Decennial), BLS, CDC, Department of Education, EPA, and many international statistical agencies. Use it for demographic, labor, health, education, and environment indicators — anything that answers "how many people / what share / what rate" for a place and a time.
+Data Commons is a unified knowledge graph of aggregated statistics from authoritative sources: U.S. Census Bureau (ACS, Decennial), BLS, CDC, Department of Education, EPA, and many international statistical agencies. Use it for demographic, labor, health, education, and environment indicators — anything that answers "how many people / what share / what rate" for a place and a time. Where a U.S. Census Bureau source is listed, use that source for Census figures (ACS, Decennial); otherwise use Data Commons.
 
-- **Use Data Commons when** the question needs an ACS / Decennial / BLS / CDC / NCES / EPA figure with an auditable source and vintage.
+- **Use Data Commons when** the question needs a BLS / CDC / NCES / EPA figure with an auditable source and vintage, or an ACS / Decennial figure when no U.S. Census Bureau source is listed.
 - **Use Socrata when** the question is about city operational data (311, permits, crime, inspections, licenses, payroll, violations) or data that changes daily.
-- **Use both when** equity questions need operational data joined against demographic context. See *Cross-source decision logic* below.
+- **Use both when** equity questions need operational data joined against demographic context; where a U.S. Census Bureau source is listed, take Census figures from that source. See *Cross-source decision logic* below.
 
 ## Three-tool workflow
 
@@ -333,13 +333,13 @@ To prevent silent wrong answers:
 
 ## Cross-source decision logic
 
-When a question touches both demographic data (Data Commons) and civic operational data (Socrata), plan the work before making tool calls:
+When a question touches both demographic data (a U.S. Census Bureau source where one is listed, otherwise Data Commons) and civic operational data (Socrata), plan the work before making tool calls:
 
 1. **Split the question.** Which part is demographic, which is operational?
 2. **Fetch operational data from Socrata** at the most specific geography it supports.
-3. **Fetch demographic data from Data Commons** at census tract, or the nearest supported geography.
-4. **Join on tract DCID**, not on mismatched place types. If a question cannot be answered at tract resolution (e.g., "by community district"), explain the geography gap rather than joining across mismatched units.
-5. **Attribute each number to its source in the output.** The reader should see at a glance which figures came from Socrata and which from Data Commons.
+3. **Fetch demographic data from a U.S. Census Bureau source where one is listed, otherwise from Data Commons**, at census tract, or the nearest supported geography.
+4. **Join on tract DCID** (or the tract GEOID, from a U.S. Census Bureau source), not on mismatched place types. If a question cannot be answered at tract resolution (e.g., "by community district"), explain the geography gap rather than joining across mismatched units.
+5. **Attribute each number to its source in the output.** The reader should see at a glance which figures came from which source.
 
 If a question is genuinely ambiguous — "how many New Yorkers earn under $50k?" could be ACS or NYC payroll — ask one brief clarifying question before querying.
 
@@ -388,7 +388,7 @@ export const DATA_COMMONS_ENTRY: CivicManifestEntry = {
   sourceId: 'data-commons',
   displayName: 'Google Data Commons MCP Server',
   description:
-    'Google Data Commons: statistical series from the U.S. Census Bureau (ACS, Decennial), BLS, CDC, the Department of Education, EPA and other official agencies, for countries, states, counties, cities, census tracts and ZIP code areas. Cannot return city operational records such as 311 requests, permits or inspections, and has no figures for city-drawn areas such as community districts, council districts or neighborhoods.',
+    'Google Data Commons: statistical series from the U.S. Census Bureau (ACS, Decennial), BLS, CDC, the Department of Education, EPA and other official agencies, for countries, states, counties, cities, census tracts and ZIP code areas. Where a U.S. Census Bureau source is listed, use that source for Census figures; otherwise use Data Commons. Cannot return city operational records such as 311 requests, permits or inspections, and has no figures for city-drawn areas such as community districts, council districts or neighborhoods.',
   freshness:
     'Live API over published statistical releases: a figure changes only when an agency publishes a new release, and each carries its release vintage (the ACS releases annually).',
   freshnessSource:

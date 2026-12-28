@@ -3,7 +3,7 @@
   "version": "2026-12-28.1",
   "addedOn": "2026-12-10",
   "entries": "101",
-  "note": "Version 11 (hub issue 379): version 10's entries, and the U.S. Census server (us-census), a curated server entry whose tools are data (tools/us-census.json). Every other entry is unchanged.",
+  "note": "Version 11 (hub issue 379): version 10's entries, and the U.S. Census server (us-census), a curated server entry whose tools are data (tools/us-census.json). The Data Commons server's description now says that where a U.S. Census Bureau source is listed, that source is used for Census figures. Every other entry is unchanged.",
   "directory": {
     "path": "inventory/sources/socrata-portals.json",
     "file": "data/portals/socrata.json",

@@ -36,6 +36,7 @@ import {
   type CivicRouter,
   type McpRegistryEnv,
 } from './index.ts';
+import { censusWordsNow } from './__fixtures__/census-words.mjs';
 import { dataCommonsV2Prompt, dataCommonsV2Tools } from './__fixtures__/data-commons-v2-delta.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -128,11 +129,14 @@ function aliasedToolsText(router: CivicRouter, capture: ToolsCapture, selection?
 
 /** The Data Commons delta (hub issue 255), as `router-goldens.test.ts`
  *  applies it: each golden output with its Data Commons spans, pinned,
- *  replaced by the entry's own, in the bare view. */
+ *  replaced by the entry's own, in the bare view.
+ *  The capture's own words are otherwise unchanged but for Boston
+ *  OpenContext's guidance, whose changed lines (hub issue 379) are put into
+ *  the words `__fixtures__/census-words.mjs` states. */
 const DATA_COMMONS_V2 = {
   tools: (output: string): string => dataCommonsV2Tools(output, DATA_COMMONS_ENTRY.tools),
   prompt: (capture: { output: string; publicationHost: string | null }): string =>
-    dataCommonsV2Prompt(capture.output, capture.publicationHost, {
+    dataCommonsV2Prompt(censusWordsNow(capture.output, ['boston-opencontext guidance']), capture.publicationHost, {
       entry: civicPreambleEntry('data-commons'),
       skill: dataCommonsSkill(capture.publicationHost),
     }),

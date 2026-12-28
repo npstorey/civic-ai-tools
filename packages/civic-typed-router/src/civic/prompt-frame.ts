@@ -46,7 +46,7 @@ const PREAMBLE_ENTRIES: Record<SourceId, (view: SourceView) => string> = {
   socrata: (view) =>
     `**Socrata open data portals** — city operational data such as 311 requests, building permits, inspections, crime, housing violations, payroll, and licenses. Covers NYC, Chicago, SF, Seattle, LA, and hundreds of other portals — but not Boston. Tools: ${toolsList(view, 'socrata', ['get_data'])}.`,
   'data-commons': (view) =>
-    `**Google Data Commons** — authoritative federal and international statistical data from the U.S. Census Bureau (ACS, Decennial), BLS, CDC, Department of Education, EPA, and other official agencies. Tools: ${toolsList(view, 'data-commons', ['resolve_entities', 'search_indicators', 'get_observations'])}.`,
+    `**Google Data Commons** — authoritative federal and international statistical data from the U.S. Census Bureau (ACS, Decennial), BLS, CDC, Department of Education, EPA, and other official agencies. Where a U.S. Census Bureau source is listed, use that source for Census figures; otherwise use Data Commons. Tools: ${toolsList(view, 'data-commons', ['resolve_entities', 'search_indicators', 'get_observations'])}.`,
   'boston-opencontext': (view) =>
     `**Boston OpenContext** — the City of Boston's CKAN-native open-data MCP, fronting data.boston.gov. 311, permits, crime, inspections, property, elections, schools, parcels, and neighborhoods for Boston specifically. Tools: ${toolsList(view, 'boston-opencontext', ['ckan__search_datasets', 'ckan__get_dataset', 'ckan__query_data', 'ckan__get_schema', 'ckan__execute_sql', 'ckan__aggregate_data'])}.`,
 };
@@ -56,21 +56,27 @@ export function civicPreambleEntry(sourceId: SourceId, view: SourceView = BARE_V
   return lookUp(PREAMBLE_ENTRIES, sourceId, "civicPreambleEntry has the three code sources' entries only", "another source's entry is its manifest entry's")(view);
 }
 
-/** The ids a preamble rule routes to: the three code sources, and the hosted
- *  CKAN server (since 0.12.0; in 0.11.0, the Boston pack over it). */
-type RuleSourceId = SourceId | 'ckan-server';
+/** The ids a preamble rule routes to: the three code sources, the hosted CKAN
+ *  server (since 0.12.0; in 0.11.0, the Boston pack over it), and the U.S.
+ *  Census server, a source loaded from the inventory's data. */
+type RuleSourceId = SourceId | 'ckan-server' | 'us-census';
 
 /** The preamble's source-selection rules, in order; a rule that routes to a
  *  source is stated only when that source is offered, and a rule with
  *  `unless` is not stated when that source is offered too. Since 0.12.0 the
  *  CKAN server's Boston rule leads (in 0.11.0, the Boston pack's), and Boston
  *  OpenContext's is stated only when the server is not offered: with the
- *  server not offered every rule line is 0.10.0's. */
-const PREAMBLE_RULES: ReadonlyArray<{ routesTo?: RuleSourceId; unless?: RuleSourceId; text: string }> = [
+ *  server not offered every rule line is 0.10.0's. A rule with `when` is
+ *  stated only when that source is offered too: with the U.S. Census server
+ *  offered, Census figures are its, and Data Commons' rule names what is left;
+ *  with it not offered, Data Commons' rule is 0.10.0's. */
+const PREAMBLE_RULES: ReadonlyArray<{ routesTo?: RuleSourceId; when?: RuleSourceId; unless?: RuleSourceId; text: string }> = [
   { routesTo: 'ckan-server', text: CKAN_BOSTON_RULE },
   { routesTo: 'boston-opencontext', unless: 'ckan-server', text: '- **Boston civic questions** → Boston OpenContext. Boston is not on Socrata.' },
   { routesTo: 'socrata', text: '- **Other-city civic questions** (NYC, Chicago, SF, Seattle, LA, ...) → Socrata.' },
-  { routesTo: 'data-commons', text: '- **Demographics, poverty, income, education, health, labor, environment** for any geography → Data Commons.' },
+  { routesTo: 'us-census', text: '- **U.S. Census Bureau figures** (population, income, poverty, housing, educational attainment, commuting, health insurance coverage) for U.S. geographies → the U.S. Census Bureau source.' },
+  { routesTo: 'data-commons', when: 'us-census', text: '- **Labor, health, environment, education outcomes** for any geography, **and international series** → Data Commons.' },
+  { routesTo: 'data-commons', unless: 'us-census', text: '- **Demographics, poverty, income, education, health, labor, environment** for any geography → Data Commons.' },
   { text: '- **Multi-source equity questions** that join operational data against demographic context → plan a multi-step analysis, attribute each figure to its source, and mind geography alignment (Boston neighborhoods and city council districts are not standard census geographies — state the mismatch rather than silently imputing).' },
 ];
 
@@ -98,7 +104,10 @@ export function composePreamble(sources: readonly Pick<PromptSource, 'sourceId' 
   const ids = sources.map((source) => source.sourceId);
   const entries = sources.map((source, i) => `${i + 1}. ${source.preambleEntry}`);
   const rules = PREAMBLE_RULES.filter(
-    (rule) => (rule.routesTo === undefined || ids.includes(rule.routesTo)) && (rule.unless === undefined || !ids.includes(rule.unless)),
+    (rule) =>
+      (rule.routesTo === undefined || ids.includes(rule.routesTo)) &&
+      (rule.when === undefined || ids.includes(rule.when)) &&
+      (rule.unless === undefined || !ids.includes(rule.unless)),
   ).map((rule) => rule.text);
   return `You have access to ${sourceCountWord(sources.length)} MCP data sources through the tools below.
 

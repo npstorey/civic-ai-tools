@@ -239,9 +239,9 @@ Guidance for querying Boston civic open data through the OpenContext MCP server 
 
 - **Use Boston OpenContext** for Boston civic data on data.boston.gov — 311 requests, permits, crime, inspections, property records, elections, schools, parcels, parking, neighborhoods.
 - **Use Socrata** for other cities (NYC, Chicago, SF, Seattle, LA). Boston is not on Socrata.
-- **Use Data Commons for Boston demographics** — ACS / Census / BLS figures for Boston, Suffolk County (geoId/25025), Boston city (geoId/2507000), or tracts. Don't go hunting for demographic tables on Analyze Boston.
+- **For Boston demographics** (ACS / Census figures), use a U.S. Census Bureau source where one is listed, otherwise Data Commons; for BLS figures, use Data Commons. In Data Commons: Suffolk County (geoId/25025), Boston city (geoId/2507000), or tracts. Don't go hunting for demographic tables on Analyze Boston.
 
-When a question mixes operational and demographic data ("311 noise per capita by neighborhood"), plan a multi-source analysis: operational counts from OpenContext, population denominator from Data Commons at tract level. State the geography caveat — neighborhoods and council districts are not standard census geographies.
+When a question mixes operational and demographic data ("311 noise per capita by neighborhood"), plan a multi-source analysis: operational counts from OpenContext, population denominator from a U.S. Census Bureau source where one is listed, otherwise from Data Commons, at tract level. State the geography caveat — neighborhoods and council districts are not standard census geographies.
 
 ## CKAN vs Socrata — the one-screen summary
 
@@ -275,7 +275,7 @@ Don't skip steps 1-3 on an unfamiliar dataset — guessing a field name against 
 - **Parcel IDs** — 10-digit strings. Assessor data is keyed on parcel, not address; to go address to parcel, query the parcels dataset first.
 - **ZIP codes** — 021xx range. Boston crosses multiple ZIPs; treat carefully when comparing against ACS ZCTAs.
 
-Neighborhoods do NOT map cleanly to Census tracts. When joining Boston operational data with Data Commons tract-level demographics, state the geography mismatch rather than silently imputing.
+Neighborhoods do NOT map cleanly to Census tracts. When joining Boston operational data with tract-level demographics, state the geography mismatch rather than silently imputing.
 
 ## Caveats
 
