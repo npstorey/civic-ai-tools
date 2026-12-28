@@ -25,6 +25,6 @@ export const CKAN_SERVER_WORDS = Object.freeze({
 
 /** The preamble's Boston rule for the hosted CKAN server, stated when it is
  *  offered (since 0.12.0); with it offered, the Boston OpenContext rule is
- *  not stated. */
+ *  not stated. For the in-loop prompt, offered here means loaded. */
 export const CKAN_BOSTON_RULE =
   '- **Boston civic questions** → the CKAN MCP Server, with `server_url` https://data.boston.gov (Analyze Boston, the City of Boston\'s portal). Boston is not on Socrata.';

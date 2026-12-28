@@ -74,6 +74,12 @@
 // Every other comparison is the one above, byte for byte, over the golden
 // with this delta applied.
 //
+// The words that sent Census figures to Data Commons with no condition changed
+// (hub issue 379), a stated delta of its own (`__fixtures__/census-words.mjs`,
+// each changed line written out, old and new). The Data Commons spans above
+// already take the entry's own words; what is left in a golden is Boston
+// OpenContext's guidance, three lines, in every prompt with that source.
+//
 // The fixture is read, never written: its two files' blobs are pinned at the
 // gate, and the capture script beside it is how they are regenerated.
 
@@ -98,6 +104,7 @@ import {
   type CivicRouter,
   type McpRegistryEnv,
 } from './index.ts';
+import { CENSUS_WORDS, censusWordsNow } from './__fixtures__/census-words.mjs';
 import { dataCommonsV2Names, dataCommonsV2Prompt, dataCommonsV2Tools, OLD_TOOL_NAMES } from './__fixtures__/data-commons-v2-delta.mjs';
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__', 'app-goldens.json');
@@ -235,11 +242,14 @@ const hostedNewNames = (goldenNames: readonly string[]): [string, string][] => {
 
 /** The Data Commons delta (hub issue 255): each golden output with its Data
  *  Commons spans, pinned, replaced by the entry's own
- *  (`__fixtures__/data-commons-v2-delta.mjs`). */
+ *  (`__fixtures__/data-commons-v2-delta.mjs`).
+ *  The capture's own words are otherwise unchanged but for Boston
+ *  OpenContext's guidance, whose changed lines (hub issue 379) are put into
+ *  the words `__fixtures__/census-words.mjs` states. */
 const DATA_COMMONS_V2 = {
   tools: (output: string): string => dataCommonsV2Tools(output, DATA_COMMONS_ENTRY.tools),
   prompt: (capture: { output: string; publicationHost: string | null }): string =>
-    dataCommonsV2Prompt(capture.output, capture.publicationHost, {
+    dataCommonsV2Prompt(censusWordsNow(capture.output, ['boston-opencontext guidance']), capture.publicationHost, {
       entry: civicPreambleEntry('data-commons'),
       skill: dataCommonsSkill(capture.publicationHost),
     }),
@@ -487,6 +497,17 @@ test('goldens: the Data Commons delta (DATA_COMMONS_V2) replaces the two v1 sche
   }
   for (const capture of goldens.prompts) {
     assert.notEqual(DATA_COMMONS_V2.prompt(capture), capture.output, `${capture.id}: the Data Commons spans moved`);
+  }
+});
+
+test("goldens: the changed words (hub issue 379) are in a golden once each or not at all, all three with Boston OpenContext's guidance", () => {
+  const lines = CENSUS_WORDS.filter(({ place }) => place === 'boston-opencontext guidance');
+  assert.equal(lines.length, 3);
+  const withBoston = goldens.prompts.filter((capture) => capture.output.includes(lines[0]!.before));
+  assert.ok(withBoston.length > 0 && withBoston.length < goldens.prompts.length, 'some goldens have the guidance, some do not');
+  for (const capture of goldens.prompts) {
+    const found = lines.map(({ before }) => capture.output.split(before).length - 1);
+    assert.deepEqual(found, withBoston.includes(capture) ? [1, 1, 1] : [0, 0, 0], capture.id);
   }
 });
 

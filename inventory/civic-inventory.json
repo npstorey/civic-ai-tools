@@ -1,8 +1,8 @@
 {
   "schema": "civic-inventory/4",
   "id": "civic",
-  "version": "2026-12-27.1",
-  "note": "Version 10 (hub issue 371): version 9's entries, with the category general, new in this version's schema, on 53 portal packs, each now at version 1.1, and on the Socrata, Data Commons, Boston OpenContext and hosted CKAN servers. Every other entry is unchanged.",
+  "version": "2026-12-28.1",
+  "note": "Version 11 (hub issue 379): version 10's entries, and the U.S. Census server (us-census), a curated server entry whose tools are data (tools/us-census.json). The Data Commons server's description now says that where a U.S. Census Bureau source is listed, that source is used for Census figures. Every other entry is unchanged.",
   "entries": [
     {
       "kind": "server",
@@ -93,7 +93,7 @@
       "alias": "data_commons",
       "sourceId": "data-commons",
       "displayName": "Google Data Commons MCP Server",
-      "description": "Google Data Commons: statistical series from the U.S. Census Bureau (ACS, Decennial), BLS, CDC, the Department of Education, EPA and other official agencies, for countries, states, counties, cities, census tracts and ZIP code areas. Cannot return city operational records such as 311 requests, permits or inspections, and has no figures for city-drawn areas such as community districts, council districts or neighborhoods.",
+      "description": "Google Data Commons: statistical series from the U.S. Census Bureau (ACS, Decennial), BLS, CDC, the Department of Education, EPA and other official agencies, for countries, states, counties, cities, census tracts and ZIP code areas. Where a U.S. Census Bureau source is listed, use that source for Census figures; otherwise use Data Commons. Cannot return city operational records such as 311 requests, permits or inspections, and has no figures for city-drawn areas such as community districts, council districts or neighborhoods.",
       "freshness": "Live API over published statistical releases: a figure changes only when an agency publishes a new release, and each carries its release vintage (the ACS releases annually).",
       "freshnessSource": "The Data Commons guidance this package embeds (src/civic/data-commons.ts, hand-synced from the hub's docs/skills/data-commons.md): \"ACS releases annually\" and \"Surface the vintage\". The server at the default address is the MCP server built into Google's Data Commons Mixer (github.com/datacommonsorg/mixer, internal/server/mcp): it reported its version as 8aed5d1, a mixer commit, on 2026-11-12, and mixer's deploy/apigee/README.md states that it \"runs inside Mixer and is served by the same Cloud Endpoints (ESP) service as the Mixer API\".",
       "configuration": {
@@ -160,6 +160,13 @@
             "readOn": "2026-12-27",
             "changed": [
               "categories"
+            ]
+          },
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 379: the description states which source answers for Census figures where a U.S. Census Bureau source is listed",
+            "readOn": "2026-12-28",
+            "changed": [
+              "description"
             ]
           }
         ]
@@ -688,6 +695,106 @@
       },
       "guidanceRef": {
         "kind": "embedded"
+      }
+    },
+    {
+      "kind": "server",
+      "id": "@cyanheads/census-mcp-server@https://github.com/cyanheads/census-mcp-server",
+      "alias": "census",
+      "sourceId": "us-census",
+      "displayName": "U.S. Census MCP Server",
+      "description": "U.S. Census Bureau statistics from the Bureau's Data API (the American Community Survey, the decennial census, population estimates and the business datasets): population counts, income, poverty, housing and rent, educational attainment, commuting, place of birth, health insurance coverage and business counts, for the nation, states, counties, cities and towns, census tracts, block groups, ZIP Code Tabulation Areas, metro areas, and congressional and school districts. Does not hold recent city population estimates: for a city it has the 2020 Census count and the American Community Survey's estimates.",
+      "freshness": "Live: each data query calls the Census Bureau's Data API; the server may reuse a dataset's list of variables, geographies or codes for up to 24 hours. A figure changes only when the Bureau publishes a release, and each belongs to a dataset and a vintage.",
+      "freshnessSource": "The server's source at version 0.9.2 (github.com/cyanheads/census-mcp-server at 59c61eca): src/services/census-api/census-api-service.ts and src/services/variable-cache/variable-cache-service.ts keep variable lists, geography levels and a dimension's codes in memory, and no data query's result; README.md, \"Configuration\": CENSUS_VARIABLE_CACHE_TTL_HOURS, 24 by default.",
+      "configuration": {
+        "addressVariable": "CENSUS_HOSTING",
+        "keyVariable": "CENSUS_API_KEY",
+        "requirement": "optional"
+      },
+      "hostings": [
+        {
+          "variant": "sandbox",
+          "kind": "npm-package",
+          "package": "@cyanheads/census-mcp-server",
+          "version": "0.9.2",
+          "commit": "59c61eca983cad43349b03681df92b3f6a7dc063",
+          "outbound": [
+            "api.census.gov",
+            "geocoding.geo.census.gov",
+            "tigerweb.geo.census.gov"
+          ],
+          "runsAt": "instance-sandbox",
+          "keyIn": "query",
+          "logging": [
+            {
+              "statedBy": "instance",
+              "role": "sandbox-platform"
+            },
+            {
+              "statedBy": "manifest",
+              "holder": "U.S. Census Bureau",
+              "keeps": "metadata",
+              "retention": "The logs may be kept indefinitely. The policy covers the Bureau's web sites and does not mention its API.",
+              "statementUrl": "https://www.census.gov/about/policies/privacy/privacy-policy.html",
+              "readOn": "2026-12-28"
+            }
+          ]
+        }
+      ],
+      "consentDefault": "ask-first",
+      "publisher": "cyanheads",
+      "prompt": {
+        "citation": "the dataset, its vintage and the variable code (for the U.S. Census Bureau)",
+        "lockMention": "the U.S. Census server for U.S. Census Bureau figures"
+      },
+      "serverType": "npm-package",
+      "api": {
+        "platform": "custom-api",
+        "host": "api.census.gov"
+      },
+      "place": {
+        "country": "US",
+        "level": "federal",
+        "names": [
+          "United States"
+        ]
+      },
+      "categories": [
+        "demographics",
+        "housing",
+        "economy-labor",
+        "health",
+        "education",
+        "transportation"
+      ],
+      "authentication": {
+        "kind": "instance-key",
+        "keyVariable": "CENSUS_API_KEY"
+      },
+      "provenance": {
+        "addedOn": "2026-12-28",
+        "from": "hand",
+        "by": "an IMPL agent (Claude Opus 5.6) for hub issue 379, from the server's source and package at version 0.9.2. The hosting variant's commit is the one the server repository's own tag v0.9.2 names, not npm's statement: npm states no commit for this version. The package's 49 files outside dist/ equal the files at that tag; dist/ was not compared with it. The tools file is the package's tools/list at that version, each tool's name, description and inputSchema",
+        "sourceUrl": "https://github.com/cyanheads/census-mcp-server/tree/v0.9.2"
+      },
+      "toolsRef": {
+        "toolNames": [
+          "census_list_datasets",
+          "census_list_geographies",
+          "census_search_variables",
+          "census_get_variable",
+          "census_list_predicate_values",
+          "census_resolve_geography",
+          "census_query_data",
+          "census_compare_geographies"
+        ],
+        "sha256": "5001f24d73834d8038897e94b2aaafd57183b039ddb588017dbf29d0c1b4330c",
+        "file": "tools/us-census.json"
+      },
+      "guidanceRef": {
+        "kind": "inline",
+        "text": "## U.S. Census Bureau data\n\nThese tools read the Census Bureau's Data API: the American Community Survey (ACS), 1-year and 5-year; the 2000, 2010 and 2020 decennial census; the Bureau's population estimates (`pep/charv`); County Business Patterns, the Economic Census and Nonemployer Statistics; and land area (`geoinfo`).\n\nWork in this order:\n\n1. **Dataset.** `census_list_datasets` gives each dataset's code and its vintages. The 5-year ACS (`acs/acs5`) reaches small areas such as census tracts; the 1-year ACS (`acs/acs1`) generally covers areas of 65,000 or more people.\n2. **Variable.** `census_search_variables` finds a code from words or a table ID; `census_get_variable` confirms it in the dataset and vintage you will query. For a rate, look for a published percentage in the profile and subject tables (such as `acs/acs5/subject`) before deriving one.\n3. **Geography.** `census_resolve_geography` turns a place name, ZIP code or street address into the FIPS codes the query takes. `census_list_geographies` gives the levels a dataset publishes.\n4. **Query.** `census_query_data` returns figures for one or more geographies at one level; `census_compare_geographies` ranks geographies at one level. If the result says a filter dimension was left unset, `census_list_predicate_values` lists its codes.\n\nWith each figure, state its dataset, vintage and variable code. A 5-year ACS figure describes its whole period: `acs/acs5` 2024 is 2020–2024. With each ACS estimate (a code ending in E) request its margin of error (the same code ending in M) and state it where one is returned. The ACS comparison profiles and the other datasets publish none.\n\n**Recent city population estimates are not available from this source.** Its population estimates (`pep/charv`) have no city (place), tract or other sub-county level. For a city it has the 2020 Census count (`dec/pl`) and ACS survey estimates, which carry a margin of error: say which of the two a figure is.",
+        "blockSha256": "7aa11ce36b08b715acb080013770898cf728e05db223b43d3f47b691918f1b17"
       }
     },
     {

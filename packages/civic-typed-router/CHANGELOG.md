@@ -2,6 +2,48 @@
 
 Factual record of what changed per published version.
 
+## 0.15.0 — 2026-12-28
+
+The words that say which source answers for U.S. Census Bureau figures (hub
+issue 379); the inventory moves to version 11 (`2026-12-28.1`), which adds
+the U.S. Census server, the first source loaded from data. Its tools and
+guidance come from the inventory; the preamble's rules are the only code in
+this package that names it. `CIVIC_MANIFEST` still holds eight sources.
+
+- **What a consumer that changes nothing sees.** The words below, wherever
+  the source that states them is offered, and no other change.
+  `src/unmoved.test.ts` holds every other byte to the published 0.13.2's,
+  over inventory versions 9 and 10 (`2026-12-20.1`, `2026-12-27.1`), and
+  `src/__fixtures__/census-words.mjs` writes out each changed line, old and
+  new.
+- **The condition.** The Data Commons `description` and preamble entry each
+  gain one sentence: "Where a U.S. Census Bureau source is listed, use that
+  source for Census figures; otherwise use Data Commons." It reads true with
+  the source offered and without it.
+- **The guidance.** Seven lines of the Data Commons guidance and three each
+  of the CKAN server's and Boston OpenContext's state the same condition, or
+  no longer name Data Commons alone for demographic figures. The hub's
+  `docs/skills/data-commons.md`, `ckan.md` and `boston.md` change with them.
+- **The preamble's rules.** With `us-census` offered, one rule sends Census
+  Bureau figures (population, income, poverty, housing, educational
+  attainment, commuting, health insurance coverage) to it, and Data Commons'
+  rule names what is left: labor, health, environment, education outcomes and
+  international series. With it not offered, every rule line is 0.14.0's. In
+  the in-loop prompt, offered means listed in its directory, loaded or not;
+  Data Commons' rule is still stated only when Data Commons is loaded.
+- **`CIVIC_INVENTORY`** names version 11, `2026-12-28.1`, and its hash.
+- **Taking inventory version 11.** Its `us-census` entry names a tools file,
+  so a consumer, on 0.14.0 or on this version, passes the inventory's
+  `tools/us-census.json` through `civicKinds({ toolsFiles })`; without it, as
+  with `CIVIC_KINDS`, the load is refused. The source is offered when
+  `CENSUS_HOSTING` is `sandbox`, read by `readManifestEnv`. The words above
+  are in this version only, but for the Data Commons `description`, which the
+  inventory states too.
+- **Exports and runtime dependencies** (none) are 0.14.0's. One signature
+  changes: `composePreamble` takes an optional second argument, `listed`, the
+  source ids the prompt lists outside the preamble; without it the rules read
+  the sources passed.
+
 ## 0.14.0 — 2026-12-28
 
 A source's tools and guidance as data (hub issue 379): an inventory entry

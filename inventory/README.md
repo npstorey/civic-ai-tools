@@ -8,7 +8,7 @@ to this file's entry with the same `id` by the router's tests (hub #309, G0-5 A;
 since router 0.13.0), and the router's `CIVIC_INVENTORY` names the version it was last held to. Version `2026-12-10.1`
 (version 7, schema `civic-inventory/4`, no router release) holds a hundred entries: version 6's eight unchanged, City
 Record's dedicated server as a held server entry, and 91 Socrata portal packs generated from the portal directory
-("Portal packs", below; S6a A2, hub issue 346). Version `2026-12-10.2` (version 8) corrects two curated freshness lines, the Socrata server's and City Record's pack's (now 1.2), and changes nothing else. Version `2026-12-20.1` (version 9) moves the Data Commons server's `toolsRef` to the hosted server's v2 tools (`resolve_entities`, `search_indicators`, `get_observations`; hub issue 255) and changes nothing else. Version `2026-12-27.1` (version 10, no router release) puts the category `general` on 53 portal packs, each now at version `1.1`, and on four servers ("The categories", below; hub issue 371) and changes nothing else. Version `2026-12-08.1`
+("Portal packs", below; S6a A2, hub issue 346). Version `2026-12-10.2` (version 8) corrects two curated freshness lines, the Socrata server's and City Record's pack's (now 1.2), and changes nothing else. Version `2026-12-20.1` (version 9) moves the Data Commons server's `toolsRef` to the hosted server's v2 tools (`resolve_entities`, `search_indicators`, `get_observations`; hub issue 255) and changes nothing else. Version `2026-12-27.1` (version 10, no router release) puts the category `general` on 53 portal packs, each now at version `1.1`, and on four servers ("The categories", below; hub issue 371) and changes nothing else. Version `2026-12-28.1` (version 11) adds the U.S. Census server (`us-census`), the first entry whose tools are data ("What an entry is", below; hub issue 379), and holds 101 entries; it adds to the Data Commons server's `description` which source answers for Census figures, and changes nothing else. Version `2026-12-08.1`
 (version 6, router 0.13.0, schema `civic-inventory/4`) holds version 5's eight entries with no entry's data changed
 (S6a A1, hub issue 346). Version `2026-11-18.1` (version 5, router 0.12.0, schema `civic-inventory/3`)
 held the router's eight sources in `CIVIC_MANIFEST`'s order: seven `server` entries, among them the hosted CKAN server
@@ -24,7 +24,7 @@ pack; version 1, `2026-11-06.1`, held the seven as `server` entries.
 | `civic-inventory.json.sha256` | Its hash (below), one line |
 | `schema.json` | The schema, `$id: civic-inventory/4` (JSON Schema draft-07) |
 | `CHANGELOG.md` | One line per version |
-| `tools/` | The tools files entries name, `civic-tools/1` ("What an entry is", below); not there while no entry names one |
+| `tools/` | The tools files entries name, `civic-tools/1` ("What an entry is", below); version 11 holds the first |
 | `sources/` | The generator's inputs: the portal directory, the live check's log, the seed and the held entry ("Portal packs", below) |
 
 ## The format and the hash
@@ -120,7 +120,7 @@ tools read from it, as on every entry, so the entry's hash holds the file. `pack
 `npm-package` variant pins. The file is JSON as the server states it, numbers and booleans included: it is not hashed
 with `canonicalJson`. Its `guidanceRef` is `none` or `inline` (`text`, `blockSha256`), and its
 `configuration.addressVariable` is its switch, in the one form the router reads: upper-case words joined by single
-underscores, the last `HOSTING`. No version through `2026-12-27.1` holds such an entry. An older router holds one
+underscores, the last `HOSTING`. Version `2026-12-28.1` holds the first such entry, `us-census`. An older router holds one
 (router 0.13) and offers it nowhere.
 
 **A pack** is a base server's tools called with fixed arguments (`filter`), plus text (design §4.1's three-part rule).

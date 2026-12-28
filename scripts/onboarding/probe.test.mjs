@@ -98,12 +98,18 @@ describe('the capture', { concurrency: 4 }, () => {
     assert.equal(summary.toolsSha256, createHash('sha256').update(JSON.stringify(view)).digest('hex'));
   });
 
-  test("the hash of each committed capture of a packaged server is the inventory's", () => {
+  // A source in the router's code has its capture beside the router's tests; a
+  // source whose tools are data has its tools file, the one its entry names.
+  test("the hash of each committed capture or tools file of a packaged server is the inventory's", () => {
     const held = readJson(path.join(REPO, 'inventory/civic-inventory.json')).entries.filter((e) => e.serverType === 'npm-package');
     assert.ok(held.length > 0, 'the inventory holds packaged servers');
     const fixtures = path.join(REPO, 'packages/civic-typed-router/src/__fixtures__');
     const hashes = fs.readdirSync(fixtures).filter((n) => n.endsWith('-tools.json')).map((n) => readJson(path.join(fixtures, n)).tools).filter(Array.isArray).map(toolsSha256);
-    for (const entry of held) assert.ok(hashes.includes(entry.toolsRef.sha256), `${entry.id}: no committed capture has its hash`);
+    for (const entry of held) {
+      const { file, sha256 } = entry.toolsRef;
+      if (file === undefined) assert.ok(hashes.includes(sha256), `${entry.id}: no committed capture has its hash`);
+      else assert.equal(toolsSha256(readJson(path.join(REPO, 'inventory', file)).tools), sha256, `${entry.id}: its tools file has its hash`);
+    }
   });
 
   test('a banner on stdout is counted and passed over', async () => {

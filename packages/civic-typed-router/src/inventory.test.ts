@@ -80,6 +80,7 @@ import {
 } from './index.ts';
 import { REPOSITORY_TOOLS_FILES } from './__fixtures__/repository-tools.mjs';
 import { HUNDRED, hundredInventory } from './__fixtures__/hundred-inventory.mjs';
+import { censusWordsNow } from './__fixtures__/census-words.mjs';
 import { dataCommonsV2Names, dataCommonsV2Prompt, dataCommonsV2Tools, OLD_TOOLS_SHA256 } from './__fixtures__/data-commons-v2-delta.mjs';
 
 const SRC = dirname(fileURLToPath(import.meta.url));
@@ -455,11 +456,14 @@ const HOSTED_NAMES = HOSTED.flatMap((s) => s.toolNames);
 const WITHHELD_HOSTED_NAMES = HOSTED.filter((s) => s.sourceId !== PACK_ID).flatMap((s) => s.toolNames);
 /** The Data Commons delta (hub issue 255), as `router-goldens.test.ts`
  *  states it: each golden output with its Data Commons spans, pinned,
- *  replaced by the entry's own (`__fixtures__/data-commons-v2-delta.mjs`). */
+ *  replaced by the entry's own (`__fixtures__/data-commons-v2-delta.mjs`).
+ *  The capture's own words are otherwise unchanged but for Boston
+ *  OpenContext's guidance, whose changed lines (hub issue 379) are put into
+ *  the words `__fixtures__/census-words.mjs` states. */
 const DATA_COMMONS_V2 = {
   tools: (output: string): string => dataCommonsV2Tools(output, DATA_COMMONS_ENTRY.tools),
   prompt: (capture: { output: string; publicationHost: string | null }): string =>
-    dataCommonsV2Prompt(capture.output, capture.publicationHost, {
+    dataCommonsV2Prompt(censusWordsNow(capture.output, ['boston-opencontext guidance']), capture.publicationHost, {
       entry: civicPreambleEntry('data-commons'),
       skill: dataCommonsSkill(capture.publicationHost),
     }),

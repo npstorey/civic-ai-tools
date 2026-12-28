@@ -7,9 +7,16 @@
 // inventory as released, and with an invented npm-package entry the published
 // router holds (`example-source.mjs`). Three cases an inventory:
 //
-//   1. as released: no output differs;
+// Since 0.13.2 the words of three sources in code changed (hub issue 379):
+// `__fixtures__/census-words.mjs` writes out each changed line, old and new.
+// WORDS_MOVED names every output that holds one, with the texts it is from.
+// Each is compared with 0.13.2's with those lines put back into their old
+// words, so any other difference in it fails; so does a changed line in an
+// output not named, and a named output with no changed line.
+//
+//   1. as released: no output differs but in those words;
 //   2. with the invented entry naming no tools file: held, as in 0.13.2, and
-//      no output differs;
+//      no output differs but in those words;
 //   3. with the invented entry naming its tools file, supplied and matching:
 //      the entry loads from data. The outputs that differ are the ones named
 //      in EXCEPTIONS below, each by a stated delta, and no other. Its switch
@@ -24,6 +31,7 @@ import { dirname, join } from 'node:path';
 
 import * as router from './index.ts';
 import { EXAMPLE_ALIAS, EXAMPLE_SOURCE_ID, EXAMPLE_TOOLS_PATH, exampleFunctionTools, exampleHeldEntry, exampleToolsFile, withExample } from './__fixtures__/example-source.mjs';
+import { censusWordsBefore } from './__fixtures__/census-words.mjs';
 import { bytesOf, FROZEN_INVENTORIES, outputsOf } from './__fixtures__/inventory-outputs.mjs';
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__');
@@ -32,7 +40,19 @@ const PUBLISHED: { version: string; inventories: Record<string, { released: Hash
   readFileSync(join(FIXTURES, 'inventory-outputs-0.13.2.json'), 'utf8'),
 );
 const frozen = (version: string): router.InventoryDocument => JSON.parse(readFileSync(join(FIXTURES, 'inventories', `${version}.json`), 'utf8'));
-const hashesOf = (outputs: Record<string, unknown>): Hashes => Object.fromEntries(Object.entries(outputs).map(([name, value]) => [name, router.sha256Hex(bytesOf(value))]));
+/** Each output's hash with the changed lines of `census-words.mjs` put back
+ *  into 0.13.2's words, and the outputs that held one, each with the texts
+ *  its lines are from. */
+const readOutputs = (outputs: Record<string, unknown>): { hashes: Hashes; moved: Record<string, string[]> } => {
+  const hashes: Hashes = {};
+  const moved: Record<string, string[]> = {};
+  for (const [name, value] of Object.entries(outputs)) {
+    const { bytes, places } = censusWordsBefore(bytesOf(value));
+    hashes[name] = router.sha256Hex(bytes);
+    if (places.length > 0) moved[name] = places;
+  }
+  return { hashes, moved };
+};
 /** The names whose value differs, or that one side lacks. */
 const differing = (a: Hashes, b: Hashes): string[] => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((name) => a[name] !== b[name]);
 
@@ -40,6 +60,26 @@ const TOOLS = exampleFunctionTools();
 const NAMES = TOOLS.map((tool) => tool.function.name);
 const CONFIGURATIONS = ['unset', 'on', 'locked'];
 const SELECTIONS = ['all', 'picked'];
+
+/** The outputs whose words moved, in every case, and which texts' lines each
+ *  holds: a source's entry (its guidance), and each prompt that states the
+ *  source. An in-loop prompt here loads the first three sources offered, so
+ *  the CKAN server's guidance is in none. */
+const DATA_COMMONS_WORDS = ['data-commons guidance', 'data-commons preamble entry'];
+const WORDS_MOVED: Record<string, string[]> = {
+  'entry: data-commons': ['data-commons guidance'],
+  'entry: ckan-server': ['ckan-server guidance'],
+  'entry: boston-opencontext': ['boston-opencontext guidance'],
+  'unset, all: prompt': DATA_COMMONS_WORDS,
+  'unset, all: in-loop prompt': DATA_COMMONS_WORDS,
+  ...Object.fromEntries(CONFIGURATIONS.flatMap((configuration) => ['prompt', 'in-loop prompt'].map((name) => [`${configuration}, picked: ${name}`, DATA_COMMONS_WORDS]))),
+  ...Object.fromEntries(
+    ['on', 'locked'].flatMap((configuration) => [
+      [`${configuration}, all: prompt`, [...DATA_COMMONS_WORDS, 'ckan-server guidance', 'boston-opencontext guidance']],
+      [`${configuration}, all: in-loop prompt`, [...DATA_COMMONS_WORDS, 'boston-opencontext guidance']],
+    ]),
+  ),
+};
 
 /** Case 3's exceptions: every output that differs from 0.13.2's when an
  *  entry 0.13.2 held loads from data, by name. */
@@ -72,27 +112,34 @@ test('the frozen inventories are the released ones, and the fixture covers each'
 for (const version of Object.keys(FROZEN_INVENTORIES)) {
   const published = PUBLISHED.inventories[version]!;
 
-  test(`inventory ${version}, as released: every output is the published 0.13.2's, byte for byte`, async () => {
-    const outputs = hashesOf(await outputsOf(router, frozen(version)));
-    assert.ok(Object.keys(outputs).length > 100, 'a control: the outputs were read');
-    assert.deepEqual(differing(published.released, outputs), []);
+  test(`inventory ${version}, as released: every output is the published 0.13.2's, byte for byte, but for the named words`, async () => {
+    const { hashes, moved } = readOutputs(await outputsOf(router, frozen(version)));
+    assert.ok(Object.keys(hashes).length > 100, 'a control: the outputs were read');
+    assert.deepEqual(differing(published.released, hashes), []);
+    assert.deepEqual(moved, WORDS_MOVED);
     // Supplying a tools file no entry names moves nothing either.
-    const supplied = hashesOf(await outputsOf(router, frozen(version), router.civicKinds({ toolsFiles: { [EXAMPLE_TOOLS_PATH]: exampleToolsFile() } })));
-    assert.deepEqual(differing(published.released, supplied), []);
+    const supplied = readOutputs(await outputsOf(router, frozen(version), router.civicKinds({ toolsFiles: { [EXAMPLE_TOOLS_PATH]: exampleToolsFile() } })));
+    assert.deepEqual(differing(published.released, supplied.hashes), []);
+    assert.deepEqual(supplied.moved, WORDS_MOVED);
   });
 
-  test(`inventory ${version}, with an invented entry that names no tools file: held, and every output is 0.13.2's`, async () => {
+  test(`inventory ${version}, with an invented entry that names no tools file: held, and every output is 0.13.2's but for the named words`, async () => {
     const outputs = await outputsOf(router, withExample(frozen(version), router, exampleHeldEntry(router)));
-    assert.deepEqual(differing(published.withHeldExample, hashesOf(outputs)), []);
+    const { hashes, moved } = readOutputs(outputs);
+    assert.deepEqual(differing(published.withHeldExample, hashes), []);
+    assert.deepEqual(moved, WORDS_MOVED);
     assert.ok((outputs['held entries'] as router.HeldEntry[]).some((held) => held.sourceId === EXAMPLE_SOURCE_ID));
   });
 
   test(`inventory ${version}, with the invented entry loaded from data: the outputs that differ from 0.13.2's are the named exceptions, each by its stated delta`, async () => {
     const kinds = router.civicKinds({ toolsFiles: { [EXAMPLE_TOOLS_PATH]: exampleToolsFile() } });
     const loaded = await outputsOf(router, withExample(frozen(version), router), kinds);
-    assert.deepEqual(differing(published.withHeldExample, hashesOf(loaded)).sort(), [...EXCEPTIONS].sort());
+    const { hashes, moved } = readOutputs(loaded);
+    assert.deepEqual(differing(published.withHeldExample, hashes).sort(), [...EXCEPTIONS].sort());
+    assert.deepEqual(moved, WORDS_MOVED);
 
-    // The held case above is 0.13.2's byte for byte, so its values stand for 0.13.2's here.
+    // The held case above is 0.13.2's but for the named words, and none of
+    // them is in an exception, so its values stand for 0.13.2's here.
     const before = await outputsOf(router, withExample(frozen(version), router, exampleHeldEntry(router)));
     const was = <T>(name: string) => before[name] as T;
     const is = <T>(name: string) => loaded[name] as T;

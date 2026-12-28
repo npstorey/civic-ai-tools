@@ -4,7 +4,9 @@
 // with the router's block separator and the aliased composition over the
 // loaded set without its intro (its preamble, one block per loaded source,
 // its outro), so the role and the date are stated once. With nothing loaded
-// it is the directory alone, the first request's prompt.
+// it is the directory alone, the first request's prompt. The preamble's
+// rules for U.S. Census Bureau figures read the directory set, not the loaded
+// one (`census.test.ts`, C2); no input here lists that source.
 //
 // `buildSystemPrompt` does not move: with an empty selection it keeps its
 // 0.4.0 bytes (pinned below), and every app golden holds.
