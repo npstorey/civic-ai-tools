@@ -5,7 +5,8 @@
 //       Census tools file, or with one character of it changed, it is refused.
 //   C2  The preamble's rules: with the Census source offered, Census figures
 //       are its, and Data Commons keeps what is not the Census Bureau's; with
-//       it not offered, every rule line is as before.
+//       it not offered, every rule line is as before. For the in-loop prompt,
+//       offered is listed in its directory, loaded or not.
 //   C3  No guidance, description or preamble text sends Census figures to
 //       Data Commons with no condition: these texts are not told which
 //       sources are offered, so each states the condition itself.
@@ -26,6 +27,7 @@ import {
   CIVIC_MANIFEST,
   civicKinds,
   civicPreambleEntry,
+  CKAN_BOSTON_RULE,
   CKAN_GUIDANCE,
   composePreamble,
   createCivicRouter,
@@ -132,6 +134,58 @@ test("C2: the router over the inventory composes each: the switch on, the Census
   assert.ok(on.includes('`census__census_query_data`'), "the source's guidance, its tools by their exposed names");
   assert.ok(rulesOf(off).includes(RULES_BEFORE['data-commons']));
   assert.ok(!off.includes(CENSUS_RULE) && !off.includes(DATA_COMMONS_RULE_WITH_CENSUS) && !off.includes('census__'));
+});
+
+// The in-loop prompt lists every source of its directory and composes the
+// loaded ones. Data Commons' entry there says to use a listed Census source,
+// so the preamble's rules may not say otherwise while Census is listed.
+
+/** The sources loaded, and the rules, each line and no other, with Census in
+ *  the directory and without it; "none": the prompt is the directory alone. */
+const IN_LOOP_RULES: { loaded: string[]; listed: string[] | 'none'; notListed: string[] | 'none' }[] = [
+  { loaded: ['data-commons'], listed: [CENSUS_RULE, DATA_COMMONS_RULE_WITH_CENSUS, LAST_RULE], notListed: [RULES_BEFORE['data-commons'], LAST_RULE] },
+  {
+    loaded: ['socrata', 'data-commons'],
+    listed: [RULES_BEFORE.socrata, CENSUS_RULE, DATA_COMMONS_RULE_WITH_CENSUS, LAST_RULE],
+    notListed: [RULES_BEFORE.socrata, RULES_BEFORE['data-commons'], LAST_RULE],
+  },
+  { loaded: ['socrata'], listed: [RULES_BEFORE.socrata, CENSUS_RULE, LAST_RULE], notListed: [RULES_BEFORE.socrata, LAST_RULE] },
+  { loaded: [CENSUS], listed: [CENSUS_RULE, LAST_RULE], notListed: 'none' },
+  { loaded: [CENSUS, 'data-commons'], listed: [CENSUS_RULE, DATA_COMMONS_RULE_WITH_CENSUS, LAST_RULE], notListed: [RULES_BEFORE['data-commons'], LAST_RULE] },
+  { loaded: [], listed: 'none', notListed: 'none' },
+];
+
+/** The in-loop prompt's rules over the repository's inventory, held to list
+ *  Census in its directory or not, as the case says. */
+const inLoopRules = async (environment: Record<string, string>, selection: string[] | undefined, loaded: string[], censusListed: boolean): Promise<string[] | 'none'> => {
+  const manifest = manifestFromInventory(FILE, KINDS);
+  const router = createCivicRouter(manifest);
+  const input = { configured: readManifestEnv(manifest, environment), today: '2026-12-28', selection };
+  const directory = router.directoryPrompt(input);
+  assert.equal(directory.includes('\n- `census`: '), censusListed, 'the directory lists the Census source, or does not');
+  const prompt = await router.aliasedInLoopSystemPrompt({ ...input, publicationHost: null, fetchPrompt: async () => '', fetchInstructions: async () => null, loaded });
+  assert.ok(prompt.startsWith(directory), 'the in-loop prompt opens with the directory');
+  return prompt === directory ? 'none' : rulesOf(prompt);
+};
+
+for (const { loaded, listed, notListed } of IN_LOOP_RULES) {
+  const name = loaded.length === 0 ? 'nothing' : loaded.join(' and ');
+  test(`C2: in-loop, the Census source in the directory, ${name} loaded: ${listed === 'none' ? 'the directory alone' : 'its rules'}`, async () => {
+    assert.deepEqual(await inLoopRules({ CENSUS_HOSTING: 'sandbox' }, undefined, loaded, true), listed);
+  });
+  test(`C2: in-loop, the Census source not in the directory (switch off, or outside the selection), ${name} loaded: as before`, async () => {
+    assert.deepEqual(await inLoopRules({}, undefined, loaded, false), notListed);
+    assert.deepEqual(await inLoopRules({ CENSUS_HOSTING: 'sandbox' }, ['socrata', 'data-commons'], loaded, false), notListed);
+  });
+}
+
+test("C2: in-loop, only the Census rules read the directory: each other source's rule is stated when that source is loaded, the CKAN server's and Boston OpenContext's too", async () => {
+  const both = { BOSTON_OPENCONTEXT_MCP_URL: 'https://boston.example.org', CKAN_MCP_URL: 'https://ckan.example.org' };
+  const on = { ...both, CENSUS_HOSTING: 'sandbox' };
+  // Boston OpenContext loaded, the CKAN server listed and not loaded.
+  assert.deepEqual(await inLoopRules(both, undefined, ['boston-opencontext'], false), [RULES_BEFORE['boston-opencontext'], LAST_RULE]);
+  assert.deepEqual(await inLoopRules(on, undefined, ['boston-opencontext'], true), [RULES_BEFORE['boston-opencontext'], CENSUS_RULE, LAST_RULE]);
+  assert.deepEqual(await inLoopRules(on, undefined, ['boston-opencontext', 'ckan-server'], true), [CKAN_BOSTON_RULE, CENSUS_RULE, LAST_RULE]);
 });
 
 // --- C3 --------------------------------------------------------------------------
