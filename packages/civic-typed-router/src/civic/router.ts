@@ -38,7 +38,8 @@
 // the directory, which reads each offered entry's `alias`, `description` and
 // `freshness`; the first-step tool, which reads each one's `alias`; and the
 // in-loop prompt, the directory followed by the composition over the loaded
-// sources without its intro. And, in both views' terms, the harness
+// sources without its intro, the preamble's rules for U.S. Census Bureau
+// figures read from the directory. And, in both views' terms, the harness
 // definition, which reads the offered source ids and takes the components
 // from the consumer.
 //
@@ -360,8 +361,10 @@ export interface CivicRouter {
    *  `selection`; and, when a source of the directory set is loaded, the
    *  block separator and the aliased composition over the loaded sources of
    *  the directory set (manifest order) without its intro: its preamble, one
-   *  block per loaded source, its outro. With nothing loaded it is
-   *  `directoryPrompt(input)` and calls no fetcher. */
+   *  block per loaded source, its outro. Since 0.15.0 the preamble's rules
+   *  for U.S. Census Bureau figures read the directory set: `us-census`
+   *  listed there counts as offered, loaded or not (`composePreamble`). With
+   *  nothing loaded it is `directoryPrompt(input)` and calls no fetcher. */
   aliasedInLoopSystemPrompt(input: InLoopSystemPromptInput): Promise<string>;
   /** The harness definition of a composition: `{ domain: 'civic', sources,
    *  components, chosenBy, hash }`, `sources` being `offeredSkillSources`
@@ -490,8 +493,9 @@ export function createCivicRouter(manifest: CivicManifest = CIVIC_MANIFEST): Civ
 
   // `withIntro` false leaves the intro out: the preamble opens the text, so
   // the result is the full composition less its intro and the blank line
-  // after it (the civic preamble is never empty).
-  const compose = (view: SourceView, input: BuildSystemPromptInput, withIntro = true): Promise<string> => {
+  // after it (the civic preamble is never empty). `listed` is the in-loop
+  // prompt's directory, which the preamble's Census rules read.
+  const compose = (view: SourceView, input: BuildSystemPromptInput, withIntro = true, listed?: readonly string[]): Promise<string> => {
     const offer = offerInputs(input.configured);
     const entries = (offeredEntries(offer.entries, offer.addresses, input.selection) as CivicManifestEntry[]).filter(modelReads);
     const sources = entries.map((entry) => ({
@@ -505,7 +509,7 @@ export function createCivicRouter(manifest: CivicManifest = CIVIC_MANIFEST): Civ
       fetchPrompt: input.fetchPrompt,
       fetchInstructions: input.fetchInstructions,
     };
-    const preamble = composePreamble(sources);
+    const preamble = composePreamble(sources, listed);
     const outro = composeOutro(sources.map((source) => source.citation));
     const frame = withIntro ? { intro: introFor(input.today), preamble, outro } : { intro: preamble, outro };
     // The bare view calls each guidance entry exactly as 0.1.0 did, with the
@@ -651,10 +655,11 @@ export function createCivicRouter(manifest: CivicManifest = CIVIC_MANIFEST): Civ
     async aliasedInLoopSystemPrompt(input) {
       const entries = directoryEntries(input.configured, input.selection);
       const directory = composeDirectory(directoryFrameFor(input.today), entries);
+      const listed = entries.map((entry) => entry.sourceId);
       const loaded = new Set(input.loaded);
-      const composed = entries.filter((entry) => loaded.has(entry.sourceId)).map((entry) => entry.sourceId);
+      const composed = listed.filter((sourceId) => loaded.has(sourceId));
       if (composed.length === 0) return directory;
-      return `${directory}${BLOCK_SEPARATOR}${await compose(aliased, { ...input, selection: composed }, false)}`;
+      return `${directory}${BLOCK_SEPARATOR}${await compose(aliased, { ...input, selection: composed }, false, listed)}`;
     },
 
     harnessDefinition(input) {

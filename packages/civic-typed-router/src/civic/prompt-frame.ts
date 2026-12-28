@@ -61,15 +61,19 @@ export function civicPreambleEntry(sourceId: SourceId, view: SourceView = BARE_V
  *  Census server, a source loaded from the inventory's data. */
 type RuleSourceId = SourceId | 'ckan-server' | 'us-census';
 
-/** The preamble's source-selection rules, in order; a rule that routes to a
- *  source is stated only when that source is offered, and a rule with
- *  `unless` is not stated when that source is offered too. Since 0.12.0 the
- *  CKAN server's Boston rule leads (in 0.11.0, the Boston pack's), and Boston
- *  OpenContext's is stated only when the server is not offered: with the
- *  server not offered every rule line is 0.10.0's. A rule with `when` is
- *  stated only when that source is offered too: with the U.S. Census server
- *  offered, Census figures are its, and Data Commons' rule names what is left;
- *  with it not offered, Data Commons' rule is 0.10.0's. */
+/** The preamble's source-selection rules, in order. A rule is stated when the
+ *  source it routes to is offered, the source in `when` is offered too, and
+ *  the source in `unless` is not; the last rule names none and is always
+ *  stated. Offered means composed: the source has an entry in the preamble.
+ *  For `us-census` alone it means composed or listed: the in-loop prompt
+ *  lists its whole directory and composes only the loaded sources, and Data
+ *  Commons' entry says to use a U.S. Census Bureau source where one is listed.
+ *
+ *  Since 0.12.0 the CKAN server's Boston rule leads (in 0.11.0, the Boston
+ *  pack's), and Boston OpenContext's is stated only when the server is not
+ *  offered. Since 0.15.0, with the U.S. Census server offered, Census figures
+ *  are its, and Data Commons' rule names what is left. With neither server
+ *  offered every rule line is 0.10.0's. */
 const PREAMBLE_RULES: ReadonlyArray<{ routesTo?: RuleSourceId; when?: RuleSourceId; unless?: RuleSourceId; text: string }> = [
   { routesTo: 'ckan-server', text: CKAN_BOSTON_RULE },
   { routesTo: 'boston-opencontext', unless: 'ckan-server', text: '- **Boston civic questions** → Boston OpenContext. Boston is not on Socrata.' },
@@ -98,16 +102,23 @@ export interface PromptSource {
 
 /**
  * The cross-source preamble for exactly these sources, in order: one numbered
- * entry per source, and the selection rules that route to a source listed.
+ * entry per source, and the selection rules (`PREAMBLE_RULES`) they call for.
+ *
+ * `listed` (since 0.15.0) is the source ids the prompt lists outside the
+ * preamble: the in-loop prompt's directory. Only `us-census` is read from it:
+ * listed there, its own rule is stated, and Data Commons' rule, where Data
+ * Commons is one of `sources`, names what is left. No id in it adds an entry
+ * or moves another source's rule. Absent, the rules read `sources` alone.
  */
-export function composePreamble(sources: readonly Pick<PromptSource, 'sourceId' | 'preambleEntry'>[]): string {
+export function composePreamble(sources: readonly Pick<PromptSource, 'sourceId' | 'preambleEntry'>[], listed: readonly string[] = []): string {
   const ids = sources.map((source) => source.sourceId);
+  const offered = (id: RuleSourceId): boolean => ids.includes(id) || (id === 'us-census' && listed.includes(id));
   const entries = sources.map((source, i) => `${i + 1}. ${source.preambleEntry}`);
   const rules = PREAMBLE_RULES.filter(
     (rule) =>
-      (rule.routesTo === undefined || ids.includes(rule.routesTo)) &&
-      (rule.when === undefined || ids.includes(rule.when)) &&
-      (rule.unless === undefined || !ids.includes(rule.unless)),
+      (rule.routesTo === undefined || offered(rule.routesTo)) &&
+      (rule.when === undefined || offered(rule.when)) &&
+      (rule.unless === undefined || !offered(rule.unless)),
   ).map((rule) => rule.text);
   return `You have access to ${sourceCountWord(sources.length)} MCP data sources through the tools below.
 

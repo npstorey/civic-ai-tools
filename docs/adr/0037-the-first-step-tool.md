@@ -7,6 +7,8 @@
 - **Superseded by:** —
 - **Evolves:** [ADR-0031](0031-civic-typed-router-packaging.md) (the router gains in-loop functions beside the composition) and [ADR-0032](0032-tool-naming-across-sources.md) (the startup check gains a reserved name). Cites [ADR-0033](0033-composed-harness-record-fields.md) (the composition block a record carries, which a later phase of this sprint amends) and [ADR-0036](0036-source-hosting-variants-and-logging-posture.md) (the carried fields the router never reads).
 
+> **2026-12-28 status note (router 0.15.0).** One part of Decision D changed: the preamble's rules for U.S. Census Bureau figures are no longer read from the loaded sources alone. When `us-census` is in the directory set, loaded or not, its rule is stated, and Data Commons' rule, stated when Data Commons is loaded, names what is left ([civic-ai-tools#379](https://github.com/npstorey/civic-ai-tools/issues/379)). The rest of this record stands, and its text is unchanged.
+
 ## Context
 
 `@typedstandards/civic-typed-router` 0.4.0 composes one system prompt and one tools array per run, for every source the configuration offers or for an explicit selection (`buildSystemPrompt(input.selection)`). A consumer sends both on every request of a run. With more sources, every tool and every guidance block rides on every request, whether the question needs them or not.
