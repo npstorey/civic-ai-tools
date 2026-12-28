@@ -6,6 +6,8 @@
 - **Supersedes:** —
 - **Superseded by:** —
 
+> **2026-12-28 status note (specification v0.1.21).** The signing chain in this record cites RFC 8032 §5.1.2 for Ed25519ph. The variant is defined in RFC 8032 §5.1; §5.1.2 is the encoding of points. The specification cites §5.1. The text of this record is unchanged.
+
 ## Context
 
 The current Open Evidence Standard §6.1 specifies the package hash as SHA-256 and the signature as Ed25519ph over the UTF-8 bytes of the package-hash hex string. The hash algorithm is hardcoded; algorithm migration (to BLAKE3, SHA-3, future post-quantum alternatives) would require a breaking change to the envelope shape, every existing verifier, and every existing package. The strategic memo of 2026-05-25 (`docs/architecture-incorporation-memo-2026-05-25.md` §3 finding #2) named the gap: the in-toto digest-set convention (`{"sha256": "...", "blake3": "..."}` object shape) is algorithm-self-describing, lets future algorithms join the vocabulary additively, and is the natural resolution path for [Q18](../architecture/open-questions.md#q18--standards-adoption-review-blake3-data-package-standard-dcat-us3-codata-semantic-markdown) (Blake3 evaluation, [civic-ai-tools#67](https://github.com/npstorey/civic-ai-tools/issues/67)).
