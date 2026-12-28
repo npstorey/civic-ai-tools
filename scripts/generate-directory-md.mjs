@@ -333,7 +333,7 @@ parts.push('---');
 parts.push('');
 parts.push('## Adding a Server');
 parts.push('');
-parts.push('Know of a civic data MCP server not listed here? Open an [issue](https://github.com/npstorey/civic-ai-tools/issues) or submit a pull request.');
+parts.push('Know of a civic data MCP server not listed here? Read [what the directory lists](../CONTRIBUTING.md#listing-a-server-in-the-directory), then use the [Suggest a Server form](https://github.com/npstorey/civic-ai-tools/issues/new?template=suggest-server.yml) or open a pull request.');
 parts.push('');
 parts.push('## Transport Types');
 parts.push('');
