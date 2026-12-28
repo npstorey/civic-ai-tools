@@ -770,6 +770,41 @@
     ]
   },
   {
+    "id": "cyanheads-census-mcp-server",
+    "name": "census-mcp-server",
+    "description": "U.S. Census Bureau Data API: American Community Survey, decennial census, population estimates and business datasets",
+    "repoUrl": "https://github.com/cyanheads/census-mcp-server",
+    "transport": [
+      "stdio",
+      "http"
+    ],
+    "categories": [
+      "census-demographics"
+    ],
+    "governmentLevel": [
+      "federal"
+    ],
+    "maintainer": "cyanheads",
+    "status": "active",
+    "dateAdded": "2026-12-28",
+    "dataSources": [
+      "U.S. Census Bureau"
+    ],
+    "jurisdiction": "United States",
+    "dataPlatform": [
+      "custom-api"
+    ],
+    "toolCount": 8,
+    "notes": "Community server, not the Census Bureau's. Eight tools, none of which writes. Free: requires a `CENSUS_API_KEY`, which the Census Bureau issues at no cost. The code is public (Apache-2.0). Published on npm as @cyanheads/census-mcp-server; needs Node.js 24 or later. Read at release 0.9.2 (GitHub tag v0.9.2).",
+    "npmPackage": "@cyanheads/census-mcp-server",
+    "license": "Apache-2.0",
+    "programmingLanguage": "TypeScript",
+    "apiKeyRequired": true,
+    "verificationStatus": "community",
+    "dateModified": "2026-12-28",
+    "version": "0.9.2"
+  },
+  {
     "id": "mimilabs",
     "name": "mimilabs",
     "description": "50+ CMS/CDC/FDA datasets",
