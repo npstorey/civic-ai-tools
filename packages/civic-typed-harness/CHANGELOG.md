@@ -3,6 +3,25 @@
 Factual record of what changed per published version. Section references are
 to the Typed Standards specification unless noted otherwise.
 
+## 0.18.1 — 2026-12-28
+
+- **`@typedstandards/produce-core` moves to `^0.11.0`; it was
+  `^0.9.0 || ^0.10.0`.** produce-core 0.11.0 depends on
+  `@typedstandards/verify-core` `^0.18.0`. A project that also depends on
+  produce-core moves its own range to `^0.11.0` together with this release:
+  under an earlier range npm installs two copies of produce-core, and two of
+  verify-core. The range `^0.18.0` on this package admits 0.18.1. A project
+  that stays on produce-core 0.9 or 0.10 pins this package at 0.18.0.
+- **`engines.node` is `>=22`; it was `>=18`** (civic-ai-tools#387). The
+  requirement comes through verify-core, whose dependency `canonicalize`
+  `^5.1.0` requires Node 22, so the earlier statement was false. A test in
+  this repository now holds each published package's stated floor to its
+  locked runtime dependencies'.
+- **devDependencies:** `@typedstandards/verify-core` `^0.17.0` → `^0.18.0`,
+  the version produce-core 0.11.0 depends on.
+- A patch: no export is added, removed or retyped, and nothing this package
+  emits changes. No golden fixture moves.
+
 ## 0.18.0 — 2026-12-23
 
 - **`listedBy` on a `sourcesOffered` entry**

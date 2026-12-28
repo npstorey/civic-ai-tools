@@ -27,6 +27,7 @@ is credential-free: never add a `secrets.` reference or placeholder-credential `
 | `npm run typecheck` | |
 | `npm run lint` | |
 | `npm run check:budgets` | `check:budgets:self-test` |
+| `npm run check:engines-floor` | |
 | `npm run check:spec-frontmatter` | `check:spec-frontmatter:self-test` |
 | `npm run check:spec-subtype-table` | `check:spec-subtype-table:self-test` |
 | `npm run check:verifier-subtype-set` | `check:verifier-subtype-set:self-test` |
