@@ -22,6 +22,8 @@ Specification v0.1.21 states these rules. The section named with each holds the 
 
 Every check ends in a status that either rejects the node or is reported. One table holds every check, its statuses and which of them reject, and a verifier rejects for no other reason. A package that breaks a requirement no check reads is reported and not rejected: it is still its signer's own statement, with its hash and its signature intact. A later revision can turn such a requirement into a check.
 
+A view can be verified with no package at hand. The checks that read the package then give no status, and the view's own copies of the package's fields are not checked in its place, because the view is not signed.
+
 *Not rejected* means that no check found the record altered, forged, or refused by its publisher's key document. It says nothing about whether the content is true.
 
 ### 2. Supplied proofs that fail (§9.2 checks #7 and #8)
@@ -42,7 +44,9 @@ A package signed with a deprecated key stays trusted only when a *proved time* i
 
 An inclusion proof and a checkpoint carry no time. The log signs its time separately, in the signed entry timestamp. A view carries it in three optional fields: `rekorIntegratedTime`, `rekorSignedEntryTimestamp` and `rekorLogIndex`. The third is needed because the log's signature covers it. It is the entry's position in the whole log; the member `logIndex` inside `rekorInclusionProof` is the leaf's place in one tree, and the two numbers differ. The fields are outside the signed package, so a host can add them to the view of a record it has already published. A log time that does not meet the conditions proves nothing and rejects nothing by itself.
 
-### 5. Lifecycle (§8.10.1, §8.8.1, check #10)
+### 5. Lifecycle (§8.10.1, §8.12.3, §8.8.1, check #10)
+
+An attestation moves the status only when it is *signer-matched*: it verifies, it names the signer that the target's package names, its signing key is bound to that signer, and it has the fields its sub-type requires. An identifier is the attestation's own statement, so the key has to be bound to it. A key-derived identifier is bound by derivation. Any other is bound by the target's own signing key, or by a key document fetched from its declared URL that lists the key as `active`; a document carried in the bundle never binds. With no package at hand, the attestation's key has to be the key that signed the target. An attestation that verifies and is not signer-matched is reported and moves nothing.
 
 The chain is ordered by each attestation's `metadata.createdAt`, compared as a time, with ties broken by `nodeId`. A reinstatement lifts only the withdrawal it names, and that must be the latest signer-matched withdrawal before it. One that names anything else is reported as `reinstatement_unmatched` and moves nothing. A reinstatement that moves the status returns the node to `superseded` when a signer-matched `supersedes` precedes it in the chain, and to `active` otherwise. The order rests on the signer's own clock; naming the withdrawal keeps a clock error from lifting one that the publisher did not mean to lift.
 
@@ -66,7 +70,7 @@ A verifier skips one leading byte order mark and hashes a noncharacter as it sta
 
 ### 8. One revision, kept to verifier answers
 
-These rules land together as v0.1.21. The lifecycle items of [civic-ai-tools#239](https://github.com/npstorey/civic-ai-tools/issues/239) are a later revision.
+These rules land together as v0.1.21. Items 2, 3, 4 and 7 of [civic-ai-tools#239](https://github.com/npstorey/civic-ai-tools/issues/239) are among them, because the lifecycle status that check #10 reports rests on them. Its other items are for a later revision.
 
 ## Considered and rejected
 
@@ -80,19 +84,19 @@ These rules land together as v0.1.21. The lifecycle items of [civic-ai-tools#239
 - **The log's time counts without the log's signature over it.** A changed reply, or a file that states a time, could move a record across `deprecatedAt`.
 - **`priorWithdrawalNodeId` is information and is not compared.** A reinstatement that names another withdrawal could then lift this one.
 - **A supersession replaces a withdrawal whose `createdAt` cannot be read.** The order of the two is not known, so the answer would rest on the `nodeId`.
-- **A carried attestation that fails is set aside and reported.** The same principle as for proofs applies: supplied evidence that contradicts itself is refused. The cost is that a copy of a good record is refused when someone adds a bad attestation to it; the remedy is to fetch the record from its host.
+- **A carried attestation that fails is set aside and reported.** The same principle as for proofs applies: supplied evidence that contradicts itself is refused. The cost is that a bundle with such an attestation is refused while the record itself is unchanged; the remedy is to fetch the record again from its host.
 - **An unknown `algorithm` is verified as `Ed25519ph`, and a loose base64 decoder is allowed.** A record would pass whose label names an algorithm that was not used.
 - **A byte order mark or a noncharacter rejects.** A signed record would become unverifiable over bytes that are not hashed, or over a character that has a defined UTF-8 form.
 - **Any one matching digest is enough for check #4.** Verifiers that implement different algorithms would answer differently for one record.
-- **The lifecycle items of civic-ai-tools#239 in the same revision, or two revisions of these rules.** The first makes one review hold two subjects; the second leaves the table of §9.1.1 incomplete between the two.
+- **Every item of civic-ai-tools#239 in the same revision, or two revisions of these rules.** The first makes one review hold two subjects; the second leaves the table of §9.1.1 incomplete between the two.
 
 ## Consequences
 
-- **Specification v0.1.21 states the rules.** §9.1.1 is new. §5.3, §6.2, §7.4, §8.1.1, §8.1.2, §8.1.5, §8.2, §8.3.1, §8.3.3, §8.5.1, §8.6, §8.7, §8.8.1, §8.8.2, §8.9, §8.10.1, §8.10.3, §8.10.6, §8.12.1, §8.15.4, §9.1, §9.2, §9.4, §10.1, §10.3 and §11.1 follow it; Appendix E gains a status line and Appendix G a revision line.
+- **Specification v0.1.21 states the rules.** §9.1.1 is new. §5.3, §6.2, §7.4, §8.1.1, §8.1.2, §8.1.5, §8.2, §8.3.1, §8.3.3, §8.5.1, §8.6, §8.7, §8.8.1, §8.8.2, §8.9, §8.10.1, §8.10.3, §8.10.6, §8.12.1, §8.12.3, §8.15.4, §9.1, §9.2, §9.4, §10.1, §10.3 and §11.1 follow it; Appendix E gains a status line and Appendix G a revision line.
 - **No envelope field is added, removed or retyped.** Already-signed packages are byte-identical, and the schema version is unchanged (`0.1.0`). The commitment view gains three optional fields.
 - **A publisher keeps every key it has signed with in its key document.** A key that is removed, in place of being marked `deprecated` or `revoked`, reads `unknown_key`, and its records are rejected by a verifier that holds the document.
 - **A publisher that rotates a key needs a proved time for the records signed under the old one.** A verified timestamp is enough; a host can also add the log's three values to the views of its published records.
-- **A copy of a record can be made to fail by adding to it.** The view is not signed. A verifier that rejects a bundle says which check rejected it, and the record can be fetched again from its host.
+- **A bundle that carries an attestation about its record that does not verify is rejected.** The record itself is unchanged, and it can be fetched again from its host. A verifier that rejects a bundle says which check rejected it.
 - **[Q16](../architecture/open-questions.md#q16--formal-conformance-criteria) and [Q71](../architecture/open-questions.md#q71--92-conformance-vs-implementation-checks-6-and-13-in-the-measured-verifier-environments) are answered in part and stay open.** §9.1.1 states which results reject; the reference corpus, its versions and the registration of conformance claims are not settled here.
 
 ## References
