@@ -7,7 +7,7 @@ Thank you for your interest in contributing! This project aims to make public da
 ### No coding required
 
 - **Report data issues** — If a query returns unexpected results or a dataset link is broken, [open an issue](https://github.com/npstorey/civic-ai-tools/issues/new)
-- **Suggest MCP servers or data tools** — Know an MCP server or data tool that would be useful here? Let us know
+- **Suggest MCP servers or data tools** — Know an MCP server or data tool that would be useful here? [Let us know](#listing-a-server-in-the-directory)
 - **Improve documentation** — Typos, unclear instructions, or missing steps are all fair game
 - **Test the setup** — Try the Codespaces or local setup and report what worked or didn't
 
@@ -42,6 +42,19 @@ you clone. Personal overrides belong in `.claude/settings.local.json`, which is 
 - Test your changes before submitting
 - Update documentation if your change affects setup or usage
 - Be respectful in issues and pull requests
+
+## Listing a server in the directory
+
+The [directory](docs/mcp-servers.md) lists MCP servers for civic and public data. We list a server when all of these hold:
+
+1. **Its main purpose is reading civic or public data.** General tools, such as web scrapers, model marketplaces and publishing tools, are not listed, even when they can reach public data.
+2. **A named person or organization maintains it.** Tell us who, with a page or profile that shows it.
+3. **We could check its claims** against its live server or its code.
+4. **Its entry states** any cost, any tool that writes, and whether the code is public.
+
+A paid key, private code or some tools that write do not exclude a server. The entry says so, and readers decide. A listing is not an endorsement.
+
+To suggest a server, use the [Suggest a Server form](https://github.com/npstorey/civic-ai-tools/issues/new?template=suggest-server.yml), or open a pull request that edits `data/mcp-servers.json` and regenerates `docs/mcp-servers.md`.
 
 ## Commits, signing, and how we merge
 

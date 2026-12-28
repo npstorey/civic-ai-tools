@@ -56,11 +56,48 @@ body:
         - label: Federal
         - label: International
 
+  - type: input
+    id: maintainer
+    attributes:
+      label: Who maintains it
+      description: The person or organization, and a link to a page or profile that shows it
+      placeholder: e.g., Example Org, https://example.org/about
+    validations:
+      required: true
+
+  - type: input
+    id: cost-or-key
+    attributes:
+      label: Cost or key
+      description: Any price, and any API key or account a user needs. "none" is an answer.
+      placeholder: e.g., none
+    validations:
+      required: true
+
+  - type: input
+    id: tools-that-write
+    attributes:
+      label: Tools that write
+      description: The names of any tools that create, change, submit or delete something, or "none"
+      placeholder: e.g., none
+    validations:
+      required: true
+
+  - type: dropdown
+    id: code-public
+    attributes:
+      label: Is the code public?
+      options:
+        - "Yes (add a link and the license in Notes)"
+        - "No"
+    validations:
+      required: true
+
   - type: textarea
     id: notes
     attributes:
       label: Notes
-      description: Anything else we should know — tool count, API key requirements, special features, etc.
+      description: Anything else we should know — tool count, special features, etc.
       placeholder: Optional
     validations:
       required: false
