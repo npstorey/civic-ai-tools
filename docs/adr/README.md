@@ -45,4 +45,4 @@ Numbered, immutable records of settled project decisions — each documents one 
 | [0039](0039-route-identity-conventions.md) | Route identity — three names, `base` by `id`, a pack's base pins and their hash, `api` on every entry, and `derivedFrom` | Accepted (2026-11-12) |
 | [0040](0040-content-host-node.md) | The `content/host/v1` node — a host's signed declaration of its own identity, the rules an index applies to list one, and how an index differs from the recognition directory | Accepted (2026-12-01) |
 | [0041](0041-civicaitools-v2-producer-profile-subtype.md) | The `ai-assisted-analysis/civicaitools-v2` Producer Profile subtype | Accepted (2026-12-20) |
-| [0042](0042-verification-results-and-proved-time.md) | Which results reject a record, and what counts as a proved time — one table of results, the key lookup, the log's signed time, and the lifecycle chain's order | Accepted (RELEASE-DATE) |
+| [0042](0042-verification-results-and-proved-time.md) | Which results reject a record, and what counts as a proved time — one table of results, the key lookup, the log's signed time, and the lifecycle chain's order | Accepted (2026-12-28) |

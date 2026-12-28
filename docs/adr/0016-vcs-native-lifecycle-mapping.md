@@ -7,7 +7,7 @@
 - **Superseded by:** —
 - **Evolves:** [ADR-0010](0010-visibility-lifecycle-location-attestations.md)
 
-> **RELEASE-DATE status note (specification v0.1.21).** The row "Lifecycle status", below, says that a reinstatement gives the status `active`. A reinstatement that moves the status returns the node to `superseded` when a signer-matched `supersedes` precedes it in the chain, and to `active` otherwise ([ADR-0042](0042-verification-results-and-proved-time.md); specification §8.10.1). The text of this record is unchanged.
+> **2026-12-28 status note (specification v0.1.21).** The row "Lifecycle status", below, says that a reinstatement gives the status `active`. A reinstatement that moves the status returns the node to `superseded` when a signer-matched `supersedes` precedes it in the chain, and to `active` otherwise ([ADR-0042](0042-verification-results-and-proved-time.md); specification §8.10.1). The text of this record is unchanged.
 
 ## Context
 

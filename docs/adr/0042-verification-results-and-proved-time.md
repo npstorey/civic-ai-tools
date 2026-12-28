@@ -1,7 +1,7 @@
 # ADR-0042: Which results reject a record, and what counts as a proved time
 
 - **Status:** **Accepted**
-- **Date:** RELEASE-DATE
+- **Date:** 2026-12-28
 - **Decision-maker:** Solo maintainer
 - **Supersedes:** — (it replaces one sentence of [ADR-0035](0035-record-package-input-is-i-json.md) Decision B; see "Encodings, labels and the JSON text", below)
 - **Superseded by:** —

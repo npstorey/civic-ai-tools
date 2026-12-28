@@ -6,7 +6,7 @@
 - **Supersedes:** —
 - **Superseded by:** —
 
-> **RELEASE-DATE status note (specification v0.1.21).** The signing chain in this record cites RFC 8032 §5.1.2 for Ed25519ph. The variant is defined in RFC 8032 §5.1; §5.1.2 is the encoding of points. The specification cites §5.1. The text of this record is unchanged.
+> **2026-12-28 status note (specification v0.1.21).** The signing chain in this record cites RFC 8032 §5.1.2 for Ed25519ph. The variant is defined in RFC 8032 §5.1; §5.1.2 is the encoding of points. The specification cites §5.1. The text of this record is unchanged.
 
 ## Context
 

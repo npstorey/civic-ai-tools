@@ -4340,11 +4340,14 @@ key as <code>active</code>.</li>
 <li>A key document that was carried in the bundle, or whose origin is
 not stated, never binds a key.</li>
 </ul></li>
-<li>It has every field that §8.12.1 requires of its sub-type.</li>
+<li>It has every field that §8.12.1 requires of its sub-type. A field
+that is absent, <code>null</code> or the empty string is lacking.</li>
 </ol>
-<p>With no package at hand, point 2 cannot be read. In its place, the
-attestation’s <code>publicKey</code> has to be the key whose signature
-over the node’s envelope hash verifies. The view’s own copy of
+<p>With no package at hand, one condition replaces points 2 and 3: the
+attestation’s <code>publicKey</code> is the key whose signature over the
+node’s envelope hash verifies, whatever signer the attestation names.
+Points 1 and 4 still hold. When the node’s own signature does not
+verify, no attestation is signer-matched. The view’s own copy of
 <code>signer</code> is not used.</p>
 <p>An attestation that verifies and is not signer-matched is reported
 and does not move the status.</p>
@@ -5523,9 +5526,11 @@ the attestation’s <code>signer.identifier</code> matches the target
 node’s <code>signer.identifier</code> (or that a delegated-publisher
 relationship is in effect per a future ADR), and that the attestation’s
 signing key is bound to that identifier as §8.10.1 states under
-“Signer-matched”, point 3. For <code>specific-role-required</code>
-sub-types, the role declaration lives in the sub-type’s own normative
-section. For <code>any-with-binding</code> sub-types, the attestation’s
+“Signer-matched”, point 3; with no package of the target node at hand,
+the condition that §8.10.1 states for that case replaces both. For
+<code>specific-role-required</code> sub-types, the role declaration
+lives in the sub-type’s own normative section. For
+<code>any-with-binding</code> sub-types, the attestation’s
 <code>signer.bindingTier</code> need only be at least
 <code>pseudonymous</code>.</li>
 <li>MUST carry the sub-type’s required payload fields per the §8.12.1
@@ -7759,9 +7764,8 @@ The <code>ai-assisted-analysis/civicaitools-v1</code> subtype, its
 bundle and its row do not change. The v0.1.19 line’s last sentence no
 longer holds: <code>@typedstandards/verify-core</code> 0.16.1 is
 published and its row pins revision 6.</li>
-<li><strong>Status updated RELEASE-DATE (v0.1.21):</strong> §9.1.1
-states every §9.2 check, its statuses, and which of them reject the node
-(<a
+<li><strong>Status updated 2026-12-28 (v0.1.21):</strong> §9.1.1 states
+every §9.2 check, its statuses, and which of them reject the node (<a
 href="../adr/0042-verification-results-and-proved-time.md">ADR-0042</a>),
 and §8.8.1 defines three optional view fields for the log’s time
 (<code>rekorIntegratedTime</code>,
@@ -7812,7 +7816,7 @@ verification is demonstrated for the self-contained bundle per
 </ul>
 <h3 id="appendix-g.-revision-history">Appendix G. Revision history</h3>
 <ul>
-<li><strong>RELEASE-DATE</strong> — Verification results patch revision
+<li><strong>2026-12-28</strong> — Verification results patch revision
 (v0.1.21; decision record <a
 href="../adr/0042-verification-results-and-proved-time.md">ADR-0042</a>).
 <strong>(1) One table of results.</strong> New <strong>§9.1.1</strong>
@@ -7845,7 +7849,9 @@ their statuses and the reasons for each; §8.8.1 lists the members of the
 inclusion proof. <strong>(7) Lifecycle</strong> (§8.10.1, §8.12.3, check
 #10): <em>signer-matched</em> is defined: the attestation verifies,
 names the signer that the target’s package names, is signed by a key
-bound to that signer, and has the fields its sub-type requires (<a
+bound to that signer, and has the fields its sub-type requires; with no
+package at hand, the key that signed the target decides in place of the
+signer and the binding (<a
 href="https://github.com/npstorey/civic-ai-tools/issues/239">civic-ai-tools#239</a>,
 items 3 and 7); the chain is ordered by <code>metadata.createdAt</code>;
 a reinstatement lifts only the withdrawal it names, and returns the node

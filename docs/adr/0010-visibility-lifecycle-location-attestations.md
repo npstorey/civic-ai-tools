@@ -8,7 +8,7 @@
 
 > **2026-06-15 status note ([ADR-0016](0016-vcs-native-lifecycle-mapping.md) §A).** The `visibility` field's values are renamed per ADR-0016: **`committed` → `sealed`** (removes a head-on collision with "git commit" for a VCS-native adopter) and **`published` → `public`** (the field is named `visibility`, so its values are disclosure qualities; `published` was act-shaped). Throughout this ADR, read "committed" as "sealed" and the `published` *visibility state* as `public` — meanings unchanged. The **act** "publish," the `attestation/publishes/v1` sub-type, and the *cryptographic* "commitment" noun are all **unaffected**; `visibility` is the content-disclosure axis only (one of three orthogonal dimensions per ADR-0016 §A.1 — `withdrawn`/`superseded` are lifecycle status, not visibility values). ADR-0016 also evolves this ADR additively with an optional attested `vcsRef` envelope field and an `attestation/revises/v1` lineage sub-type; this ADR's body is left intact per the append-only ADR convention.
 
-> **RELEASE-DATE status note (specification v0.1.21).** Decision 1, below, orders the lifecycle chain by the envelope timestamp. The chain is ordered by each attestation's `metadata.createdAt`, compared as a time, with ties broken by `nodeId` ([ADR-0042](0042-verification-results-and-proved-time.md); specification §8.10.1). The text of this record is unchanged.
+> **2026-12-28 status note (specification v0.1.21).** Decision 1, below, orders the lifecycle chain by the envelope timestamp. The chain is ordered by each attestation's `metadata.createdAt`, compared as a time, with ties broken by `nodeId` ([ADR-0042](0042-verification-results-and-proved-time.md); specification §8.10.1). The text of this record is unchanged.
 
 ## Context
 
