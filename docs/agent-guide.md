@@ -53,6 +53,10 @@ no output, exit 0
 
 `Dependency-budget check passed.` — twin `check:budgets:self-test` → `# fail 0`
 
+### `npm run check:engines-floor`
+
+`# fail 0` — holds each published package's `engines.node` to its locked runtime dependencies': a package fails when it admits a Node version one of them refuses (civic-ai-tools#387)
+
 ### `npm run check:spec-frontmatter`
 
 `Spec-frontmatter check passed.` — twin `check:spec-frontmatter:self-test` → `# fail 0`

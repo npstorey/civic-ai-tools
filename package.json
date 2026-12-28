@@ -18,6 +18,7 @@
     "check:budgets": "node scripts/check-dependency-budget.mjs",
     "check:gate-table": "node --test scripts/agents-md-gate-table.test.mjs",
     "check:budgets:self-test": "node --test scripts/check-dependency-budget.test.mjs",
+    "check:engines-floor": "node --test scripts/engines-floor.test.mjs",
     "check:skill-drift": "node scripts/check-skill-drift.mjs",
     "check:skill-drift:self-test": "node --test scripts/check-skill-drift.test.mjs",
     "check:spec-frontmatter": "node scripts/check-spec-frontmatter.mjs",

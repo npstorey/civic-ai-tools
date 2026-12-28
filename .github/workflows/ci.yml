@@ -8,11 +8,11 @@
 # public raw files from the socrata-mcp-server repo, and the template-env
 # step's unauthenticated shallow clone of that same public repo.
 #
-# NODE VERSION: the root manifest declares no `engines`; both workspaces
-# (packages/civic-typed-harness, packages/civic-typed-router) declare
-# `node >= 18`. Node 22 is used because their test scripts run
-# `node --test --experimental-strip-types`, which needs >= 22.6, and because
-# 22 is what the phases were verified on (v22.23.1 / npm 10.9.8).
+# NODE VERSION: the root manifest declares no `engines`;
+# packages/civic-typed-harness declares `node >= 22` and
+# packages/civic-typed-router `node >= 18`. Node 22 is used because their test
+# scripts run `node --test --experimental-strip-types`, which needs >= 22.6,
+# and because 22 is what the phases were verified on (v22.23.1 / npm 10.9.8).
 #
 # INSTALL: plain `npm ci`, deliberately WITHOUT --ignore-scripts. Both
 # workspace manifests carry `prepare: npm run build`, and npm 10.x runs
@@ -82,6 +82,12 @@ jobs:
 
       - name: Dependency-budget check
         run: npm run check:budgets
+
+      # No published package declares a Node version that one of its locked
+      # runtime dependencies refuses (civic-ai-tools#387). Hermetic: it reads
+      # the manifests and package-lock.json.
+      - name: Engines-floor check
+        run: npm run check:engines-floor
 
       # Validates the Typed Standards Specification's YAML frontmatter: known
       # keys only, no mapping indicator inside a plain scalar (the v0.1.5
