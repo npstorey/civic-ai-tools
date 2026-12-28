@@ -20,6 +20,8 @@
 >
 > Rationale: `evidence_records` does not record a reliable origin signal for pre-ADR packages — there is no `creator_auth_method`, no `client_id`, and `mcp_server` / `model` are not reliable discriminators between chat-flow and skill publishes. Inferring "originated from the skill" from indirect signals would require a heuristic that is itself a Principle 1 (disclosure, not validation) disclosure problem — silently mislabeling some legacy packages, with the labeling logic invisible to readers. Honest "Unknown (pre-ADR-0003)" is the right disclosure.
 
+> **RELEASE-DATE status note (specification v0.1.21).** The vocabulary entry for `claude-code-jsonl-readback`, below, says that the publish skill read the session JSONL. The skill instructs the publishing model to take the text from the session JSONL and scans the payload for markers that the JSONL text would not contain; no shipped tool performs the read itself. Specification §8.6 states the label in those words. The text of this record is unchanged.
+
 ## Context
 
 civicaitools.org's evidence system signs and registers analyses as cryptographically verifiable packages. As of 2026-04-28 there are two production paths that produce these packages, and they have **different epistemic guarantees that look identical to readers of the detail page**:

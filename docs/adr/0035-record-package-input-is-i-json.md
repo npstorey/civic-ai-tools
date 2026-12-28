@@ -7,6 +7,8 @@
 - **Superseded by:** —
 - **Evolves:** [ADR-0008](0008-multihash-content-hash.md) (it committed envelope canonicalization to RFC 8785 JCS; this record states the input that rule requires)
 
+> **RELEASE-DATE status note (specification v0.1.21).** [ADR-0042](0042-verification-results-and-proved-time.md) replaces one sentence of Decision B: "This revision gives the verifier no other I-JSON obligation." Specification §8.2 states the verifier's rules for a byte order mark, for bytes that are not UTF-8, for text that is not JSON, for an unpaired surrogate and for a noncharacter. The rest of this record stands, and its text is unchanged.
+
 ## Context
 
 The envelope hash is RFC 8785 JCS over the parsed package object (specification §8.2). RFC 8785 takes I-JSON input ([RFC 7493](https://www.rfc-editor.org/rfc/rfc7493)), and I-JSON allows no duplicate member names within an object. The specification stated no rule for a repeated member name.

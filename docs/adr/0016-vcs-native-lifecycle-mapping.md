@@ -7,6 +7,8 @@
 - **Superseded by:** —
 - **Evolves:** [ADR-0010](0010-visibility-lifecycle-location-attestations.md)
 
+> **RELEASE-DATE status note (specification v0.1.21).** The row "Lifecycle status", below, says that a reinstatement gives the status `active`. A reinstatement that moves the status returns the node to `superseded` when a signer-matched `supersedes` precedes it in the chain, and to `active` otherwise ([ADR-0042](0042-verification-results-and-proved-time.md); specification §8.10.1). The text of this record is unchanged.
+
 ## Context
 
 [ADR-0010](0010-visibility-lifecycle-location-attestations.md) operationalized the visibility/lifecycle/location sub-set of the [ADR-0009](0009-unified-typed-attestation-primitive.md) §7 attestation table: an immutable, content-addressed analysis node (identity = `nodeId` = envelope hash); visibility as the structural consequence of which attestations reference it (zero `locatedAt` = the private/draft base case; an `attestation/publishes/v1` + at least one `attestation/locatedAt/v1` = published); status changes as a chain of separately-signed `attestation/*` nodes. That model is **platform-first** — it was shaped by the civicaitools.org publish flow and the three collaborators named in ADR-0010's Context.
