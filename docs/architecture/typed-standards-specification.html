@@ -323,9 +323,9 @@ frozen snapshots for cross-reference accuracy.</p>
 <h2 id="status-of-this-document">2. Status of This Document</h2>
 <p><strong>Status:</strong> v0.1 Working Draft — open for external
 review (review window to be scheduled) <strong>Spec name:</strong> Typed
-Standards Specification <strong>Version:</strong> v0.1.20 (patch
+Standards Specification <strong>Version:</strong> v0.1.21 (patch
 revision of the v0.1 Working Draft; tag:
-<code>v0.1.20-typed-standards-spec</code>) <strong>License:</strong> CC
+<code>v0.1.21-typed-standards-spec</code>) <strong>License:</strong> CC
 BY 4.0 (see §3; canonical citation form in Appendix A)
 <strong>Maintainer:</strong> Nathan Storey (current; see
 reviewer-orientation document for stewardship and contact details)
@@ -341,7 +341,7 @@ conversations with reviewer organizations have set expectations. Until
 then, the specification lives at HEAD of <code>main</code>. Reviewers
 and integrators embedding a version identifier cite against the
 <strong>current patch-revision tag</strong>
-(<code>v0.1.20-typed-standards-spec</code>), which names the precise
+(<code>v0.1.21-typed-standards-spec</code>), which names the precise
 revision of this document; the consolidation-milestone tag
 (<code>v0.2-typed-standards-rfc</code>) remains for citing the
 consolidation milestone itself, not the current text. The document’s own
@@ -542,14 +542,14 @@ and <strong>deliberately silent about three others</strong>.</p>
 <p><strong>Opinionated about:</strong></p>
 <ol type="1">
 <li><strong>The envelope.</strong> Every conformant package carries an
-Ed25519ph signature over a SHA-256 content-addressed canonical JSON, an
-RFC 3161 trusted timestamp from a public TSA, and an inclusion proof on
-a public transparency log (Sigstore Rekor). The signing key is bound to
-a published trust registry under the publisher’s own well-known
-path.</li>
-<li><strong>Capture-method discipline.</strong> Every package declares,
-in a field covered by the canonical-JSON hash and therefore by the
-signature, <em>how</em> its content was captured. The label is
+Ed25519ph signature over a SHA-256 content-addressed canonical JSON and,
+where its publisher obtained them, an RFC 3161 trusted timestamp from a
+public TSA and an inclusion proof on a public transparency log (Sigstore
+Rekor) (§8.3.2). The signing key is bound to a published trust registry
+under the publisher’s own well-known path.</li>
+<li><strong>Capture-method discipline.</strong> Every analysis package
+declares, in a field covered by the canonical-JSON hash and therefore by
+the signature, <em>how</em> its content was captured. The label is
 structural and tamper-evident: a verifier can tell a verbatim wire-layer
 capture from a JSONL-layer readback from a paraphrased self-report.
 Future capture methods extend the vocabulary; the discipline holds.</li>
@@ -882,14 +882,13 @@ implementation’s operator value used in the §8.3.3 registry example;
 extensible), <code>identifier</code> (provider-prefixed string, or a
 key-derived <code>did:key</code> identifier per §8.5.1),
 <code>displayName</code>, optional <code>verifiedAt</code>. Recommended
-v0.1; pre-v0.1 packages derive <code>signer</code> from the trust
-registry’s <code>signerIdentity</code> entry for the envelope’s
-<code>kid</code>. Distinct from the <code>sig</code> (signature
-envelope); the verifier MUST cross-check
-<code>sig.kid → trust-registry signerIdentity</code> against
-<code>signer.identifier</code>, or, when <code>signer.identifier</code>
-is key-derived, recompute the identifier from the envelope’s
-<code>publicKey</code> and compare (§8.5.1).</li>
+v0.1; pre-v0.1 packages derive <code>signer</code> from the
+<code>signerIdentity</code> of the trust-registry entry that lists the
+envelope’s key. Distinct from the <code>sig</code> (signature envelope);
+the verifier MUST cross-check the <code>signerIdentity</code> of that
+entry (§8.3.3, Lookup) against <code>signer.identifier</code>, and, when
+<code>signer.identifier</code> is key-derived, recompute the identifier
+from the envelope’s <code>publicKey</code> and compare (§8.5.1).</li>
 <li><strong>Content hash</strong> <em>(normative)</em>: The multihash
 digest set fingerprinting the package’s off-log content, canonicalized
 per the rule named in <code>contentCanonicalization</code>. Serialized
@@ -898,9 +897,11 @@ as a JSON object keyed by lowercase algorithm name (e.g.,
 <code>sha256</code> (required default), <code>sha3-256</code>
 (registered alternate), <code>blake3</code> (registered alternate).
 Embedded in the canonical JSON as the top-level <code>contentHash</code>
-field. pre-v0.1 packages emit a single SHA-256 hex string externally
-(URL slug + DB row) instead of an embedded field; verifiers interpret
-the legacy form as <code>{"sha256": &lt;value&gt;}</code>.</li>
+field. In v0.1 the <code>sha256</code> digest decides whether the
+content matches (§9.2 check #4). pre-v0.1 packages emit a single SHA-256
+hex string externally (URL slug + DB row) instead of an embedded field;
+verifiers interpret the legacy form as
+<code>{"sha256": &lt;value&gt;}</code>.</li>
 <li><strong>Envelope hash</strong> <em>(normative)</em>: The SHA-256 hex
 digest of the <a href="https://www.rfc-editor.org/rfc/rfc8785">RFC
 8785</a> JSON Canonicalization Scheme (JCS) canonicalization of the
@@ -953,10 +954,11 @@ storage) in place of inline content for selected fields. See
 §8.1.5.</li>
 <li><strong><code>captureMethod</code></strong> <em>(normative)</em>:
 The label identifying <em>how</em> the package’s content was captured —
-the integrity-of-pipeline property. The field is required, signed, and
-tamper-evident. Its <strong>value space is open at the core
-level</strong>; the vocabulary of valid values is declared by the
-package’s <code>producerProfile</code>’s guidance bundle. For the
+the integrity-of-pipeline property. The field is signed and
+tamper-evident, and required of <code>content/analysis/v1</code> nodes
+(§8.6). Its <strong>value space is open at the core level</strong>; the
+vocabulary of valid values is declared by the package’s
+<code>producerProfile</code>’s guidance bundle. For the
 <code>ai-assisted-analysis</code> Producer Profile, the v0.1 vocabulary
 is <code>chat-flow-stream</code>,
 <code>claude-code-jsonl-readback</code>,
@@ -1281,9 +1283,10 @@ structural-primitive fields specified: a <code>type</code> URI
 <code>contentCanonicalization</code> URI (naming the off-log content’s
 canonicalization rule), a signature envelope (<code>sig</code> per
 §8.3.1 — public key + algorithm + kid), a <code>signer</code> object
-(identity binding), an RFC 3161 timestamp, a Sigstore Rekor inclusion
-proof, and the <code>metadata</code> object. Sub-type-specific payload
-fields live alongside the primitive at the canonical-JSON top level (for
+(identity binding), the <code>metadata</code> object and, where its
+publisher obtained them, an RFC 3161 timestamp and a Sigstore Rekor
+inclusion proof (§8.3.2). Sub-type-specific payload fields live
+alongside the primitive at the canonical-JSON top level (for
 <code>content/analysis/v1</code>, that means <code>prompt</code> /
 <code>queries</code> / <code>output</code> / <code>trace</code> / etc.;
 for <code>attestation/*</code> sub-types, that means
@@ -1383,9 +1386,9 @@ contradict via <code>attestation/corroborates/v1</code> /
 what and at what scope, never a single composite verdict. The
 specification specifies how multiple signers and node types compose
 verifiably without forcing a single trust authority — and the
-<code>signer.identifier</code> ↔︎
-<code>sig.kid → trust-registry signerIdentity</code> cross-check makes
-the layering tamper-evident at the verifier level.</p>
+<code>signer.identifier</code> ↔︎ trust-registry
+<code>signerIdentity</code> cross-check (§9.2 check #14) makes the
+layering tamper-evident at the verifier level.</p>
 <h3 id="the-qec-sub-ontology-within-content">7.5 The QEC sub-ontology
 within content/*</h3>
 <p>Within the <code>content/*</code> family, the QEC sub-ontology
@@ -1488,9 +1491,9 @@ the publish path produces today; this section will be revised when the
 format decision lands.</p>
 </blockquote>
 <h4 id="top-level-fields">8.1.1 Top-level fields</h4>
-<p>A conformant record package MUST carry every field in the following
-list. Fields marked optional MAY be omitted; when present, they MUST
-conform to the type given.</p>
+<p>A conformant record package MUST carry every field that the following
+list marks as required for its type. Fields marked optional MAY be
+omitted; when present, they MUST conform to the type given.</p>
 <table>
 <colgroup>
 <col style="width: 25%" />
@@ -1624,7 +1627,11 @@ canonicalized per the rule named in
 algorithm name (<code>sha256</code>, <code>sha3-256</code>,
 <code>blake3</code>) with hex digest values; at least one entry
 required, <code>sha256</code> required by default. Verifier semantics:
-at least one of the listed algorithms’ digests MUST match. Pre-v0.1
+in v0.1 <code>sha256</code> decides. A <code>sha256</code> member that
+is not the recomputed digest in lower-case hex, character for character,
+or that is not a string, is a mismatch and rejects the node, whatever
+the other members hold; an object with no <code>sha256</code> member,
+the empty object included, is reported (§9.2 check #4). Pre-v0.1
 packages omit the field; the legacy single-SHA-256 hash lives externally
 (URL slug + DB row) and is interpreted as
 <code>contentHash: {"sha256": &lt;legacy hex&gt;}</code> at verify
@@ -1665,10 +1672,10 @@ provider-prefixed string, or a key-derived <code>did:key</code>
 identifier per §8.5.1), <code>displayName</code> (required),
 <code>verifiedAt</code> (optional; ISO-8601). Distinct from the
 <code>sig</code> envelope (publicKey + algorithm + kid per §8.3.1);
-verifier MUST cross-check that <code>sig.kid</code> resolves via the
-trust registry’s <code>signerIdentity</code> to the same identity
-<code>signer.identifier</code> claims, or, when
-<code>signer.identifier</code> is key-derived, that it equals the
+verifier MUST cross-check that the <code>signerIdentity</code> of the
+trust-registry entry that lists the envelope’s key (§8.3.3, Lookup)
+records the same identity <code>signer.identifier</code> claims, and,
+when <code>signer.identifier</code> is key-derived, that it equals the
 identifier recomputed from the envelope’s <code>publicKey</code>
 (§8.5.1).</td>
 </tr>
@@ -1780,7 +1787,8 @@ JSON; therefore covered by the envelope hash.</td>
 <tr>
 <td><code>captureMethod</code></td>
 <td>string</td>
-<td>yes (v0.1)</td>
+<td>yes (v0.1), for <code>content/analysis/v1</code> nodes and packages
+with no <code>type</code> (§8.6); optional for other types</td>
 <td>A value in the captureMethod vocabulary of the package’s
 <code>producerProfile</code>’s guidance bundle. For the
 <code>ai-assisted-analysis</code> Producer Profile (the v0.1 default),
@@ -1790,8 +1798,7 @@ the vocabulary is <code>chat-flow-stream</code>,
 <code>scripted-recomputation</code> Producer Profile,
 <code>script-run</code>, <code>tool-emitted</code> (§8.6). Required at
 the publish route since 2026-04-29. pre-v0.1 packages persist with a
-<code>null</code> capture method on the database row and render with an
-“Unknown (pre-v0.1)” label.</td>
+<code>null</code> capture method on the database row.</td>
 </tr>
 <tr>
 <td><code>contentProfile</code></td>
@@ -1920,11 +1927,14 @@ recorded under the prior-era vocabulary rather than renamed.</p>
 hex part of <code>ref</code>.</li>
 <li>Confirm the fetched byte length equals <code>size</code>.</li>
 </ol>
-<p>A BlobRef whose fetch fails, whose hash mismatches, or whose size
-mismatches MUST cause the verifier to report <code>ok: false</code> for
-that reference. A package MAY remain otherwise verifiable when one of
-its BlobRefs fails, but downstream consumers SHOULD treat a package with
-a failed BlobRef as missing the corresponding content.</p>
+<p>A verifier MUST report the result for each BlobRef (§9.2 check #9). A
+BlobRef whose <code>ref</code> cannot be read as this section defines it
+(<code>invalid_ref</code>), whose bytes have another size
+(<code>size_mismatch</code>), or whose bytes have another hash
+(<code>hash_mismatch</code>) rejects the node. A BlobRef whose bytes
+cannot be fetched (<code>fetch_failed</code>) is reported and does not
+reject the node: its bytes were not checked, and downstream consumers
+SHOULD treat the package as missing the corresponding content.</p>
 <p><strong>Relationship to <code>attestation/locatedAt/v1</code>
 (v0.1).</strong> BlobRef is the <strong>single-signer implicit
 case</strong> of location-as-attestation framing. The verification
@@ -2162,14 +2172,41 @@ envelope hash is computed over the parsed object, so two package files
 that differ only in a repeated name would verify as the same record
 while different readers saw different content in them (§9.2 check
 #1).</p>
+<p>A verifier reads the file as UTF-8, under these rules:</p>
+<ul>
+<li><strong>Byte order mark.</strong> One byte order mark (the bytes EF
+BB BF) at the very start of the file is skipped. It is not part of the
+JSON text and changes no hash (<a
+href="https://www.rfc-editor.org/rfc/rfc8259">RFC 8259</a> §8.1 allows a
+reader to do this).</li>
+<li><strong>Text that cannot be read.</strong> Bytes that are not valid
+UTF-8, and text that is not valid JSON, reject the node. Anything other
+than white space after the top-level value makes the text invalid
+JSON.</li>
+<li><strong>Unpaired surrogates.</strong> A string or a member name in
+the package that holds a surrogate code point without its pair rejects
+the node: such a string has no UTF-8 form, so its canonical bytes are
+not defined. In a view’s members outside the package (§8.9) it is
+reported and does not reject the node.</li>
+<li><strong>Noncharacters.</strong> A noncharacter (U+FDD0 to U+FDEF,
+and the last two code points of each plane) in a string or a member name
+is hashed as it stands. A verifier MAY report it, and it does not reject
+the node.</li>
+</ul>
 <p><strong>What each v0.1 canonicalization rule
 fingerprints.</strong></p>
 <ul>
 <li><code>dathere-ag-jupyter/v1</code> fingerprints the executed
-notebook (the <code>extensions["org.civicaitools.notebook"]</code>
-object and its rendered outputs, per §8.7.2) — the content the datHere
-profile is <em>about</em>; the A-G envelope’s other sections are
-envelope metadata.</li>
+notebook, the content the datHere profile is <em>about</em> (§8.7.2);
+the A-G envelope’s other sections are envelope metadata. The content
+bytes are the RFC 8785 canonical form, in UTF-8, of the whole value of
+<code>extensions["org.civicaitools.notebook"]</code> as it stands in the
+package: every member, <code>provenance</code> and <code>format</code>
+included, with nothing added and nothing left out. When that value is a
+BlobRef, the bytes are the canonical form of the BlobRef object itself;
+the notebook’s own bytes are covered by the BlobRef’s hash under check
+#9. A package that names this rule and has no such extension reports
+<code>content_hash_mismatch</code> and rejects the node.</li>
 <li><code>legacy-json/v1</code> (default) fingerprints the JCS
 canonicalization of the canonical-JSON record package object with the
 <code>contentHash</code> field and the signature envelope both omitted.
@@ -2284,10 +2321,13 @@ signature.</p>
 <p><strong>Backwards-compatibility (normative).</strong> Pre-v0.1
 packages were canonicalized via Node.js <code>JSON.stringify</code> with
 insertion-order key preservation. They remain verifiable under that
-legacy rule; verifiers detect which rule applies by whether
-<code>contentHash</code> is embedded as a multihash object (v0.1 + JCS)
-or supplied as an external single-SHA-256 hex string (pre-v0.1 +
-<code>JSON.stringify</code>). For pre-v0.1 packages, the external
+legacy rule; verifiers detect which rule applies from the package’s
+<code>contentHash</code> member. A package whose
+<code>contentHash</code> is a JSON object, whatever the object holds, is
+on the v0.1 chain (JCS). A package with no <code>contentHash</code>
+member, or with one whose value is not a JSON object, is on the pre-v0.1
+chain (<code>JSON.stringify</code>), and its single SHA-256 hex string
+is supplied outside the package. For pre-v0.1 packages, the external
 single-SHA-256 (the package’s historical slug hash) is
 <strong>relabeled</strong> as
 <code>contentHash: {"sha256": &lt;legacy hex&gt;}</code> at verify time
@@ -2306,7 +2346,7 @@ modification of its content invalidates the signature, and so that the
 signature ties the bytes to a publisher whose key is named in the trust
 registry.</strong> A conformant record package MUST be signed with
 <strong>Ed25519ph</strong> (the pre-hashed Ed25519 variant, RFC 8032
-§5.1.2). The signature is computed over the UTF-8 bytes of the
+§5.1). The signature is computed over the UTF-8 bytes of the
 <strong>envelope-hash</strong> hex string, NOT over the raw 32-byte hash
 bytes. The envelope hash is the SHA-256 hex digest of the RFC 8785 JCS
 canonicalization of the unsigned envelope (§8.2; <a
@@ -2338,6 +2378,24 @@ class="sourceCode json"><code class="sourceCode json"><span id="cb6-1"><a href="
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;algorithm&quot;</span><span class="fu">:</span> <span class="st">&quot;Ed25519ph&quot;</span><span class="fu">,</span></span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a> <span class="dt">&quot;kid&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;key identifier&gt;&quot;</span></span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><code>signature</code> is the base64 encoding of the 64 signature
+bytes, in the form of <a
+href="https://www.rfc-editor.org/rfc/rfc4648">RFC 4648</a> §4: the
+standard alphabet, with <code>=</code> padding, and no line breaks or
+spaces. <code>publicKey</code> is the same encoding of the 44-byte DER
+<code>SubjectPublicKeyInfo</code> of the Ed25519 key (§8.5.1). A value
+in another form, or one that decodes to another length or to something
+other than such a key, fails check #2 (<code>signature_malformed</code>
+or <code>public_key_malformed</code>) and rejects the node. Unused bits
+before the padding that are not zero do not reject the node.</p>
+<p><code>algorithm</code> is <code>Ed25519ph</code> or
+<code>Ed25519</code>, spelled exactly so, and the verifier verifies the
+signature under the algorithm it names. When the member is absent, the
+verifier verifies as <code>Ed25519ph</code>. Any other value (another
+name, another letter case, an empty string, <code>null</code>, or any
+value that is not a string) reports <code>unsupported_algorithm</code>
+under check #2 and rejects the node. The verifier MUST NOT try another
+algorithm.</p>
 <p>The <code>kid</code> and <code>publicKey</code> in the envelope MUST
 match the <code>kid</code> and <code>publicKey</code> of an entry in the
 trust registry, except when the package’s <code>signer.identifier</code>
@@ -2359,12 +2417,12 @@ identity claim (<code>signer</code> — bindingTier + identifier +
 displayName per §6.2 and §8.5). The signature envelope answers <em>what
 was signed and by what key</em>; the <code>signer</code> object answers
 <em>who claims to have signed it</em>. A verifier MUST cross-check that
-the envelope’s <code>kid</code> resolves via the trust registry’s
-<code>signerIdentity</code> (per §8.3.3) to the same identity the
+the trust-registry entry that lists the envelope’s key (§8.3.3, Lookup)
+records, in its <code>signerIdentity</code>, the same identity the
 package’s <code>signer.identifier</code> claims. A mismatch MUST cause
 the verifier to report <code>signer_identity_mismatch</code> and reject
 the node. When <code>signer.identifier</code> is key-derived (§8.5.1),
-the verifier MUST instead recompute the identifier from the envelope’s
+the verifier MUST also recompute the identifier from the envelope’s
 <code>publicKey</code> and compare it with
 <code>signer.identifier</code> byte for byte; a mismatch MUST cause the
 verifier to report <code>key_derived_mismatch</code> and reject the
@@ -2377,8 +2435,9 @@ cross-check against). This split prevents an attacker from attaching a
 valid-by-key signature with a mismatched identity claim.</p>
 <p>Signing is best-effort at publish time. If the signing leg fails, the
 database row persists with a <code>null</code> signature column; the
-package and its envelope hash remain valid but it does not satisfy this
-specification’s signed-package conformance.</p>
+package and its envelope hash are unchanged, but the package does not
+satisfy this specification’s signed-package conformance, and a verifier
+given it with no signature rejects the node (§9.2 check #2).</p>
 <h4 id="timestamp-and-transparency-log">8.3.2 Timestamp and transparency
 log</h4>
 <p><strong>A publicly-verifiable timestamp proves the package existed by
@@ -2459,9 +2518,9 @@ key has signed; the next key rotation names its successor under the new
 vocabulary, with no forced rotation; Appendix J).</p>
 <p>Each entry MAY carry a <code>signerIdentity</code> object documenting
 which identity the <code>kid</code> is bound to. The verifier uses this
-to cross-check the envelope’s <code>signer.identifier</code> claim
-against the registry-recorded identity for the envelope’s
-<code>kid</code>. pre-v0.1 registry entries omit
+to cross-check the package’s <code>signer.identifier</code> claim
+against the identity recorded in the entry that lists the envelope’s key
+(Lookup, below; §9.2 check #14). pre-v0.1 registry entries omit
 <code>signerIdentity</code>; verifiers treat absence as
 <code>signerIdentity: { bindingTier: "legacy_embedded", identifier: "&lt;kid&gt;", displayName: "&lt;kid&gt;" }</code>
 and apply no mismatch check. That <code>legacy_embedded</code> value is
@@ -2471,29 +2530,178 @@ every active key.</p>
 <p>Status values:</p>
 <ul>
 <li><code>active</code> — current authorized signing key.</li>
-<li><code>deprecated</code> — no longer used to sign new packages;
-packages signed before <code>deprecatedAt</code> remain trusted;
-packages signed after <code>deprecatedAt</code> are not trusted.</li>
-<li><code>revoked</code> — never trusted, regardless of integration
-time.</li>
+<li><code>deprecated</code> — no longer used to sign new packages; a
+package remains trusted only when a proved time shows that it was signed
+before <code>deprecatedAt</code> (Signed before
+<code>deprecatedAt</code>, below).</li>
+<li><code>revoked</code> — never trusted, whatever time is proved for
+the package.</li>
 </ul>
 <p>A verifier MUST:</p>
 <ol type="1">
-<li>Match the envelope’s <code>(kid, publicKey)</code> pair against an
-entry in the registry.</li>
-<li>Apply the status semantics. The reference implementation’s verify
-endpoint reports the verdict via a <code>keyTrust</code> field with
-values <code>active</code>, <code>deprecated_valid</code>,
-<code>deprecated_invalid</code>, <code>revoked</code>,
-<code>unknown_key</code>, <code>registry_unavailable</code>, or
-<code>legacy_embedded</code>. This revision adds an eighth value,
-<code>self_certified</code> (below), which the reference verifier
-implements from <code>@typedstandards/verify-core</code> 0.10.0.</li>
+<li>Look the envelope’s key up in the registry (Lookup, below).</li>
+<li>Apply the status semantics and report one of the verdicts below. The
+reference implementation’s verify endpoint reports the verdict via a
+<code>keyTrust</code> field.</li>
 </ol>
+<p><strong>Key document.</strong> In this section a <em>key
+document</em> is a trust registry that the verifier holds, whether it
+was fetched, was supplied by the caller, or was carried in the bundle. A
+document that is not a JSON object with a <code>keys</code> array whose
+entries each have a string <code>kid</code> and a string
+<code>publicKey</code> is not a key document, and a verifier given only
+such a document holds none.</p>
+<p><strong>Lookup.</strong> An entry lists the envelope’s key when its
+<code>kid</code> equals the envelope’s <code>kid</code> character for
+character and its <code>publicKey</code> decodes to the same 44 bytes as
+the envelope’s <code>publicKey</code>. When more than one entry lists
+the key, the most restrictive status among them applies, in the order
+<code>revoked</code>, <code>unknown_status</code>,
+<code>deprecated</code>, <code>active</code>. Among several
+<code>deprecated</code> entries the earliest <code>deprecatedAt</code>
+applies, and one entry whose <code>deprecatedAt</code> is absent or
+invalid gives <code>deprecated_invalid</code>.</p>
+<p><strong>An envelope with no <code>kid</code>.</strong> The verifier
+looks the key up by <code>publicKey</code> alone. When an entry lists
+that key, its status applies as above.</p>
+<p><strong>Status values.</strong> <code>status</code> is exactly
+<code>active</code>, <code>deprecated</code> or <code>revoked</code>, in
+lower case. An entry whose <code>status</code> is absent, is not a
+string, or is any other string gives the verdict
+<code>unknown_status</code>. A verifier MUST NOT read such an entry as
+<code>active</code>.</p>
+<p><strong>Verdicts.</strong> The rows for a key that is listed are
+subject, for a key-derived identifier, to rule 3 below.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Verdict</th>
+<th>When</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>active</code></td>
+<td>the key is listed <code>active</code></td>
+<td>reported</td>
+</tr>
+<tr>
+<td><code>deprecated_valid</code></td>
+<td>the key is listed <code>deprecated</code>, and a proved time shows
+that the package was signed before <code>deprecatedAt</code></td>
+<td>reported</td>
+</tr>
+<tr>
+<td><code>deprecated_invalid</code></td>
+<td>the key is listed <code>deprecated</code>, and no proved time shows
+that</td>
+<td>rejects the node</td>
+</tr>
+<tr>
+<td><code>revoked</code></td>
+<td>the key is listed <code>revoked</code></td>
+<td>rejects the node</td>
+</tr>
+<tr>
+<td><code>unknown_status</code></td>
+<td>the key is listed with a status this section does not define</td>
+<td>rejects the node</td>
+</tr>
+<tr>
+<td><code>unknown_key</code></td>
+<td>the verifier holds a key document, no entry lists the key, the
+signer’s identifier is not key-derived, and <code>legacy_embedded</code>
+does not apply</td>
+<td>rejects the node</td>
+</tr>
+<tr>
+<td><code>registry_unavailable</code></td>
+<td>the signer’s identifier is not key-derived, the verifier holds no
+key document, and <code>legacy_embedded</code> does not apply. Or the
+signer’s identifier is key-derived and rule 2 below gives this
+verdict</td>
+<td>reported; the verifier says that the key was not checked against a
+registry</td>
+</tr>
+<tr>
+<td><code>legacy_embedded</code></td>
+<td>the signer’s identifier is not key-derived; the envelope has no
+<code>kid</code>; no entry lists the key, or the verifier holds no key
+document; and the package is a pre-v0.1 package (§8.2: its
+<code>contentHash</code> is absent or is not a JSON object) or is not at
+hand. Or the signer’s identifier is key-derived and rule 2 below gives
+this verdict</td>
+<td>reported</td>
+</tr>
+<tr>
+<td><code>self_certified</code></td>
+<td>the signer’s identifier is key-derived and rule 2 below gives this
+verdict</td>
+<td>reported</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Signed before <code>deprecatedAt</code>.</strong> A verifier
+treats a package as signed before <code>deprecatedAt</code> only when it
+holds a <em>proved time</em> for the package that is earlier than
+<code>deprecatedAt</code>. A proved time is one of these:</p>
+<ul>
+<li>the <code>genTime</code> of an RFC 3161 timestamp whose check #7
+status is <code>verified</code>;</li>
+<li>the log’s time for the package’s entry, under the conditions of “The
+log’s time”, below.</li>
+</ul>
+<p>A verifier that holds more than one proved time uses the earliest.
+The times are compared to the millisecond, and a proved time equal to
+<code>deprecatedAt</code> is not earlier. A time the signer writes,
+<code>metadata.createdAt</code> or any other field of the package, is
+never a proved time. With no proved time, or with none that is earlier,
+the verdict is <code>deprecated_invalid</code>.
+<code>deprecatedAt</code> is an <a
+href="https://www.rfc-editor.org/rfc/rfc3339">RFC 3339</a> date-time
+with a time of day, seconds and an offset, for example
+<code>2026-10-20T00:00:00Z</code>; a value whose seconds are 60 is not
+accepted. A <code>deprecated</code> entry whose
+<code>deprecatedAt</code> is absent or is not such a value gives
+<code>deprecated_invalid</code>.</p>
+<p>A proved time shows that the package’s bytes existed by then. It does
+not show the moment of signing. That is enough for this rule: a party
+that obtains a deprecated key later cannot sign a new package and obtain
+an earlier proved time for it.</p>
+<p><strong>The log’s time.</strong> A transparency log states the time
+at which it accepted an entry (Rekor: <code>integratedTime</code>, in
+seconds since 1970-01-01T00:00:00Z) and signs that time together with
+the entry (Rekor: the <em>signed entry timestamp</em>). An inclusion
+proof and a checkpoint carry no time. A view carries the log’s time in
+three optional fields, <code>rekorIntegratedTime</code>,
+<code>rekorSignedEntryTimestamp</code> and <code>rekorLogIndex</code>
+(§8.8.1). A verifier MAY also obtain the same three values from the log.
+From either source, they give a proved time only when all of these
+hold:</p>
+<ol type="1">
+<li>All three values are present and are of the types §8.8.1 gives.
+<code>null</code> and the empty string read as absent.</li>
+<li>The entry records this package, and check #8 is
+<code>included</code> or <code>matched</code>.</li>
+<li>The log’s signature verifies, under a log key the verifier pins,
+over the entry’s body, its time, the log’s id and the entry’s position
+in the whole log, as §10.3 defines the signed bytes.</li>
+</ol>
+<p>In every other case the log proves no time. When some of the values
+are given and they do not give a proved time, the verifier reports which
+condition failed; that rejects nothing by itself. A verifier MUST NOT
+use a log time it has not verified in this way.</p>
 <p>The <code>legacy_embedded</code> value covers packages predating the
-trust registry: their signature still verifies mathematically against
-the embedded public key, but the registry cannot vouch for the key.
-Surfaces SHOULD render this as a neutral status, not as a failure.</p>
+trust registry, as the table defines them: their signature still
+verifies mathematically against the embedded public key, but the
+registry cannot vouch for the key. Surfaces SHOULD render this as a
+neutral status, not as a failure.</p>
 <p><strong>A key-derived identifier (<a
 href="../adr/0030-self-certifying-signer-did-key.md">ADR-0030</a>
 §3-§4).</strong> The <code>self_certified</code> value is the verdict
@@ -2505,49 +2713,55 @@ agree; it does not say that a registry vouched for the key, and like
 <code>legacy_embedded</code> it is not a verified status. A key-derived
 identifier under any other <code>bindingTier</code> is never
 <code>self_certified</code>: it is checked for the match all the same
-(§9.2 check #14), and its verdict follows the registry path above. The
-rules below need both the package’s <code>signer.identifier</code> and
-the envelope’s <code>publicKey</code>; when the package is absent (a
+(§9.2 check #14), and its verdict follows rules 2 and 3 below. The rules
+below need both the package’s <code>signer.identifier</code> and the
+envelope’s <code>publicKey</code>; when the package is absent (a
 commitment view verified without its package), no key-derived check runs
-and the verdict is what the envelope alone yields. With the package
-present and a key-derived identifier, a verifier MUST apply the
-following:</p>
+and the verdict is the one the table above gives for the envelope alone,
+as for an identifier that is not key-derived. With the package present
+and a key-derived identifier, a verifier MUST apply the following:</p>
 <ol type="1">
 <li><strong>Mismatch.</strong> When the recomputed identifier differs
 from <code>signer.identifier</code>, check #14 reports
 <code>key_derived_mismatch</code> and the node is rejected; the verdict
-here follows the registry path unchanged, because the signature may
-verify under a key that is not the one the identifier names.</li>
-<li><strong>Match, and no registry entry for the key.</strong> When no
-registry is supplied, or the supplied registry has no entry for the
-envelope’s <code>(kid, publicKey)</code>, the verdict is
-<code>self_certified</code>, in place of
-<code>registry_unavailable</code>, <code>unknown_key</code> or
-<code>legacy_embedded</code>.</li>
-<li><strong>Match, and a registry lists the key.</strong> What the
-registry’s verdict may do depends on where the registry came from. Only
-a registry obtained from a declared <code>trustRegistryUrl</code> can
-change the status; a registry carried in the bundle can report
-<code>revoked</code> but never raise the status above
-<code>self_certified</code>. Only an <code>https:</code> URL is a
-declared registry URL: a registry obtained from a URL with any other
-scheme counts as carried in the bundle, and can only lower the status.
+here follows rules 2 and 3 and is never <code>self_certified</code>,
+because the signature may verify under a key that is not the one the
+identifier names.</li>
+<li><strong>No registry verdict that counts.</strong> This rule applies
+when the verifier holds no key document, when no entry lists the
+envelope’s key (looked up by <code>publicKey</code> alone when the
+envelope has no <code>kid</code>), or when rule 3 sets the registry’s
+verdict aside. For a match under
+<code>bindingTier: "pseudonymous"</code> the verdict is
+<code>self_certified</code>. Otherwise it is
+<code>legacy_embedded</code> for a pre-v0.1 package whose envelope has
+no <code>kid</code>, and <code>registry_unavailable</code> for every
+other package. It is never <code>unknown_key</code>. The
+<code>kid</code> of an entry found by the key alone does not count as
+the envelope’s <code>kid</code>.</li>
+<li><strong>A registry lists the key.</strong> What the registry’s
+verdict may do depends on where the registry came from. Only a registry
+obtained from a declared <code>trustRegistryUrl</code> can change the
+status; a registry carried in the bundle can lower the status and never
+raise it. Only an <code>https:</code> URL is a declared registry URL: a
+registry obtained from a URL with any other scheme counts as carried in
+the bundle, and can only lower the status.
 <ul>
 <li><strong>Fetched from a declared
 <code>trustRegistryUrl</code></strong> (the view’s
 <code>trustRegistryUrl</code> or <code>trustRegistryUrlLegacy</code>,
 resolved by the verifier): the registry’s verdict — <code>active</code>,
-<code>deprecated_valid</code>, <code>deprecated_invalid</code> or
-<code>revoked</code> — is reported, and <code>self_certified</code> is
-not.</li>
+<code>deprecated_valid</code>, <code>deprecated_invalid</code>,
+<code>revoked</code> or <code>unknown_status</code> — is reported, and
+<code>self_certified</code> is not.</li>
 <li><strong>Carried in the bundle</strong> (the <code>?inline=1</code>
 form’s <code>trustRegistry</code>, or any registry the caller did not
 fetch from the declared URL): a verdict that lowers —
-<code>revoked</code>, or <code>deprecated_invalid</code>, which likewise
-says the key must not be trusted for this signature — is reported. A
-verdict that would raise — <code>active</code> or
-<code>deprecated_valid</code> — leaves the verdict at
-<code>self_certified</code>.</li>
+<code>revoked</code>, or <code>deprecated_invalid</code> or
+<code>unknown_status</code>, which likewise reject the node — is
+reported. A verdict that would raise — <code>active</code> or
+<code>deprecated_valid</code> — is set aside, and rule 2 gives the
+verdict.</li>
 </ul></li>
 </ol>
 <p>The registry’s provenance is the caller’s to state, as an input
@@ -2693,8 +2907,9 @@ new identifier with no link to the old one, and nothing in a package
 signed under the old key says it was abandoned (§10.2). The one
 exception is §8.3.3 rule 3: a registry that lists such a key can mark it
 revoked, and a verifier given that registry sees the revocation, whether
-the registry was fetched from a declared <code>trustRegistryUrl</code>
-or carried in the bundle.</p>
+or not the envelope has a <code>kid</code>, and whether the registry was
+fetched from a declared <code>trustRegistryUrl</code> or carried in the
+bundle.</p>
 <p><strong>The upgrade path</strong> is an attestation in which a
 domain-bound signer vouches for a key: a signed
 <code>attestation/*</code> node whose signer is on the ladder’s
@@ -2707,14 +2922,22 @@ they’re verifying — and that mechanism is itself tamper-evident</strong>
 (<em>tamper-evident:</em> any change to the labeled value invalidates
 the signature) <strong>because the label is part of what the signature
 covers.</strong> <code>captureMethod</code> is the label identifying how
-the package’s content was captured. Its presence, its
-required-and-signed discipline, and its verbatim-by-construction
-labeling apply to every conformant package. The value space is open at
-the core level; valid values are declared per Producer Profile.</p>
-<p>A conformant record package published after 2026-04-29 MUST carry
-exactly one of the values declared by the captureMethod vocabulary of
-the package’s <code>producerProfile</code>’s guidance bundle. The
-vocabulary lookup follows the rule:</p>
+the package’s content was captured. Its signed, verbatim-by-construction
+labeling applies to every conformant package that carries it; which
+packages must carry it is stated next. The value space is open at the
+core level; valid values are declared per Producer Profile.</p>
+<p>This requirement applies to <code>content/analysis/v1</code> nodes,
+and to packages with no <code>type</code>, which are read as that type:
+such a package published after 2026-04-29 MUST carry exactly one of the
+values declared by the captureMethod vocabulary of the package’s
+<code>producerProfile</code>’s guidance bundle. A node of any other type
+MAY omit <code>metadata.captureMethod</code>. When a node of any type
+carries one, check #15 (§9.2) applies to it. A
+<code>content/analysis/v1</code> package with no
+<code>metadata.captureMethod</code> reports
+<code>no_capture_method</code>, which is reported and does not reject
+the node, because pre-v0.1 packages have none. The vocabulary lookup
+follows the rule:</p>
 <ol type="1">
 <li>Read the package’s <code>producerProfile</code>. When absent and
 <code>metadata.contentProfile === "datHere"</code>, treat
@@ -2747,10 +2970,13 @@ vocabulary — relocated from core — is:</p>
 platform captured the bytes as the model streamed to the calling client.
 Verbatim by construction at the wire layer.</li>
 <li><strong><code>claude-code-jsonl-readback</code></strong> — the
-publishing client (typically a Claude Code skill) read each turn’s
-content and per-invocation usage from the session JSONL on disk,
-filtering to text-typed content blocks only. Verbatim by construction at
-the JSONL layer.</li>
+publishing client (typically a Claude Code skill) instructs the
+publishing model to take each turn’s content and per-invocation usage
+from the session JSONL on disk, text-typed content blocks only, and
+scans the assembled payload for markers that the JSONL text would not
+contain before it is signed. The label states the method that was
+instructed and scanned for; no shipped tool performs the read
+itself.</li>
 <li><strong><code>claude-code-self-report</code></strong> — legacy. The
 publishing model paraphrased the original session from in-context
 memory. Deprecated as of 2026-04-28; retained as a vocabulary value so
@@ -2957,8 +3183,7 @@ identifier</td>
 </tr>
 <tr>
 <td>D</td>
-<td>Deliberative trace: thinking, tool calls, and tool results in
-order</td>
+<td>Deliberative trace: tool calls and tool results, in order</td>
 <td><code>trace</code> (OTel-shaped, or BlobRef) +
 <code>queries[]</code></td>
 </tr>
@@ -3550,8 +3775,9 @@ the legacy values as aliases (<code>committed</code> →
 <td>One of the values declared by the package’s
 <code>producerProfile</code>’s captureMethod vocabulary (§8.6). Mirrors
 <code>metadata.captureMethod</code> from the canonical-JSON package.
-Emitted as an explicit <code>null</code> when the record predates the
-capture-method discipline.</td>
+Emitted as an explicit <code>null</code> when the package states no
+capture method: the record predates the capture-method discipline, or
+its type need not state one (§8.6).</td>
 </tr>
 <tr>
 <td><code>contentProfile</code></td>
@@ -3608,8 +3834,11 @@ pre-v0.1 packages.</td>
 <code>{ signature, publicKey, algorithm, kid }</code> matching §8.3.1.
 <code>algorithm</code> is load-bearing — an independent verifier MUST
 dispatch Ed25519 vs. Ed25519ph on it; <code>algorithm</code> and
-<code>kid</code> MAY be absent on packages signed via older paths.
-Omitted when the package is unsigned (§8.3.1 best-effort signing).</td>
+<code>kid</code> MAY be absent on packages signed via older paths. An
+absent <code>algorithm</code> is read as <code>Ed25519ph</code>
+(§8.3.1), and an envelope with no <code>kid</code> is looked up by its
+key (§8.3.3). Omitted when the package is unsigned (§8.3.1 best-effort
+signing).</td>
 </tr>
 <tr>
 <td><code>signerIdentity</code></td>
@@ -3626,8 +3855,10 @@ subject</strong>; a verifier MUST NOT use it as the signature subject
 <td><code>rfc3161Timestamp</code></td>
 <td>string (base64)</td>
 <td>optional</td>
-<td>RFC 3161 trusted timestamp token. Present when the publisher’s
-pipeline obtains one.</td>
+<td>The base64 of the DER <code>TimeStampResp</code> (RFC 3161) that the
+timestamp authority returned. A verifier also reads a
+<code>TimeStampToken</code> alone. Present when the publisher’s pipeline
+obtains one.</td>
 </tr>
 <tr>
 <td><code>rekorEntryId</code></td>
@@ -3640,15 +3871,50 @@ pipeline obtains one.</td>
 <td><code>rekorInclusionProof</code></td>
 <td>string (JSON)</td>
 <td>optional</td>
-<td>Sigstore Rekor Merkle inclusion proof. Present when the publisher’s
-pipeline obtains one.</td>
+<td>Sigstore Rekor Merkle inclusion proof: the JSON text of an object
+with five members. <code>logIndex</code> (integer) is the leaf’s place
+in the tree the proof is for; <code>treeSize</code> (integer) is the
+number of leaves in that tree; <code>rootHash</code> is 64 hexadecimal
+characters; <code>hashes</code> is an array of strings of 64 hexadecimal
+characters each, the path from the leaf to the root;
+<code>checkpoint</code> (string) is the log’s signed note. A verifier
+also reads the field when it is given as a JSON object in place of a
+string. Present when the publisher’s pipeline obtains one.</td>
 </tr>
 <tr>
 <td><code>rekorEntryBody</code></td>
 <td>string (base64)</td>
 <td>optional</td>
-<td>The canonical Rekor leaf body, carried so Merkle inclusion verifies
-offline (§9.4) without fetching the log entry.</td>
+<td>The base64 of the entry’s bytes as the log holds them (the canonical
+Rekor leaf body), carried so Merkle inclusion verifies offline (§9.4)
+without fetching the log entry.</td>
+</tr>
+<tr>
+<td><code>rekorIntegratedTime</code></td>
+<td>integer</td>
+<td>optional</td>
+<td>The time at which the log accepted the entry, in whole seconds since
+1970-01-01T00:00:00Z; 0 or more. The three fields
+<code>rekorIntegratedTime</code>, <code>rekorSignedEntryTimestamp</code>
+and <code>rekorLogIndex</code> give a proved time only together, and
+only under the conditions of §8.3.3 (The log’s time). Like the other
+proof fields they are outside the signed package, so a host MAY add them
+to the view of a record that is already published.</td>
+</tr>
+<tr>
+<td><code>rekorSignedEntryTimestamp</code></td>
+<td>string (base64)</td>
+<td>optional</td>
+<td>The log’s signature over that time and the entry. §10.3 defines the
+signed bytes.</td>
+</tr>
+<tr>
+<td><code>rekorLogIndex</code></td>
+<td>integer</td>
+<td>optional</td>
+<td>The entry’s position in the whole log; 0 or more. It is not the
+<code>logIndex</code> inside <code>rekorInclusionProof</code>, which is
+the leaf’s place in one tree.</td>
 </tr>
 <tr>
 <td><code>lifecycle</code></td>
@@ -3664,9 +3930,12 @@ the authoritative lifecycle state is the signed attestation chain
 <td><code>lifecycleAttestations</code></td>
 <td>array</td>
 <td>optional</td>
-<td>Signed lifecycle <code>attestation/*</code> envelopes carried inline
-(embed form) so an independent verifier resolves the §9.2 check-#10
-lifecycle chain offline. Omitted when empty.</td>
+<td>Signed lifecycle <code>attestation/*</code> nodes carried inline so
+an independent verifier resolves the §9.2 check-#10 lifecycle chain
+offline. Each entry is an object with three members: <code>node</code>
+(the attestation’s package), <code>nodeId</code> (its envelope hash, 64
+lower-case hex characters) and <code>signature</code> (its signature
+envelope, §8.3.1). Omitted when empty.</td>
 </tr>
 <tr>
 <td><code>attestations</code></td>
@@ -3737,8 +4006,8 @@ informational provider-identity block that is never the verification
 subject. This revision ratifies the served split. Three
 <code>signerIdentity</code> surfaces are now disambiguated: (1) a
 <strong>trust-registry entry’s</strong> <code>signerIdentity</code>
-(§8.3.3) — §8.5-shaped, resolved via the envelope’s <code>kid</code>,
-one side of check #14; (2) the commitment view’s
+(§8.3.3) — §8.5-shaped, read from the entry that lists the envelope’s
+key, one side of check #14; (2) the commitment view’s
 <strong><code>signer</code></strong> — the §8.5-shaped claim mirrored
 from the package, the other side of check #14; (3) the commitment view’s
 <strong><code>signerIdentity</code></strong> — informational, MUST NOT
@@ -3821,6 +4090,8 @@ objects (<code>signature</code>, <code>signer</code>) flatten naturally
 into the JSON shape Jupyter expects. Optional fields
 (<code>rfc3161Timestamp</code>, <code>rekorEntryId</code>,
 <code>rekorInclusionProof</code>, <code>rekorEntryBody</code>,
+<code>rekorIntegratedTime</code>,
+<code>rekorSignedEntryTimestamp</code>, <code>rekorLogIndex</code>,
 <code>lifecycle</code>, <code>lifecycleAttestations</code>,
 <code>attestations</code>, <code>signerIdentity</code>) MAY be omitted;
 when present they carry the §8.8.1-defined shape.</p>
@@ -3927,9 +4198,10 @@ Embed-vs-reference policy for cross-host publication</h3>
 <p>The <code>attestations</code> array in the commitment view (§8.8) MAY
 contain entries in either of two forms. The same rules apply to both
 serializations defined in §8.8. (The lifecycle chain travels separately,
-under the commitment view’s <code>lifecycleAttestations</code> field per
-§8.8.1, always in embed form; entries under <code>attestations</code>
-are the non-lifecycle kinds.)</p>
+under the commitment view’s <code>lifecycleAttestations</code> field,
+always inline and in the entry form that §8.8.1 defines for that field;
+entries under <code>attestations</code> are the non-lifecycle
+kinds.)</p>
 <p><strong>Reference form</strong> is the default. A reference entry is
 a JSON object with the following fields:</p>
 <div class="sourceCode" id="cb12"><pre
@@ -4036,10 +4308,52 @@ There is no cycle counter, no DB-shape mutation per cycle, and no
 spec-level cycle limit.</p>
 <p>A verifier processing a content node MUST surface the <strong>chain
 of signer-matched lifecycle attestations</strong> referencing the node,
-in envelope-timestamp order (ties broken by <code>nodeId</code>
-lexicographic). The verifier reports the current lifecycle status as
-derived from the latest signer-matched lifecycle attestation per the
+in the order defined here. The verifier reports the current lifecycle
+status as derived from the latest signer-matched lifecycle attestation
+that moves the status, under the rules of this section and the
 retention-asymmetry rule in §8.10.3 below.</p>
+<p><strong>Which attestations move the status.</strong> A signer-matched
+<code>withdraws</code>, <code>reinstates</code> or
+<code>supersedes</code> attestation moves the status, under the rules of
+this section. <code>revises</code> and <code>publishes</code>
+attestations never do.</p>
+<p><strong>Order.</strong> The chain is ordered by each attestation’s
+own <code>metadata.createdAt</code>, read as an <a
+href="https://www.rfc-editor.org/rfc/rfc3339">RFC 3339</a> date-time and
+compared as a time, earliest first. Two with the same time are ordered
+by <code>nodeId</code>, compared as strings, lower first. An attestation
+whose <code>createdAt</code> is absent, or cannot be read as an RFC 3339
+date-time, stands before every one whose <code>createdAt</code> can be
+read.</p>
+<p><strong>A reinstatement lifts only the withdrawal it names.</strong>
+A signer-matched <code>reinstates</code> attestation moves the status
+only when its <code>priorWithdrawalNodeId</code> equals the
+<code>nodeId</code> of the latest signer-matched <code>withdraws</code>
+attestation that stands before it in the chain. One that names anything
+else (a withdrawal the verifier does not hold, an earlier withdrawal, or
+a node that is not a withdrawal of this record) does not move the
+status. The verifier reports it as <code>reinstatement_unmatched</code>,
+and it does not reject the node. A reinstatement that moves the status
+returns the node to <code>superseded</code> when a signer-matched
+<code>supersedes</code> precedes it in the chain, and to
+<code>active</code> otherwise.</p>
+<p><strong>A creation time that cannot be read.</strong> A
+signer-matched <code>withdraws</code> attestation whose
+<code>createdAt</code> is absent, or cannot be read as an RFC 3339
+date-time, stands, whatever else is in the chain: it is not lifted by
+any reinstatement, and no supersession replaces it. The node’s status is
+<code>withdrawn</code>. A reinstatement that names such a withdrawal is
+reported as <code>reinstatement_unmatched</code>. A signer-matched
+<code>reinstates</code> attestation with such a <code>createdAt</code>
+lifts nothing and is reported as
+<code>reinstatement_unmatched</code>.</p>
+<p><strong>A key-derived signer with no <code>kid</code>.</strong> When
+a lifecycle attestation’s <code>signer.identifier</code> is key-derived
+(§8.5.1) and its signature envelope has no <code>kid</code>, its signing
+key is bound to its signer by the derivation alone: the verifier
+recomputes the identifier from the attestation’s <code>publicKey</code>,
+compares it with <code>signer.identifier</code>, and reads no key
+document for the attestation.</p>
 <h4 id="location-as-attestation">8.10.2 Location as attestation</h4>
 <p>The publisher’s own URL where the content lives, plus any backup-host
 or mirror URL, are each expressed as a signed
@@ -4107,8 +4421,9 @@ per <a
 href="open-questions.md#q22--host-as-typeable-subject--host-self-attestation-shape">Q22</a>),
 not a protocol question.</li>
 <li>A verifier MUST surface the <strong>latest signer-matched lifecycle
-attestation alongside any verified copy</strong>. When rendering a
-content node with an <code>attestation/withdraws/v1</code> from P AND an
+attestation that moves the status (§8.10.1) alongside any verified
+copy</strong>. When rendering a content node with an
+<code>attestation/withdraws/v1</code> from P AND an
 <code>attestation/locatedAt/v1</code> from backup-host B, the verifier
 displays both — “withdrawn by publisher; copy still available at B’s
 host” — rather than treating the withdrawal as global content
@@ -4216,9 +4531,10 @@ zero-<code>locatedAt</code> = the sealed base case per §8.10.2)</td>
 <td><strong>Lifecycle status</strong></td>
 <td>What is the publisher’s current standing?</td>
 <td><code>active</code> / <code>withdrawn</code> /
-<code>superseded</code> (reinstate → active)</td>
-<td>the latest signer-matched lifecycle attestation in the chain
-(§8.10.1)</td>
+<code>superseded</code> (a reinstatement returns to
+<code>superseded</code> or to <code>active</code>, §8.10.1)</td>
+<td>the latest signer-matched lifecycle attestation in the chain that
+moves the status (§8.10.1)</td>
 </tr>
 <tr>
 <td><strong>Host display</strong></td>
@@ -4993,7 +5309,8 @@ timestamp)</td>
 </tr>
 <tr>
 <td><code>attestation/reinstates/v1</code></td>
-<td>lifecycle (publisher → status: active after withdrawn)</td>
+<td>lifecycle (publisher → status: after withdrawn,
+<code>superseded</code> or <code>active</code> per §8.10.1)</td>
 <td>publisher-only</td>
 <td><code>targetNodeId</code>, <code>priorWithdrawalNodeId</code>,
 <code>reason</code> (optional)</td>
@@ -5609,7 +5926,10 @@ the index’s own origin, and <code>displayName</code> is present.</li>
 <li><strong>No timestamp or log entry is required.</strong> A timestamp
 and a transparency-log entry are not required to be listed. When the
 declaration carries either, it is checked (§9.2 checks #7 and #8), and
-one that fails refuses the declaration.</li>
+one that does not verify refuses the listing: a timestamp whose status
+is not <code>verified</code>, or a log entry whose status is not
+<code>included</code>. <code>unconfirmed</code> refuses the listing in
+both cases. A declaration that carries neither can still be listed.</li>
 <li><strong>Not withdrawn.</strong> The declaration’s lifecycle status
 (§9.2 check #10) is <code>active</code>.</li>
 </ol>
@@ -5679,31 +5999,198 @@ renders nodes.</li>
 </ol>
 <p>A <strong>conformant verifier implementation</strong> is one that
 performs every check in §9.2 against any node it processes, surfaces
-lifecycle state per §8.10 when present, and refuses to compute
-platform-issued correctness verdicts as constrained by §5.1.</p>
+lifecycle state per §8.10 when present, gives its answer for the node
+per §9.1.1, and refuses to compute platform-issued correctness verdicts
+as constrained by §5.1.</p>
+<h4 id="results-which-statuses-reject-the-node">9.1.1 Results: which
+statuses reject the node</h4>
+<p>Every check in §9.2 ends in a status. A status either <strong>rejects
+the node</strong> or is <strong>reported</strong>. A verifier’s answer
+for a node is <em>rejected</em> when at least one check ends in a
+rejecting status, and <em>not rejected</em> otherwise. With either
+answer the verifier gives the status of every check it ran.</p>
+<p>The table states every check, its statuses, and which of them reject
+the node. A verifier MUST NOT reject a node for a reason that the table
+does not hold. A package that breaks a requirement of this specification
+which no check reads is reported where the verifier notices it, and is
+not rejected for it.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Check</th>
+<th>Rejects the node</th>
+<th>Reported; does not reject the node</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before #1: reading the file (§8.2)</td>
+<td>the bytes are not valid UTF-8; the text is not valid JSON; the JSON
+text repeats a member name within an object; a string or a member name
+in the package holds an unpaired surrogate</td>
+<td>an unpaired surrogate in a view’s members outside the package; a
+noncharacter</td>
+</tr>
+<tr>
+<td>#1 Envelope integrity</td>
+<td><code>altered</code></td>
+<td><code>verified</code>; <code>unavailable</code> (the package is not
+at hand, so its hash was not recomputed)</td>
+</tr>
+<tr>
+<td>#2 Signature</td>
+<td>no signature is supplied; <code>unsupported_algorithm</code>;
+<code>signature_malformed</code>; <code>public_key_malformed</code>;
+<code>signature_mismatch</code></td>
+<td>the signature verifies</td>
+</tr>
+<tr>
+<td>#3 Content canonicalization rule</td>
+<td>never</td>
+<td><code>ok</code>; <code>implicit</code>;
+<code>unknown_canonicalization_rule</code></td>
+</tr>
+<tr>
+<td>#4 Content hash</td>
+<td><code>content_hash_mismatch</code></td>
+<td><code>ok</code>; <code>legacy_relabeled</code> (a pre-v0.1 package,
+§8.2); <code>contentHash_no_supported_algorithm</code>;
+<code>unresolved_rule</code> (check #3 resolved no rule);
+<code>content_bytes_unavailable</code></td>
+</tr>
+<tr>
+<td>#5 Trust registry (§8.3.3)</td>
+<td><code>revoked</code>; <code>deprecated_invalid</code>;
+<code>unknown_status</code>; <code>unknown_key</code></td>
+<td><code>active</code>; <code>deprecated_valid</code>;
+<code>registry_unavailable</code>; <code>legacy_embedded</code>;
+<code>self_certified</code></td>
+</tr>
+<tr>
+<td>#6 <code>signingKeyId</code></td>
+<td><code>signingKeyId_mismatch</code></td>
+<td><code>ok</code>; <code>kid_absent</code>;
+<code>signingKeyId_absent</code></td>
+</tr>
+<tr>
+<td>#7 Timestamp</td>
+<td><code>failed</code></td>
+<td><code>verified</code>; <code>unconfirmed</code>;
+<code>absent</code></td>
+</tr>
+<tr>
+<td>#8 Transparency log</td>
+<td><code>failed</code></td>
+<td><code>included</code>; <code>matched</code>;
+<code>unconfirmed</code>; <code>absent</code></td>
+</tr>
+<tr>
+<td>#9 BlobRef, for each reference</td>
+<td><code>invalid_ref</code>; <code>size_mismatch</code>;
+<code>hash_mismatch</code></td>
+<td>the bytes match; <code>fetch_failed</code></td>
+</tr>
+<tr>
+<td>#10 Lifecycle (§8.10)</td>
+<td>a carried lifecycle attestation names this node, and its hash
+differs, its signature does not verify, or its signature is missing or
+empty</td>
+<td><code>active</code>; <code>withdrawn</code>;
+<code>superseded</code>; <code>reinstatement_unmatched</code>; an
+attestation that is set aside or is not signer-matched</td>
+</tr>
+<tr>
+<td>#11 <code>captureMethod</code> label</td>
+<td>never</td>
+<td>the label as the package states it</td>
+</tr>
+<tr>
+<td>#12 <code>type</code></td>
+<td>never</td>
+<td><code>ok</code>; <code>implicit</code>;
+<code>unknown_type</code></td>
+</tr>
+<tr>
+<td>#13 <code>nodeId</code></td>
+<td>never</td>
+<td>the recomputed <code>nodeId</code>;
+<code>unknown_target_node</code></td>
+</tr>
+<tr>
+<td>#14 Signer identity</td>
+<td><code>signer_identity_mismatch</code>;
+<code>key_derived_mismatch</code></td>
+<td><code>ok</code>; <code>key_derived_match</code>;
+<code>no_signer</code>; <code>no_registry_identity</code></td>
+</tr>
+<tr>
+<td>#15 <code>captureMethod</code> vocabulary</td>
+<td><code>captureMethod_unknown</code></td>
+<td><code>ok</code>; <code>no_capture_method</code>;
+<code>producerProfile_bundle_unresolved</code></td>
+</tr>
+<tr>
+<td>#16 Content-profile label</td>
+<td>never</td>
+<td><code>ok</code>; <code>contentProfile_absent</code>;
+<code>contentProfile_unknown</code>;
+<code>contentProfile_inconsistent</code></td>
+</tr>
+<tr>
+<td>#17 Content-profile system prompt</td>
+<td>never</td>
+<td><code>ok</code>; <code>skillText_absent</code>;
+<code>not_applicable</code></td>
+</tr>
+</tbody>
+</table>
+<p><em>Not rejected</em> means that no check found the record altered,
+forged, or refused by its publisher’s key document. It does not mean
+that the content is true. It joins no two parties’ signatures into one
+verdict (§7.4): each attestation is its own node with its own
+answer.</p>
+<p>A verifier that cannot read its input for a reason the table does not
+hold (for example, nesting deeper than its parser allows) says so and
+gives no answer. That is not <em>rejected</em>.</p>
 <h3 id="verification-check-list">9.2 Verification check list</h3>
 <p>Per the v0.1 envelope + canonicalization + identity-binding rules, a
 verifier processing a node performs the following checks. The numbering
 reflects the v0.1 reference-implementation check order; future revisions
 may extend the list.</p>
 <ol type="1">
-<li><strong>Envelope integrity</strong> <em>(verifies the package’s
+<li><p><strong>Envelope integrity</strong> <em>(verifies the package’s
 exact byte content has not been altered since signing).</em> Recompute
 the envelope hash over the canonical JSON of the fetched package per
 §8.2’s chain (v0.1: RFC 8785 JCS canonicalization of the unsigned
 envelope + SHA-256; pre-v0.1: <code>JSON.stringify</code>
 insertion-order + SHA-256). The result MUST equal the envelope-hash hex
-string the verify endpoint reports. A package whose JSON text repeats a
-member name within an object (§8.2) is refused before the envelope hash
-is recomputed, and is not reported as <code>altered</code>: the refusal
-says the text is not I-JSON, not that signed content changed.</li>
-<li><strong>Signature mathematics</strong> <em>(verifies the signature
-was made by the named signing key over the package’s exact bytes).</em>
-Verify the Ed25519ph signature over the envelope-hash hex string against
-the embedded <code>publicKey</code>. pre-v0.1 packages were signed over
-the legacy <code>JSON.stringify</code>-derived hex string; verifiers
-handle them under that legacy chain per §8.3.1.</li>
-<li><strong>Content canonicalization rule resolution</strong>
+string the verify endpoint reports. A result that differs reports
+<code>altered</code> and rejects the node. A file that is not valid
+UTF-8 or not valid JSON, a JSON text that repeats a member name within
+an object, and a package that holds an unpaired surrogate (§8.2) reject
+the node before the envelope hash is recomputed, and are not reported as
+<code>altered</code>: the answer says that the text is not I-JSON, not
+that signed content changed.</p></li>
+<li><p><strong>Signature mathematics</strong> <em>(verifies the
+signature was made by the named signing key over the package’s exact
+bytes).</em> Verify the signature over the envelope-hash hex string
+against the embedded <code>publicKey</code>, under the algorithm that
+the envelope’s <code>algorithm</code> names (<code>Ed25519ph</code> or
+<code>Ed25519</code>; absent means <code>Ed25519ph</code>). A package
+supplied with no signature, an <code>algorithm</code> with any other
+value (<code>unsupported_algorithm</code>), a <code>signature</code> or
+a <code>publicKey</code> not in the form §8.3.1 defines
+(<code>signature_malformed</code>, <code>public_key_malformed</code>),
+and a signature that does not verify (<code>signature_mismatch</code>)
+each reject the node. pre-v0.1 packages were signed over the legacy
+<code>JSON.stringify</code>-derived hex string; verifiers handle them
+under that legacy chain per §8.3.1.</p></li>
+<li><p><strong>Content canonicalization rule resolution</strong>
 <em>(verifies the verifier knows how to canonicalize the off-log content
 for hashing).</em> Read <code>contentCanonicalization</code> from the
 package (v0.1). Resolve the URI via the verifier’s local rule registry,
@@ -5712,45 +6199,66 @@ which holds the three v0.1 rules of §8.2
 <code>raw-bytes/v1</code>). An unknown URI reports
 <code>unknown_canonicalization_rule</code>; an absent field on a
 pre-v0.1 package implies the rule per the package’s
-<code>contentProfile</code>.</li>
-<li><strong>Content hash verification</strong> <em>(verifies the off-log
-content bytes match the fingerprint the signature covers).</em> Apply
-the resolved canonicalization rule to the off-log content; multi-hash
-the canonicalized bytes per the algorithms in <code>contentHash</code>
-(v0.1 multihash form). Confirm at least one of the listed algorithms’
-digests matches. Under <code>raw-bytes/v1</code> (§8.2) the bytes are
-those of <code>output</code>: for an inline <code>output</code>, its
-UTF-8 encoding, verified from the package alone; for a BlobRef
-<code>output</code>, the bytes it names, obtained through the verifier’s
-fetcher (the route check #9 uses). Check #4 then reports <code>ok</code>
-when the bytes are held and their SHA-256 equals
-<code>contentHash.sha256</code>; <code>content_hash_mismatch</code> when
-the bytes are held and their SHA-256 differs, and also when
-<code>contentHash.sha256</code> differs from the hex part of
-<code>output.ref</code>, which is decided from the package alone because
-no file can hash to two different signed digests; and
-<code>content_bytes_unavailable</code> when the bytes cannot be
+<code>contentProfile</code>, and reports <code>implicit</code>. No
+status of this check rejects the node.</p></li>
+<li><p><strong>Content hash verification</strong> <em>(verifies the
+off-log content bytes match the fingerprint the signature covers).</em>
+Apply the resolved canonicalization rule to the off-log content; hash
+the canonicalized bytes with SHA-256. In v0.1 <code>sha256</code>
+decides. When <code>contentHash</code> has a member named exactly
+<code>sha256</code>, its value MUST equal the recomputed digest in
+lower-case hex, character for character; a value that differs, or that
+is not a string, reports <code>content_hash_mismatch</code> and rejects
+the node, whatever the other members hold. A verifier MAY recompute and
+report the other listed digests; they do not change the answer. When
+<code>contentHash</code> has no <code>sha256</code> member, the empty
+object included, the status is
+<code>contentHash_no_supported_algorithm</code>, which is reported and
+does not reject the node (§8.7.5). Under <code>raw-bytes/v1</code>
+(§8.2) the bytes are those of <code>output</code>: for an inline
+<code>output</code>, its UTF-8 encoding, verified from the package
+alone; for a BlobRef <code>output</code>, the bytes it names, obtained
+through the verifier’s fetcher (the route check #9 uses). A pre-v0.1
+package reports <code>legacy_relabeled</code> (§8.2), and a package
+whose rule check #3 did not resolve reports
+<code>unresolved_rule</code>; neither rejects the node. For
+<code>raw-bytes/v1</code>, check #4 reports <code>ok</code> when the
+bytes are held and their SHA-256 equals <code>contentHash.sha256</code>;
+<code>content_hash_mismatch</code> when the bytes are held and their
+SHA-256 differs, and also when <code>contentHash.sha256</code> differs
+from the hex part of <code>output.ref</code>, which is decided from the
+package alone because no file can hash to two different signed digests;
+and <code>content_bytes_unavailable</code> when the bytes cannot be
 obtained. <code>content_bytes_unavailable</code> says the bytes were not
 checked: it is never reported as <code>ok</code>, and it is not a
 finding that the content was altered. Check #9 is unchanged and still
 checks the same bytes against <code>ref</code> and
-<code>size</code>.</li>
-<li><strong>Trust-registry verdict</strong> <em>(verifies the signing
+<code>size</code>.</p></li>
+<li><p><strong>Trust-registry verdict</strong> <em>(verifies the signing
 key is one the publisher currently authorizes — and reports its
-lifecycle status: active, deprecated, revoked).</em> Look up the
-envelope’s <code>(kid, publicKey)</code> pair in the trust registry;
-apply the status semantics from §8.3.3. Under a key-derived
-<code>signer.identifier</code> (§8.5.1), apply §8.3.3’s rules for a
-key-derived identifier, whose verdict may be
-<code>self_certified</code>; <code>self_certified</code> is not a
-verified status.</li>
-<li><strong><code>metadata.signingKeyId</code> consistency</strong>
+lifecycle status: active, deprecated, revoked).</em> Look the envelope’s
+key up in the trust registry (§8.3.3, Lookup) and report the verdict
+that §8.3.3 gives. <code>revoked</code>,
+<code>deprecated_invalid</code>, <code>unknown_status</code> and
+<code>unknown_key</code> reject the node; <code>active</code>,
+<code>deprecated_valid</code>, <code>registry_unavailable</code>,
+<code>legacy_embedded</code> and <code>self_certified</code> are
+reported and do not. Under a key-derived <code>signer.identifier</code>
+(§8.5.1), apply §8.3.3’s rules for a key-derived identifier, whose
+verdict may be <code>self_certified</code>; <code>self_certified</code>
+is not a verified status.</p></li>
+<li><p><strong><code>metadata.signingKeyId</code> consistency</strong>
 <em>(verifies the envelope’s <code>kid</code> matches the key id
 embedded in the package’s canonical JSON, ruling out an envelope
 swap).</em> Confirm the <code>kid</code> from the signature envelope
-equals <code>metadata.signingKeyId</code> in the package. A mismatch
-indicates an envelope-vs-canonical drift.</li>
-<li><strong>Timestamp validity</strong> <em>(verifies the package
+equals <code>metadata.signingKeyId</code> in the package. When both are
+present and differ, the check reports <code>signingKeyId_mismatch</code>
+and rejects the node: the envelope names a key that the signed package
+does not. When the envelope has no <code>kid</code> it reports
+<code>kid_absent</code>, and when the package has no
+<code>metadata.signingKeyId</code> it reports
+<code>signingKeyId_absent</code>; neither rejects the node.</p></li>
+<li><p><strong>Timestamp validity</strong> <em>(verifies the package
 existed at or before the asserted time, per the public TSA’s
 signature).</em> When the package’s proof carrier (the §8.8 commitment
 view / self-contained bundle, or the reference implementation’s verify
@@ -5760,8 +6268,55 @@ token AND validates the token’s embedded signing-certificate chain to a
 pinned TSA root anchor (§10.3) — full X.509 cert-chain validation, not
 token-presence or a parity check. ENFORCED in
 <code>@typedstandards/verify-core@0.6.0</code>; demonstrated offline by
-the §9.4 Q15 harness.</li>
-<li><strong>Transparency-log inclusion</strong> <em>(verifies the
+the §9.4 Q15 harness.</p>
+<p>The check rests on five conditions:</p>
+<ul>
+<li><ol type="a">
+<li>The value decodes to an RFC 3161 <code>TimeStampResp</code> whose
+<code>PKIStatus</code> is 0 (<code>granted</code>) or 1
+(<code>grantedWithMods</code>), or to a <code>TimeStampToken</code>
+alone.</li>
+</ol></li>
+<li>(b) The token’s <code>messageImprint</code> names SHA-256, and its
+<code>hashedMessage</code> is the 32 bytes that the package’s envelope
+hash (64 hex characters) stands for.</li>
+<li>(c) The token’s signed attributes hold a message digest equal to the
+digest of its <code>TSTInfo</code>, and the signature over the signed
+attributes verifies under the signing certificate that the token
+carries.</li>
+<li>(d) That certificate is marked for timestamping
+(<code>id-kp-timeStamping</code>), and <code>genTime</code> falls inside
+its validity period.</li>
+<li>(e) Each certificate in the chain is signed by the next and was
+inside its validity period at <code>genTime</code>, and the chain ends
+at a root that the verifier pins (§10.3).</li>
+</ul>
+<p>It ends in one of four statuses:</p>
+<ul>
+<li><code>absent</code>: no timestamp is supplied. The field is missing,
+<code>null</code> or an empty string. Reported.</li>
+<li><code>verified</code>: (a) to (e) all hold. Reported.</li>
+<li><code>failed</code>: a value is supplied, and it contradicts the
+record or itself. (a) does not hold (<code>parse_error</code>); (b) does
+not hold (<code>imprint_mismatch</code>); (c) does not hold
+(<code>no_message_digest</code>, <code>content_not_bound</code>,
+<code>signature_invalid</code>); (d) does not hold
+(<code>no_signing_cert</code>, <code>eku_not_timestamping</code>,
+<code>genTime_outside_validity</code>); or a signature inside the chain
+does not verify (<code>chain_signature_invalid</code>). It rejects the
+node.</li>
+<li><code>unconfirmed</code>: no condition above gives
+<code>failed</code>, and the verifier cannot complete the check. The
+token itself is signed with an algorithm the verifier does not implement
+(<code>unexpected_algorithm</code>); the chain does not reach a root the
+verifier pins (<code>untrusted_root</code>,
+<code>chain_incomplete</code>); the chain uses an algorithm the verifier
+does not implement (<code>chain_algorithm_unsupported</code>); or
+another certificate in the chain was outside its validity period at
+<code>genTime</code> (<code>chain_outside_validity</code>). Reported. An
+<code>unconfirmed</code> timestamp proves no time (§8.3.3).</li>
+</ul></li>
+<li><p><strong>Transparency-log inclusion</strong> <em>(verifies the
 signing event is recorded in a public append-only log).</em> When the
 proof carrier supplies a non-null Rekor entry, a conformant verifier
 <strong>cryptographically verifies</strong> RFC 6962 Merkle inclusion of
@@ -5769,54 +6324,134 @@ the entry against a pinned Rekor log public key and the entry’s signed
 checkpoint (§10.3) — not entry-id presence, and not a parity check
 against the log’s self-reported root. ENFORCED in
 <code>@typedstandards/verify-core@0.6.0</code>; demonstrated offline by
-the §9.4 Q15 harness.</li>
-<li><strong>BlobRef integrity</strong> <em>(verifies that
+the §9.4 Q15 harness.</p>
+<p>A log proof is the three view fields <code>rekorEntryId</code>,
+<code>rekorInclusionProof</code> and <code>rekorEntryBody</code>
+(§8.8.1). The check rests on three conditions:</p>
+<ul>
+<li><ol type="a">
+<li><strong>The entry is this package’s.</strong> The decoded entry body
+is a <code>hashedrekord</code> entry, version <code>0.0.1</code>, whose
+<code>spec.data.hash.algorithm</code> is <code>sha512</code> and whose
+<code>spec.data.hash.value</code> is the SHA-512, in lower-case hex, of
+the 64 ASCII characters of the package’s envelope hash.</li>
+</ol></li>
+<li>(b) <strong>The path gives the root.</strong> The RFC 6962 leaf hash
+of the decoded entry body (SHA-256 of one zero byte followed by the
+body), combined with <code>hashes</code> for leaf <code>logIndex</code>
+in a tree of <code>treeSize</code> leaves, equals
+<code>rootHash</code>.</li>
+<li>(c) <strong>The log signed that root.</strong> The first three lines
+of the checkpoint give the log’s name, a size equal to
+<code>treeSize</code>, and the base64 of the bytes of
+<code>rootHash</code>; and a signature line of the checkpoint verifies
+under a log key that the verifier pins (§10.3).</li>
+</ul>
+<p>It ends in one of five statuses:</p>
+<ul>
+<li><code>absent</code>: none of the three fields is supplied. Each is
+missing, <code>null</code> or an empty string. Reported.</li>
+<li><code>failed</code>: an entry body and a proof are supplied, and
+they contradict the record or each other. The proof is not JSON, is not
+an object, or has a member of another type than §8.8.1 gives
+(<code>proof_malformed</code>); the proof has every member and (a) does
+not hold (<code>entry_not_this_record</code>); (b) does not hold
+(<code>leaf_index_out_of_range</code>, <code>proof_wrong_length</code>,
+<code>root_mismatch</code>); or the checkpoint cannot be read, states
+another size or root, or carries a signature line of a pinned key that
+does not verify (<code>checkpoint_unparseable</code>,
+<code>checkpoint_root_mismatch</code>,
+<code>checkpoint_signature_invalid</code>). An entry fetched from the
+log by <code>rekorEntryId</code> that is another record’s is also
+<code>failed</code>. It rejects the node.</li>
+<li><code>included</code>: (a), (b) and (c) all hold. Reported.</li>
+<li><code>matched</code>: the verifier fetched the entry from the log by
+<code>rekorEntryId</code>, (a) holds for the fetched entry, and no
+inclusion proof was checked. Reported.</li>
+<li><code>unconfirmed</code>: the verifier cannot complete the check. A
+field or a member of the proof is missing or empty
+(<code>proof_incomplete</code>): an entry id alone, for example, or
+<code>{}</code> as the proof. An empty <code>hashes</code> is incomplete
+except in a tree of one leaf. Or the checkpoint has no signature line of
+a key the verifier pins (<code>checkpoint_unknown_anchor</code>), or the
+entry cannot be fetched (<code>log_unavailable</code>). Reported.</li>
+</ul>
+<p>When the verifier holds both a carried proof and one fetched from the
+log, a failure in either gives <code>failed</code>; otherwise a proof
+for which (a), (b) and (c) hold gives <code>included</code>. The log’s
+time is a separate question (§8.3.3): this check proves inclusion and no
+time.</p></li>
+<li><p><strong>BlobRef integrity</strong> <em>(verifies that
 blob-referenced sub-content matches the fingerprint embedded in the
 package).</em> For every BlobRef in the package, fetch the URL over
-HTTPS, recompute SHA-256, and confirm size. See §8.1.5.</li>
-<li><strong>Lifecycle state</strong> <em>(verifies the package’s current
-published / withdrawn / superseded status via the publisher’s signature
-on each lifecycle transition).</em> Detect withdrawal, reinstatement,
-supersession, or publication via the chain of signer-matched
-<code>attestation/*</code> lifecycle nodes referencing the target by
-<code>nodeId</code> per §8.10; verify the corresponding lifecycle
-signatures and timestamps for each attestation independently. Apply the
-retention-asymmetry rule per §8.10.3.</li>
-<li><strong><code>captureMethod</code> label</strong> <em>(reads how the
-bytes were captured — the label is signature-covered, so it cannot be
-silently re-described).</em> Read <code>metadata.captureMethod</code>;
-render it alongside the signature verdict. The label is covered by the
-signature.</li>
-<li><strong><code>type</code> resolution</strong> <em>(reads the node’s
-family + sub-type so the verifier can apply per-sub-type rules; unknown
-sub-types render as <code>unknown_type</code> rather than failing
-verification).</em> Read the <code>type</code> field (v0.1). Resolve to
-one of the v0.1 sub-types (or future ADRs minting new sub-types).
-pre-v0.1 packages omit the field; verifiers interpret implicit
-<code>content/analysis/v1</code>. A <code>type</code> URI not in the
-verifier’s local sub-type registry reports <code>unknown_type</code>
-rather than failing verification.</li>
-<li><strong><code>nodeId</code> cross-check</strong> <em>(verifies that
-any attestation pointing at this node references the right envelope
+HTTPS, recompute SHA-256, and confirm size. <code>invalid_ref</code>,
+<code>size_mismatch</code> and <code>hash_mismatch</code> reject the
+node; <code>fetch_failed</code> is reported and does not. See
+§8.1.5.</p></li>
+<li><p><strong>Lifecycle state</strong> <em>(verifies the package’s
+current published / withdrawn / superseded status via the publisher’s
+signature on each lifecycle transition).</em> Detect withdrawal,
+reinstatement, supersession, or publication via the chain of
+signer-matched <code>attestation/*</code> lifecycle nodes referencing
+the target by <code>nodeId</code> per §8.10; for each entry of
+<code>lifecycleAttestations</code> (§8.8.1), recompute the envelope hash
+of its <code>node</code> and verify its <code>signature</code> over that
+hash, independently of every other entry. An entry whose
+<code>node</code> names another record, or none (its
+<code>targetNodeId</code> is not this node’s <code>nodeId</code>), is
+reported and set aside. An entry that names this node rejects the node
+when its recomputed hash differs from its <code>nodeId</code>, when its
+signature does not verify, or when its signature is missing or empty:
+the bundle then carries a statement about this record that its signer
+did not sign. An entry that names this node and verifies joins the chain
+when it is signer-matched (§8.10.1); when it is not, it is reported and
+does not move the status. An entry has no member for the attestation’s
+own timestamp or log proof; a verifier checks those only where it holds
+the attestation’s own view. The order of the chain, which attestations
+move the status, and the status that a reinstatement gives are
+§8.10.1’s; apply the retention-asymmetry rule per §8.10.3.
+<code>active</code>, <code>withdrawn</code> and <code>superseded</code>
+are reported, and none of them rejects the node.</p></li>
+<li><p><strong><code>captureMethod</code> label</strong> <em>(reads how
+the bytes were captured — the label is signature-covered, so it cannot
+be silently re-described).</em> Read
+<code>metadata.captureMethod</code>; render it alongside the signature
+verdict. The label is covered by the signature.</p></li>
+<li><p><strong><code>type</code> resolution</strong> <em>(reads the
+node’s family + sub-type so the verifier can apply per-sub-type rules;
+unknown sub-types render as <code>unknown_type</code> rather than
+failing verification).</em> Read the <code>type</code> field (v0.1).
+Resolve to one of the v0.1 sub-types (or future ADRs minting new
+sub-types). pre-v0.1 packages omit the field; verifiers interpret
+implicit <code>content/analysis/v1</code>. A <code>type</code> URI not
+in the verifier’s local sub-type registry reports
+<code>unknown_type</code> rather than failing verification.</p></li>
+<li><p><strong><code>nodeId</code> cross-check</strong> <em>(verifies
+that any attestation pointing at this node references the right envelope
 hash).</em> Recompute the envelope hash per §8.2 + §8.3.1. The result IS
 the <code>nodeId</code> by construction. For nodes referencing this one
 (an attestation whose <code>targetNodeId</code> points here), the
 <code>targetNodeId</code> MUST resolve to this envelope hash; a
 <code>targetNodeId</code> that does not resolve to any known envelope
-hash reports <code>unknown_target_node</code>.</li>
-<li><strong><code>signer.identifier</code> ↔︎
-<code>sig.kid → trust-registry signerIdentity</code>
-cross-check</strong> <em>(verifies the package’s signer-identity claim
-matches the registry’s record for the signing key, ruling out a
-kid-swap-with-mismatched-identity attack).</em> Read the package’s
-<code>signer.identifier</code> (v0.1). Look up the envelope’s
-<code>kid</code> in the trust registry. Compare
-<code>signer.identifier</code> against the registry entry’s
+hash reports <code>unknown_target_node</code>, which does not reject the
+node.</p></li>
+<li><p><strong><code>signer.identifier</code> ↔︎ trust-registry
+<code>signerIdentity</code> cross-check</strong> <em>(verifies the
+package’s signer-identity claim matches the registry’s record for the
+signing key, ruling out a kid-swap-with-mismatched-identity
+attack).</em> Read the package’s <code>signer.identifier</code> (v0.1).
+Take the entry that check #5 found for the envelope’s key (§8.3.3,
+Lookup), and compare <code>signer.identifier</code> against that entry’s
 <code>signerIdentity.identifier</code>. A mismatch MUST cause the
 verifier to report <code>signer_identity_mismatch</code> and reject the
-node. pre-v0.1 packages have no envelope-side
-<code>signer.identifier</code>; verifiers derive <code>signer</code>
-from the registry entry and skip the cross-check. <strong>Under a
+node. When several entries that list the key are equally restrictive and
+record more than one identity, any recorded identity that is not the
+claimed one is a mismatch. When no entry lists the key, or the entry
+records no identity, the check reports
+<code>no_registry_identity</code>, which does not reject the node.
+pre-v0.1 packages have no envelope-side <code>signer.identifier</code>;
+verifiers derive <code>signer</code> from the registry entry, skip the
+cross-check and report <code>no_signer</code>. <strong>Under a
 key-derived identifier</strong> (§8.5.1), the verifier recomputes the
 identifier from the envelope’s <code>publicKey</code> and compares it
 with <code>signer.identifier</code> byte for byte. A mismatch MUST cause
@@ -5826,21 +6461,25 @@ node, whatever the <code>bindingTier</code> and whether or not a
 registry is supplied. A match reports <code>key_derived_match</code>.
 Check #14 never reports <code>ok</code> under a key-derived identifier,
 whatever the registry’s source: <code>ok</code> means the identity
-matches a registry’s record. When a supplied registry lists the
-envelope’s <code>(kid, publicKey)</code> with a
+matches a registry’s record. When a supplied registry has an entry that
+lists the envelope’s key (looked up by <code>publicKey</code> alone when
+the envelope has no <code>kid</code>, §8.3.3) with a
 <code>signerIdentity.identifier</code> that differs from the claimed
 identifier, the verifier reports <code>signer_identity_mismatch</code>
 and rejects the node, whether the registry was fetched or carried in the
 bundle. When the package itself is absent, no key-derived check runs and
-check #14 reports nothing.</li>
-<li><strong><code>captureMethod</code> per-profile vocabulary
+check #14 reports nothing.</p></li>
+<li><p><strong><code>captureMethod</code> per-profile vocabulary
 conformance</strong> <em>(verifies the <code>captureMethod</code> value
 is one the package’s Producer Profile actually authorizes).</em> Resolve
 the package’s <code>producerProfile</code> (or its legacy-alias
 fallback; or the implicit <code>ai-assisted-analysis</code> profile-type
 for pre-v0.1 packages). Confirm <code>metadata.captureMethod</code> is
-in the declared vocabulary. A value not in the declared vocabulary
-reports <code>captureMethod_unknown</code> and rejects the node. A
+in the declared vocabulary. A package with no
+<code>metadata.captureMethod</code> reports
+<code>no_capture_method</code>, which does not reject the node (§8.6). A
+value not in the declared vocabulary reports
+<code>captureMethod_unknown</code> and rejects the node. A
 producerProfile whose bundle cannot be resolved reports
 <code>producerProfile_bundle_unresolved</code> and degrades gracefully —
 the value is preserved verbatim, the structural integrity check (#11)
@@ -5848,8 +6487,8 @@ still passes, only the vocabulary-conformance assertion is unverified.
 v0.1 verifiers resolve two profile types,
 <code>ai-assisted-analysis</code> and
 <code>scripted-recomputation</code> (§8.6); the subtype is not
-checked.</li>
-<li><strong>Content-profile label</strong> <em>(reads
+checked.</p></li>
+<li><p><strong>Content-profile label</strong> <em>(reads
 <code>metadata.contentProfile</code> and checks it against the known
 values and against <code>producerProfile</code>).</em> Read
 <code>metadata.contentProfile</code> and report one of four statuses:
@@ -5875,9 +6514,9 @@ is an unrecognized identifier and a contradiction between the two is a
 producer error, not evidence of tampering. A package reporting
 <code>contentProfile_inconsistent</code> is reported malformed (<a
 href="../adr/0006-producer-profile-architecture.md">ADR-0006</a>
-§2).</li>
-<li><strong>Content-profile system prompt</strong> <em>(reads whether a
-<code>datHere</code>-content-profile package carries the system prompt
+§2).</p></li>
+<li><p><strong>Content-profile system prompt</strong> <em>(reads whether
+a <code>datHere</code>-content-profile package carries the system prompt
 §8.7.1 requirement 2 requires).</em> When
 <code>metadata.contentProfile</code> is <code>"datHere"</code>, read
 <code>skillMetadata.skillText</code> and report <code>ok</code> when it
@@ -5895,7 +6534,8 @@ check keeps its verdicts. The check does not resolve a BlobRef (check #9
 does), and it does not check that the text is the prompt the model ran
 under, which no check can. Specified by <a
 href="../adr/0038-civicaitools-v1-producer-profile-subtype.md">ADR-0038</a>
-§6; planned for <code>@typedstandards/verify-core</code> 0.15.0.</li>
+§6; planned for <code>@typedstandards/verify-core</code>
+0.15.0.</p></li>
 </ol>
 <h3 id="what-a-verifier-cannot-check-today">9.3 What a verifier cannot
 check today</h3>
@@ -5938,11 +6578,11 @@ verdict</strong> — verified against the trust registry inlined in the
 bundle (no live <code>/.well-known</code> fetch). For a key-derived
 <code>signer.identifier</code> (§8.5.1), #5 is decided from the signing
 key: a registry inlined in the bundle can report only a lowering verdict
-(<code>revoked</code>, <code>deprecated_invalid</code>) and never raises
-the status above <code>self_certified</code> (§8.3.3), and so can a
-registry obtained from a URL whose scheme is not <code>https:</code>,
-since only an <code>https:</code> URL is a declared registry URL (§8.3.3
-rule 3);</li>
+(<code>revoked</code>, <code>deprecated_invalid</code>,
+<code>unknown_status</code>) and never raises the status (§8.3.3), and
+so can a registry obtained from a URL whose scheme is not
+<code>https:</code>, since only an <code>https:</code> URL is a declared
+registry URL (§8.3.3 rule 3);</li>
 <li><strong>#7 timestamp</strong> — full RFC 3161 TSA-signature
 verification plus X.509 cert-chain validation to a pinned trust anchor
 (§10.3);</li>
@@ -6055,8 +6695,8 @@ proof composition is designed to detect any such modification.</p>
 <li>A <strong>kid-swap attacker</strong> who attempts to attach a valid
 signature under one key while claiming a different identity binding.
 Mitigated by the §8.3.1 <code>sig</code> vs. <code>signer</code> split +
-the §9.2 check 14 cross-check between <code>sig.kid</code> (via
-trust-registry <code>signerIdentity</code>) and envelope-side
+the §9.2 check 14 cross-check between the <code>signerIdentity</code> of
+the trust-registry entry that lists the envelope’s key and the package’s
 <code>signer.identifier</code>.</li>
 <li>A <strong>trust-registry impersonator</strong> who attempts to
 substitute the publisher’s trust-registry response with a different key
@@ -6145,7 +6785,7 @@ in §5.2 — production-process attestation, not truth.</li>
 </ul>
 <h3 id="per-mechanism-notes">10.3 Per-mechanism notes</h3>
 <ul>
-<li><strong>Ed25519ph signature</strong> (§8.3.1) — RFC 8032 §5.1.2. The
+<li><strong>Ed25519ph signature</strong> (§8.3.1) — RFC 8032 §5.1. The
 pre-hashed variant is used because the signing chain hashes the envelope
 at SHA-256; Ed25519ph’s internal SHA-512 prehash composes correctly with
 that input. Implementations using primitives that expose only Ed25519
@@ -6185,7 +6825,17 @@ substrates are design-permitted per §8.3.2 and Xanadu-gated for
 implementation; adopters needing pre-publication content commitments
 should plan for the substrate question per <a
 href="open-questions.md#q2--federation-substrate">Q2</a>, and a
-private-log adopter documents its own log anchor here.</li>
+private-log adopter documents its own log anchor here. <strong>The log’s
+signature over its time.</strong> For Rekor’s first version, the pinned
+log, the signed entry timestamp is an ECDSA P-256 signature with
+SHA-256, in DER, under the same log key. The signed bytes are the RFC
+8785 canonical form, in UTF-8, of a JSON object with the members
+<code>body</code> (the entry’s bytes, base64),
+<code>integratedTime</code> (integer, seconds), <code>logID</code> (the
+log id above, as hex) and <code>logIndex</code> (integer: the entry’s
+position in the whole log, which is not the <code>logIndex</code> of an
+inclusion proof). A log version that issues no such signature gives no
+proved time (§8.3.3).</li>
 <li><strong>Identity binding</strong> (§8.5) — graded ladder is
 informative; only GitHub OAuth is built. Higher-tier binding (ORCID,
 did:web, notarized) carries stronger signals but is no substitute for
@@ -6207,9 +6857,9 @@ by default per §8.3.2) is itself a public act:</p>
 moment the inclusion proof is obtained.</li>
 <li>The envelope timestamp (the moment of publication) becomes
 public.</li>
-<li>The signer’s identity — via the trust registry’s
-<code>signerIdentity</code> for the envelope’s <code>kid</code> (§8.3.3,
-§8.5) — becomes resolvable.</li>
+<li>The signer’s identity — via the <code>signerIdentity</code> of the
+trust-registry entry that lists the envelope’s key (§8.3.3, §8.5) —
+becomes resolvable.</li>
 </ul>
 <p>This is the intended property for <strong>published analyses where
 transparency is a feature</strong>: civic-data analyses published for
@@ -6379,17 +7029,34 @@ href="https://www.rfc-editor.org/rfc/rfc2119"
 class="uri">https://www.rfc-editor.org/rfc/rfc2119</a></li>
 <li><strong>RFC 3161</strong> — <em>Internet X.509 Public Key
 Infrastructure Time-Stamp Protocol (TSP)</em> (Adams et al., 2001). Used
-by §8.3.2. <a href="https://www.rfc-editor.org/rfc/rfc3161"
+by §8.3.2, §8.8.1 and §9.2. <a
+href="https://www.rfc-editor.org/rfc/rfc3161"
 class="uri">https://www.rfc-editor.org/rfc/rfc3161</a></li>
+<li><strong>RFC 3339</strong> — <em>Date and Time on the Internet:
+Timestamps</em> (Klyne &amp; Newman, 2002). Used by §8.3.3 and §8.10.1.
+<a href="https://www.rfc-editor.org/rfc/rfc3339"
+class="uri">https://www.rfc-editor.org/rfc/rfc3339</a></li>
+<li><strong>RFC 4648</strong> — <em>The Base16, Base32, and Base64 Data
+Encodings</em> (Josefsson, 2006). Used by §8.3.1 and §8.5.1. <a
+href="https://www.rfc-editor.org/rfc/rfc4648"
+class="uri">https://www.rfc-editor.org/rfc/rfc4648</a></li>
+<li><strong>RFC 6962</strong> — <em>Certificate Transparency</em>
+(Laurie, Langley, Kasper, 2013). Used by §9.2 and §10.3. <a
+href="https://www.rfc-editor.org/rfc/rfc6962"
+class="uri">https://www.rfc-editor.org/rfc/rfc6962</a></li>
 <li><strong>RFC 7493</strong> — <em>The I-JSON Message Format</em>
 (Bray, 2015). Used by §8.2 and §9.2. <a
 href="https://www.rfc-editor.org/rfc/rfc7493"
 class="uri">https://www.rfc-editor.org/rfc/rfc7493</a></li>
 <li><strong>RFC 8032</strong> — <em>Edwards-Curve Digital Signature
 Algorithm (EdDSA)</em> (Josefsson &amp; Liusvaara, 2017). Ed25519ph
-variant per §5.1.2; used by §8.3.1. <a
+variant per §5.1; used by §8.3.1. <a
 href="https://www.rfc-editor.org/rfc/rfc8032"
 class="uri">https://www.rfc-editor.org/rfc/rfc8032</a></li>
+<li><strong>RFC 8259</strong> — <em>The JavaScript Object Notation
+(JSON) Data Interchange Format</em> (Bray, ed., 2017). Used by §8.2. <a
+href="https://www.rfc-editor.org/rfc/rfc8259"
+class="uri">https://www.rfc-editor.org/rfc/rfc8259</a></li>
 <li><strong>RFC 8615</strong> — <em>Well-Known Uniform Resource
 Identifiers (URIs)</em> (Nottingham, 2019). Used by §8.3.3 and §12.1. <a
 href="https://www.rfc-editor.org/rfc/rfc8615"
@@ -7035,6 +7702,20 @@ The <code>ai-assisted-analysis/civicaitools-v1</code> subtype, its
 bundle and its row do not change. The v0.1.19 line’s last sentence no
 longer holds: <code>@typedstandards/verify-core</code> 0.16.1 is
 published and its row pins revision 6.</li>
+<li><strong>Status updated RELEASE-DATE (v0.1.21):</strong> §9.1.1
+states every §9.2 check, its statuses, and which of them reject the node
+(<a
+href="../adr/0042-verification-results-and-proved-time.md">ADR-0042</a>),
+and §8.8.1 defines three optional view fields for the log’s time
+(<code>rekorIntegratedTime</code>,
+<code>rekorSignedEntryTimestamp</code>, <code>rekorLogIndex</code>). The
+<code>@typedstandards/verify-core</code> release that accompanies this
+revision implements the rules. The v0.1.20 line’s statement that no
+released verifier holds the
+<code>ai-assisted-analysis/civicaitools-v2</code> row no longer holds:
+<code>@typedstandards/verify-core</code> 0.17.0 and later carry the row,
+and <code>@typedstandards/civic-typed-harness</code> 0.18.0 carries
+<code>listedBy</code>.</li>
 </ul>
 <h3 id="appendix-f.-open-questions-pointer">Appendix F. Open questions
 pointer</h3>
@@ -7074,6 +7755,69 @@ verification is demonstrated for the self-contained bundle per
 </ul>
 <h3 id="appendix-g.-revision-history">Appendix G. Revision history</h3>
 <ul>
+<li><strong>RELEASE-DATE</strong> — Verification results patch revision
+(v0.1.21; decision record <a
+href="../adr/0042-verification-results-and-proved-time.md">ADR-0042</a>).
+<strong>(1) One table of results.</strong> New <strong>§9.1.1</strong>
+states every §9.2 check, its statuses, and which of them reject the
+node; a verifier rejects for no other reason, and every §9.2 check names
+its results in the table’s words. <strong>(2) Reading the file</strong>
+(§8.2): a leading byte order mark, bytes that are not UTF-8, text that
+is not JSON, an unpaired surrogate and a noncharacter each have a rule;
+these replace <a
+href="../adr/0035-record-package-input-is-i-json.md">ADR-0035</a>’s
+sentence that a verifier has no other I-JSON obligation. The bytes
+hashed under <code>dathere-ag-jupyter/v1</code> are stated, and the v0.1
+hash chain applies when <code>contentHash</code> is a JSON object.
+<strong>(3) Signature forms</strong> (§8.3.1): the base64 form of
+<code>signature</code> and <code>publicKey</code>, and the two values of
+<code>algorithm</code>. <strong>(4) Keys</strong> (§8.3.3): the lookup,
+the status values, an envelope with no <code>kid</code>, and a table of
+nine verdicts, <code>unknown_status</code> among them; the rules for a
+key-derived identifier cover every binding tier. <strong>(5) Proved
+time</strong> (§8.3.3): only a verified timestamp, or the log’s time
+under the log’s own signature, shows that a package was signed before a
+key’s <code>deprecatedAt</code>; §8.8.1 gains the optional view fields
+<code>rekorIntegratedTime</code>, <code>rekorSignedEntryTimestamp</code>
+and <code>rekorLogIndex</code>, and §10.3 states the bytes the log
+signs. <strong>(6) Checks #7 and #8</strong> state their conditions,
+their statuses and the reasons for each; §8.8.1 lists the members of the
+inclusion proof. <strong>(7) Lifecycle</strong> (§8.10.1, check #10):
+the chain is ordered by <code>metadata.createdAt</code>; a reinstatement
+lifts only the withdrawal it names, and returns the node to
+<code>superseded</code> when a signer-matched <code>supersedes</code>
+precedes it, to <code>active</code> otherwise; <code>withdraws</code>,
+<code>reinstates</code> and <code>supersedes</code> attestations move
+the status, and <code>revises</code> and <code>publishes</code> never do
+(<a
+href="https://github.com/npstorey/civic-ai-tools/issues/239">civic-ai-tools#239</a>,
+items 2 and 4); a withdrawal whose <code>createdAt</code> cannot be read
+stands; an entry of <code>lifecycleAttestations</code> is
+<code>{node, nodeId, signature}</code>, and one that names the node and
+does not verify rejects it. <strong>(8) Scope of fields:</strong>
+<code>metadata.captureMethod</code> is required of
+<code>content/analysis/v1</code> nodes and of packages with no
+<code>type</code> (§8.6); <code>sha256</code> decides check #4; §5.3 and
+§7.4 state the timestamp and the log proof as carried where the
+publisher obtained them. <strong>(9) Corrections of wording:</strong>
+RFC 8032 §5.1 for Ed25519ph (<a
+href="https://github.com/npstorey/civic-ai-tools/issues/235">civic-ai-tools#235</a>);
+§8.6’s description of <code>claude-code-jsonl-readback</code>, §8.1.2’s
+<code>captureMethod</code> row, and Appendix J’s row of environment
+variables, now thirteen (<a
+href="https://github.com/npstorey/civic-ai-tools/issues/167">civic-ai-tools#167</a>);
+and the section D row of §8.7’s table, which names tool calls and tool
+results (<a
+href="https://github.com/npstorey/civic-ai-tools/issues/254">civic-ai-tools#254</a>).
+Per §6.1 the changes of rule correspond to ADR-0042. No check is added.
+Appendix E gains a status line, and §14.1 gains RFC 3339, RFC 4648, RFC
+6962 and RFC 8259. <a
+href="open-questions.md#q16--formal-conformance-criteria">Q16</a> and
+Q71 are answered in part and stay open. No envelope field is added,
+removed or retyped. Already-signed packages are byte-identical. Schema
+version unchanged (<code>0.1.0</code> per <a
+href="open-questions.md#q27--schema-version-bump-trigger-for-the-oes-spec">Q27</a>).
+The rendered HTML sidecar is regenerated from this revision.</li>
 <li><strong>2026-12-20</strong> — Producer-profile subtype patch
 revision (v0.1.20; decision record <a
 href="../adr/0041-civicaitools-v2-producer-profile-subtype.md">ADR-0041</a>,
@@ -8101,7 +8845,7 @@ learns new-then-old resolution in the same settlement sprint.</td>
 <td>Same rule as the API routes.</td>
 </tr>
 <tr>
-<td>Environment variables (reference implementation; 14 variables)</td>
+<td>Environment variables (reference implementation; 13 variables)</td>
 <td><code>EVIDENCE_*</code></td>
 <td><code>PUBLISHER_*</code></td>
 <td>expand-then-flip</td>
@@ -8115,16 +8859,15 @@ learns new-then-old resolution in the same settlement sprint.</td>
 <code>EVIDENCE_PLATFORM_AGENT_URL</code>,
 <code>EVIDENCE_PUBLICATION_HOST</code>,
 <code>EVIDENCE_SITE_ORIGIN</code>,
-<code>EVIDENCE_TRUST_REGISTRY_URL</code>,
 <code>EVIDENCE_TRUST_REGISTRY_CANONICAL_URL</code>,
 <code>EVIDENCE_TRUST_REGISTRY_LEGACY_URL</code> — each takes the
 <code>PUBLISHER_</code> prefix (e.g. <code>EVIDENCE_PUBLIC_KEY</code> →
 <code>PUBLISHER_PUBLIC_KEY</code>). <code>EVIDENCE_PUBLIC_KEY</code> is
 written-not-read (emitted by the key-generation script and documented;
-never read at runtime). Rider: the successor of
+never read at runtime). Retired:
 <code>EVIDENCE_TRUST_REGISTRY_URL</code> (the verify-side consume
-override) gains a documentation home in the same sweep — the prior-era
-name was documented in neither deployment guide.</td>
+override) was retired on 2026-08-21, measured unused; it has no
+successor, and the prior-era spelling is no longer read.</td>
 </tr>
 <tr>
 <td>Commitment-view wire key (§8.8.1)</td>
