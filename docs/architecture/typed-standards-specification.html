@@ -2186,7 +2186,7 @@ JSON.</li>
 <li><strong>Unpaired surrogates.</strong> A string or a member name in
 the package that holds a surrogate code point without its pair rejects
 the node: such a string has no UTF-8 form, so its canonical bytes are
-not defined. In a view’s members outside the package (§8.9) it is
+not defined. In a view’s members outside the package (§8.8) it is
 reported and does not reject the node.</li>
 <li><strong>Noncharacters.</strong> A noncharacter (U+FDD0 to U+FDEF,
 and the last two code points of each plane) in a string or a member name
@@ -2346,7 +2346,10 @@ modification of its content invalidates the signature, and so that the
 signature ties the bytes to a publisher whose key is named in the trust
 registry.</strong> A conformant record package MUST be signed with
 <strong>Ed25519ph</strong> (the pre-hashed Ed25519 variant, RFC 8032
-§5.1). The signature is computed over the UTF-8 bytes of the
+§5.1). A verifier also verifies a signature whose envelope names
+<code>Ed25519</code> (pure Ed25519, RFC 8032 §5.1, over the same UTF-8
+bytes of the envelope-hash hex string); packages signed by older paths
+carry it (§8.8.1). The signature is computed over the UTF-8 bytes of the
 <strong>envelope-hash</strong> hex string, NOT over the raw 32-byte hash
 bytes. The envelope hash is the SHA-256 hex digest of the RFC 8785 JCS
 canonicalization of the unsigned envelope (§8.2; <a
@@ -2405,12 +2408,12 @@ required. Under a key-derived identifier <code>kid</code> is optional;
 when present it MUST equal <code>metadata.signingKeyId</code>, and it
 SHOULD be the identifier string itself, so that the key is named the
 same way in the envelope and in the claim. A <code>kid</code> that
-resolves nowhere is not an error under a key-derived identifier. The
-<code>metadata.signingKeyId</code> field inside the package’s canonical
-JSON MUST equal the envelope’s <code>kid</code>. A <code>kid</code> swap
-on the envelope after publication therefore changes neither the envelope
-hash nor the package itself — the canonical JSON is unchanged — but is
-detectable as an envelope-vs-canonical mismatch by any verifier.</p>
+resolves nowhere is not an error under a key-derived identifier. When
+the envelope has a <code>kid</code>, <code>metadata.signingKeyId</code>
+MUST equal it (§9.2 check #6: <code>signingKeyId_mismatch</code> rejects
+the node). A <code>kid</code> swap on the envelope after publication
+changes neither the envelope hash nor the package itself: the canonical
+JSON is unchanged.</p>
 <p>The signature envelope (<code>sig</code> — publicKey + algorithm +
 kid + signature bytes) is structurally distinct from the envelope-side
 identity claim (<code>signer</code> — bindingTier + identifier +
@@ -2663,13 +2666,18 @@ The times are compared to the millisecond, and a proved time equal to
 <code>metadata.createdAt</code> or any other field of the package, is
 never a proved time. With no proved time, or with none that is earlier,
 the verdict is <code>deprecated_invalid</code>.
-<code>deprecatedAt</code> is an <a
-href="https://www.rfc-editor.org/rfc/rfc3339">RFC 3339</a> date-time
-with a time of day, seconds and an offset, for example
-<code>2026-10-20T00:00:00Z</code>; a value whose seconds are 60 is not
-accepted. A <code>deprecated</code> entry whose
-<code>deprecatedAt</code> is absent or is not such a value gives
+<code>deprecatedAt</code> is a date-time as defined next, for example
+<code>2026-10-20T00:00:00Z</code>. A <code>deprecated</code> entry whose
+<code>deprecatedAt</code> is absent or cannot be read gives
 <code>deprecated_invalid</code>.</p>
+<p><strong>A date-time that can be read.</strong> In this section and in
+§8.10.1 a date-time can be read when it is a string that matches the
+<code>date-time</code> rule of <a
+href="https://www.rfc-editor.org/rfc/rfc3339">RFC 3339</a> §5.6, with
+<code>T</code> and <code>Z</code> in either letter case and with a
+<code>Z</code> or a numeric offset, that names a date that exists, and
+whose hours are from 00 to 23 and seconds from 00 to 59. Any other value
+cannot be read.</p>
 <p>A proved time shows that the package’s bytes existed by then. It does
 not show the moment of signing. That is enough for this rule: a party
 that obtains a deprecated key later cannot sign a new package and obtain
@@ -2741,11 +2749,10 @@ other package. It is never <code>unknown_key</code>. The
 the envelope’s <code>kid</code>.</li>
 <li><strong>A registry lists the key.</strong> What the registry’s
 verdict may do depends on where the registry came from. Only a registry
-obtained from a declared <code>trustRegistryUrl</code> can change the
-status; a registry carried in the bundle can lower the status and never
-raise it. Only an <code>https:</code> URL is a declared registry URL: a
-registry obtained from a URL with any other scheme counts as carried in
-the bundle, and can only lower the status.
+fetched from a declared <code>trustRegistryUrl</code> can raise the
+status. Any registry can lower it. Only an <code>https:</code> URL is a
+declared registry URL: a registry obtained from a URL with any other
+scheme counts as carried in the bundle, and can only lower the status.
 <ul>
 <li><strong>Fetched from a declared
 <code>trustRegistryUrl</code></strong> (the view’s
@@ -3806,8 +3813,8 @@ interpreted as <code>content/analysis/v1</code>.</td>
 <td>optional</td>
 <td>The envelope-side §8.5 identity claim
 <code>{ bindingTier, identifier, displayName, verifiedAt? }</code>,
-mirrored verbatim from the package — <strong>the subject of §9.2 check
-#14</strong>. <code>identifier</code> may be a key-derived
+mirrored verbatim from the package: a copy of the claim that §9.2 check
+#14 reads in the package. <code>identifier</code> may be a key-derived
 <code>did:key</code> identifier (§8.5.1). Distinct from
 <code>signerIdentity</code> below; see the naming note. Absent on
 pre-v0.1 packages, which carry no envelope-side claim.</td>
@@ -4009,7 +4016,8 @@ subject. This revision ratifies the served split. Three
 (§8.3.3) — §8.5-shaped, read from the entry that lists the envelope’s
 key, one side of check #14; (2) the commitment view’s
 <strong><code>signer</code></strong> — the §8.5-shaped claim mirrored
-from the package, the other side of check #14; (3) the commitment view’s
+from the package, the other side of check #14, which reads it in the
+package, not in the view; (3) the commitment view’s
 <strong><code>signerIdentity</code></strong> — informational, MUST NOT
 be used as the signature subject.</p>
 </blockquote>
@@ -4263,8 +4271,9 @@ pre-v0.1 packages and emits attestation nodes for new packages.</p>
 chain of attestation nodes</h4>
 <p>A package author MAY withdraw, reinstate, or supersede a
 previously-emitted content node at any time by emitting the
-corresponding <code>attestation/*</code> node, signed under the same
-trust-registry key as the target (or a delegated-publisher key per <a
+corresponding <code>attestation/*</code> node under the identity that
+signed the target, so that the attestation is signer-matched as defined
+below (or under a delegated-publisher key per <a
 href="open-questions.md#q20--visibility-lifecycle-and-attestpublish-semantics">Q20</a>).
 The lifecycle is a <strong>chain of separately-signed attestation
 nodes</strong>, each referencing the target (and, for reinstatements,
@@ -4306,6 +4315,39 @@ target, with each subsequent reinstatement pointing back to its
 immediately-prior withdrawal via <code>priorWithdrawalNodeId</code>.
 There is no cycle counter, no DB-shape mutation per cycle, and no
 spec-level cycle limit.</p>
+<p><strong>Signer-matched.</strong> An attestation is
+<em>signer-matched</em> to a node when all of these hold:</p>
+<ol type="1">
+<li>Its <code>targetNodeId</code> names the node, its recomputed
+envelope hash equals its <code>nodeId</code>, and its signature
+verifies.</li>
+<li>Its <code>signer.identifier</code> equals the
+<code>signer.identifier</code> in the node’s package.</li>
+<li>Its signing key is bound to that identifier:
+<ul>
+<li>A key-derived identifier (§8.5.1) is bound by derivation from the
+attestation’s <code>publicKey</code>. When the attestation’s signature
+envelope has no <code>kid</code>, the derivation alone decides, and the
+verifier reads no key document for the attestation. When it has a
+<code>kid</code>, the key is bound when check #14 reads
+<code>key_derived_match</code> for the attestation.</li>
+<li>Any other identifier is bound when the attestation’s
+<code>publicKey</code> is the node’s own signing key (the
+<code>publicKey</code> of the node’s signature envelope), or when a key
+document fetched from its declared URL (§8.3.3) lists the attestation’s
+<code>kid</code> and key under that identifier and check #5 reads the
+key as <code>active</code>.</li>
+<li>A key document that was carried in the bundle, or whose origin is
+not stated, never binds a key.</li>
+</ul></li>
+<li>It has every field that §8.12.1 requires of its sub-type.</li>
+</ol>
+<p>With no package at hand, point 2 cannot be read. In its place, the
+attestation’s <code>publicKey</code> has to be the key whose signature
+over the node’s envelope hash verifies. The view’s own copy of
+<code>signer</code> is not used.</p>
+<p>An attestation that verifies and is not signer-matched is reported
+and does not move the status.</p>
 <p>A verifier processing a content node MUST surface the <strong>chain
 of signer-matched lifecycle attestations</strong> referencing the node,
 in the order defined here. The verifier reports the current lifecycle
@@ -4318,13 +4360,12 @@ retention-asymmetry rule in §8.10.3 below.</p>
 this section. <code>revises</code> and <code>publishes</code>
 attestations never do.</p>
 <p><strong>Order.</strong> The chain is ordered by each attestation’s
-own <code>metadata.createdAt</code>, read as an <a
-href="https://www.rfc-editor.org/rfc/rfc3339">RFC 3339</a> date-time and
-compared as a time, earliest first. Two with the same time are ordered
-by <code>nodeId</code>, compared as strings, lower first. An attestation
-whose <code>createdAt</code> is absent, or cannot be read as an RFC 3339
-date-time, stands before every one whose <code>createdAt</code> can be
-read.</p>
+own <code>metadata.createdAt</code>, read as a date-time (§8.3.3, “A
+date-time that can be read”) and compared as a time, earliest first. Two
+with the same time, and two with none, are ordered by
+<code>nodeId</code>, compared as strings, lower first. An attestation
+whose <code>createdAt</code> is absent or cannot be read stands before
+every one whose <code>createdAt</code> can be read.</p>
 <p><strong>A reinstatement lifts only the withdrawal it names.</strong>
 A signer-matched <code>reinstates</code> attestation moves the status
 only when its <code>priorWithdrawalNodeId</code> equals the
@@ -4339,21 +4380,14 @@ returns the node to <code>superseded</code> when a signer-matched
 <code>active</code> otherwise.</p>
 <p><strong>A creation time that cannot be read.</strong> A
 signer-matched <code>withdraws</code> attestation whose
-<code>createdAt</code> is absent, or cannot be read as an RFC 3339
-date-time, stands, whatever else is in the chain: it is not lifted by
-any reinstatement, and no supersession replaces it. The node’s status is
+<code>createdAt</code> is absent, or cannot be read as a date-time
+(§8.3.3), stands, whatever else is in the chain: it is not lifted by any
+reinstatement, and no supersession replaces it. The node’s status is
 <code>withdrawn</code>. A reinstatement that names such a withdrawal is
 reported as <code>reinstatement_unmatched</code>. A signer-matched
 <code>reinstates</code> attestation with such a <code>createdAt</code>
 lifts nothing and is reported as
 <code>reinstatement_unmatched</code>.</p>
-<p><strong>A key-derived signer with no <code>kid</code>.</strong> When
-a lifecycle attestation’s <code>signer.identifier</code> is key-derived
-(§8.5.1) and its signature envelope has no <code>kid</code>, its signing
-key is bound to its signer by the derivation alone: the verifier
-recomputes the identifier from the attestation’s <code>publicKey</code>,
-compares it with <code>signer.identifier</code>, and reads no key
-document for the attestation.</p>
 <h4 id="location-as-attestation">8.10.2 Location as attestation</h4>
 <p>The publisher’s own URL where the content lives, plus any backup-host
 or mirror URL, are each expressed as a signed
@@ -5487,10 +5521,11 @@ resolved.</li>
 <code>publisher-only</code> sub-types, the verifier MUST confirm that
 the attestation’s <code>signer.identifier</code> matches the target
 node’s <code>signer.identifier</code> (or that a delegated-publisher
-relationship is in effect per a future ADR). For
-<code>specific-role-required</code> sub-types, the role declaration
-lives in the sub-type’s own normative section. For
-<code>any-with-binding</code> sub-types, the attestation’s
+relationship is in effect per a future ADR), and that the attestation’s
+signing key is bound to that identifier as §8.10.1 states under
+“Signer-matched”, point 3. For <code>specific-role-required</code>
+sub-types, the role declaration lives in the sub-type’s own normative
+section. For <code>any-with-binding</code> sub-types, the attestation’s
 <code>signer.bindingTier</code> need only be at least
 <code>pseudonymous</code>.</li>
 <li>MUST carry the sub-type’s required payload fields per the §8.12.1
@@ -6009,6 +6044,11 @@ the node</strong> or is <strong>reported</strong>. A verifier’s answer
 for a node is <em>rejected</em> when at least one check ends in a
 rejecting status, and <em>not rejected</em> otherwise. With either
 answer the verifier gives the status of every check it ran.</p>
+<p>When the package is not at hand (a view verified alone), check #1
+reports <code>unavailable</code>, and the checks that read the package
+(#3, #4, #6, #9 and #11 to #17) give no status. The view’s own copies of
+the package’s fields, <code>signer</code> included, are not checked in
+its place.</p>
 <p>The table states every check, its statuses, and which of them reject
 the node. A verifier MUST NOT reject a node for a reason that the table
 does not hold. A package that breaks a requirement of this specification
@@ -6168,12 +6208,15 @@ exact byte content has not been altered since signing).</em> Recompute
 the envelope hash over the canonical JSON of the fetched package per
 §8.2’s chain (v0.1: RFC 8785 JCS canonicalization of the unsigned
 envelope + SHA-256; pre-v0.1: <code>JSON.stringify</code>
-insertion-order + SHA-256). The result MUST equal the envelope-hash hex
-string the verify endpoint reports. A result that differs reports
-<code>altered</code> and rejects the node. A file that is not valid
-UTF-8 or not valid JSON, a JSON text that repeats a member name within
-an object, and a package that holds an unpaired surrogate (§8.2) reject
-the node before the envelope hash is recomputed, and are not reported as
+insertion-order + SHA-256). The result MUST equal the envelope hash
+stated for the package: the view’s <code>packageHash</code> (§8.8.1), or
+the hash the caller supplies. A result that differs reports
+<code>altered</code> and rejects the node; a result that agrees reports
+<code>verified</code>; with no package at hand the check reports
+<code>unavailable</code>. A file that is not valid UTF-8 or not valid
+JSON, a JSON text that repeats a member name within an object, and a
+package that holds an unpaired surrogate (§8.2) reject the node before
+the envelope hash is recomputed, and are not reported as
 <code>altered</code>: the answer says that the text is not I-JSON, not
 that signed content changed.</p></li>
 <li><p><strong>Signature mathematics</strong> <em>(verifies the
@@ -6197,9 +6240,15 @@ package (v0.1). Resolve the URI via the verifier’s local rule registry,
 which holds the three v0.1 rules of §8.2
 (<code>dathere-ag-jupyter/v1</code>, <code>legacy-json/v1</code>,
 <code>raw-bytes/v1</code>). An unknown URI reports
-<code>unknown_canonicalization_rule</code>; an absent field on a
-pre-v0.1 package implies the rule per the package’s
-<code>contentProfile</code>, and reports <code>implicit</code>. No
+<code>unknown_canonicalization_rule</code>; a field that is absent, is
+not a string, or is the empty string implies the rule, on either chain
+(§8.2), and reports <code>implicit</code>. The implied rule is
+<code>dathere-ag-jupyter/v1</code> when
+<code>metadata.contentProfile</code> is <code>"datHere"</code>, and also
+when <code>producerProfile</code> is a string whose subtype admits
+<code>"datHere"</code> and does not admit <code>"default"</code> under
+the §8.1.1 invariant (the subtype’s row in §8.6’s table, or the no-row
+clause). In every other case it is <code>legacy-json/v1</code>. No
 status of this check rejects the node.</p></li>
 <li><p><strong>Content hash verification</strong> <em>(verifies the
 off-log content bytes match the fingerprint the signature covers).</em>
@@ -6404,14 +6453,15 @@ when its recomputed hash differs from its <code>nodeId</code>, when its
 signature does not verify, or when its signature is missing or empty:
 the bundle then carries a statement about this record that its signer
 did not sign. An entry that names this node and verifies joins the chain
-when it is signer-matched (§8.10.1); when it is not, it is reported and
-does not move the status. An entry has no member for the attestation’s
-own timestamp or log proof; a verifier checks those only where it holds
-the attestation’s own view. The order of the chain, which attestations
-move the status, and the status that a reinstatement gives are
-§8.10.1’s; apply the retention-asymmetry rule per §8.10.3.
-<code>active</code>, <code>withdrawn</code> and <code>superseded</code>
-are reported, and none of them rejects the node.</p></li>
+when it is signer-matched (§8.10.1, which defines the match, also for a
+view with no package at hand); when it is not, it is reported and does
+not move the status. An entry has no member for the attestation’s own
+timestamp or log proof; a verifier checks those only where it holds the
+attestation’s own view. The order of the chain, which attestations move
+the status, and the status that a reinstatement gives are §8.10.1’s;
+apply the retention-asymmetry rule per §8.10.3. <code>active</code>,
+<code>withdrawn</code> and <code>superseded</code> are reported, and
+none of them rejects the node.</p></li>
 <li><p><strong><code>captureMethod</code> label</strong> <em>(reads how
 the bytes were captured — the label is signature-covered, so it cannot
 be silently re-described).</em> Read
@@ -6467,8 +6517,11 @@ the envelope has no <code>kid</code>, §8.3.3) with a
 <code>signerIdentity.identifier</code> that differs from the claimed
 identifier, the verifier reports <code>signer_identity_mismatch</code>
 and rejects the node, whether the registry was fetched or carried in the
-bundle. When the package itself is absent, no key-derived check runs and
-check #14 reports nothing.</p></li>
+bundle. Under a key-derived identifier the check ends in the first of
+these that applies: <code>key_derived_mismatch</code>;
+<code>signer_identity_mismatch</code>; <code>key_derived_match</code>.
+When the package itself is absent, no key-derived check runs and check
+#14 gives no status (§9.1.1).</p></li>
 <li><p><strong><code>captureMethod</code> per-profile vocabulary
 conformance</strong> <em>(verifies the <code>captureMethod</code> value
 is one the package’s Producer Profile actually authorizes).</em> Resolve
@@ -7029,7 +7082,7 @@ href="https://www.rfc-editor.org/rfc/rfc2119"
 class="uri">https://www.rfc-editor.org/rfc/rfc2119</a></li>
 <li><strong>RFC 3161</strong> — <em>Internet X.509 Public Key
 Infrastructure Time-Stamp Protocol (TSP)</em> (Adams et al., 2001). Used
-by §8.3.2, §8.8.1 and §9.2. <a
+by §8.3.2, §8.3.3, §8.8.1 and §9.2. <a
 href="https://www.rfc-editor.org/rfc/rfc3161"
 class="uri">https://www.rfc-editor.org/rfc/rfc3161</a></li>
 <li><strong>RFC 3339</strong> — <em>Date and Time on the Internet:
@@ -7057,6 +7110,11 @@ class="uri">https://www.rfc-editor.org/rfc/rfc8032</a></li>
 (JSON) Data Interchange Format</em> (Bray, ed., 2017). Used by §8.2. <a
 href="https://www.rfc-editor.org/rfc/rfc8259"
 class="uri">https://www.rfc-editor.org/rfc/rfc8259</a></li>
+<li><strong>RFC 8410</strong> — <em>Algorithm Identifiers for Ed25519,
+Ed448, X25519, and X448 for Use in the Internet X.509 Public Key
+Infrastructure</em> (Josefsson &amp; Schaad, 2018). Used by §8.5.1. <a
+href="https://www.rfc-editor.org/rfc/rfc8410"
+class="uri">https://www.rfc-editor.org/rfc/rfc8410</a></li>
 <li><strong>RFC 8615</strong> — <em>Well-Known Uniform Resource
 Identifiers (URIs)</em> (Nottingham, 2019). Used by §8.3.3 and §12.1. <a
 href="https://www.rfc-editor.org/rfc/rfc8615"
@@ -7143,9 +7201,8 @@ class="uri">https://www.researchobject.org/ro-crate/</a></li>
 <li><strong>DCAT</strong> — <em>Data Catalog Vocabulary</em>. Adjacent
 specification per §5.5. <a href="https://www.w3.org/TR/vocab-dcat/"
 class="uri">https://www.w3.org/TR/vocab-dcat/</a></li>
-<li><strong>2026-05-26 deep-research memo</strong>
-(<code>/temp/q39_40_memo</code>, workspace-local) — pre-consolidation
-research memo executing the <a
+<li><strong>2026-05-26 deep-research memo</strong> (workspace-local) —
+pre-consolidation research memo executing the <a
 href="open-questions.md#q40--pre-adoption-research-for-typedstandardsorg-rename--namespace-prefix-selection-ts-vs-tss-vs-alternatives">Q40</a>
 seven-item research checklist; not committed under the workspace
 stakeholder/relationship-content boundary; cited Context as the research
@@ -7760,11 +7817,13 @@ verification is demonstrated for the self-contained bundle per
 href="../adr/0042-verification-results-and-proved-time.md">ADR-0042</a>).
 <strong>(1) One table of results.</strong> New <strong>§9.1.1</strong>
 states every §9.2 check, its statuses, and which of them reject the
-node; a verifier rejects for no other reason, and every §9.2 check names
-its results in the table’s words. <strong>(2) Reading the file</strong>
-(§8.2): a leading byte order mark, bytes that are not UTF-8, text that
-is not JSON, an unpaired surrogate and a noncharacter each have a rule;
-these replace <a
+node; a verifier rejects for no other reason, and the checks whose
+results changed name them in the table’s words. With no package at hand,
+the checks that read the package give no status. Check #3 states the
+rule that an absent <code>contentCanonicalization</code> implies.
+<strong>(2) Reading the file</strong> (§8.2): a leading byte order mark,
+bytes that are not UTF-8, text that is not JSON, an unpaired surrogate
+and a noncharacter each have a rule; these replace <a
 href="../adr/0035-record-package-input-is-i-json.md">ADR-0035</a>’s
 sentence that a verifier has no other I-JSON obligation. The bytes
 hashed under <code>dathere-ag-jupyter/v1</code> are stated, and the v0.1
@@ -7777,15 +7836,20 @@ nine verdicts, <code>unknown_status</code> among them; the rules for a
 key-derived identifier cover every binding tier. <strong>(5) Proved
 time</strong> (§8.3.3): only a verified timestamp, or the log’s time
 under the log’s own signature, shows that a package was signed before a
-key’s <code>deprecatedAt</code>; §8.8.1 gains the optional view fields
+key’s <code>deprecatedAt</code>; one rule says which date-times can be
+read; §8.8.1 gains the optional view fields
 <code>rekorIntegratedTime</code>, <code>rekorSignedEntryTimestamp</code>
 and <code>rekorLogIndex</code>, and §10.3 states the bytes the log
 signs. <strong>(6) Checks #7 and #8</strong> state their conditions,
 their statuses and the reasons for each; §8.8.1 lists the members of the
-inclusion proof. <strong>(7) Lifecycle</strong> (§8.10.1, check #10):
-the chain is ordered by <code>metadata.createdAt</code>; a reinstatement
-lifts only the withdrawal it names, and returns the node to
-<code>superseded</code> when a signer-matched <code>supersedes</code>
+inclusion proof. <strong>(7) Lifecycle</strong> (§8.10.1, §8.12.3, check
+#10): <em>signer-matched</em> is defined: the attestation verifies,
+names the signer that the target’s package names, is signed by a key
+bound to that signer, and has the fields its sub-type requires (<a
+href="https://github.com/npstorey/civic-ai-tools/issues/239">civic-ai-tools#239</a>,
+items 3 and 7); the chain is ordered by <code>metadata.createdAt</code>;
+a reinstatement lifts only the withdrawal it names, and returns the node
+to <code>superseded</code> when a signer-matched <code>supersedes</code>
 precedes it, to <code>active</code> otherwise; <code>withdraws</code>,
 <code>reinstates</code> and <code>supersedes</code> attestations move
 the status, and <code>revises</code> and <code>publishes</code> never do
@@ -7811,7 +7875,7 @@ results (<a
 href="https://github.com/npstorey/civic-ai-tools/issues/254">civic-ai-tools#254</a>).
 Per §6.1 the changes of rule correspond to ADR-0042. No check is added.
 Appendix E gains a status line, and §14.1 gains RFC 3339, RFC 4648, RFC
-6962 and RFC 8259. <a
+6962, RFC 8259 and RFC 8410. <a
 href="open-questions.md#q16--formal-conformance-criteria">Q16</a> and
 Q71 are answered in part and stay open. No envelope field is added,
 removed or retyped. Already-signed packages are byte-identical. Schema
