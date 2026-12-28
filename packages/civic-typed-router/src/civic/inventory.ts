@@ -72,11 +72,13 @@ import { toolsFromFile, type CivicToolsFiles } from './tools-file.ts';
  *  `2026-12-10.2`, is version 7's hundred entries with two curated freshness
  *  lines corrected, the Socrata server's and City Record's pack's (now 1.2).
  *  Version 9, `2026-12-20.1`, is version 8's entries with the Data Commons
- *  server's `toolsRef` moved to the hosted server's v2 tools (hub issue 255). */
+ *  server's `toolsRef` moved to the hosted server's v2 tools (hub issue 255).
+ *  Version 11, `2026-12-28.1`, adds the U.S. Census server, a source loaded
+ *  from data, which this list does not hold (hub issue 379). */
 export const CIVIC_INVENTORY = Object.freeze({
   id: 'civic',
-  version: '2026-12-20.1',
-  hash: '78457cdb578e8217352d587d8cf3391e547014c91335c0cdca95bf4296bb67c1',
+  version: '2026-12-28.1',
+  hash: '02be3538ff019c51c88d5889e6ba867ddebda91a31fdfa65fb9f19d257b883bd',
 });
 
 /** What the civic inventory's entries carry for the prompt frame: strings
