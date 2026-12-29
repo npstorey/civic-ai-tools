@@ -4509,9 +4509,12 @@ present. In a commitment view these columns are the
 <code>lifecycle</code> member (§8.8.1), which a verifier reads under the
 same condition for a package of any version. A status read from it is
 the host’s own statement, which no signature covers, and a verifier says
-so. A one-time migration to attestation envelopes is a Phase 3
-implementation item; the schema version stays at <code>0.1.0</code> per
-<a
+so. The status is <code>withdrawn</code> when <code>withdrawnAt</code>
+is present and <code>reinstatedAt</code> is not, and <code>active</code>
+otherwise; a field that is <code>null</code> or the empty string is not
+present, and the member’s own <code>status</code> is not read. A
+one-time migration to attestation envelopes is a Phase 3 implementation
+item; the schema version stays at <code>0.1.0</code> per <a
 href="open-questions.md#q27--schema-version-bump-trigger-for-the-oes-spec">Q27</a>.</p>
 <h4 id="lineage-revision-succession-vs.-corrective-replacement">8.10.5
 Lineage: revision succession vs. corrective replacement</h4>
@@ -7842,7 +7845,7 @@ verification is demonstrated for the self-contained bundle per
 </ul>
 <h3 id="appendix-g.-revision-history">Appendix G. Revision history</h3>
 <ul>
-<li><strong>RELEASE-DATE</strong> — Lifecycle match patch revision
+<li><strong>2026-12-29</strong> — Lifecycle match patch revision
 (v0.1.22; decision record <a
 href="../adr/0042-verification-results-and-proved-time.md">ADR-0042</a>,
 status note of the same date). <strong>(1) A package that names no
