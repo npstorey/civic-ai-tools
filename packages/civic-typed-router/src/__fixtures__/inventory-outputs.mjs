@@ -1,18 +1,27 @@
 // Everything a consumer reads from a router built over an inventory document,
 // by name: the instrument the byte-for-byte check against the published
-// router uses (`unmoved.test.ts`). The same function runs over the published
-// 0.13.2 package (`capture-inventory-outputs.mjs`, which writes
-// `inventory-outputs-0.13.2.json`) and over this package's source.
+// router uses (`unmoved.test.ts`, `nyc-sources.test.ts`). The same function
+// runs over a published package, 0.13.2 or 0.15.0
+// (`capture-inventory-outputs.mjs`, which writes
+// `inventory-outputs-<version>.json`), and over this package's source.
 //
 // Pure: the caller passes the router module, the document and the kinds.
 
-/** The inventory versions the check runs over: byte copies of the hub's
+/** The inventory versions 0.13.2's outputs are held over: byte copies of the hub's
  *  `inventory/civic-inventory.json` at the tags `civic-inventory/<version>`,
  *  under `inventories/`, with each version's hash as its tag states it. They
  *  are frozen, so the check holds when the file itself moves on. */
 export const FROZEN_INVENTORIES = Object.freeze({
   '2026-12-20.1': '78457cdb578e8217352d587d8cf3391e547014c91335c0cdca95bf4296bb67c1',
   '2026-12-27.1': '468ab2dae040e45b3f139186eef93c4fad65f07f6880c4b80899ad2ec18a868e',
+});
+
+/** Each published router whose outputs are held, and the inventory versions
+ *  they are over. Version 2026-12-28.1 names one tools file, frozen beside it
+ *  (`inventories/tools/`). */
+export const PUBLISHED_OVER = Object.freeze({
+  '0.13.2': FROZEN_INVENTORIES,
+  '0.15.0': Object.freeze({ '2026-12-28.1': '612f255eb4071a852058eac30616b243b8b1fc33312e1f93bb9c9a32bd8a89db' }),
 });
 
 const TODAY = '2026-12-27';
@@ -45,11 +54,16 @@ const CONFIGURATIONS = {
   locked: (r) => ({ ...r.readMcpEnv(ON), lockedPortal: LOCK }),
 };
 
+/** 0.15.0's one configuration more: every source on, the U.S. Census server
+ *  too, whose switch only `readManifestEnv` reads. */
+export const CENSUS_ON = Object.freeze({ 'census on': (r, manifest) => r.readManifestEnv(manifest, { ...ON, CENSUS_HOSTING: 'sandbox' }) });
+
 /** The selections a run may make: none, and a reader's own list. */
 const SELECTIONS = { all: undefined, picked: ['socrata', 'data-commons', 'nyc-checkbook', 'chicago-socrata'] };
 
-/** What a router over `doc` gives, by name; each value is plain data. */
-export async function outputsOf(r, doc, kinds = r.CIVIC_KINDS) {
+/** What a router over `doc` gives, by name; each value is plain data. `more`
+ *  is configurations beside the three, by name. */
+export async function outputsOf(r, doc, kinds = r.CIVIC_KINDS, more = {}) {
   const manifest = r.manifestFromInventory(doc, kinds);
   const router = r.createCivicRouter(manifest);
   const out = {};
@@ -65,8 +79,8 @@ export async function outputsOf(r, doc, kinds = r.CIVIC_KINDS) {
   out['tools, aliased'] = router.aliasedMcpTools;
   out['dispatch map'] = [...router.dispatchMap.values()];
   out['find_source tool'] = router.aliasedFindSourceTool();
-  for (const [configuration, read] of Object.entries(CONFIGURATIONS)) {
-    const configured = read(r);
+  for (const [configuration, read] of Object.entries({ ...CONFIGURATIONS, ...more })) {
+    const configured = read(r, manifest);
     const lock = configured.lockedPortal;
     out[`${configuration}: configuration`] = configured;
     out[`${configuration}: configured sources`] = router.configuredSources(configured);
