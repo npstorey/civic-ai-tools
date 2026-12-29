@@ -6,6 +6,8 @@
 - **Supersedes:** — (it replaces one sentence of [ADR-0035](0035-record-package-input-is-i-json.md) Decision B; see "Encodings, labels and the JSON text", below)
 - **Superseded by:** —
 
+> **RELEASE-DATE status note (specification v0.1.22).** Decision 5, below, matches a lifecycle attestation against the signer that the target's package names, and states one condition for a view with no package at hand. A package can name no signer, since `signer` is recommended and not required. Its signer is then the identity that a key document fetched from its declared URL records for the package's signing key, as §6.2, §8.3.1 and check #14 already derive it for a pre-v0.1 package; a key-derived identifier is used only when that key derives it. When none is derived, the condition for a view with no package at hand applies. The legacy lifecycle columns, which a commitment view carries as its `lifecycle` member, are read when no `withdraws`, `reinstates` or `supersedes` envelope that names the node is present, and no signature covers a status read from them (specification §8.10.1, §8.10.4). The text of this record is unchanged.
+
 ## Context
 
 Specification §9.2 lists the checks a verifier performs. For some checks the list states a consequence for the node, and for others it gives a status alone. Two teams that build a verifier from the text can therefore give different answers for one record while each follows the text.
