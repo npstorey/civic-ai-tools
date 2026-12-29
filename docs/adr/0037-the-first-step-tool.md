@@ -8,6 +8,8 @@
 - **Evolves:** [ADR-0031](0031-civic-typed-router-packaging.md) (the router gains in-loop functions beside the composition) and [ADR-0032](0032-tool-naming-across-sources.md) (the startup check gains a reserved name). Cites [ADR-0033](0033-composed-harness-record-fields.md) (the composition block a record carries, which a later phase of this sprint amends) and [ADR-0036](0036-source-hosting-variants-and-logging-posture.md) (the carried fields the router never reads).
 
 > **2026-12-28 status note (router 0.15.0).** One part of Decision D changed: the preamble's rules for U.S. Census Bureau figures are no longer read from the loaded sources alone. When `us-census` is in the directory set, loaded or not, its rule is stated, and Data Commons' rule, stated when Data Commons is loaded, names what is left ([civic-ai-tools#379](https://github.com/npstorey/civic-ai-tools/issues/379)). The rest of this record stands, and its text is unchanged.
+>
+> **2026-12-29 status note (router 0.16.0).** The same part of Decision D changed again, in the same way: the preamble's rules for `nyc-311`, `nyc-council` and `ny-data-registry` also read the directory set. Listed there, loaded or not, each has its rule stated, and with `nyc-311` listed Socrata's rule, stated when Socrata is loaded, names the 311 analysis left to it ([civic-ai-tools#409](https://github.com/npstorey/civic-ai-tools/issues/409)). The rest of this record stands, and its text is unchanged.
 
 ## Context
 
