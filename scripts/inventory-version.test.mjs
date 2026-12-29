@@ -7,7 +7,8 @@
 // the generator's and the live check's own tests are in their test files,
 // against stubs. No network. Version 8 (S6a's curated revision) keeps version
 // 7's entries and moves two curated freshness lines, so these tests hold over
-// it with the seed's new version.
+// it with the seed's new version. The log holders' lines (hub issue 411), at
+// the end, are the exception: one table there states four entries' lines.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -281,4 +282,105 @@ test("A2-7: City Record's dedicated server is in the file, held, as its source f
   const run = spawnSync(process.execPath, [join(REPO, 'scripts', 'check-inventory.mjs')], { cwd: REPO, encoding: 'utf8' });
   assert.equal(run.status, 0, run.stderr);
   assert.equal(run.stdout, `${lines.map((line) => `check-inventory: ${line}\n`).join('')}Inventory check passed.\n`);
+});
+
+// --- The log holders and the credit (hub issue 411) -----------------------------------
+
+const PLATFORM_LINE = { statedBy: 'instance', role: 'sandbox-platform' };
+const CITY_LINE = {
+  statedBy: 'manifest',
+  holder: 'City of New York',
+  keeps: 'content',
+  retention: "The statement gives no period, and does not name the City's 311 API or its open data site.",
+  statementUrl: 'https://www.nyc.gov/main/nyc-gov-privacy-policy',
+  readOn: '2026-12-28',
+};
+/** The logging lines the owner ruled for four entries, each list in the order
+ *  the data flows. The one table here typed by hand: a later read of one of
+ *  these pages edits it. */
+const HOLDER_LINES = {
+  'nyc-311': [
+    PLATFORM_LINE,
+    CITY_LINE,
+    { statedBy: 'manifest', holder: 'BetaNYC', keeps: 'not-stated', statementUrl: 'https://www.beta.nyc/privacy-policy/', readOn: '2026-12-28' },
+  ],
+  'nyc-record-server': [PLATFORM_LINE, CITY_LINE],
+  'nyc-council': [
+    PLATFORM_LINE,
+    { statedBy: 'manifest', holder: 'Granicus', keeps: 'not-stated', statementUrl: 'https://granicus.com/trust-center/privacy-policy/', readOn: '2026-12-28' },
+    { statedBy: 'manifest', holder: 'New York City Council', keeps: 'not-stated', statementUrl: 'https://council.nyc.gov/privacy-statement/', readOn: '2026-12-28' },
+  ],
+  'ny-data-registry': [
+    PLATFORM_LINE,
+    {
+      statedBy: 'manifest',
+      holder: 'GitHub',
+      keeps: 'metadata',
+      retention: 'The statement gives no period for these logs, and does not name the two download hosts.',
+      statementUrl: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
+      readOn: '2026-12-29',
+    },
+  ],
+};
+/** Each hosting variant of the file, with its entry's sourceId. */
+const variantsOf = (inventory) => inventory.entries.flatMap((entry) => (entry.hostings ?? []).map((variant) => ({ sourceId: entry.sourceId, variant })));
+/** Each line that names a holder from its own statement, with its entry's sourceId. */
+const statedLines = (inventory) => variantsOf(inventory).flatMap(({ sourceId, variant }) => variant.logging.filter((line) => line.statedBy === 'manifest').map((line) => ({ sourceId, line })));
+
+test('hub issue 411: the logging of nyc-311, nyc-record-server, nyc-council and ny-data-registry is the ruled lines, in order', () => {
+  const inventory = file();
+  const found = Object.fromEntries(Object.keys(HOLDER_LINES).map((sourceId) => [sourceId, variantsOf(inventory).filter((v) => v.sourceId === sourceId).map((v) => v.variant.logging)]));
+  assert.deepEqual(found, Object.fromEntries(Object.entries(HOLDER_LINES).map(([sourceId, lines]) => [sourceId, [lines]])));
+});
+
+test('hub issue 411: every npm-package hosting that sends to an outbound host names at least one holder from its own statement', () => {
+  const unnamed = (inventory) =>
+    variantsOf(inventory)
+      .filter(({ variant }) => variant.kind === 'npm-package' && variant.outbound.length > 0 && !variant.logging.some((line) => line.statedBy === 'manifest'))
+      .map(({ sourceId }) => sourceId);
+  const inventory = file();
+  assert.deepEqual(unnamed(inventory), [], 'the entries that send to a host and name no holder but the instance');
+  const packages = variantsOf(inventory).filter(({ variant }) => variant.kind === 'npm-package');
+  assert.ok(packages.some(({ variant }) => variant.outbound.length === 0 && !variant.logging.some((line) => line.statedBy === 'manifest')), 'a control: a package with no outbound host needs no holder');
+  // Decoy: one entry's stated lines taken out.
+  const copy = structuredClone(inventory);
+  const variant = copy.entries.find((e) => e.sourceId === 'nyc-311').hostings[0];
+  variant.logging = variant.logging.filter((line) => line.statedBy !== 'manifest');
+  assert.deepEqual(unnamed(copy), ['nyc-311']);
+});
+
+test('hub issue 411: a holder named in more than one entry with one statementUrl has the same keeps and readOn in each, and every City of New York line is the same line', () => {
+  /** The holders read two ways from one address, and how many are named twice. */
+  const readings = (inventory) => {
+    const byStatement = Map.groupBy(statedLines(inventory), ({ line }) => `${line.holder} ${line.statementUrl}`);
+    const shared = [...byStatement].filter(([, lines]) => new Set(lines.map((l) => l.sourceId)).size > 1);
+    return { shared: shared.map(([key]) => key), split: shared.filter(([, lines]) => new Set(lines.map(({ line }) => `${line.keeps} ${line.readOn}`)).size > 1).map(([key]) => key) };
+  };
+  const inventory = file();
+  const city = statedLines(inventory).filter(({ line }) => line.holder === CITY_LINE.holder);
+  assert.ok(city.length > 1, 'a control: more than one entry names the City of New York');
+  for (const { sourceId, line } of city) assert.deepEqual(line, city[0].line, `${sourceId}: the City of New York's line is ${city[0].sourceId}'s`);
+  const { shared, split } = readings(inventory);
+  assert.ok(shared.length > 0, 'a control: a holder named in two entries from one statement');
+  assert.deepEqual(split, []);
+  // Decoys: one of the lines read another way, or on another day.
+  for (const change of [{ keeps: 'not-stated' }, { readOn: '2026-10-19' }]) {
+    const copy = structuredClone(inventory);
+    Object.assign(statedLines(copy).filter(({ line }) => line.holder === CITY_LINE.holder).at(-1).line, change);
+    assert.equal(readings(copy).split.length, 1, JSON.stringify(change));
+  }
+});
+
+/** The portal directory's credit (CC BY 4.0), word for word. */
+const CREDIT =
+  'Portal names, owners, places and types come in part from dataportals-registry by Dateno (Common Data Index), https://github.com/datenoio/dataportals-registry, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. This project selected and changed the data.';
+
+test("hub issue 411: the portal directory's credit ends the seed's note and the file's, and is in the README and in version 2026-12-29.1's changelog line", () => {
+  assert.ok(seedFile().note.endsWith(` ${CREDIT}`), "the seed's note");
+  assert.ok(file().note.endsWith(` ${CREDIT}`), "the file's note");
+  const text = (path) => readFileSync(join(REPO, path), 'utf8');
+  assert.ok(text('inventory/README.md').includes(CREDIT), 'inventory/README.md');
+  const line = text('inventory/CHANGELOG.md').split('\n').filter((l) => l.startsWith('- `2026-12-29.1`: '));
+  assert.equal(line.length, 1, "inventory/CHANGELOG.md: the version's one line");
+  assert.ok(line[0].includes(CREDIT), "inventory/CHANGELOG.md: the version's line");
 });
