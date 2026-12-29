@@ -74,11 +74,13 @@ import { toolsFromFile, type CivicToolsFiles } from './tools-file.ts';
  *  Version 9, `2026-12-20.1`, is version 8's entries with the Data Commons
  *  server's `toolsRef` moved to the hosted server's v2 tools (hub issue 255).
  *  Version 11, `2026-12-28.1`, adds the U.S. Census server, a source loaded
- *  from data, which this list does not hold (hub issue 379). */
+ *  from data, which this list does not hold (hub issue 379). Version 12,
+ *  `2026-12-28.2`, adds three more such sources, `nyc-311`, `nyc-council` and
+ *  `ny-data-registry` (hub issue 409). */
 export const CIVIC_INVENTORY = Object.freeze({
   id: 'civic',
-  version: '2026-12-28.1',
-  hash: '612f255eb4071a852058eac30616b243b8b1fc33312e1f93bb9c9a32bd8a89db',
+  version: '2026-12-28.2',
+  hash: '1f26f74ed1d664e8d3cb540fe04215939e2d843b00dacb71617769c22f28243c',
 });
 
 /** What the civic inventory's entries carry for the prompt frame: strings

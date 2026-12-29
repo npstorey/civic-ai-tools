@@ -8,7 +8,7 @@ to this file's entry with the same `id` by the router's tests (hub #309, G0-5 A;
 since router 0.13.0), and the router's `CIVIC_INVENTORY` names the version it was last held to. Version `2026-12-10.1`
 (version 7, schema `civic-inventory/4`, no router release) holds a hundred entries: version 6's eight unchanged, City
 Record's dedicated server as a held server entry, and 91 Socrata portal packs generated from the portal directory
-("Portal packs", below; S6a A2, hub issue 346). Version `2026-12-10.2` (version 8) corrects two curated freshness lines, the Socrata server's and City Record's pack's (now 1.2), and changes nothing else. Version `2026-12-20.1` (version 9) moves the Data Commons server's `toolsRef` to the hosted server's v2 tools (`resolve_entities`, `search_indicators`, `get_observations`; hub issue 255) and changes nothing else. Version `2026-12-27.1` (version 10, no router release) puts the category `general` on 53 portal packs, each now at version `1.1`, and on four servers ("The categories", below; hub issue 371) and changes nothing else. Version `2026-12-28.1` (version 11) adds the U.S. Census server (`us-census`), the first entry whose tools are data ("What an entry is", below; hub issue 379), and holds 101 entries; it adds to the Data Commons server's `description` which source answers for Census figures, and changes nothing else. Version `2026-12-08.1`
+("Portal packs", below; S6a A2, hub issue 346). Version `2026-12-10.2` (version 8) corrects two curated freshness lines, the Socrata server's and City Record's pack's (now 1.2), and changes nothing else. Version `2026-12-20.1` (version 9) moves the Data Commons server's `toolsRef` to the hosted server's v2 tools (`resolve_entities`, `search_indicators`, `get_observations`; hub issue 255) and changes nothing else. Version `2026-12-27.1` (version 10, no router release) puts the category `general` on 53 portal packs, each now at version `1.1`, and on four servers ("The categories", below; hub issue 371) and changes nothing else. Version `2026-12-28.1` (version 11) adds the U.S. Census server (`us-census`), the first entry whose tools are data ("What an entry is", below; hub issue 379), and holds 101 entries; it adds to the Data Commons server's `description` which source answers for Census figures, and changes nothing else. Version `2026-12-28.2` (version 12) adds three more servers whose tools are data, NYC 311 (`nyc-311`), the New York City Council (`nyc-council`) and the NY Data Registry (`ny-data-registry`; hub issue 409), and holds 104 entries; it changes nothing else. Version `2026-12-08.1`
 (version 6, router 0.13.0, schema `civic-inventory/4`) holds version 5's eight entries with no entry's data changed
 (S6a A1, hub issue 346). Version `2026-11-18.1` (version 5, router 0.12.0, schema `civic-inventory/3`)
 held the router's eight sources in `CIVIC_MANIFEST`'s order: seven `server` entries, among them the hosted CKAN server
@@ -24,7 +24,7 @@ pack; version 1, `2026-11-06.1`, held the seven as `server` entries.
 | `civic-inventory.json.sha256` | Its hash (below), one line |
 | `schema.json` | The schema, `$id: civic-inventory/4` (JSON Schema draft-07) |
 | `CHANGELOG.md` | One line per version |
-| `tools/` | The tools files entries name, `civic-tools/1` ("What an entry is", below); version 11 holds the first |
+| `tools/` | The tools files entries name, `civic-tools/1` ("What an entry is", below); version 11 holds the first, version 12 three more |
 | `sources/` | The generator's inputs: the portal directory, the live check's log, the seed and the held entry ("Portal packs", below) |
 
 ## The format and the hash
@@ -115,12 +115,16 @@ data.
 **A server whose tools are data** (router 0.14.0) is an `npm-package` entry the router has no code for. Its
 `toolsRef.file` is `tools/<sourceId>.json`, a path relative to this directory: the tools file, released with the
 inventory at its tag, `{ schema: "civic-tools/1", package, version, tools: [{ name, description, inputSchema }] }`, in
-the server's own order, with no other member at either level. `toolsRef.sha256` is `toolsSha256` over the function
+the server's own order, with no other member at either level. **A tools file may hold part of the server's list**: the
+tools the entry offers, each as the server states it, and no other, so no router lists or calls a tool left out. The entry
+says so in `provenance.by`: how many of the server's tools the file holds, and the name of each one left out. Where
+`provenance.by` names none, the file is the whole list. `toolsRef.sha256` is `toolsSha256` over the function
 tools read from it, as on every entry, so the entry's hash holds the file. `package` and `version` are the ones its
 `npm-package` variant pins. The file is JSON as the server states it, numbers and booleans included: it is not hashed
 with `canonicalJson`. Its `guidanceRef` is `none` or `inline` (`text`, `blockSha256`), and its
 `configuration.addressVariable` is its switch, in the one form the router reads: upper-case words joined by single
-underscores, the last `HOSTING`. Version `2026-12-28.1` holds the first such entry, `us-census`. An older router holds one
+underscores, the last `HOSTING`. Version `2026-12-28.1` holds the first such entry, `us-census`; version
+`2026-12-28.2` adds three, one of them, `ny-data-registry`, with 12 of its server's 13 tools. An older router holds one
 (router 0.13) and offers it nowhere.
 
 **A pack** is a base server's tools called with fixed arguments (`filter`), plus text (design §4.1's three-part rule).
@@ -160,7 +164,8 @@ tag or a later one. Every earlier `/4` file passes this one.
 In version 10, 57 entries hold `general`: 53 portal packs, and the Socrata, Data Commons, Boston OpenContext and hosted
 CKAN servers. Each pack's read names what was read, the portal's category list, or its dataset list where it had no usable
 category list. Four of those reads rest on partial evidence and say how much was read: `data.austintexas.gov`,
-`data.fultoncountyga.gov`, `data.sandiegocounty.gov` and `data.sf.gov`.
+`data.fultoncountyga.gov`, `data.sandiegocounty.gov` and `data.sf.gov`. Version 12 adds one, the NY Data Registry
+(`ny-data-registry`), a registry of portals on any subject.
 
 ## Portal packs (version 7)
 
@@ -340,8 +345,8 @@ Until the onboarding kit (S6, G0-9 A), a source the instance runs from a pinned 
 the repository named. Since router 0.14.0 the hub's two are data: no router code and no router release.
 
 1. **Pin its tools** (hub): install the exact package version into a temporary directory, read its `gitHead`, run
-   `initialize` and `tools/list` over stdio, and write the tools file, `inventory/tools/<sourceId>.json` ("What an
-   entry is", above). The capture scripts of the three sources in code
+   `initialize` and `tools/list` over stdio, and write the tools file, `inventory/tools/<sourceId>.json`, the whole list or
+   the part the entry offers ("What an entry is", above). The capture scripts of the three sources in code
    (`packages/civic-typed-router/src/__fixtures__/pin-<server>-tools.mjs`) do the first three; no script writes a
    tools file yet.
 2. **Generate its lockfile** (website): `scripts/generate-hosted-lockfiles.ts` resolves the pin's `package.json` with

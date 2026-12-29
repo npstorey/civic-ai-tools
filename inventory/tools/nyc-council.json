@@ -1,0 +1,226 @@
+{
+  "schema": "civic-tools/1",
+  "package": "@betanyc/nyc-council-mcp",
+  "version": "2.12.0",
+  "tools": [
+    {
+      "name": "get_bill",
+      "description": "Get a specific bill by its intro/file number from the live Legistar API. Legistar file numbers are type-prefixed (e.g. 'Int 0349-2024', 'Res 0232-2024'). A type-prefixed number returns that one matter. A bare 'NNNN-YYYY' number is AMBIGUOUS — the same number can be both an Introduction and a Resolution; if it matches more than one matter the call is REJECTED with an error naming every match, and you re-call with the exact type-prefixed file number. A single match returns the authoritative record.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "file_number": {
+            "type": "string",
+            "description": "Bill file number, e.g. 'Int 0349-2024' or '0349-2024'"
+          }
+        },
+        "required": [
+          "file_number"
+        ]
+      }
+    },
+    {
+      "name": "get_bill_history",
+      "description": "Get the full legislative history of a bill — hearings, referrals, votes, and status changes. Live API data, authoritative.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "matter_id": {
+            "type": "number",
+            "description": "Legistar matter ID (returned by search_bills or get_bill)"
+          }
+        },
+        "required": [
+          "matter_id"
+        ]
+      }
+    },
+    {
+      "name": "get_bill_attachments",
+      "description": "List the files attached to a bill or other matter — committee reports, resolution text, charts, hearing transcripts, agendas — from the live Legistar API. Each row has MatterAttachmentName and MatterAttachmentHyperlink (a direct download URL). Takes the numeric matter id (MatterId from get_bill or search_legislation_live; matter_id from the local tools). Many matters have none: [] is a normal answer, but not proof the id exists (a note says so).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "matter_id": {
+            "type": "number",
+            "description": "Legistar matter ID (MatterId / matter_id), not the file number"
+          }
+        },
+        "required": [
+          "matter_id"
+        ]
+      }
+    },
+    {
+      "name": "get_upcoming_hearings",
+      "description": "List upcoming NYC Council committee hearings and Stated meetings. Real-time data — use this for scheduling, not the local index. Each event's EventItems array is populated with its agenda items (the bills/matters on the agenda) via a follow-up call per event; EventItems is null when that agenda could not be fetched (a note says why). Pass include_agenda=false to skip that and return events faster with EventItems empty. Returns a short shape by default (detail='summary'); detail='full' returns every Legistar field. A stated meeting can carry 100+ agenda items: for those, use include_agenda=false and page the agenda with get_event_bills.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "days_ahead": {
+            "type": "number",
+            "description": "How many days ahead to look (default 14, max 90)"
+          },
+          "detail": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "full"
+            ],
+            "description": "'summary' (default): date, time, body, location, agenda status and links, and per agenda item its id, matter file/name/type/status, legistar_url and a title cut at 300 characters; null fields dropped. 'full': every Legistar field, unchanged."
+          },
+          "include_agenda": {
+            "type": "boolean",
+            "description": "Whether to populate each event's EventItems (agenda items) via a per-event follow-up call (default true). Set false for a faster response when you only need the hearing schedule, not what's on each agenda."
+          }
+        }
+      }
+    },
+    {
+      "name": "get_council_member",
+      "description": "Look up an NYC Council member by name. Returns current contact info and active status. PersonWWW2 may carry a PersonWWW2_warning (and the original value in PersonWWW2_upstream) when the upstream link is known or suspected wrong. Adds the 'curated' block (BetaNYC's checked facts, not official records). With a local index, district and council terms are added too.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Full or partial name of the council member"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "get_committee",
+      "description": "Look up an NYC Council committee by name. Returns current membership count and details.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Full or partial committee name"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "get_votes",
+      "description": "Get the vote record for a specific agenda item by its EventItemId. Shows how each member voted. Live API data — use for freshness. For a bill's roll call from the local corpus, prefer vote_breakdown (grouped roll calls with a positions-only tally) or the local get_bill_history, which returns each action's event_item_id directly. EventItemIds also come from an event's agenda items (GET /events/{EventId}/eventitems) — e.g. the EventItemId field inside each event returned by get_upcoming_hearings. Note: the live get_bill_history's MatterHistoryEventId is an EVENT id, not an event ITEM id, whereas each local history action's event_item_id IS the id this tool takes.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event_item_id": {
+            "type": "number",
+            "description": "EventItemId of the agenda item (from /events/{EventId}/eventitems, e.g. the EventItems array in get_upcoming_hearings results)"
+          }
+        },
+        "required": [
+          "event_item_id"
+        ]
+      }
+    },
+    {
+      "name": "list_recent_legislation",
+      "description": "List the most recently introduced NYC Council legislation, through today; future-dated items are left out. Use this to catch bills introduced since the last index update.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "number",
+            "description": "Number of items to return (default 25, max 50; a larger limit is lowered to 50)"
+          }
+        }
+      }
+    },
+    {
+      "name": "search_legislation_live",
+      "description": "Search NYC Council legislation via the live Legistar API. Slower than search_bills but always current — use when the local index may be stale. Multi-word queries match matters whose title contains ALL the words (in any order), so 'section 254 capital' works — you do NOT need a single generic token. Wrap a phrase in double quotes to require those words to be adjacent. Note: Legistar's OData API has no full-text relevance ranking, so results are ordered by introduction date, not by how well they match. To find OLDER legislation, set order='date_asc' (oldest first) rather than raising the limit.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search terms. Multiple words are AND-ed (all must appear in the title/name); quote a \"phrase\" to require adjacency."
+          },
+          "limit": {
+            "type": "number",
+            "description": "Max results to return (default 20, max 50; a larger limit is lowered to 50)"
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "date_desc",
+              "date_asc"
+            ],
+            "description": "Sort by introduction date: 'date_desc' (newest first, default) or 'date_asc' (oldest first — use to reach historical legislation)."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "whats_changed",
+      "description": "What has changed in this server, its data and its website, newest first, from the project's WHATS-CHANGED.md: new tools and pages, new data, data fixes, and corrections when BetaNYC published something wrong. Each correction says what to re-check if you used the old numbers. Call this before relying on a figure you got from this server earlier, or when a user asks whether something was fixed. Filter with since (YYYY-MM-DD; also keeps older entries that have an update on or after that date) and tag (Site, Data, MCP or Correction).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Only changes on or after this date, YYYY-MM-DD"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Only changes with this tag: Site, Data, MCP or Correction (any case; answers use these spellings). Correction lists every correction."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Most entries to return (default 10, max 50)"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "about_betanyc",
+      "description": "Who built this server and how to reach them: BetaNYC, a project of the Fund for the City of New York. Returns what BetaNYC is, links to its events, newsletter and donation page, where to report a bug in this server or ask for a new feature (this server's GitHub issues), and this server's name and version.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "about_data",
+      "description": "Where this server's data comes from and how far to trust it. For each kind of data: who publishes it and a link, whether it is an official record (only data its publisher published and BetaNYC did not modify is; data BetaNYC modified or produced is not), how it was gathered, what BetaNYC did to it (for example cleaned it, matched it to addresses, joined it with other data, or counted it), how current it is on this server, what it covers and what is missing, the terms of use and the credit line to print, where to check a figure at the official record, where to report an error (to BetaNYC when BetaNYC modified or produced the data, to the publisher for the original records, and to this server's issues for a bug), which tools use it, and corrections that touched it. Call it whenever someone asks where an answer comes from, how current or accurate it is, or how to check or cite it. topic narrows it to one kind of data, or to the data behind one tool (give the tool's name). For who built this server, use about_betanyc. Topics on this server: live, bills, votes, events, committees, districts, party, wikidata, social.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "One kind of data (a source id), or a tool name for the data behind that tool. Any case. Default: all."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

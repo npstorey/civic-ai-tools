@@ -1,9 +1,9 @@
 {
   "form": "civic-inventory-version-seed/1",
-  "version": "2026-12-28.1",
+  "version": "2026-12-28.2",
   "addedOn": "2026-12-10",
-  "entries": "101",
-  "note": "Version 11 (hub issue 379): version 10's entries, and the U.S. Census server (us-census), a curated server entry whose tools are data (tools/us-census.json). The Data Commons server's description now says that where a U.S. Census Bureau source is listed, that source is used for Census figures. Every other entry is unchanged.",
+  "entries": "104",
+  "note": "Version 12 (hub issue 409): version 11's entries, and three curated server entries whose tools are data: NYC 311 (nyc-311), the New York City Council (nyc-council) and the NY Data Registry (ny-data-registry), whose tools file holds 12 of its server's 13 tools. Every other entry is unchanged.",
   "directory": {
     "path": "inventory/sources/socrata-portals.json",
     "file": "data/portals/socrata.json",

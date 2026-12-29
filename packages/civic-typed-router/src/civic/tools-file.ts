@@ -2,8 +2,8 @@
 // inventory entry names, read into the schemas the router offers.
 //
 // The file is `inventory/tools/<sourceId>.json`, released at the inventory's
-// tag: the tools of one package version, as its server lists them and in the
-// server's order. The entry's `toolsRef.file` names it by the path below, and
+// tag: the tools of one package version that the entry offers, all or part of
+// the server's list, as the server states them and in its order. The entry's `toolsRef.file` names it by the path below, and
 // its `toolsRef.sha256` is `toolsSha256` over the schemas read here, which the
 // loader checks as it checks a source's schemas in code. This module reads no
 // file: the consumer passes the parsed JSON (`CivicKindsOptions.toolsFiles`).
@@ -27,7 +27,8 @@ export interface CivicToolsFile {
   /** The npm package and exact version the tools were listed by. */
   readonly package: string;
   readonly version: string;
-  /** The server's `tools/list`, in its order, three members a tool. */
+  /** The server's `tools/list`, or the part of it the entry offers, in its
+   *  order, three members a tool. */
   readonly tools: readonly { readonly name: string; readonly description: string; readonly inputSchema: JsonSchema }[];
 }
 

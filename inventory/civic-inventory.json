@@ -1,8 +1,8 @@
 {
   "schema": "civic-inventory/4",
   "id": "civic",
-  "version": "2026-12-28.1",
-  "note": "Version 11 (hub issue 379): version 10's entries, and the U.S. Census server (us-census), a curated server entry whose tools are data (tools/us-census.json). The Data Commons server's description now says that where a U.S. Census Bureau source is listed, that source is used for Census figures. Every other entry is unchanged.",
+  "version": "2026-12-28.2",
+  "note": "Version 12 (hub issue 409): version 11's entries, and three curated server entries whose tools are data: NYC 311 (nyc-311), the New York City Council (nyc-council) and the NY Data Registry (ny-data-registry), whose tools file holds 12 of its server's 13 tools. Every other entry is unchanged.",
   "entries": [
     {
       "kind": "server",
@@ -795,6 +795,298 @@
         "kind": "inline",
         "text": "## U.S. Census Bureau data\n\nThese tools read the Census Bureau's Data API: the American Community Survey (ACS), 1-year and 5-year; the 2000, 2010 and 2020 decennial census; the Bureau's population estimates (`pep/charv`); County Business Patterns, the Economic Census and Nonemployer Statistics; and land area (`geoinfo`).\n\nWork in this order:\n\n1. **Dataset.** `census_list_datasets` gives each dataset's code and its vintages. The 5-year ACS (`acs/acs5`) reaches small areas such as census tracts; the 1-year ACS (`acs/acs1`) generally covers areas of 65,000 or more people.\n2. **Variable.** `census_search_variables` finds a code from words or a table ID; `census_get_variable` confirms it in the dataset and vintage you will query. For a rate, look for a published percentage in the profile and subject tables (such as `acs/acs5/subject`) before deriving one.\n3. **Geography.** `census_resolve_geography` turns a place name, ZIP code or street address into the FIPS codes the query takes. `census_list_geographies` gives the levels a dataset publishes.\n4. **Query.** `census_query_data` returns figures for one or more geographies at one level; `census_compare_geographies` ranks geographies at one level. If the result says a filter dimension was left unset, `census_list_predicate_values` lists its codes.\n\nWith each figure, state its dataset, vintage and variable code. A 5-year ACS figure describes its whole period: `acs/acs5` 2024 is 2020–2024. With each ACS estimate (a code ending in E) request its margin of error (the same code ending in M) and state it where one is returned. The ACS comparison profiles and the other datasets publish none.\n\n**Recent city population estimates are not available from this source.** Its population estimates (`pep/charv`) have no city (place), tract or other sub-county level. For a city it has the 2020 Census count (`dec/pl`) and ACS survey estimates, which carry a margin of error: say which of the two a figure is.",
         "blockSha256": "7aa11ce36b08b715acb080013770898cf728e05db223b43d3f47b691918f1b17"
+      }
+    },
+    {
+      "kind": "server",
+      "id": "@betanyc/nyc-311-mcp@https://github.com/BetaNYC/nyc-311-mcp",
+      "alias": "nyc_311",
+      "sourceId": "nyc-311",
+      "displayName": "NYC 311 MCP Server",
+      "description": "New York City 311: how to report a problem to 311, the status of a 311 request by its number, alternate side parking, collection and school days, and 311 requests since 2020 in one community district or City Council district: totals, top problems, monthly trends, days to close and the requests themselves. The district figures come from BoardStat, which BetaNYC builds nightly from NYC Open Data; they are not an official City report. Covers New York City only, and does not file a report. Other 311 analysis, and every other City dataset, is on NYC Open Data, the City's open data portal.",
+      "freshness": "Mixed: the calendar, City status and request lookups call the City's 311 API when asked; the City's 311 articles may be reused for up to 7 days; the district figures come from files BetaNYC rebuilds every night, and each answer states the date of its data. The City publishes 311 data a few days late.",
+      "freshnessSource": "The server's source at version 1.6.0 (github.com/BetaNYC/nyc-311-mcp at 6f6bd7e2): README.md, that BoardStat builds its files every night from NYC Open Data, that the City publishes 311 data a few days late, and that every district answer includes data_as_of; src/nyc-311.ts, that calls go to the City's 311 API at api.nyc.gov; src/content-311.ts, that a copy of a 311 article is used for 7 days by default; src/boardstat-data.ts, that the list of BoardStat's files is checked again at most hourly by default.",
+      "configuration": {
+        "addressVariable": "NYC_311_HOSTING",
+        "keyVariable": "NYC_311_API_KEY",
+        "requirement": "optional"
+      },
+      "hostings": [
+        {
+          "variant": "sandbox",
+          "kind": "npm-package",
+          "package": "@betanyc/nyc-311-mcp",
+          "version": "1.6.0",
+          "commit": "6f6bd7e20d85672130d1851adf982c2bbd60a22b",
+          "outbound": [
+            "api.nyc.gov",
+            "www.beta.nyc",
+            "data.cityofnewyork.us"
+          ],
+          "runsAt": "instance-sandbox",
+          "keyIn": "header",
+          "logging": [
+            {
+              "statedBy": "instance",
+              "role": "sandbox-platform"
+            },
+            {
+              "statedBy": "manifest",
+              "holder": "City of New York",
+              "keeps": "content",
+              "retention": "The policy is NYC.gov's. It does not say what the City's 311 API records, or for how long.",
+              "statementUrl": "https://www.nyc.gov/main/nyc-gov-privacy-policy",
+              "readOn": "2026-12-28"
+            }
+          ]
+        }
+      ],
+      "consentDefault": "ask-first",
+      "publisher": "BetaNYC",
+      "prompt": {
+        "citation": "the source and data date each answer states, and for district figures: \"Contains information from BoardStat (https://www.beta.nyc/boardstat/) by BetaNYC, built from NYC Open Data, which is made available here under the Open Database License (ODbL) (https://opendatacommons.org/licenses/odbl/1-0/)\" (for NYC 311)",
+        "lockMention": "the NYC 311 server for reporting a problem, one request's status and 311 requests by district"
+      },
+      "serverType": "npm-package",
+      "api": {
+        "platform": "custom-api",
+        "host": "api.nyc.gov"
+      },
+      "place": {
+        "country": "US",
+        "level": "local",
+        "names": [
+          "New York City",
+          "NYC"
+        ]
+      },
+      "categories": [
+        "311-service-requests"
+      ],
+      "authentication": {
+        "kind": "instance-key",
+        "keyVariable": "NYC_311_API_KEY"
+      },
+      "provenance": {
+        "addedOn": "2026-12-28",
+        "from": "hand",
+        "by": "an IMPL agent (Claude Opus 5.6) for hub issue 409, from the package at version 1.6.0, its repository at the commit the hosting variant names, and a checklist of statements quoted from that repository and from the data holders' pages, all confirmed on 2026-12-28. The hosting variant's commit is npm's statement for this version (gitHead). The package's 6 files outside dist/ equal the repository's files at that commit; dist/ was not compared with it. The tools file is the package's whole tools/list at that version, 24 tools, captured on 2026-12-28 by the hub's scripts/onboarding/probe.mjs with no key set: each tool's name, description and inputSchema",
+        "sourceUrl": "https://github.com/BetaNYC/nyc-311-mcp/tree/6f6bd7e20d85672130d1851adf982c2bbd60a22b"
+      },
+      "toolsRef": {
+        "toolNames": [
+          "get_calendar",
+          "get_status",
+          "get_service_request",
+          "get_service_request_list",
+          "find_district",
+          "district_summary",
+          "top_problems",
+          "problem_trend",
+          "agency_response",
+          "still_open",
+          "top_addresses",
+          "address_history",
+          "find_requests",
+          "boardstat_link",
+          "boardstat_status",
+          "ll47_service_request_report",
+          "ll47_directory_assistance_report",
+          "cb_monthly_list",
+          "how_to_report",
+          "list_311_categories",
+          "draft_311_report",
+          "whats_changed",
+          "about_betanyc",
+          "about_data"
+        ],
+        "sha256": "bc8ec18f42fa149e87ce198b9988ebaff56225e74c66657f7bdd917a66888523",
+        "file": "tools/nyc-311.json"
+      },
+      "guidanceRef": {
+        "kind": "inline",
+        "text": "## NYC 311\n\nUse these tools for three kinds of question:\n\n1. **Reporting a problem.** `how_to_report` finds the City's 311 article for a problem described in plain words. `list_311_categories` helps when the match looks wrong. `draft_311_report` writes text for the person to submit; nothing here files a report. If anything suggests that someone may be in danger, say first to call 911.\n2. **One request's status.** `get_service_request` takes the 311 number (311- and eight digits); `get_service_request_list` takes several. This number is not the `unique_key` in NYC Open Data, and one cannot be looked up from the other.\n3. **311 requests in one district, since 2020.** Give a community district (Brooklyn 6 is 306 or BK06) or a City Council district (1 to 51), not both. `district_summary` gives totals, `top_problems` the most reported, `problem_trend` one problem by month, `agency_response` the days to close, and `find_requests` the requests themselves. For an address with no district given, `find_district` comes first.\n\n`get_calendar` answers alternate side parking, collection and school days; `get_status` answers whether a City alert such as Code Blue is in effect.\n\n**What is not here.** District figures from before 2020, and 311 analysis these tools do not cover, such as a custom count across the whole city. That data is on NYC Open Data (data.cityofnewyork.us), as is every other City dataset. Where a source for that portal is listed, use it; otherwise say where the data is.\n\nWith each district figure, state the dates it covers and the date of the data. A count is of reports, not of problems, and \"closed\" does not mean fixed. The figures are BetaNYC's, built from NYC Open Data, and not an official City report. Ask for only the rows the question needs, and give an address only when the question is about that address.",
+        "blockSha256": "328741c3aa61ec808566613c381d8c4f9da2d37f3a4fcca6ef730c3972480f41"
+      }
+    },
+    {
+      "kind": "server",
+      "id": "@betanyc/nyc-council-mcp@https://github.com/BetaNYC/nyc-council-mcp",
+      "alias": "nyc_council",
+      "sourceId": "nyc-council",
+      "displayName": "NYC Council MCP Server",
+      "description": "New York City Council legislation, read live from the Council's own records in Legistar: bills and resolutions with their history, attachments and votes, upcoming hearings and Stated meetings, committees and Council members. Covers the New York City Council only. Does not hold the City's law itself (the Charter, the Administrative Code or the Rules), New York State bills, or City data such as 311 requests by Council district.",
+      "freshness": "Live: each question about a bill, vote, meeting, committee or member calls the Council's Legistar API. Some facts about members, such as party, come from a list that ships with the server.",
+      "freshnessSource": "The server's source at version 2.12.0 (github.com/BetaNYC/nyc-council-mcp at efe3da2e): README.md, that the live tools read the Council's Legistar API directly, that the council terms snapshot (data/council-member-terms.json) ships with the server and a script refreshes it, and that the facts it marks curated are BetaNYC's work and not an official record; src/legistar.ts, that live requests go to webapi.legistar.com.",
+      "configuration": {
+        "addressVariable": "NYC_COUNCIL_HOSTING",
+        "keyVariable": "LEGISTAR_TOKEN",
+        "requirement": "optional"
+      },
+      "hostings": [
+        {
+          "variant": "sandbox",
+          "kind": "npm-package",
+          "package": "@betanyc/nyc-council-mcp",
+          "version": "2.12.0",
+          "commit": "efe3da2e592488d77f5e57524955bbf50d0ddacd",
+          "outbound": [
+            "webapi.legistar.com"
+          ],
+          "runsAt": "instance-sandbox",
+          "keyIn": "query",
+          "logging": [
+            {
+              "statedBy": "instance",
+              "role": "sandbox-platform"
+            }
+          ]
+        }
+      ],
+      "consentDefault": "ask-first",
+      "publisher": "BetaNYC",
+      "prompt": {
+        "citation": "the file number (such as Int 0349-2024) or the meeting and its date, with \"Source: New York City Council, Legistar\" (https://council.nyc.gov/legislation/) (for the New York City Council)",
+        "lockMention": "the NYC Council server for City Council bills, votes and meetings"
+      },
+      "serverType": "npm-package",
+      "api": {
+        "platform": "custom-api",
+        "host": "webapi.legistar.com"
+      },
+      "place": {
+        "country": "US",
+        "level": "local",
+        "names": [
+          "New York City",
+          "NYC"
+        ]
+      },
+      "categories": [
+        "legislation"
+      ],
+      "authentication": {
+        "kind": "instance-key",
+        "keyVariable": "LEGISTAR_TOKEN"
+      },
+      "provenance": {
+        "addedOn": "2026-12-28",
+        "from": "hand",
+        "by": "an IMPL agent (Claude Opus 5.6) for hub issue 409, from the package at version 2.12.0, its repository at the commit the hosting variant names, and a checklist of statements quoted from that repository and from the data holders' pages, all confirmed on 2026-12-28. The hosting variant's commit is npm's statement for this version (gitHead). The package's 12 files outside dist/ equal the repository's files at that commit; dist/ was not compared with it. The tools file is the package's whole tools/list at that version when a token is set and no local index is built, 12 tools, captured on 2026-12-28 by the hub's scripts/onboarding/probe.mjs with a placeholder for the token: each tool's name, description and inputSchema",
+        "sourceUrl": "https://github.com/BetaNYC/nyc-council-mcp/tree/efe3da2e592488d77f5e57524955bbf50d0ddacd"
+      },
+      "toolsRef": {
+        "toolNames": [
+          "get_bill",
+          "get_bill_history",
+          "get_bill_attachments",
+          "get_upcoming_hearings",
+          "get_council_member",
+          "get_committee",
+          "get_votes",
+          "list_recent_legislation",
+          "search_legislation_live",
+          "whats_changed",
+          "about_betanyc",
+          "about_data"
+        ],
+        "sha256": "af66c93d66b834ba6f2ac133818c2e3309894ec2d049474dc13678299d8b39f8",
+        "file": "tools/nyc-council.json"
+      },
+      "guidanceRef": {
+        "kind": "inline",
+        "text": "## New York City Council\n\nThese tools read the Council's Legistar records live.\n\n- **A bill or resolution.** `get_bill` takes the file number with its type, such as `Int 0349-2024` or `Res 0232-2024`; a bare number can match both. `search_legislation_live` finds matters whose titles hold all the words given, ordered by date, not by how well they match. `list_recent_legislation` gives the newest.\n- **What happened to it.** `get_bill_history` and `get_bill_attachments` take the `MatterId` that `get_bill` returns.\n- **Meetings.** `get_upcoming_hearings` lists hearings and Stated meetings with their agendas.\n- **How members voted.** `get_votes` takes an `EventItemId`, which comes from an agenda item in `get_upcoming_hearings`. The event id in a bill's history is a different number and does not work here. If you have no `EventItemId`, give the result the bill's history states and say that the members' votes were not read.\n- **People and committees.** `get_council_member` and `get_committee` take a name.\n\nSome tool descriptions name tools that need a local index, such as `search_bills` and `vote_breakdown`. They are not offered here.\n\n**What is not here.** The City's law itself, New York State bills, and City data such as 311 requests, even by Council district. Use another listed source for those; if none fits, say so.",
+        "blockSha256": "94bad0904a00e95737ab66e54efc0f8af3f150d88d8ac7d4a876d7a4913178d0"
+      }
+    },
+    {
+      "kind": "server",
+      "id": "@betanyc/ny-data-registry-mcp@https://github.com/BetaNYC/ny-data-registry-mcp",
+      "alias": "ny_data_registry",
+      "sourceId": "ny-data-registry",
+      "displayName": "NY Data Registry MCP Server",
+      "description": "Where New York's public data is published: BetaNYC's registry of open data portals across New York State (state, county, city, agency, library and nonprofit), and a nightly index of the datasets on the Socrata and ArcGIS portals among them, with their topics, columns, formats and links. Answers which portal publishes a dataset, and which datasets share a column to join on. Holds descriptions of datasets, not their rows: the figures come from the portal itself. A place or dataset missing here may still have data elsewhere.",
+      "freshness": "Periodic: the dataset index is rebuilt every night, and the server replaces its own copy when that is more than 5 days old and a newer one is published; each portal in the registry has its own last-verified date.",
+      "freshnessSource": "The server's source at version 0.5.0 (github.com/BetaNYC/ny-data-registry-mcp at 6cbc772d): README.md, that the dataset index is rebuilt every night, that the server downloads it when it first starts and replaces its copy when that is more than 5 days old and a newer one is published, that a running server checks for a newer one 5 minutes after it starts and then once a day, and that a changed registry is read at the next start; src/paths.ts, that the registry is read from betanyc.github.io.",
+      "configuration": {
+        "addressVariable": "NY_DATA_REGISTRY_HOSTING",
+        "requirement": "optional"
+      },
+      "hostings": [
+        {
+          "variant": "sandbox",
+          "kind": "npm-package",
+          "package": "@betanyc/ny-data-registry-mcp",
+          "version": "0.5.0",
+          "commit": "6cbc772d55743f99ea8439f78c9066ca370849b3",
+          "outbound": [
+            "betanyc.github.io",
+            "raw.githubusercontent.com",
+            "github.com",
+            "release-assets.githubusercontent.com"
+          ],
+          "runsAt": "instance-sandbox",
+          "logging": [
+            {
+              "statedBy": "instance",
+              "role": "sandbox-platform"
+            }
+          ]
+        }
+      ],
+      "consentDefault": "ask-first",
+      "publisher": "BetaNYC",
+      "prompt": {
+        "citation": "the portal and the dataset's link, and \"Source: BetaNYC, New York Data Portal Registry\", licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) (for the NY Data Registry)",
+        "lockMention": "the NY Data Registry for where a New York dataset is published"
+      },
+      "serverType": "npm-package",
+      "api": {
+        "platform": "custom-api",
+        "host": "betanyc.github.io"
+      },
+      "place": {
+        "country": "US",
+        "level": "state",
+        "names": [
+          "New York State",
+          "New York"
+        ]
+      },
+      "categories": [
+        "general"
+      ],
+      "authentication": {
+        "kind": "none"
+      },
+      "provenance": {
+        "addedOn": "2026-12-28",
+        "from": "hand",
+        "by": "an IMPL agent (Claude Opus 5.6) for hub issue 409, from the package at version 0.5.0, its repository at the commit the hosting variant names, and a checklist of statements quoted from that repository and from the data holders' pages, all confirmed on 2026-12-28. The hosting variant's commit is npm's statement for this version (gitHead). The package's 20 files outside dist/ equal the repository's files at that commit; dist/ was not compared with it. The tools file holds 12 of the 13 tools in the package's tools/list at that version, captured on 2026-12-28 by the hub's scripts/onboarding/probe.mjs: each tool's name, description and inputSchema, in the server's order. It leaves out one, check_source, which this inventory does not offer. The source names three of the outbound hosts; release-assets.githubusercontent.com is where GitHub sent the download of the dataset index on 2026-12-28",
+        "sourceUrl": "https://github.com/BetaNYC/ny-data-registry-mcp/tree/6cbc772d55743f99ea8439f78c9066ca370849b3"
+      },
+      "toolsRef": {
+        "toolNames": [
+          "find_sources",
+          "list_sources_for_place",
+          "how_to_query",
+          "registry_info",
+          "search_datasets",
+          "list_topics",
+          "get_dataset_columns",
+          "find_joinable",
+          "whats_new",
+          "whats_changed",
+          "about_betanyc",
+          "about_data"
+        ],
+        "sha256": "8714ad1a9bdc3f954ec97b4f52e34f44d87fc4528466287492e93e6bfafc9eb9",
+        "file": "tools/ny-data-registry.json"
+      },
+      "guidanceRef": {
+        "kind": "inline",
+        "text": "## NY Data Registry\n\nThese tools say where New York data is published. They hold descriptions of datasets, not the data.\n\n- **Which portal.** `list_sources_for_place` gives what is known for a county, city, borough or region; `find_sources` searches portals by name, topic or place.\n- **Which dataset.** `search_datasets` searches titles, descriptions, tags and column names on the Socrata and ArcGIS portals. `get_dataset_columns` gives one dataset's columns, formats and licence. `find_joinable` lists datasets that share a column such as BBL, community district or census tract.\n- **How to read it.** `how_to_query` gives a source's address, API type and an example request.\n\n**Then read the data from the portal itself.** For a count, a figure or a list of records, use a listed source that reads that portal: for a Socrata dataset, pass on the portal's domain and the dataset's ID. If no listed source reads it, give the reader the link and say that the data was not read. If the question already names a portal or dataset that a listed source reads, go straight to that source.\n\n\"Not in the registry\" means not checked, not that there is no data. Dataset search needs an index that downloads when the server first starts; if a tool says to try again, try once more, and use the portal tools meanwhile. A result's `export.path` is a file on the server that the reader cannot open: narrow the search instead.",
+        "blockSha256": "3212c7a545c2abadfd367746b22cda5ae55573cca4e972233adb3db16aef374c"
       }
     },
     {
