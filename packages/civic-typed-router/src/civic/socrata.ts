@@ -621,7 +621,7 @@ export const SOCRATA_ENTRY: CivicManifestEntry = {
   sourceId: 'socrata',
   displayName: 'Socrata MCP Server',
   description:
-    "Socrata open data portals: records that cities and states publish, such as 311 requests, building permits, inspections, crime, housing violations, payroll, licenses and transit ridership. Covers NYC, Chicago, SF, Seattle, LA, state portals such as data.ny.gov, and hundreds of other portals. Cannot reach Boston's city data, and returns only the datasets each portal's publisher posts, so it is not the source for census demographics.",
+    "Socrata open data portals: records that cities and states publish, such as 311 requests, building permits, inspections, crime, housing violations, payroll, licenses and transit ridership. Covers NYC, Chicago, SF, Seattle, LA, state portals such as data.ny.gov, and hundreds of other portals. Where an NYC 311 source is listed, use that source for how to report a problem, one request's status and 311 requests in one New York City community or Council district; otherwise use this one for 311 data. Cannot reach Boston's city data, and returns only the datasets each portal's publisher posts, so it is not the source for census demographics.",
   freshness:
     "Live: queries reach the portal when they are made (a row fetched by its ID may be reused for up to five minutes); each dataset updates on its publisher's schedule.",
   freshnessSource:

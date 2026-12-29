@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 // Writes `inventory-outputs-<version>.json`: the SHA-256 of every output of a
-// PUBLISHED router (`inventory-outputs.mjs`) over each frozen inventory, as
-// the hub released it and with the invented entry of `example-source.mjs`
-// held. `src/unmoved.test.ts` holds this package's source to them.
+// PUBLISHED router (`inventory-outputs.mjs`) over each inventory frozen for its
+// version (`PUBLISHED_OVER`), as the hub released it and with the invented
+// entry of `example-source.mjs` held. `src/unmoved.test.ts` holds this
+// package's source to 0.13.2's, and `src/nyc-sources.test.ts` to 0.15.0's.
+// 0.15.0 is given the tools file its inventory names, and one configuration
+// more, with the U.S. Census server on.
 //
-//   npm pack @typedstandards/civic-typed-router@0.13.2   (in an empty directory)
-//   tar xzf typedstandards-civic-typed-router-0.13.2.tgz
+//   npm pack @typedstandards/civic-typed-router@<version>   (in an empty directory)
+//   tar xzf typedstandards-civic-typed-router-<version>.tgz
 //   node capture-inventory-outputs.mjs <the .tgz> <the unpacked package/> [--out <file>]
 //
 // It imports the package at the path given and reads this directory; no
@@ -18,7 +21,7 @@ import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { exampleHeldEntry, withExample } from './example-source.mjs';
-import { bytesOf, FROZEN_INVENTORIES, outputsOf } from './inventory-outputs.mjs';
+import { bytesOf, CENSUS_ON, outputsOf, PUBLISHED_OVER } from './inventory-outputs.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const [tarball, unpacked, flag, out] = process.argv.slice(2);
@@ -29,10 +32,13 @@ if (!tarball || !unpacked || (flag !== undefined && (flag !== '--out' || !out)))
 
 const { name, version } = JSON.parse(readFileSync(join(unpacked, 'package.json'), 'utf8'));
 const router = await import(pathToFileURL(resolve(unpacked, 'dist', 'index.js')).href);
-const hashesOf = async (doc) => Object.fromEntries(Object.entries(await outputsOf(router, doc)).map(([output, value]) => [output, router.sha256Hex(bytesOf(value))]));
+if (!Object.hasOwn(PUBLISHED_OVER, version)) throw new Error(`no inventory is frozen for ${version}`);
+const CENSUS_TOOLS = 'tools/us-census.json';
+const withCensus = version === '0.13.2' ? [] : [router.civicKinds({ toolsFiles: { [CENSUS_TOOLS]: JSON.parse(readFileSync(join(HERE, 'inventories', CENSUS_TOOLS), 'utf8')) } }), CENSUS_ON];
+const hashesOf = async (doc) => Object.fromEntries(Object.entries(await outputsOf(router, doc, ...withCensus)).map(([output, value]) => [output, router.sha256Hex(bytesOf(value))]));
 
 const inventories = {};
-for (const [inventory, hash] of Object.entries(FROZEN_INVENTORIES)) {
+for (const [inventory, hash] of Object.entries(PUBLISHED_OVER[version])) {
   const doc = JSON.parse(readFileSync(join(HERE, 'inventories', `${inventory}.json`), 'utf8'));
   if (router.sha256Hex(router.canonicalJson(doc)) !== hash) throw new Error(`inventories/${inventory}.json does not hash to ${hash}`);
   inventories[inventory] = { released: await hashesOf(doc), withHeldExample: await hashesOf(withExample(doc, router, exampleHeldEntry(router))) };

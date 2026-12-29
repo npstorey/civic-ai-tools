@@ -135,13 +135,17 @@ test("A2-5: every portal pack carries provenance.read: who read it, when, and th
 /** The curated entries that state the category general: the servers that serve
  *  any subject (the owner's ruling, hub issue 371, comment 7889681143). */
 const GENERAL_SERVERS = ['socrata', 'data-commons', 'boston-opencontext', 'ckan-server'];
+/** The server entries written with general since, by its definition in
+ *  schema.json (a source not limited to a few subjects), so no read sets it:
+ *  the registry of open data portals across New York State (hub issue 409). */
+const GENERAL_SINCE = ['ny-data-registry'];
 /** The portals whose read of 2026-12-20 rests on partial evidence, by the same ruling. */
 const PARTIAL_READS = ['data.austintexas.gov', 'data.fultoncountyga.gov', 'data.sandiegocounty.gov', 'data.sf.gov'];
 const isGeneral = (categories) => categories.includes('general');
 /** The last categories a list of the seed's reads sets, or undefined. */
 const categoriesSet = (reads) => reads.map((r) => r.set.categories).filter((c) => c !== undefined).at(-1);
 
-test('the category general (hub issue 371): the entries that hold it are the packs whose last categories read in the seed sets it and the four servers of the ruling, each alone; every pack holds the categories its reads set', () => {
+test('the category general (hub issue 371): the entries that hold it are the packs whose last categories read in the seed sets it, the four servers of the ruling and the servers written with it since, each alone; every pack holds the categories its reads set', () => {
   const { reads } = seedFile();
   const packs = packsToCheck();
   for (const pack of packs) assert.deepEqual(pack.categories, categoriesSet(reads[pack.filter.portal]), `${pack.alias}: the categories its reads set`);
@@ -149,9 +153,9 @@ test('the category general (hub issue 371): the entries that hold it are the pac
   const seeded = packs.filter((p) => isGeneral(categoriesSet(reads[p.filter.portal]) ?? []));
   assert.ok(seeded.length > 0, 'a control: the seed holds a read that sets general');
   assert.ok(seeded.length < packs.length, 'a control: a pack whose reads set other categories');
-  assert.deepEqual(general.map((e) => e.sourceId), [...GENERAL_SERVERS, ...seeded.map((p) => p.sourceId)]);
+  assert.deepEqual(general.map((e) => e.sourceId), [...GENERAL_SERVERS, ...GENERAL_SINCE, ...seeded.map((p) => p.sourceId)]);
   for (const entry of general) assert.deepEqual(entry.categories, ['general'], entry.alias);
-  for (const entry of general.filter((e) => e.kind === 'server')) {
+  for (const entry of general.filter((e) => GENERAL_SERVERS.includes(e.sourceId))) {
     const read = entry.provenance.read.filter((r) => r.changed.includes('categories')).at(-1);
     assert.match(read.by, /\b7889681143\b/, `${entry.alias}: its read names the ruling`);
   }

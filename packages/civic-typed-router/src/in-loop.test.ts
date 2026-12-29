@@ -6,7 +6,8 @@
 // its outro), so the role and the date are stated once. With nothing loaded
 // it is the directory alone, the first request's prompt. The preamble's
 // rules for U.S. Census Bureau figures read the directory set, not the loaded
-// one (`census.test.ts`, C2); no input here lists that source.
+// one (`census.test.ts`, C2), and so do those for NYC 311, the NYC Council and the
+// NY Data Registry (`nyc-sources.test.ts`, C3); no input here lists one.
 //
 // `buildSystemPrompt` does not move: with an empty selection it keeps its
 // 0.4.0 bytes (pinned below), and every app golden holds.

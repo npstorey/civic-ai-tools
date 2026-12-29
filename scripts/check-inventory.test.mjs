@@ -364,17 +364,18 @@ test('decoy (version 5): the CKAN server entry with no tools, and no pack naming
 /** The curated members each later version's reads changed, read by read, by
  *  the entry's sourceId: version 8's two (S6a's curated revision), version
  *  9's one (the Data Commons server's v2 tools, hub issue 255), version 10's
- *  four (the category general, hub issue 371) and version 11's one (the Data
- *  Commons server's description, hub issue 379), the eight's only reads. */
+ *  four (the category general, hub issue 371), version 11's one (the Data
+ *  Commons server's description, hub issue 379) and version 12's one (the
+ *  Socrata server's description, hub issue 409), the eight's only reads. */
 const LATER_READS = {
-  socrata: [['freshness'], ['categories']],
+  socrata: [['freshness'], ['categories'], ['description']],
   'nyc-record': [['freshness', 'freshnessSource']],
   'data-commons': [['toolsRef'], ['categories'], ['description']],
   'boston-opencontext': [['categories']],
   'ckan-server': [['categories']],
 };
 
-test("S6a A1: version 6 is schema 4: its eight entries carry no generated column, and no read but version 8's two, version 9's one, version 10's four and version 11's one; a version-5 file (schema 3) fails the schema by name", () => {
+test("S6a A1: version 6 is schema 4: its eight entries carry no generated column, and no read but version 8's two, version 9's one, version 10's four, version 11's one and version 12's one; a version-5 file (schema 3) fails the schema by name", () => {
   const { inventory } = inputs();
   assert.equal(inventory.schema, 'civic-inventory/4');
   assert.equal(inputs().schema.$id, 'civic-inventory/4');

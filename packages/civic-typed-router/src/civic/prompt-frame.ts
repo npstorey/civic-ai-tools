@@ -44,7 +44,7 @@ const toolsList = (view: SourceView, sourceId: string, names: readonly string[])
  *  view. */
 const PREAMBLE_ENTRIES: Record<SourceId, (view: SourceView) => string> = {
   socrata: (view) =>
-    `**Socrata open data portals** — city operational data such as 311 requests, building permits, inspections, crime, housing violations, payroll, and licenses. Covers NYC, Chicago, SF, Seattle, LA, and hundreds of other portals — but not Boston. Tools: ${toolsList(view, 'socrata', ['get_data'])}.`,
+    `**Socrata open data portals** — city operational data such as 311 requests, building permits, inspections, crime, housing violations, payroll, and licenses. Covers NYC, Chicago, SF, Seattle, LA, and hundreds of other portals — but not Boston. Where an NYC 311 source is listed, use that source for how to report a problem, one request's status and 311 requests in one New York City community or Council district; otherwise use this one for 311 data. Tools: ${toolsList(view, 'socrata', ['get_data'])}.`,
   'data-commons': (view) =>
     `**Google Data Commons** — authoritative federal and international statistical data from the U.S. Census Bureau (ACS, Decennial), BLS, CDC, Department of Education, EPA, and other official agencies. Where a U.S. Census Bureau source is listed, use that source for Census figures; otherwise use Data Commons. Tools: ${toolsList(view, 'data-commons', ['resolve_entities', 'search_indicators', 'get_observations'])}.`,
   'boston-opencontext': (view) =>
@@ -57,27 +57,40 @@ export function civicPreambleEntry(sourceId: SourceId, view: SourceView = BARE_V
 }
 
 /** The ids a preamble rule routes to: the three code sources, the hosted CKAN
- *  server (since 0.12.0; in 0.11.0, the Boston pack over it), and the U.S.
- *  Census server, a source loaded from the inventory's data. */
-type RuleSourceId = SourceId | 'ckan-server' | 'us-census';
+ *  server (since 0.12.0; in 0.11.0, the Boston pack over it), and four
+ *  sources loaded from the inventory's data. */
+type RuleSourceId = SourceId | 'ckan-server' | ListedRuleSourceId;
+
+/** The ids a rule reads from the listed sources too, not from the composed
+ *  ones alone: the U.S. Census server (since 0.15.0), and NYC 311, the NYC
+ *  Council and the NY Data Registry (since 0.16.0). */
+const LISTED_RULE_SOURCES = ['us-census', 'nyc-311', 'nyc-council', 'ny-data-registry'] as const;
+type ListedRuleSourceId = (typeof LISTED_RULE_SOURCES)[number];
 
 /** The preamble's source-selection rules, in order. A rule is stated when the
  *  source it routes to is offered, the source in `when` is offered too, and
  *  the source in `unless` is not; the last rule names none and is always
  *  stated. Offered means composed: the source has an entry in the preamble.
- *  For `us-census` alone it means composed or listed: the in-loop prompt
+ *  For `LISTED_RULE_SOURCES` it means composed or listed: the in-loop prompt
  *  lists its whole directory and composes only the loaded sources, and Data
- *  Commons' entry says to use a U.S. Census Bureau source where one is listed.
+ *  Commons' entry says to use a U.S. Census Bureau source where one is listed,
+ *  Socrata's to use an NYC 311 source where one is listed.
  *
  *  Since 0.12.0 the CKAN server's Boston rule leads (in 0.11.0, the Boston
  *  pack's), and Boston OpenContext's is stated only when the server is not
  *  offered. Since 0.15.0, with the U.S. Census server offered, Census figures
- *  are its, and Data Commons' rule names what is left. With neither server
- *  offered every rule line is 0.10.0's. */
+ *  are its, and Data Commons' rule names what is left. Since 0.16.0 NYC 311,
+ *  the NYC Council and the NY Data Registry have a rule each, and with NYC 311
+ *  offered Socrata's rule names the 311 analysis left to it. With none of
+ *  these offered every rule line is 0.10.0's. */
 const PREAMBLE_RULES: ReadonlyArray<{ routesTo?: RuleSourceId; when?: RuleSourceId; unless?: RuleSourceId; text: string }> = [
   { routesTo: 'ckan-server', text: CKAN_BOSTON_RULE },
   { routesTo: 'boston-opencontext', unless: 'ckan-server', text: '- **Boston civic questions** → Boston OpenContext. Boston is not on Socrata.' },
-  { routesTo: 'socrata', text: '- **Other-city civic questions** (NYC, Chicago, SF, Seattle, LA, ...) → Socrata.' },
+  { routesTo: 'socrata', when: 'nyc-311', text: '- **Other-city civic questions** (NYC, Chicago, SF, Seattle, LA, ...), **and 311 analysis the NYC 311 source does not cover** → Socrata.' },
+  { routesTo: 'socrata', unless: 'nyc-311', text: '- **Other-city civic questions** (NYC, Chicago, SF, Seattle, LA, ...) → Socrata.' },
+  { routesTo: 'nyc-311', text: '- **Reporting a problem to NYC 311, the status of one NYC 311 request, and NYC 311 requests in one community or City Council district** → the NYC 311 source.' },
+  { routesTo: 'nyc-council', text: '- **New York City Council bills, votes, meetings and members** → the NYC Council source.' },
+  { routesTo: 'ny-data-registry', text: "- **Which portal publishes a New York dataset** → the NY Data Registry, then the portal's own source for the data itself." },
   { routesTo: 'us-census', text: '- **U.S. Census Bureau figures** (population, income, poverty, housing, educational attainment, commuting, health insurance coverage) for U.S. geographies → the U.S. Census Bureau source.' },
   { routesTo: 'data-commons', when: 'us-census', text: '- **Labor, health, environment, education outcomes** for any geography, **and international series** → Data Commons.' },
   { routesTo: 'data-commons', unless: 'us-census', text: '- **Demographics, poverty, income, education, health, labor, environment** for any geography → Data Commons.' },
@@ -105,14 +118,16 @@ export interface PromptSource {
  * entry per source, and the selection rules (`PREAMBLE_RULES`) they call for.
  *
  * `listed` (since 0.15.0) is the source ids the prompt lists outside the
- * preamble: the in-loop prompt's directory. Only `us-census` is read from it:
- * listed there, its own rule is stated, and Data Commons' rule, where Data
- * Commons is one of `sources`, names what is left. No id in it adds an entry
- * or moves another source's rule. Absent, the rules read `sources` alone.
+ * preamble: the in-loop prompt's directory. Only `LISTED_RULE_SOURCES` are
+ * read from it: listed there, such a source's own rule is stated; with
+ * `us-census` listed, Data Commons' rule, and with `nyc-311` listed,
+ * Socrata's, where that source is one of `sources`, names what is left. No id
+ * in it adds an entry or moves another source's rule. Absent, the rules read
+ * `sources` alone.
  */
 export function composePreamble(sources: readonly Pick<PromptSource, 'sourceId' | 'preambleEntry'>[], listed: readonly string[] = []): string {
   const ids = sources.map((source) => source.sourceId);
-  const offered = (id: RuleSourceId): boolean => ids.includes(id) || (id === 'us-census' && listed.includes(id));
+  const offered = (id: RuleSourceId): boolean => ids.includes(id) || (LISTED_RULE_SOURCES.some((read) => read === id) && listed.includes(id));
   const entries = sources.map((source, i) => `${i + 1}. ${source.preambleEntry}`);
   const rules = PREAMBLE_RULES.filter(
     (rule) =>

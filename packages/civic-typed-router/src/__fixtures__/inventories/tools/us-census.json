@@ -1,0 +1,438 @@
+{
+  "schema": "civic-tools/1",
+  "package": "@cyanheads/census-mcp-server",
+  "version": "0.9.2",
+  "tools": [
+    {
+      "name": "census_list_datasets",
+      "description": "Browse available Census Bureau datasets with their supported vintage years. Use as the starting point when the right dataset is unknown — ACS5, ACS1, and their profile, subject, and comparison tables, population estimates, the decennial census files, the business datasets (County Business Patterns, Economic Census, Nonemployer Statistics), and geoinfo (land area and internal points, the denominator for population density) serve different use cases. Pass the dataset_id value to the dataset parameter in other census tools. Each description names the predicates a dataset requires and the geography levels it publishes, both of which vary by dataset.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "filter": {
+            "description": "Keyword to filter datasets, matched case-insensitively. A dataset matches when its ID, name, or description contains the keyword as typed, or when its name and description hold every word of the keyword as a whole word in any singular, plural, or possessive form, in any order (\"profiles\" finds a description that says \"profile\"), as census_search_variables matches words. Omit to list all datasets.",
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "census_list_geographies",
+      "description": "List the geography levels available for a given Census dataset and year, along with the parent geographies each level requires. Use before querying to confirm that the target geography level exists — ACS1 omits many sub-state levels, and not all datasets support tracts or block groups. The geography_level values returned here are the valid inputs to the geography_level parameter in census_query_data and census_compare_geographies.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "description": "Dataset code (e.g., \"acs/acs5\", \"acs/acs1\"). Use census_list_datasets to discover valid values. Case is ignored, and a two-part code can be given by its last part alone — \"acs5\" is acs/acs5, \"pl\" is dec/pl. Three-part codes such as acs/acs5/profile must be given in full. The response echoes the resolved code."
+          },
+          "year": {
+            "description": "Vintage year. Defaults to the latest available year for the dataset.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "dataset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "census_search_variables",
+      "description": "Search Census variables by keyword across variable labels and concept groups, or look one up by its code. Returns variable codes with human-readable labels — use this to go from a concept like \"median household income\" to the variable code B19013_001E needed for data queries. A query that is one variable or table code, such as B19013_001E or B19013, returns that variable or the table's variables, in code order, ahead of any keyword matches; a code the dataset does not publish gets a notice naming the dataset that does, when one is confirmed. To retrieve every column of a table, pass its ID to census_query_data as group rather than listing its codes. On ACS datasets it returns both estimate (E suffix) and margin-of-error (M suffix) codes so you can request both; the ACS comparison profiles (acs/acs5/cprofile, acs/acs1/cprofile) and the other dataset families publish no margins of error. Also use it to find the predicate codes a dataset filters on, such as NAICS2017 in cbp. Adding a word narrows the results, since every word must match. Use offset to continue the same search beyond limit; nextOffset names the next page.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "offset": {
+            "description": "Matching variables to skip in the existing rank order (default: 0). Keep query, dataset, year and limit unchanged when following nextOffset.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "query": {
+            "type": "string",
+            "description": "Keywords to search (e.g., \"median household income\", \"poverty\", \"bachelor's degree\"), or one variable or table code (e.g., \"B19013_001E\", \"B19013\"). Each word must match a whole word of the label or of the concept, ignoring case and punctuation, so \"rate\" does not match \"separated\". Singular, plural, and possessive forms of a word match one another — \"household\" finds \"households\", \"bachelors degree\" finds \"Bachelor's degree\" — except \"means\", \"states\", \"news\", and \"Laos\", which never match \"mean\", \"state\", \"new\", and \"Lao\"; a variable holding the word as typed ranks ahead of one matched only through another form of it, so \"securities\" leads with securities rows ahead of Social Security. A column shared across tables, such as GEO_ID, is matched on its label only, and a margin of error on its estimate's label. When no variable contains every word, the results are the variables containing the most words, and the notice says how many that was. A single token that equals a variable code or a table ID, ignoring case and any quotes or punctuation around it, returns those variables first; that table ID is also what census_query_data takes as group to retrieve the whole table. A token with no digit or underscore, such as \"state\", is read as a code when no keyword matched; ahead of keyword matches only when typed in the code's own uppercase (\"STATE\")."
+          },
+          "dataset": {
+            "description": "Dataset to search within (default: \"acs/acs5\"). Use census_list_datasets to discover options. Case is ignored, and a two-part code can be given by its last part alone — \"acs5\" is acs/acs5, \"pl\" is dec/pl. Three-part codes such as acs/acs5/profile must be given in full. The response echoes the resolved code, and the default year is that dataset's latest.",
+            "type": "string"
+          },
+          "year": {
+            "description": "Vintage year to search (default: latest available for the dataset).",
+            "type": "number"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Variables per page. Default 20; a larger value returns at most 3,000 and says so. Follow nextOffset to continue the same search.",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "census_get_variable",
+      "description": "Fetch full metadata for one or more Census variable codes — label, concept group, predicate type, the table's universe, and margin-of-error sibling references. Use to confirm a variable code before building a query, or to look up what a known code means. On ACS datasets it returns estimate_code and moe_code sibling references so you can request both without a separate search, and a margin-of-error code carries attribute_of (its estimate) and attribute_type MARGIN_OF_ERROR; the ACS comparison profiles (acs/acs5/cprofile, acs/acs1/cprofile) and the other dataset families publish no margins of error and carry none of these fields. It also resolves the annotation and flag columns the data tools accept, such as B19013_001EA or EMP_F, naming the column each one belongs to, and predicate codes such as NAICS2017 or SEX, confirming a filter dimension exists in a dataset before a query uses it — for the values a dimension accepts rather than the dimension itself, call census_list_predicate_values.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "One or more variable codes to look up (e.g., [\"B19013_001E\", \"B19013_001M\"]). An entry can hold several codes separated by commas, semicolons, or spaces, and punctuation around a code is dropped, as in census_query_data: \"B19013_001E, B19013_001M\" is two codes and \"B19013_001E.\" is one. Codes are looked up in input order, repeats kept, and a blank entry is ignored. Codes are matched regardless of case, and the response echoes the dataset's own spelling — uppercase everywhere except the comparison profiles' significance columns (e.g., CP03_2024to2019_062SS)."
+          },
+          "dataset": {
+            "description": "Dataset the variables belong to (default: \"acs/acs5\"). Use census_list_datasets to discover valid values. Case is ignored, and a two-part code can be given by its last part alone — \"acs5\" is acs/acs5, \"pl\" is dec/pl. Three-part codes such as acs/acs5/profile must be given in full. The response echoes the resolved code.",
+            "type": "string"
+          },
+          "year": {
+            "description": "Vintage year (default: latest available for the dataset).",
+            "type": "number"
+          }
+        },
+        "required": [
+          "variables"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "census_list_predicate_values",
+      "description": "List the codes a Census filter dimension accepts, or a dimension that separates several records for one geography such as pep/charv MONTH, so a predicates map can be written without guessing. Answers the question left open when census_query_data or census_compare_geographies reports that a dimension was left unset or that a geography came back on several records. The route depends on the vintage. Current NAICS and POPGROUP lists come from the dataset dictionary. For nonemp 1997–2007, use geography_level: \"state\" for NAICS. Those years need a Census API key for live enumeration, as do MONTH, UNIVERSE and the current EMPSZES, LFO, RCPSZES, TAXSTAT and TYPOP dimensions. A dictionary value list is a classification shared across Census products rather than a list of what one dataset serves, and roughly half of its codes typically return no rows anywhere — those are checked against the dataset's own published rows and dropped, a check that also reads the data endpoint and so needs the key; without a working key the dictionary list comes back unchecked, and the response source field says whether that check ran. The dictionary lists run to thousands of codes and are best narrowed with query. Pass the returned code as the dimension's value in predicates.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "predicate": {
+            "type": "string",
+            "description": "Dimension code to enumerate: a filter dimension (e.g., \"EMPSZES\", \"LFO\", \"POPGROUP\", \"NAICS2017\"), or one that separates several records for one geography (e.g., \"MONTH\" on pep/charv). Trimmed and uppercased, and the response echoes that spelling. The response notice of census_query_data names the dimensions a dataset declares, and census_search_variables finds them by keyword."
+          },
+          "dataset": {
+            "type": "string",
+            "description": "Dataset the dimension belongs to (e.g., \"cbp\", \"nonemp\", \"ecnbasic\", \"dec/ddhca\", \"dec/ddhcb\", \"pep/charv\", \"acs/acs1/spp\"). Use census_list_datasets to discover valid values. Case is ignored, and a two-part code can be given by its last part alone — \"ddhca\" is dec/ddhca, \"charv\" is pep/charv. Three-part codes such as acs/acs1/spp must be given in full. The response echoes the resolved code. Dimension codes are vintage-specific, so the dataset and year must match the query the values are for."
+          },
+          "year": {
+            "description": "Vintage year (default: latest available for the dataset).",
+            "type": "number"
+          },
+          "geography_level": {
+            "description": "Geography level for live enumeration (default: \"us\"). Codes can differ by level. Only levels whose dataset/year geography metadata permits a wildcard without concrete parents are supported, such as \"county\" on cbp. Dictionary lists remain dataset-wide and do not validate publication at this level.",
+            "type": "string"
+          },
+          "offset": {
+            "description": "Matching codes to skip in code order (default: 0). Follow nextOffset with the same predicate, dataset, year, query, geography_level and within_naics.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "query": {
+            "description": "Keyword to narrow the list, matched case-insensitively (e.g., \"software\" against NAICS2017, \"exempt\" against TAXSTAT). A code or label matches when it contains the keyword as typed, and a label also matches when it holds every word of the keyword as a whole word in any singular, plural, or possessive form (\"company\" finds \"Management of companies and enterprises\"), as census_search_variables matches words. Omit to list from the start. NAICS and POPGROUP run to thousands of codes, so a keyword is the practical way to use them.",
+            "type": "string"
+          },
+          "within_naics": {
+            "description": "Industry code to scope the enumeration by, for dimensions the Census publishes per industry. On ecnbasic, TAXSTAT and TYPOP return only the all-establishments row until a NAICS sector is named — pass a sector code such as \"62\" (Health Care) or \"42\" (Wholesale Trade) and the result is complete for that industry alone. cbp, ecnbasic, and nonemp publish three sectors only as ranges — \"31-33\" manufacturing, \"44-45\" retail trade, and \"48-49\" transportation and warehousing — so a two-digit code inside one, such as \"31\", returns nothing. Ignored for dimensions with a published value list. Get sector codes by calling this tool on the dataset's own NAICS dimension. An empty string is treated as omitted.",
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string",
+                "pattern": "^\\d{2,8}(-\\d{2})?$",
+                "description": "A NAICS code: 2 to 8 digits, or a hyphenated sector range — \"31-33\", \"44-45\", or \"48-49\"."
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Codes per page. Default 50; a larger value returns at most 10,000 and says so. totalCount counts matches before offset and limit; nextOffset continues the list.",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "predicate",
+          "dataset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "census_resolve_geography",
+      "description": "Resolve a place name, ZIP code, or street address to Census FIPS identifiers. Converts names like \"King County, WA\", \"Seattle, WA\", or \"Seattle-Tacoma-Bellevue, WA\", and ZIPs like \"98109\", to the codes required by census_query_data and census_compare_geographies. Use before querying when you have a place name rather than raw FIPS codes — state_fips maps to parent_fips and fips_summary maps to geography_fips in downstream tools, and geography_type is itself the geography_level to query at. A street address resolves to its census tract, and also returns the block group, county subdivision, incorporated place, congressional district, state legislative districts, school districts, ZIP Code Tabulation Area, and metropolitan or micropolitan area it sits in, with its coordinates — all on the boundaries acs/acs5 2024 tabulates, so each code is queryable at its own level there. It resolves no name of a congressional, state legislative, or school district, an urban area, or an American Indian, Alaska Native, or Hawaiian home land area: census_query_data with geography_fips \"*\" at that geography_level lists each one's name and code, and with geography_type omitted the no_match hint for such a name gives the level, its parent, and the paging — or, for a congressional district written as its state and number (\"WA-07\"), the direct call.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Place name (e.g., \"King County, WA\", \"Seattle, WA\", \"California\"), 5-digit ZIP code (e.g., \"98109\", resolved to its ZIP Code Tabulation Area), or street address of at most 100 characters (e.g., \"1600 Pennsylvania Ave NW, Washington, DC 20500\"). A street address the Census Geocoder matches at several addresses in different states, counties, county subdivisions, tracts, block groups, or places — \"1 Main St, Springfield, MA\" sits in three tracts — is ambiguous_name, listing each matched address with the codes that tell them apart; re-call with the one you mean. Matches that share all of those resolve with the codes they agree on: a district, ZCTA, or metro area code they disagree on is left out, and the notice names each matched address with its own value (\"100 State St, Chicago, IL\" straddles two ZCTAs). Include the state after a comma — its postal code, AP abbreviation (\"Wash.\", \"W.Va.\"), or full name, as in \"Chatham County, Georgia\" — to disambiguate places with common names; an AP abbreviation also reads without the comma when it keeps its period (\"Seattle Wash.\"). It narrows a statistical area as well, matching any state the area spans, so \"Kansas City, MO\" and \"Kansas City, KS\" both reach the MO-KS metro area. Matching ignores case, reads \"Saint\" and \"St.\" as the same word, and accepts unaccented spellings (\"Dona Ana County, NM\"), a space for a hyphen (\"Winston Salem, NC\"), an ʻokina or apostrophe typed for the other or left out (\"Hawaii County, HI\", \"Kapaʻa, HI\", \"Prince Georges County, MD\", \"Hilo, Hawaiʻi\"), and \"Ft.\", \"Mt.\", \"Pt.\", \"N.\", \"S.\", \"E.\", or \"W.\" for Fort, Mount, Point, North, South, East, or West opening a name (\"Ft. Worth, TX\", \"N. Las Vegas, NV\"); a name the Census itself abbreviates (\"Mt. Bullion, CA\") still resolves as written. Curly apostrophes, every dash, and runs of spaces read as their plain forms, % and _ as spaces rather than wildcards, and \"D.C.\" as DC; a trailing period (other than the one that marks an AP abbreviation without a comma), a country after the state (\"Seattle, WA, USA\"), and a ZIP code after it (\"Seattle, WA 98109\") are ignored. For a statistical area a leading city is enough (\"Denver, CO\" for the Denver-Aurora-Centennial metro area), and an older full name resolves through its leading city (\"Denver-Aurora-Lakewood, CO\"). A New York City borough with a New York suffix resolves to the county it is coextensive with when geography_type is \"county\" or omitted — \"Brooklyn, NY\" is Kings County, \"Manhattan, NY\" New York County, \"Staten Island, NY\" Richmond County. At county subdivision it is the borough's own subdivision; at any other level it is no_match, and at place, economic place, state, tract, or consolidated city the hint names the county. In the twelve states whose towns and townships govern like incorporated places, a town or township resolves to its county subdivision (\"Cherry Hill, NJ\", \"Greenwich, CT\"), and a trailing \"Township\" also reaches a Michigan charter township (\"Clinton Township, MI\"). \"Fairfield County, CT\" — or \"Fairfield, CT\" at geography_type \"county\" — resolves to Connecticut's county 001 from before 2022, which every vintage through 2021 publishes; the other seven of those eight counties resolve the same way."
+          },
+          "geography_type": {
+            "description": "Geography level to resolve to, named exactly as census_query_data's geography_level and census_list_geographies name it. The congressional, state legislative, and school district levels, urban area, and american indian area/alaska native area/hawaiian home land are not among them: no name lookup reaches those levels. Auto-detection covers only state, county, county subdivision, place, tract, and zip code tabulation area: zip code tabulation area for a 5-digit ZIP or ZIP+4 — the ACS's ZIP-shaped area, not cbp's \"zip code\" level, which takes the ZIP itself with no resolution — state for a two-letter abbreviation or a spelled-out state name, county when the name contains the word \"County\" or \"Parish\", county then place for the word \"Borough\" (an Alaska borough is a county, a PA or NJ borough a place), tract for the word \"Tract\", otherwise place (incorporated places and census-designated places together) with a fallback to county, where a census-designated place answers only when no incorporated place or county has the exact name — \"Arlington, VA\" is Arlington County, and set \"place\" to reach the Arlington CDP. When the state suffix is one of the twelve states whose towns and townships govern like incorporated places (CT, ME, MA, MI, MN, NH, NJ, NY, PA, RI, VT, WI), county subdivision follows county in that chain: a town or township named exactly the input outranks a CDP of that name and a place with a longer name (\"Cherry Hill, NJ\" is Cherry Hill township, not Cherry Hill Mall CDP), while a county named exactly it still answers (\"Plymouth, MA\" is Plymouth County, and the notice names Plymouth town). Elsewhere a county subdivision is a statistical census county division or a township without a place's powers — some, as in Ohio and Illinois, have a government of their own — and is never auto-detected; set \"county subdivision\" to resolve one in any state. The other four are never auto-detected and must be set explicitly, because their names overlap city names — \"metropolitan statistical area/micropolitan statistical area\" covers both metro and micro areas and yields a 5-digit code, \"combined statistical area\" yields a 3-digit code, \"consolidated city\" covers the eight merged city-county governments (Nashville-Davidson, Louisville/Jefferson County, Indianapolis, Athens-Clarke County, Augusta-Richmond County, Butte-Silver Bow, Milford CT, Greeley County KS), and \"economic place\" yields the 8-digit code ecnbasic 2022 publishes a place under: the 3-digit county it lies in (000 when it spans counties) followed by its 5-digit place code. Economic places are the incorporated places, census-designated places, and county subdivisions the 2022 Economic Census tabulates, plus each county's remainder (\"Balance of Adams County, WA\"). Setting it explicitly also overrides auto-detection — \"New York\" auto-detects as the state, so New York City needs \"place\" — and an explicit level is searched first for a name that starts with a number, which auto-detection reads as a street address: \"15025 UT, MN\" at \"county subdivision\" is a Minnesota unorganized territory. A street address that level has no row for still resolves through the Census Geocoder, or with county_fips set is county_scope_unsupported. Tract and zip code tabulation area names are generated from their codes (\"Census Tract 71.01\"), so at those levels such a name goes straight to the geocoder.",
+            "type": "string",
+            "enum": [
+              "state",
+              "county",
+              "county subdivision",
+              "place",
+              "tract",
+              "metropolitan statistical area/micropolitan statistical area",
+              "combined statistical area",
+              "consolidated city",
+              "zip code tabulation area",
+              "economic place"
+            ]
+          },
+          "county_fips": {
+            "description": "County FIPS code to resolve within — 1 to 3 digits, zero-padded here to the 3 the Census stores. A tract name is unique only inside its county, and a town or township name can repeat across a state's counties, so a name matching two counties comes back as ambiguous_name until this is set: take the countyFips of the candidate you want from that error and re-call. Only county, county subdivision, and tract sit within a county, so this restricts resolution to those three levels — pairing it with any other geography_type, or with a street address, is a county_scope_unsupported error rather than a scope quietly dropped. census_query_data takes the same code as its own county_fips.",
+            "type": "string",
+            "pattern": "^\\d{1,3}$"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "census_query_data",
+      "description": "Query a Census dataset for one or more variables at one geography, a list of geographies at the same level, or every geography at a level. Pass group with a table ID (e.g. \"B01001\") to retrieve every column of one table in a single call, beside or in place of variables and outside the 49-code limit. Accepts FIPS codes for the target geography — use census_resolve_geography to convert place names to FIPS when needed. On ACS datasets, labeled estimates and margin-of-error values are returned together (the comparison profiles publish no margins), and the negative sentinel values the Census writes for an estimate or margin of error it cannot publish are decoded into the meanings the Census gives them rather than passed through as raw numbers. A value cbp, ecnbasic, or nonemp withheld is stored as 0 beside a flag, and is reported as withheld, with the meaning of its flag, rather than as a zero. Pass geography_fips as \"*\" for every geography at the level within the parent, or as a comma-separated list of codes (\"06,53\") for several: rows come back in GEOID order, up to limit per call (default 50, at most 500), with totalCount giving how many matched and offset reaching the rest — the order is not a ranking, so use census_compare_geographies to rank. The notice names any listed code that no row came back for. On the business datasets (cbp, ecnbasic, nonemp), pep/charv, dec/ddhca, dec/ddhcb, and acs/acs1/spp, use predicates to filter by industry, size class, or population group — an omitted filter can default to a total or one category. In nonemp 2002, omitting NAICS2002 returns all published industries. Read the code and label in record.NAICS2002 or pass predicates {\"NAICS2002\": \"00\"} for the total. Each row names the defaults that were applied in applied_filters, and census_list_predicate_values enumerates the codes a dimension accepts. Some dec/ddhca and dec/ddhcb tables split the population groups between them, publishing each group at a geography in only one table of the family, so where a result can be missing a group, a geography, or a value, the notice names the sibling tables to look in. One geography can also come back on more than one row: pep/charv publishes an April estimates base alongside its July estimate, and each row carries a record field saying which it is.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "variables": {
+            "description": "Variable codes to retrieve (e.g., [\"B19013_001E\", \"B19013_001M\"]). Optional when group names a table — one of the two is required. An entry can hold several codes separated by commas, semicolons, or spaces, and punctuation around a code is dropped: \"B19013_001E, B19013_001M\" is two codes and \"B19013_001E.\" is one. A code holding any character other than a letter, digit, or underscore fails as variable_not_found before any request, naming each such code. Codes are matched regardless of case and sent in the dataset's own spelling, which keys the response: \"b19013_001e\" reads as B19013_001E, and \"cp03_2024to2019_062ss\" as the comparison profiles' mixed-case significance column CP03_2024to2019_062SS. A code the dataset does not list is sent uppercased. At most 49 codes per call, counted after entries are split: the Census API accepts 50 columns per request and every query also sends NAME. A table in group is not counted, and neither is a code listed here that the table returns, which is sent once. On datasets where a label column is added for each filter dimension left unset, or record columns are added (cbp, ecnbasic, nonemp, pep/charv, dec/ddhca, dec/ddhcb, acs/acs1/spp), the maximum is lower, and too_many_variables states the exact number for the query. Use census_search_variables to find codes, or group to retrieve every column of one table — an entry written \"group(B01001)\" here reads as group. On ACS datasets only, apart from the comparison profiles (acs/acs5/cprofile, acs/acs1/cprofile), which publish none, each estimate has a margin-of-error counterpart at the same code with the E suffix swapped for M — request both to get the margin alongside the estimate. Other dataset families (pep, dec, cbp, ecnbasic, nonemp, geoinfo) publish no margins of error, and an E-final code there is an ordinary code with no M sibling. A code can also name a text column rather than a measure — GEO_ID, on every dataset, is the nationally unique geography identifier and comes back under value with estimate null, which is the code to request when a stable join key is what is wanted. So does a code column, as the dataset writes it, leading zeros kept: a geography code such as STATE (\"01\") or COUNTY (\"001\"), or a category code such as pep/charv AGE (\"0100\"), cbp NAICS2017 (\"722511\") and EMPSZES (\"001\"), or acs/acs1/spp POPGROUP (\"001\"), which passes back unchanged as a predicate. A filter dimension named here with no predicate for it — cbp EMPSZES, pep/charv AGE or YEAR, POPGROUP — is a breakdown, as a \"*\" predicate is: each geography comes back on one row per category, labelled in record, and the dimension takes no default in applied_filters. Set it in predicates as well to keep one category.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "group": {
+            "description": "A table ID whose every column to retrieve (e.g., \"B01001\" for sex by age, \"DP05\", \"S1701\", \"P1\"), beside or in place of variables — one of the two is required. Matched regardless of case and sent in the dataset's spelling. Each row keys any variables codes first, then the table's columns in line order: estimates paired with their margins of error on ACS as variables codes are, the margin-of-error columns themselves, and the comparison profiles' significance (SS) columns. Annotation columns (a code plus A, such as B01001_001EA) are left out, since the value beside each is already decoded into the meaning its annotation gives, and the table's GEO_ID and NAME appear only when variables names them. variable_labels labels the columns. The table does not count against the 49-code limit of variables. One table per call: an entry written \"group(B01001)\" in variables reads the same way, and two different tables are refused. A table the dataset does not publish fails as variable_not_found, naming the sibling dataset that does when one is confirmed (S1701 asked of acs/acs5 is in acs/acs5/subject). Not available on cbp, ecnbasic, nonemp, pep/charv, dec/ddhca, dec/ddhcb, or acs/acs1/spp, whose tables carry filter or record dimensions: list codes in variables there. census_search_variables with the table ID as the query lists the table's variables. A whole table comes back for every geography matched, so a wide table over a broad \"*\" scope can take longer than the data request allows; narrow the geography, or list only the codes needed in variables. Blank is treated as omitted.",
+            "type": "string"
+          },
+          "ucgid": {
+            "description": "One Census geography collection, e.g. \"pseudo(310M700US42660$0500000)\" for counties in the Seattle metro area. Use the parent’s fully qualified GEO_ID from the Census data, including its variant. Child identifiers include 0500000 (county), 1400000 (tract), 1600000 (place), and 8600000 (ZCTA). Omit geography_level and the other geography scope inputs. Child data cover the full geography, including geographies that only partially intersect the parent. Some dataset vintages do not support ucgid.",
+            "type": "string",
+            "pattern": "^pseudo\\([A-Z0-9]{7}US[A-Z0-9]*\\$[A-Z0-9]{7}\\)$"
+          },
+          "geography_level": {
+            "description": "Level of the target geography (e.g., \"county\", \"tract\", \"state\", \"zip code tabulation area\"). Required with geography_fips for standard scopes; omit for ucgid. A blank value, empty or spaces only, is treated as omitted. Use census_list_geographies to see valid values for the dataset.",
+            "type": "string"
+          },
+          "geography_fips": {
+            "description": "FIPS code for the target geography (e.g., \"033\" for a county, \"*\" for every geography at the level within the parent, returned up to limit rows per call and paged with offset). Use census_resolve_geography to obtain this value — it is returned as fips_summary. It resolves no congressional, state legislative, or school district, urban area, or American Indian, Alaska Native, or Hawaiian home land area by name: \"*\" at that geography_level lists each one's name and code. The Census API matches this literally and its width follows geography_level, so it is passed through unpadded: a county is 3 digits (\"051\", not \"51\") and a tract is 6, except that dec/pl 2000 lists a tract whose code ends in 00 by its first 4 digits (\"0071\" for Tract 71), so on dec/pl 2000 such a 6-digit code is sent in that form and the notice says so. parent_fips and county_fips are zero-padded for you; this one is not. A full GEOID, as geography_geoid returns it, is also accepted at the levels whose GEOID carries its parents (county, place, school district (elementary), school district (secondary), school district (unified), state legislative district (upper chamber), state legislative district (lower chamber), economic place, congressional district, county subdivision, tract, block group, and block): it is read as those parents and the level code, so \"53053\" is county \"053\" with parent_fips \"53\", and \"0200B\" is state legislative district (upper chamber) \"00B\" with parent_fips \"02\". The parent codes are digits, as is the level code everywhere but a congressional district, whose code can also hold uppercase letters, and a state legislative district, whose code can also hold uppercase letters and a hyphen. On dec/pl 2000, legacy GEOIDs carrying a 4-digit tract still work. The parents it carries can be omitted when every listed code names the same ones, and must match it when given — a GEOID naming another parent is sent as written and returns no row. Several codes at the same level can be joined with commas — \"06,53\" for two states, or \"033,061\" with parent_fips \"53\" for two counties — each at the level's width, none of them \"*\", and with the parents a single code needs. Spaces around a code are ignored and a repeated code returns one row. Blank codes — the empty one a stray comma leaves, or one of spaces — are ignored, so a value holding no code at all counts as omitted. Rows come back in GEOID order, not list order, paged by limit and offset with totalCount, and the notice names each code no row came back for. On dec/ddhca and dec/ddhcb tables that split the population groups between them, a code whose group is published in a sibling table there has no row, and the notice names the tables to look in.",
+            "type": "string"
+          },
+          "parent_fips": {
+            "description": "State FIPS code when querying sub-state levels (e.g., \"53\" for Washington). Required for county, tract, and block-group queries, unless every geography_fips code is a full GEOID naming the same state. census_resolve_geography returns this as state_fips. With geography_fips \"*\", pass \"*\" to span every state on levels such as county and place; tract, block group, and county subdivision need one state. An empty string is treated as omitted.",
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string",
+                "pattern": "^(\\*|\\d{1,2})$",
+                "description": "1 to 2 digits, zero-padded here to the 2 the Census stores, or \"*\"."
+              }
+            ]
+          },
+          "county_fips": {
+            "description": "County FIPS code when querying tracts or block groups within a specific county (e.g., \"033\" for King County within WA). Required for tract and block-group queries scoped to a county — use alongside parent_fips (state) — unless every geography_fips code is a full GEOID naming the same county. census_resolve_geography returns this as county_fips. With geography_fips \"*\", pass \"*\" to span every county in the state; \"*\" works on the levels whose hierarchy lets it stand in for the county, such as tract and block group, and never under a tract_fips. An empty string is treated as omitted.",
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string",
+                "pattern": "^(\\*|\\d{1,3})$",
+                "description": "1 to 3 digits, zero-padded here to the 3 the Census stores, or \"*\"."
+              }
+            ]
+          },
+          "tract_fips": {
+            "description": "Census tract code scoping the query to one tract (e.g., \"007101\" for Census Tract 71.01), for the levels that sit within a tract — block group on acs/acs5, block group and block on dec/pl. census_resolve_geography returns it as tract_fips, and for a street address also returns the block_group_fips to pass as geography_fips. A tract code is unique only within its county, so it needs parent_fips and a concrete county_fips. Exactly 4 or 6 digits. Four digits name a whole-number tract by omitting its trailing 00. dec/pl 2000 lists a tract whose code ends in 00 by its first 4 digits, so there such a code is sent in that form (\"007100\" as \"0071\") and the notice says so. A full block group or block GEOID in geography_fips carries its tract, so it can stand in for this. A level that does not sit within a tract rejects it. An empty string is treated as omitted.",
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string",
+                "pattern": "^\\d{4}(\\d{2})?$",
+                "description": "Exactly 4 or 6 digits. Four digits name a whole-number tract by omitting its trailing 00."
+              }
+            ]
+          },
+          "predicates": {
+            "description": "Filter values keyed by variable code, sent as extra query parameters — e.g. {\"NAICS2017\": \"5112\"} to count only software publishers in cbp. The business datasets (cbp, ecnbasic, nonemp), pep/charv, dec/ddhca, dec/ddhcb, and acs/acs1/spp declare filter dimensions such as industry (NAICS2017/NAICS2022), legal form (LFO), size class (EMPSZES/RCPSZES), tax status (TAXSTAT), operation type (TYPOP), sex (SEX), age (AGE), and population group (POPGROUP). The Census API can apply its own default to an unset filter: the all-categories total on cbp NAICS2017, one population group on dec/ddhca and dec/ddhcb POPGROUP, one sector on ecnbasic NAICS2022, or estimate year 2020 on both pep/charv vintages. The response notice names unset dimensions, and each row carries available defaults in applied_filters. Keys are matched case-insensitively, and a blank string is treated as omitted. A value of \"*\" returns one row per category of that dimension for each geography, each row labelled with its category in record (e.g. {\"NAICS2017\": \"*\"} gives King County one row per industry) — a breakdown that can run to over a thousand rows. Naming the dimension in variables with no predicate for it does the same. Code names vary by dataset and vintage — cbp 2023 uses NAICS2017 while nonemp 2023 uses NAICS2022 — so read them from the notice or from census_search_variables. Call census_list_predicate_values for the codes a dimension accepts; NAICS values are standard North American Industry Classification System codes (51 information, 5112 software publishers), except that cbp, ecnbasic, and nonemp publish three sectors only as ranges — 31-33 manufacturing, 44-45 retail trade, and 48-49 transportation and warehousing — so a two-digit code inside one, such as 48, returns no row. Pass an array of 1–100 codes to return the published combinations of those values. Each row identifies its selected code in record, and the notice names each listed code no row came back for: the Census API leaves out a code it publishes nothing for rather than erroring. A comma in a string stays part of that one value.",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(?!\\s*\\*\\s*$)\\s*\\S[\\s\\S]*$"
+                  }
+                }
+              ]
+            },
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "dataset": {
+            "description": "Dataset to query (default: \"acs/acs5\"). Use census_list_datasets to discover valid values. Case is ignored, and a two-part code can be given by its last part alone — \"acs5\" is acs/acs5, \"pl\" is dec/pl. Three-part codes such as acs/acs5/profile must be given in full. The response echoes the resolved code.",
+            "type": "string"
+          },
+          "year": {
+            "description": "Vintage year (default: latest available for the dataset).",
+            "type": "number"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Rows per page. Default 50; a larger value returns at most 500 and says so. Rows come in GEOID order, whether geography_fips is \"*\" or a comma-separated list, a geography's records or categories in code order, and each one counts, so a geography returned as several records (pep/charv April and July) or as one row per category of a \"*\" predicate or a filter dimension named in variables takes one row each. totalCount says how many rows matched.",
+            "minimum": 1
+          },
+          "offset": {
+            "description": "Rows to skip before returning up to limit (default: 0). Pages run in GEOID order, so offset 50 with limit 50 returns rows 51–100, and the notice names the offset of the next page. An offset at or past totalCount returns no rows.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "census_compare_geographies",
+      "description": "Compare one or more variables across multiple geographies at the same level — all counties in a state, all states nationally, or a named set of specific geographies — ranked on the value of one of them, or on its share of another. Covers queries like \"compare median income across WA counties\" or \"which states have the most people below the poverty line.\" A count ranks geographies by size, not by rate, so to rank a rate, rank a published percentage: S1701_C03_001E (percent below the poverty level, dataset acs/acs5/subject), DP03_0128PE (the same percentage, acs/acs5/profile), or DP04_0047PE (percent of occupied housing units that are renter-occupied, acs/acs5/profile). Profile and subject tables reach tracts but not block groups. Where the Census publishes no percentage for the share you need, or not at your level, set denominator: the rows then rank on 100 × sort_by ÷ denominator, a share this server computes, with a margin of error derived from the two parts' margins — an approximation a published percentage's own margin does not need (e.g. B28002_013E over B28002_001E for households with no internet access). Omit within to compare all geographies nationally at the level. Suppressed values are decoded to human-readable labels rather than passed through as raw negative sentinels. On the business datasets (cbp, ecnbasic, nonemp), pep/charv, dec/ddhca, dec/ddhcb, and acs/acs1/spp, use predicates to rank within one industry, size class, or population group — an omitted filter can default to a total or one category. In nonemp 2002, pin one industry to avoid ambiguous_rows, e.g. predicates {\"NAICS2002\": \"00\"} for the total. Each row names the defaults that were applied in applied_filters, and census_list_predicate_values enumerates the codes a dimension accepts. Some dec/ddhca and dec/ddhcb tables split the population groups between them, publishing each group at a geography in only one table of the family, so a ranking on one of them leaves out the geographies whose group sits in a sibling table — the notice names those tables. A dataset that publishes several records per geography cannot be ranked until one is pinned: pep/charv publishes an April estimates base and a July estimate, so a comparison that pins neither fails with ambiguous_rows rather than giving every geography two ranks — pass predicates {\"MONTH\": \"7\"} for the July estimate.",
+      "inputSchema": {
+        "type": "object",
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Variable codes to compare (e.g., [\"B19013_001E\", \"B19013_001M\"]); the ranking is on one of them, set by sort_by, or on its share of denominator. An entry can hold several codes separated by commas, semicolons, or spaces, and punctuation around a code is dropped: \"B19013_001E, B19013_001M\" is two codes and \"B19013_001E.\" is one. A code holding any character other than a letter, digit, or underscore fails as variable_not_found before any request, naming each such code, and so does a whole table written as group(<ID>), which a comparison does not take. Codes are matched regardless of case and sent in the dataset's own spelling, which keys each row — uppercase everywhere except the comparison profiles' significance columns (CP03_2024to2019_062SS). A code the dataset does not list is sent uppercased. At most 49 codes per call, counted after entries are split: the Census API accepts 50 columns per request and every query also sends NAME. On datasets where a label column is added for each filter dimension left unset, or record columns are added (cbp, ecnbasic, nonemp, pep/charv, dec/ddhca, dec/ddhcb, acs/acs1/spp), the maximum is lower, and too_many_variables states the exact number for the comparison. A denominator lowers it too: the denominator and each part's margin of error or flag are counted apart from the codes, listed or not. On ACS datasets, add the margin-of-error counterpart of a code (same code, E suffix swapped for M) for reliability context. The ACS comparison profiles (acs/acs5/cprofile, acs/acs1/cprofile) and the other dataset families (pep, dec, cbp, ecnbasic, nonemp, geoinfo) publish no margins of error. A filter dimension named here with no predicate for it — cbp EMPSZES, pep/charv AGE or YEAR, POPGROUP — puts each geography on one row per category, as a \"*\" predicate does, which a ranking cannot hold: the comparison fails with ambiguous_rows naming it. Set it in predicates to rank one category."
+          },
+          "ucgid": {
+            "description": "One Census geography collection, e.g. \"pseudo(310M700US42660$0500000)\" for counties in the Seattle metro area. Use the parent’s fully qualified GEO_ID from the Census data, including its variant. Child identifiers include 0500000 (county), 1400000 (tract), 1600000 (place), and 8600000 (ZCTA). Omit geography_level and the other geography scope inputs. Child data cover the full geography, including geographies that only partially intersect the parent. Some dataset vintages do not support ucgid.",
+            "type": "string",
+            "pattern": "^pseudo\\([A-Z0-9]{7}US[A-Z0-9]*\\$[A-Z0-9]{7}\\)$"
+          },
+          "geography_level": {
+            "description": "The level to compare across (e.g., \"state\", \"county\", \"tract\"). Required for standard scopes; omit for ucgid. A blank value, empty or spaces only, is treated as omitted. Use census_list_geographies to see valid values for the dataset.",
+            "type": "string"
+          },
+          "within": {
+            "description": "State FIPS to constrain results (e.g., \"53\" to compare counties or tracts within WA only). Omit to compare all geographies at the level nationally. Use census_resolve_geography to get state_fips. Pass \"*\" to span every state on the levels whose hierarchy lets \"*\" stand in for the state, such as county and place; tract, block group, and county subdivision need one state. An empty string is treated as omitted.",
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string",
+                "pattern": "^(\\*|\\d{1,2})$",
+                "description": "1 to 2 digits, zero-padded here to the 2 the Census stores, or \"*\"."
+              }
+            ]
+          },
+          "within_county": {
+            "description": "County FIPS to constrain tract or block-group comparisons to a single county within the state specified by within (e.g., \"033\" for King County). Required when geography_level is \"tract\" or \"block group\" and you want county-scoped results. census_resolve_geography returns this as county_fips. Pass \"*\" to span every county in the state, which is the only way a block-group comparison reaches a whole state; \"*\" works on the levels whose hierarchy lets it stand in for the county, such as tract and block group. An empty string is treated as omitted.",
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string",
+                "pattern": "^(\\*|\\d{1,3})$",
+                "description": "1 to 3 digits, zero-padded here to the 3 the Census stores, or \"*\"."
+              }
+            ]
+          },
+          "geographies": {
+            "description": "Optional list of specific geographies to include; only these are returned. Prefer full GEOIDs — the level concatenated with its parents, e.g. \"53033\" for King County WA and \"06037\" for Los Angeles County CA — which are nationally unique and so work across states. Bare level codes (\"033\") are also accepted but match that code under every parent the comparison leaves open: in every state unless within names one, and in every county unless within_county does. A GEOID is easiest taken from the geography_geoid field of a census_query_data or census_compare_geographies row; from census_resolve_geography, concatenate state_fips, then county_fips when it is present, then fips_summary. On dec/pl 2000, whole-number tracts have a 4-digit bare code (\"0071\") and a full GEOID (\"53033007100\"). The 6-digit bare code (\"007100\") and legacy short GEOID (\"530330071\") also match. Entries that match nothing, and bare codes that match more than one geography, are named in the response notice. Blank entries are ignored, so a list of nothing but blanks compares every geography in scope, as an empty list does.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "predicates": {
+            "description": "Filter values keyed by variable code, applied to every geography in the comparison — e.g. {\"NAICS2017\": \"5112\"} to rank counties by their software-publisher establishment count in cbp. The business datasets (cbp, ecnbasic, nonemp), pep/charv, dec/ddhca, dec/ddhcb, and acs/acs1/spp declare filter dimensions such as industry (NAICS2017/NAICS2022), legal form (LFO), size class (EMPSZES/RCPSZES), tax status (TAXSTAT), operation type (TYPOP), sex (SEX), age (AGE), and population group (POPGROUP). For nonemp 2002, set NAICS2002 to select one industry. For defaulted dimensions the Census API substitutes its own value, which is the all-categories total on cbp NAICS2017 but a single population group on dec/ddhca and dec/ddhcb POPGROUP and a single sector on ecnbasic NAICS2022 — so a ranking can read like an overall one without being it. Every dimension left unset here and not named in variables is named in the response notice and its applied default is echoed per row in applied_filters. Keys are matched case-insensitively, and a blank value is treated as omitted. A value of \"*\", or the dimension named in variables, returns every geography once per category of that dimension, which a ranking cannot hold, so it fails with ambiguous_rows naming the dimension to pin — use census_query_data for a per-category breakdown. Code names vary by dataset and vintage — cbp 2023 uses NAICS2017 while nonemp 2023 uses NAICS2022 — so read them from the notice or from census_search_variables. Call census_list_predicate_values for the codes a dimension accepts; NAICS values are standard North American Industry Classification System codes (51 information, 5112 software publishers), except that cbp, ecnbasic, and nonemp publish three sectors only as ranges — 31-33 manufacturing, 44-45 retail trade, and 48-49 transportation and warehousing — so a two-digit code inside one, such as 48, returns no row.",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "dataset": {
+            "description": "Dataset to query (default: \"acs/acs5\"). Use census_list_datasets for valid values. Case is ignored, and a two-part code can be given by its last part alone — \"acs5\" is acs/acs5, \"pl\" is dec/pl. Three-part codes such as acs/acs5/profile must be given in full. The response echoes the resolved code.",
+            "type": "string"
+          },
+          "year": {
+            "description": "Vintage year (default: latest available for the dataset).",
+            "type": "number"
+          },
+          "sort_by": {
+            "description": "Variable code to rank on (default: the first code in variables), read like a variables entry: matched regardless of case, with punctuation around it dropped (\"b19013_001e.\" is B19013_001E). Must be one of the requested codes, and only one, or the call fails with sort_by_not_requested. Geographies rank on that code's own value, so a count ranks by size and only a published percentage such as S1701_C03_001E or DP03_0128PE ranks by rate — unless denominator is set, when they rank on the code's share of it. A code column such as COUNTY or NAICS2017 holds codes rather than numbers and ranks nothing.",
+            "type": "string"
+          },
+          "denominator": {
+            "description": "Variable code to divide sort_by by, read like sort_by (one code, matched regardless of case, punctuation around it dropped), usually the total sort_by counts part of — e.g. B28002_001E (households) for B28002_013E (households with no internet access). When set, the rows rank on each one's share, 100 × sort_by ÷ denominator, which each row carries in share with its margin of error, and share_of names the two codes. Prefer a published percentage where one answers the question at your level: this share is computed here, and its margin is derived from the two parts' margins by the Census formulas, a proportion when both codes are lines of one detailed (B or C) table and the denominator's line holds sort_by's, a ratio otherwise. The denominator need not be among variables: it is added, returned beside them, and counts toward the column limit with each part's margin-of-error column (ACS) or flag column (cbp, ecnbasic, nonemp). A zero denominator, or a part that holds text, was withheld, falls in an open-ended interval (open_ended), or is empty, leaves a row without a share, ranked after every share. Blank, empty or spaces only, is treated as omitted. Several codes or text that names no column fail with invalid_denominator before any request.",
+            "type": "string"
+          },
+          "sort_dir": {
+            "description": "Sort direction (default: \"desc\" — highest value first).",
+            "type": "string",
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Geographies per page. Default 50; a larger value returns at most 500 and says so. totalCount counts the matched set before paging; nextOffset reaches the next page.",
+            "minimum": 1
+          },
+          "offset": {
+            "description": "Rows to skip in the sorted matched set (default: 0), not a rank. Equal numeric values — estimates, or shares when denominator is set — share competition ranks and are ordered by GEOID. An offset at or past totalCount returns no rows.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "variables"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
