@@ -8,6 +8,8 @@
 
 > **2026-12-28 status note (specification v0.1.21).** The sub-type table in §7 says that a reinstatement gives the status `active`. A reinstatement that moves the status returns the node to `superseded` when a signer-matched `supersedes` precedes it in the chain, and to `active` otherwise ([ADR-0042](0042-verification-results-and-proved-time.md); specification §8.10.1). The text of this record is unchanged.
 
+> **2026-12-29 status note (specification v0.1.22).** The `publisher-only` rule, below, compares the attestation's `signer.identifier` with the target node's `signer.identifier`. For a target whose package names no signer, or whose package is not at hand, specification §8.10.1 states what the attestation is matched against ([ADR-0042](0042-verification-results-and-proved-time.md)). The text of this record is unchanged.
+
 ## Context
 
 The G1 envelope-shape cohort ([ADR-0007](0007-content-canonicalization.md) + [ADR-0008](0008-multihash-content-hash.md)) named the off-log content's canonicalization rule via `contentCanonicalization`, committed envelope-level canonicalization to RFC 8785 JCS, and reshaped `contentHash` as a multihash digest set. The cohort sharpens *how* a single signed envelope carries a payload and how a verifier checks it. It does not, however, name *what kinds of payloads exist* or how a payload of one kind references a payload of another.
