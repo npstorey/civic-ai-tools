@@ -1,8 +1,8 @@
 {
   "schema": "civic-inventory/4",
   "id": "civic",
-  "version": "2026-12-28.2",
-  "note": "Version 12 (hub issue 409): version 11's entries, and three curated server entries whose tools are data: NYC 311 (nyc-311), the New York City Council (nyc-council) and the NY Data Registry (ny-data-registry), whose tools file holds 12 of its server's 13 tools. The Socrata server's description says which source answers three kinds of NYC 311 question where an NYC 311 source is listed. Every other entry is unchanged.",
+  "version": "2026-12-29.1",
+  "note": "Version 13 (hub issue 411): version 12's entries, with the logging lines of four of them changed, each new line from the holder's own page: BetaNYC in NYC 311 (nyc-311), Granicus and the New York City Council in the Council's server (nyc-council), GitHub in the NY Data Registry (ny-data-registry), and one line for the City of New York in NYC 311 and City Record's dedicated server (nyc-record-server). Every other entry is unchanged. Portal names, owners, places and types come in part from dataportals-registry by Dateno (Common Data Index), https://github.com/datenoio/dataportals-registry, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. This project selected and changed the data.",
   "entries": [
     {
       "kind": "server",
@@ -841,8 +841,15 @@
               "statedBy": "manifest",
               "holder": "City of New York",
               "keeps": "content",
-              "retention": "The policy is NYC.gov's. It does not say what the City's 311 API records, or for how long.",
+              "retention": "The statement gives no period, and does not name the City's 311 API or its open data site.",
               "statementUrl": "https://www.nyc.gov/main/nyc-gov-privacy-policy",
+              "readOn": "2026-12-28"
+            },
+            {
+              "statedBy": "manifest",
+              "holder": "BetaNYC",
+              "keeps": "not-stated",
+              "statementUrl": "https://www.beta.nyc/privacy-policy/",
               "readOn": "2026-12-28"
             }
           ]
@@ -878,7 +885,16 @@
         "addedOn": "2026-12-28",
         "from": "hand",
         "by": "an IMPL agent (Claude Opus 5.6) for hub issue 409, from the package at version 1.6.0, its repository at the commit the hosting variant names, and a checklist of statements quoted from that repository and from the data holders' pages, all confirmed on 2026-12-28. The hosting variant's commit is npm's statement for this version (gitHead). The package's 6 files outside dist/ equal the repository's files at that commit; dist/ was not compared with it. The tools file is the package's whole tools/list at that version, 24 tools, captured on 2026-12-28 by the hub's scripts/onboarding/probe.mjs with no key set: each tool's name, description and inputSchema",
-        "sourceUrl": "https://github.com/BetaNYC/nyc-311-mcp/tree/6f6bd7e20d85672130d1851adf982c2bbd60a22b"
+        "sourceUrl": "https://github.com/BetaNYC/nyc-311-mcp/tree/6f6bd7e20d85672130d1851adf982c2bbd60a22b",
+        "read": [
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 411, by the owner's ruling there: the hosting variant's logging names BetaNYC, and the City of New York's line says what the City's statement does not name, each from the holder's privacy page as read on 2026-12-28",
+            "readOn": "2026-12-29",
+            "changed": [
+              "hostings"
+            ]
+          }
+        ]
       },
       "toolsRef": {
         "toolNames": [
@@ -946,6 +962,20 @@
             {
               "statedBy": "instance",
               "role": "sandbox-platform"
+            },
+            {
+              "statedBy": "manifest",
+              "holder": "Granicus",
+              "keeps": "not-stated",
+              "statementUrl": "https://granicus.com/trust-center/privacy-policy/",
+              "readOn": "2026-12-28"
+            },
+            {
+              "statedBy": "manifest",
+              "holder": "New York City Council",
+              "keeps": "not-stated",
+              "statementUrl": "https://council.nyc.gov/privacy-statement/",
+              "readOn": "2026-12-28"
             }
           ]
         }
@@ -980,7 +1010,16 @@
         "addedOn": "2026-12-28",
         "from": "hand",
         "by": "an IMPL agent (Claude Opus 5.6) for hub issue 409, from the package at version 2.12.0, its repository at the commit the hosting variant names, and a checklist of statements quoted from that repository and from the data holders' pages, all confirmed on 2026-12-28. The hosting variant's commit is npm's statement for this version (gitHead). The package's 12 files outside dist/ equal the repository's files at that commit; dist/ was not compared with it. The tools file is the package's whole tools/list at that version when a token is set and no local index is built, 12 tools, captured on 2026-12-28 by the hub's scripts/onboarding/probe.mjs with a placeholder for the token: each tool's name, description and inputSchema",
-        "sourceUrl": "https://github.com/BetaNYC/nyc-council-mcp/tree/efe3da2e592488d77f5e57524955bbf50d0ddacd"
+        "sourceUrl": "https://github.com/BetaNYC/nyc-council-mcp/tree/efe3da2e592488d77f5e57524955bbf50d0ddacd",
+        "read": [
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 411, by the owner's ruling there: the hosting variant's logging names Granicus and the New York City Council, each from its own privacy page as read on 2026-12-28",
+            "readOn": "2026-12-29",
+            "changed": [
+              "hostings"
+            ]
+          }
+        ]
       },
       "toolsRef": {
         "toolNames": [
@@ -1037,6 +1076,14 @@
             {
               "statedBy": "instance",
               "role": "sandbox-platform"
+            },
+            {
+              "statedBy": "manifest",
+              "holder": "GitHub",
+              "keeps": "metadata",
+              "retention": "The statement gives no period for these logs, and does not name the two download hosts.",
+              "statementUrl": "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
+              "readOn": "2026-12-29"
             }
           ]
         }
@@ -1070,7 +1117,16 @@
         "addedOn": "2026-12-28",
         "from": "hand",
         "by": "an IMPL agent (Claude Opus 5.6) for hub issue 409, from the package at version 0.5.0, its repository at the commit the hosting variant names, and a checklist of statements quoted from that repository and from the data holders' pages, all confirmed on 2026-12-28. The hosting variant's commit is npm's statement for this version (gitHead). The package's 20 files outside dist/ equal the repository's files at that commit; dist/ was not compared with it. The tools file holds 12 of the 13 tools in the package's tools/list at that version, captured on 2026-12-28 by the hub's scripts/onboarding/probe.mjs: each tool's name, description and inputSchema, in the server's order. It leaves out one, check_source, which this inventory does not offer. The source names three of the outbound hosts; release-assets.githubusercontent.com is where GitHub sent the download of the dataset index on 2026-12-28",
-        "sourceUrl": "https://github.com/BetaNYC/ny-data-registry-mcp/tree/6cbc772d55743f99ea8439f78c9066ca370849b3"
+        "sourceUrl": "https://github.com/BetaNYC/ny-data-registry-mcp/tree/6cbc772d55743f99ea8439f78c9066ca370849b3",
+        "read": [
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 411, by the owner's ruling there: the hosting variant's logging names GitHub, from its privacy statement as read on 2026-12-29",
+            "readOn": "2026-12-29",
+            "changed": [
+              "hostings"
+            ]
+          }
+        ]
       },
       "toolsRef": {
         "toolNames": [
@@ -1128,9 +1184,10 @@
             {
               "statedBy": "manifest",
               "holder": "City of New York",
-              "keeps": "not-stated",
-              "statementUrl": "https://www.nyc.gov/home/privacy-policy.page",
-              "readOn": "2026-10-19"
+              "keeps": "content",
+              "retention": "The statement gives no period, and does not name the City's 311 API or its open data site.",
+              "statementUrl": "https://www.nyc.gov/main/nyc-gov-privacy-policy",
+              "readOn": "2026-12-28"
             }
           ]
         }
@@ -1162,8 +1219,17 @@
       "provenance": {
         "addedOn": "2026-12-10",
         "from": "hand",
-        "by": "City Record's dedicated server, returned as a held entry (S6a A2, hub issue 346): the server entry of inventory version 2026-11-06.1 (schema civic-inventory/2), its id kept, which City Record's pack names in its derivedFrom; the sourceId nyc-record-server and the alias nyc_record_server, since the pack holds nyc-record and nyc_record; and the api member, which version 1's entry lacked: the dataset the server reads, City Record Online (dg92-zbpx on data.cityofnewyork.us), as its description, its hosting's outbound host and the pack's guidance state it. Every other member is version 1's as it stood, the logging statement's readOn included; toolsRef names version 1's capture and hash, which the loader does not check for a held entry. The npm-package kind has no code for nyc-record-server, so the router's loader holds it and no instance offers it.",
-        "sourceUrl": "https://www.npmjs.com/package/@betanyc/nyc-record-mcp/v/1.1.0"
+        "by": "City Record's dedicated server, returned as a held entry (S6a A2, hub issue 346): the server entry of inventory version 2026-11-06.1 (schema civic-inventory/2), its id kept, which City Record's pack names in its derivedFrom; the sourceId nyc-record-server and the alias nyc_record_server, since the pack holds nyc-record and nyc_record; and the api member, which version 1's entry lacked: the dataset the server reads, City Record Online (dg92-zbpx on data.cityofnewyork.us), as its description, its hosting's outbound host and the pack's guidance state it. Every other member is version 1's as it stood, but for the City of New York's logging line, which inventory version 2026-12-29.1 states again (provenance.read); toolsRef names version 1's capture and hash, which the loader does not check for a held entry. The npm-package kind has no code for nyc-record-server, so the router's loader holds it and no instance offers it.",
+        "sourceUrl": "https://www.npmjs.com/package/@betanyc/nyc-record-mcp/v/1.1.0",
+        "read": [
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 411, by the owner's ruling there: the hosting variant's logging gives the City of New York's line as the entry nyc-311 gives it, from the City's privacy policy as read on 2026-12-28",
+            "readOn": "2026-12-29",
+            "changed": [
+              "hostings"
+            ]
+          }
+        ]
       },
       "toolsRef": {
         "toolNames": [
