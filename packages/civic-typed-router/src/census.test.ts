@@ -179,7 +179,7 @@ for (const { loaded, listed, notListed } of IN_LOOP_RULES) {
   });
 }
 
-test("C2: in-loop, only the Census rules read the directory: each other source's rule is stated when that source is loaded, the CKAN server's and Boston OpenContext's too", async () => {
+test("C2: in-loop, of the sources offered here only the Census server's rules read the directory: each other source's rule is stated when that source is loaded, the CKAN server's and Boston OpenContext's too", async () => {
   const both = { BOSTON_OPENCONTEXT_MCP_URL: 'https://boston.example.org', CKAN_MCP_URL: 'https://ckan.example.org' };
   const on = { ...both, CENSUS_HOSTING: 'sandbox' };
   // Boston OpenContext loaded, the CKAN server listed and not loaded.

@@ -80,6 +80,10 @@
 // already take the entry's own words; what is left in a golden is Boston
 // OpenContext's guidance, three lines, in every prompt with that source.
 //
+// Socrata's preamble entry gained one sentence (hub issue 409), a stated delta
+// of its own (`__fixtures__/socrata-words.mjs`, the entry's words written out,
+// old and new), in every prompt and nowhere else.
+//
 // The fixture is read, never written: its two files' blobs are pinned at the
 // gate, and the capture script beside it is how they are regenerated.
 
@@ -105,6 +109,7 @@ import {
   type McpRegistryEnv,
 } from './index.ts';
 import { CENSUS_WORDS, censusWordsNow } from './__fixtures__/census-words.mjs';
+import { SOCRATA_WORDS, socrataWordsNow } from './__fixtures__/socrata-words.mjs';
 import { dataCommonsV2Names, dataCommonsV2Prompt, dataCommonsV2Tools, OLD_TOOL_NAMES } from './__fixtures__/data-commons-v2-delta.mjs';
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__', 'app-goldens.json');
@@ -245,11 +250,13 @@ const hostedNewNames = (goldenNames: readonly string[]): [string, string][] => {
  *  (`__fixtures__/data-commons-v2-delta.mjs`).
  *  The capture's own words are otherwise unchanged but for Boston
  *  OpenContext's guidance, whose changed lines (hub issue 379) are put into
- *  the words `__fixtures__/census-words.mjs` states. */
+ *  the words `__fixtures__/census-words.mjs` states, and for Socrata's
+ *  preamble entry, which gains the sentence `__fixtures__/socrata-words.mjs`
+ *  states (hub issue 409). */
 const DATA_COMMONS_V2 = {
   tools: (output: string): string => dataCommonsV2Tools(output, DATA_COMMONS_ENTRY.tools),
   prompt: (capture: { output: string; publicationHost: string | null }): string =>
-    dataCommonsV2Prompt(censusWordsNow(capture.output, ['boston-opencontext guidance']), capture.publicationHost, {
+    dataCommonsV2Prompt(socrataWordsNow(censusWordsNow(capture.output, ['boston-opencontext guidance'])), capture.publicationHost, {
       entry: civicPreambleEntry('data-commons'),
       skill: dataCommonsSkill(capture.publicationHost),
     }),
@@ -508,6 +515,14 @@ test("goldens: the changed words (hub issue 379) are in a golden once each or no
   for (const capture of goldens.prompts) {
     const found = lines.map(({ before }) => capture.output.split(before).length - 1);
     assert.deepEqual(found, withBoston.includes(capture) ? [1, 1, 1] : [0, 0, 0], capture.id);
+  }
+});
+
+test("goldens: Socrata's preamble entry (hub issue 409) is in every prompt golden once, in its words from before, and its description in none", () => {
+  const [preamble, description] = SOCRATA_WORDS;
+  for (const capture of goldens.prompts) {
+    assert.equal(capture.output.split(preamble!.before).length, 2, capture.id);
+    assert.ok(!capture.output.includes(description!.before), capture.id);
   }
 });
 

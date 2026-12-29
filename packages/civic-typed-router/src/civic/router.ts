@@ -38,8 +38,8 @@
 // the directory, which reads each offered entry's `alias`, `description` and
 // `freshness`; the first-step tool, which reads each one's `alias`; and the
 // in-loop prompt, the directory followed by the composition over the loaded
-// sources without its intro, the preamble's rules for U.S. Census Bureau
-// figures read from the directory. And, in both views' terms, the harness
+// sources without its intro, some of the preamble's rules read from the
+// directory (`composePreamble`). And, in both views' terms, the harness
 // definition, which reads the offered source ids and takes the components
 // from the consumer.
 //
@@ -363,7 +363,8 @@ export interface CivicRouter {
    *  the directory set (manifest order) without its intro: its preamble, one
    *  block per loaded source, its outro. Since 0.15.0 the preamble's rules
    *  for U.S. Census Bureau figures read the directory set: `us-census`
-   *  listed there counts as offered, loaded or not (`composePreamble`). With
+   *  listed there counts as offered, loaded or not (`composePreamble`). Since
+   *  0.16.0 so do `nyc-311`, `nyc-council` and `ny-data-registry`. With
    *  nothing loaded it is `directoryPrompt(input)` and calls no fetcher. */
   aliasedInLoopSystemPrompt(input: InLoopSystemPromptInput): Promise<string>;
   /** The harness definition of a composition: `{ domain: 'civic', sources,
@@ -494,7 +495,7 @@ export function createCivicRouter(manifest: CivicManifest = CIVIC_MANIFEST): Civ
   // `withIntro` false leaves the intro out: the preamble opens the text, so
   // the result is the full composition less its intro and the blank line
   // after it (the civic preamble is never empty). `listed` is the in-loop
-  // prompt's directory, which the preamble's Census rules read.
+  // prompt's directory, which some of the preamble's rules read.
   const compose = (view: SourceView, input: BuildSystemPromptInput, withIntro = true, listed?: readonly string[]): Promise<string> => {
     const offer = offerInputs(input.configured);
     const entries = (offeredEntries(offer.entries, offer.addresses, input.selection) as CivicManifestEntry[]).filter(modelReads);

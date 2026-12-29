@@ -9,6 +9,8 @@
 //
 // Since 0.13.2 the words of three sources in code changed (hub issue 379):
 // `__fixtures__/census-words.mjs` writes out each changed line, old and new.
+// And Socrata's preamble entry gained one sentence (hub issue 409):
+// `__fixtures__/socrata-words.mjs` writes the entry out, old and new.
 // WORDS_MOVED names every output that holds one, with the texts it is from.
 // Each is compared with 0.13.2's with those lines put back into their old
 // words, so any other difference in it fails; so does a changed line in an
@@ -32,6 +34,7 @@ import { dirname, join } from 'node:path';
 import * as router from './index.ts';
 import { EXAMPLE_ALIAS, EXAMPLE_SOURCE_ID, EXAMPLE_TOOLS_PATH, exampleFunctionTools, exampleHeldEntry, exampleToolsFile, withExample } from './__fixtures__/example-source.mjs';
 import { censusWordsBefore } from './__fixtures__/census-words.mjs';
+import { socrataWordsBefore } from './__fixtures__/socrata-words.mjs';
 import { bytesOf, FROZEN_INVENTORIES, outputsOf } from './__fixtures__/inventory-outputs.mjs';
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__');
@@ -40,15 +43,17 @@ const PUBLISHED: { version: string; inventories: Record<string, { released: Hash
   readFileSync(join(FIXTURES, 'inventory-outputs-0.13.2.json'), 'utf8'),
 );
 const frozen = (version: string): router.InventoryDocument => JSON.parse(readFileSync(join(FIXTURES, 'inventories', `${version}.json`), 'utf8'));
-/** Each output's hash with the changed lines of `census-words.mjs` put back
- *  into 0.13.2's words, and the outputs that held one, each with the texts
- *  its lines are from. */
+/** Each output's hash with the changed lines of `census-words.mjs` and
+ *  `socrata-words.mjs` put back into 0.13.2's words, and the outputs that held
+ *  one, each with the texts its lines are from. */
 const readOutputs = (outputs: Record<string, unknown>): { hashes: Hashes; moved: Record<string, string[]> } => {
   const hashes: Hashes = {};
   const moved: Record<string, string[]> = {};
   for (const [name, value] of Object.entries(outputs)) {
-    const { bytes, places } = censusWordsBefore(bytesOf(value));
-    hashes[name] = router.sha256Hex(bytes);
+    const census = censusWordsBefore(bytesOf(value));
+    const socrata = socrataWordsBefore(census.bytes);
+    const places = [...census.places, ...socrata.places];
+    hashes[name] = router.sha256Hex(socrata.bytes);
     if (places.length > 0) moved[name] = places;
   }
   return { hashes, moved };
@@ -63,20 +68,21 @@ const SELECTIONS = ['all', 'picked'];
 
 /** The outputs whose words moved, in every case, and which texts' lines each
  *  holds: a source's entry (its guidance), and each prompt that states the
- *  source. An in-loop prompt here loads the first three sources offered, so
+ *  source; Socrata is in every one. An in-loop prompt here loads the first three sources offered, so
  *  the CKAN server's guidance is in none. */
 const DATA_COMMONS_WORDS = ['data-commons guidance', 'data-commons preamble entry'];
+const SOCRATA_ENTRY_WORDS = 'socrata preamble entry';
 const WORDS_MOVED: Record<string, string[]> = {
   'entry: data-commons': ['data-commons guidance'],
   'entry: ckan-server': ['ckan-server guidance'],
   'entry: boston-opencontext': ['boston-opencontext guidance'],
-  'unset, all: prompt': DATA_COMMONS_WORDS,
-  'unset, all: in-loop prompt': DATA_COMMONS_WORDS,
-  ...Object.fromEntries(CONFIGURATIONS.flatMap((configuration) => ['prompt', 'in-loop prompt'].map((name) => [`${configuration}, picked: ${name}`, DATA_COMMONS_WORDS]))),
+  'unset, all: prompt': [...DATA_COMMONS_WORDS, SOCRATA_ENTRY_WORDS],
+  'unset, all: in-loop prompt': [...DATA_COMMONS_WORDS, SOCRATA_ENTRY_WORDS],
+  ...Object.fromEntries(CONFIGURATIONS.flatMap((configuration) => ['prompt', 'in-loop prompt'].map((name) => [`${configuration}, picked: ${name}`, [...DATA_COMMONS_WORDS, SOCRATA_ENTRY_WORDS]]))),
   ...Object.fromEntries(
     ['on', 'locked'].flatMap((configuration) => [
-      [`${configuration}, all: prompt`, [...DATA_COMMONS_WORDS, 'ckan-server guidance', 'boston-opencontext guidance']],
-      [`${configuration}, all: in-loop prompt`, [...DATA_COMMONS_WORDS, 'boston-opencontext guidance']],
+      [`${configuration}, all: prompt`, [...DATA_COMMONS_WORDS, 'ckan-server guidance', 'boston-opencontext guidance', SOCRATA_ENTRY_WORDS]],
+      [`${configuration}, all: in-loop prompt`, [...DATA_COMMONS_WORDS, 'boston-opencontext guidance', SOCRATA_ENTRY_WORDS]],
     ]),
   ),
 };

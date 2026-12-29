@@ -2,7 +2,7 @@
   "schema": "civic-inventory/4",
   "id": "civic",
   "version": "2026-12-28.2",
-  "note": "Version 12 (hub issue 409): version 11's entries, and three curated server entries whose tools are data: NYC 311 (nyc-311), the New York City Council (nyc-council) and the NY Data Registry (ny-data-registry), whose tools file holds 12 of its server's 13 tools. Every other entry is unchanged.",
+  "note": "Version 12 (hub issue 409): version 11's entries, and three curated server entries whose tools are data: NYC 311 (nyc-311), the New York City Council (nyc-council) and the NY Data Registry (ny-data-registry), whose tools file holds 12 of its server's 13 tools. The Socrata server's description says which source answers three kinds of NYC 311 question where an NYC 311 source is listed. Every other entry is unchanged.",
   "entries": [
     {
       "kind": "server",
@@ -10,7 +10,7 @@
       "alias": "socrata",
       "sourceId": "socrata",
       "displayName": "Socrata MCP Server",
-      "description": "Socrata open data portals: records that cities and states publish, such as 311 requests, building permits, inspections, crime, housing violations, payroll, licenses and transit ridership. Covers NYC, Chicago, SF, Seattle, LA, state portals such as data.ny.gov, and hundreds of other portals. Cannot reach Boston's city data, and returns only the datasets each portal's publisher posts, so it is not the source for census demographics.",
+      "description": "Socrata open data portals: records that cities and states publish, such as 311 requests, building permits, inspections, crime, housing violations, payroll, licenses and transit ridership. Covers NYC, Chicago, SF, Seattle, LA, state portals such as data.ny.gov, and hundreds of other portals. Where an NYC 311 source is listed, use that source for how to report a problem, one request's status and 311 requests in one New York City community or Council district; otherwise use this one for 311 data. Cannot reach Boston's city data, and returns only the datasets each portal's publisher posts, so it is not the source for census demographics.",
       "freshness": "Live: queries reach the portal when they are made (a row fetched by its ID may be reused for up to five minutes); each dataset updates on its publisher's schedule.",
       "freshnessSource": "socrata-mcp-server at 3163601 (0.9.2), the hosted Socrata server: get_data sends its catalog, query and metrics requests to the portal on each call (src/tools/socrata-tools.ts); fetch keeps a result for five minutes (src/utils/cache.ts, documentCache).",
       "configuration": {
@@ -69,6 +69,13 @@
             "readOn": "2026-12-27",
             "changed": [
               "categories"
+            ]
+          },
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 409: description says which source answers three kinds of NYC 311 question where an NYC 311 source is listed",
+            "readOn": "2026-12-28",
+            "changed": [
+              "description"
             ]
           }
         ]

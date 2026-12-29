@@ -76,11 +76,12 @@ import { toolsFromFile, type CivicToolsFiles } from './tools-file.ts';
  *  Version 11, `2026-12-28.1`, adds the U.S. Census server, a source loaded
  *  from data, which this list does not hold (hub issue 379). Version 12,
  *  `2026-12-28.2`, adds three more such sources, `nyc-311`, `nyc-council` and
- *  `ny-data-registry` (hub issue 409). */
+ *  `ny-data-registry`, and a sentence to the Socrata server's description
+ *  (hub issue 409). */
 export const CIVIC_INVENTORY = Object.freeze({
   id: 'civic',
   version: '2026-12-28.2',
-  hash: '1f26f74ed1d664e8d3cb540fe04215939e2d843b00dacb71617769c22f28243c',
+  hash: '7a8e502301639b59a3cf9fe8dcced93269c993a985a3cedbfcd66dab774ad9e3',
 });
 
 /** What the civic inventory's entries carry for the prompt frame: strings
