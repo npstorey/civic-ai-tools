@@ -2,6 +2,47 @@
 
 Factual record of what changed per published version.
 
+## 0.16.0 — 2026-12-29
+
+The words that say which source answers for New York City 311, the New York
+City Council and New York's open data portals (hub issue 409); the inventory
+moves to version 12 (`2026-12-28.2`), which adds three sources loaded from
+data: `nyc-311`, `nyc-council` and `ny-data-registry`. Their tools and
+guidance come from the inventory; the preamble's rules are the only code in
+this package that names them. `CIVIC_MANIFEST` still holds eight sources.
+
+- **What a consumer that changes nothing sees.** One sentence more in
+  Socrata's `description` and in its preamble entry, and what follows from it
+  in `searchSources`, which ranks over the descriptions: Socrata can be found
+  by the sentence's words, and the order of hits can move. No other change.
+  The sentence: "Where an NYC 311 source is listed, use that source for how
+  to report a problem, one request's status and 311 requests in one New York
+  City community or Council district; otherwise use this one for 311 data."
+  `src/nyc-sources.test.ts` holds every other byte to the published 0.15.0's
+  over inventory version 11 (`2026-12-28.1`), and
+  `src/__fixtures__/socrata-words.mjs` writes out both texts, old and new.
+- **The preamble's rules.** Each of the three sources, when offered, has one
+  rule. With `nyc-311` offered, Socrata's rule names what is left to it: the
+  311 analysis that source does not cover. With none of the three offered,
+  every rule line is 0.15.0's. In the in-loop prompt, offered means listed in
+  its directory, loaded or not, as for `us-census`; Socrata's rule is still
+  stated only when Socrata is loaded.
+- **`CIVIC_INVENTORY`** names version 12, `2026-12-28.2`, and its hash.
+- **Taking inventory version 12.** Three more entries name a tools file, so a
+  consumer, on 0.14.0 or later, passes the inventory's `tools/nyc-311.json`,
+  `tools/nyc-council.json` and `tools/ny-data-registry.json` beside
+  `tools/us-census.json` through `civicKinds({ toolsFiles })`; without any one
+  of them the load is refused. The sources are offered when `NYC_311_HOSTING`,
+  `NYC_COUNCIL_HOSTING` and `NY_DATA_REGISTRY_HOSTING` are `sandbox`, read by
+  `readManifestEnv`. The rules above are in this version only.
+  With the three switched off, `searchSources` still ranks over their words:
+  they are found only by a search given no space, but the order of other hits
+  can move.
+- **Part of a server's list.** The NY Data Registry's tools file holds 12 of
+  its server's 13 tools; its entry's `provenance` names the one left out,
+  `check_source`. A call to it is refused.
+- **Exports, signatures and runtime dependencies** (none) are 0.15.0's.
+
 ## 0.15.0 — 2026-12-28
 
 The words that say which source answers for U.S. Census Bureau figures (hub
