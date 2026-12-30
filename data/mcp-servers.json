@@ -2204,5 +2204,49 @@
     "verificationStatus": "community",
     "dateModified": "2026-10-19",
     "version": "1.3.1"
+  },
+  {
+    "id": "healthvietnam-mcp",
+    "name": "HealthVietnam MCP",
+    "description": "60 clinical tools, 52 health quizzes, and 134,700+ Vietnam medical & BHYT public facilities",
+    "repoUrl": "https://github.com/healthvietnam/healthvietnam.com",
+    "transport": [
+      "http"
+    ],
+    "categories": [
+      "civic-adjacent"
+    ],
+    "governmentLevel": [
+      "international",
+      "global"
+    ],
+    "maintainer": "healthvietnam",
+    "status": "active",
+    "dateAdded": "2026-12-30",
+    "dataSources": [
+      "134,700+ Vietnam medical & BHYT public facilities",
+      "60 clinical reference tools & 52 health quizzes"
+    ],
+    "jurisdiction": "Vietnam / Global (15 languages)",
+    "toolCount": 12,
+    "notes": "100% free, zero-auth Streamable HTTP remote MCP server at `https://healthvietnam.com/mcp` exposing 12 strictly read-only public tools (none write; all 60 clinical tools accessible via MCP; no API key required; Zero-PHI, educational reference only). Docs & SKILL.md packs + facility/tool exports are public (CC-BY-4.0) in the repository; the production edge MCP runtime is private.",
+    "docsUrl": "https://healthvietnam.com/mcp-guide",
+    "license": "CC-BY-4.0",
+    "apiKeyRequired": false,
+    "verificationStatus": "community",
+    "endpointUrl": "https://healthvietnam.com/mcp",
+    "accessLevel": "free",
+    "capabilities": {
+      "tools": true,
+      "resources": false,
+      "prompts": false
+    },
+    "tags": [
+      "public-health",
+      "vietnam",
+      "bhyt",
+      "clinical-calculators",
+      "zero-phi"
+    ]
   }
 ]

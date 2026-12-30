@@ -191,6 +191,7 @@ A directory of MCP servers for accessing civic and public data. Servers marked *
 | [mcp-wikidata](https://github.com/zzaebok/mcp-wikidata) | Wikidata | stdio | [@zzaebok](https://github.com/zzaebok) | Active | Entity search, property retrieval, SPARQL queries. Runs on Cloudflare Workers. |
 | [foiagras](https://foiagras.com/mcp/) | Government transparency / FOIA | stdio | FOIA Gras | Active | Public records, meeting minutes, local government documents. |
 | [civicnet-mcp-server](https://github.com/CivikNet/civicnet-mcp-server) | Federated civic infrastructure | stdio | [@CivikNet](https://github.com/CivikNet) | Inactive | Federated civic infrastructure with equity principles. No repository commits since 2025-06-04 (verified 2026-08-12). |
+| [HealthVietnam MCP](https://github.com/healthvietnam/healthvietnam.com) | 134,700+ Vietnam medical & BHYT public facilities, 60 clinical reference tools & 52 health quizzes | http | [@healthvietnam](https://github.com/healthvietnam) | Active | 100% free, zero-auth Streamable HTTP remote MCP server at `https://healthvietnam.com/mcp` exposing 12 strictly read-only public tools (none write; all 60 clinical tools accessible via MCP; no API key required; Zero-PHI, educational reference only). Docs & SKILL.md packs + facility/tool exports are public (CC-BY-4.0) in the repository; the production edge MCP runtime is private. |
 
 ---
 
@@ -238,7 +239,7 @@ Servers ranked by value to civic-ai-tools users, considering data breadth, quali
 
 ### Integration Notes
 
-- **53 of the 75 servers listed are stdio-only** — they work with Claude Code, Cursor, and VS Code Copilot out of the box, but not with web applications. The other 22 document an HTTP or SSE transport; see the Transport column above for which.
+- **53 of the 76 servers listed are stdio-only** — they work with Claude Code, Cursor, and VS Code Copilot out of the box, but not with web applications. The other 23 document an HTTP or SSE transport; see the Transport column above for which.
 - Adding a new server to civic-ai-tools requires: (1) adding it to `claude_desktop_config.json`, (2) writing a skill guidance doc in `docs/skills/`, and (3) testing with representative queries.
 - In the reference web app, each source's tools reach the model as `<alias>__<upstream name>` (`socrata__get_data`); the call to the server keeps the server's own name. See [ADR-0032](adr/0032-tool-naming-across-sources.md).
 - The **us-gov-open-data-mcp** server's modular loading pattern is worth studying — it lets users enable only the APIs they need, avoiding tool overload.
