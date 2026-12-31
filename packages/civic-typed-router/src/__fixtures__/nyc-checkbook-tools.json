@@ -2,19 +2,19 @@
   "_meta": {
     "description": "The NYC Checkbook MCP server's tool schemas, as its tools/list returns them at the pinned version. The router's NYC Checkbook entry carries the same schemas as code.",
     "package": "@betanyc/nyc-checkbook-mcp",
-    "version": "1.6.3",
-    "gitHead": "f013a276e37e218e93c069c585d54dc3b4e3ee00",
-    "integrity": "sha512-y8x9pXM/UEPlmq3gWA0GAeWeBcyu9AdXwbTvo/kMiDkj5ByQjyoeCgPaLyDAi0wwtj1aJ0iJ3dmORoL6L6h4gg==",
+    "version": "1.9.0",
+    "gitHead": "67c43d507f2137668d2880bcd6ee43202fe98dfe",
+    "integrity": "sha512-9FVJbPa5PAw9e5T0YX7TCbDk8Ec/JU7FsetlpF5O4jt1+nh2leai/1HuVpO44GydCxiNOh01eNHEaXSebu2C4Q==",
     "repository": "git+https://github.com/BetaNYC/nyc-checkbook-mcp.git",
     "bin": "dist/index.js",
     "script": {
       "path": "packages/civic-typed-router/src/__fixtures__/pin-nyc-checkbook-tools.mjs",
-      "sha256": "3a7435b5d11502e6f15a45987c77351ea6c1c9e5f2d40c019a1fcaeab58a1d2a"
+      "sha256": "94723613873b40f7d2f1098c7df75439e95ab8c42fec0538f85ce11b20d678a5"
     },
-    "captureDate": "2026-10-19",
+    "captureDate": "2026-12-31",
     "node": "v22.23.1",
     "resolved": {
-      "@modelcontextprotocol/sdk": "1.32.1",
+      "@modelcontextprotocol/sdk": "1.32.3",
       "zod": "3.25.76"
     },
     "install": "npm install --ignore-scripts into a fresh directory under the OS temporary directory; the server started over stdio with an empty environment",
@@ -30,14 +30,14 @@
     "protocolVersion": "2025-06-18",
     "serverInfo": {
       "name": "nyc-checkbook-mcp",
-      "version": "1.6.3"
+      "version": "1.9.0"
     },
     "capabilities": {
       "tools": {
         "listChanged": true
       }
     },
-    "instructions": null
+    "instructions": "NYC spending, contracts, budget, payroll and revenue from Checkbook NYC, the NYC Comptroller's financial transparency site, by BetaNYC. Fiscal years: the NYC fiscal year runs July 1 to June 30 and is named for the year it ends (FY2025 is July 2024 to June 2025). Agency codes are 3 digits, for example '858' for OTI/DoITT, '056' for NYPD, '040' for Education, '841' for DOT, '846' for Parks, '057' for FDNY. To check a code, call search_budget with that agency_code and page_size 1 and read the agency field. Vendor names: the contracts API has no vendor-name filter, only vendor_code, and no name-to-code lookup. To find a vendor's contracts by name, call search_spending with payee_name, read the contract_id from those checks, then call get_contract or search_contracts with it. Many contracts are held by resellers, so a product or software name may not match the contract's own vendor. Contract field names follow the API's own domain and are not normalized: registered expense and all use prime_contract_* names (prime_contract_id, prime_contract_purpose, ...); registered revenue and every pending search use plain names (contract_id, purpose, agency, ...). When someone asks where an answer's data comes from, how current or accurate it is, whether it is official, or how to check, cite, or correct it, call about_data (with a topic for one kind of data or one tool) and answer from it, naming the source and its publisher. about_data gives each source one of three answers on whether it is official. \"Publisher: … BetaNYC did not modify it.\" means it is the publisher's own record. \"BetaNYC modified this data\" means this copy is not the official record; say what BetaNYC did, name the official record and give its link. \"BetaNYC produced this\" means BetaNYC built or collected it, and it is not an official record either. Never call data official when BetaNYC modified or produced it. For who built this server, call about_betanyc; for recent fixes and corrections, call whats_changed."
   },
   "tools": [
     {
@@ -63,13 +63,18 @@
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
+      "annotations": {
+        "title": "Smart search (off by default)",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
       "execution": {
         "taskSupport": "forbidden"
       }
     },
     {
       "name": "search_contracts",
-      "description": "Search NYC registered and pending contracts with structured filters. Filter by agency, vendor_code, contract ID, date range, amount range, industry, MWBE category, and more. NOTE: the contracts API has NO vendor-name filter — vendors are filtered only by vendor_code. To find contracts by vendor NAME, use search_spending (payee_name) for checks paid to a named vendor. Many contracts are held by resellers, so a product/software name may not match the contract's own vendor. KNOWN API LIMITATION: registered revenue contracts (category 'revenue') with fiscal_year return no rows from Checkbook NYC (a match count, no records), so the tool refuses that combination without sending a request; omit fiscal_year and filter by dates instead.",
+      "description": "Search NYC registered and pending contracts with structured filters. Filter by agency, vendor_code, contract ID, date range, amount range, industry, MWBE category, and more. No vendor-name filter (vendor_code only). To find contracts by vendor name: search_spending payee_name, then its contract_id. KNOWN API LIMITATION: registered revenue contracts (category 'revenue') with fiscal_year return no rows from Checkbook NYC (a match count, no records), so the tool refuses that combination without sending a request; omit fiscal_year and filter by dates instead.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -90,7 +95,7 @@
               "all"
             ],
             "default": "expense",
-            "description": "Contract category (default: expense). Record field names follow the API's own domain and differ by shape: registered expense/all use prime_contract_* names (prime_contract_id, prime_contract_purpose, ...); registered revenue and every pending search use plain names (contract_id, purpose, agency, ...). Records are returned as the API sends them, not normalized."
+            "description": "Contract category (default: expense). Fields: registered expense/all use prime_contract_*; registered revenue and pending use plain names (contract_id, purpose)."
           },
           "fiscal_year": {
             "type": "string",
@@ -98,11 +103,11 @@
           },
           "agency_code": {
             "type": "string",
-            "description": "3-digit agency code, e.g. '858' for OTI/DoITT, '002' for DoF"
+            "description": "3-digit agency code, e.g. '056' for NYPD, '040' for Education"
           },
           "vendor_name": {
             "type": "string",
-            "description": "NOT SUPPORTED as a contracts filter — the Checkbook API has no vendor-name parameter and no name→code lookup. Supplying this returns actionable guidance (use vendor_code, or search_spending with payee_name for name search). Prefer vendor_code."
+            "description": "NOT SUPPORTED: no vendor-name filter. Use vendor_code. To find contracts by vendor name: search_spending payee_name, then its contract_id."
           },
           "vendor_code": {
             "type": "string",
@@ -204,13 +209,18 @@
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
+      "annotations": {
+        "title": "Search contracts",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
       "execution": {
         "taskSupport": "forbidden"
       }
     },
     {
       "name": "get_contract",
-      "description": "Look up a single NYC contract by its contract ID. Returns full contract details. Use this after finding a contract ID via search_contracts or search_spending. Field names follow status/category, as in search_contracts: registered expense uses prime_contract_* names, registered revenue and pending use plain names (contract_id, purpose, ...).",
+      "description": "Look up a single NYC contract by its contract ID. Returns full contract details. Use this after finding a contract ID via search_contracts or search_spending. Fields: registered expense/all use prime_contract_*; registered revenue and pending use plain names (contract_id, purpose).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -243,6 +253,11 @@
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
+      "annotations": {
+        "title": "Get one contract",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
       "execution": {
         "taskSupport": "forbidden"
       }
@@ -259,11 +274,11 @@
           },
           "agency_code": {
             "type": "string",
-            "description": "3-digit agency code"
+            "description": "3-digit agency code, e.g. '056' for NYPD, '040' for Education"
           },
           "payee_name": {
             "type": "string",
-            "description": "Payee (vendor) name"
+            "description": "Payee (vendor) name. The way to find a vendor's contracts: read contract_id from the checks."
           },
           "contract_id": {
             "type": "string",
@@ -291,7 +306,14 @@
           },
           "spending_category": {
             "type": "string",
-            "description": "'c' for capital, 'e' for expense"
+            "enum": [
+              "cc",
+              "c",
+              "p",
+              "o",
+              "ta"
+            ],
+            "description": "cc Capital Contracts, c Contracts, p Payroll, o Others, ta Trust & Agency; omit for all"
           },
           "mwbe_category": {
             "type": "string",
@@ -314,6 +336,11 @@
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
+      "annotations": {
+        "title": "Search spending",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
       "execution": {
         "taskSupport": "forbidden"
       }
@@ -330,7 +357,7 @@
           },
           "agency_code": {
             "type": "string",
-            "description": "3-digit agency code"
+            "description": "3-digit agency code, e.g. '056' for NYPD, '040' for Education"
           },
           "department_code": {
             "type": "string",
@@ -357,13 +384,18 @@
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
+      "annotations": {
+        "title": "Search budget",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
       "execution": {
         "taskSupport": "forbidden"
       }
     },
     {
       "name": "search_payroll",
-      "description": "Search NYC payroll records by agency, job title, pay frequency, pay date, or amount range. Requires fiscal_year or calendar_year. NOTE: the Checkbook NYC API does not expose employee names — payroll data is aggregated by agency/title/pay date. There is no employee-name search.",
+      "description": "Search NYC payroll records by agency, job title, pay frequency, pay date, or amount range. Requires fiscal_year or calendar_year. NOTE: no employee names, and no search by name. Each row is one unnamed payment; several can share an agency, title and pay date, so one is not the group's total.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -377,7 +409,7 @@
           },
           "agency_code": {
             "type": "string",
-            "description": "3-digit agency code, e.g. '846' for Parks"
+            "description": "3-digit agency code, e.g. '056' for NYPD, '040' for Education"
           },
           "title": {
             "type": "string",
@@ -420,6 +452,11 @@
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
+      "annotations": {
+        "title": "Search payroll",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
       "execution": {
         "taskSupport": "forbidden"
       }
@@ -440,7 +477,7 @@
           },
           "agency_code": {
             "type": "string",
-            "description": "3-digit agency code"
+            "description": "3-digit agency code, e.g. '056' for NYPD, '040' for Education"
           },
           "revenue_category": {
             "type": "string",
@@ -479,6 +516,11 @@
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
+      "annotations": {
+        "title": "Search revenue",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
       "execution": {
         "taskSupport": "forbidden"
       }
@@ -491,7 +533,7 @@
         "properties": {
           "agency_code": {
             "type": "string",
-            "description": "3-digit agency code, e.g. '858' for OTI/DoITT, '040' for NYPD"
+            "description": "3-digit agency code, e.g. '056' for NYPD, '040' for Education"
           },
           "fiscal_year": {
             "type": "string",
@@ -518,6 +560,11 @@
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
+      "annotations": {
+        "title": "Agency spending for a year",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
       "execution": {
         "taskSupport": "forbidden"
       }
@@ -534,7 +581,7 @@
           },
           "vendor_name": {
             "type": "string",
-            "description": "Prime vendor name (first 3 characters matched)"
+            "description": "Prime vendor name (first 3 characters matched). The vendor may be a reseller, not the product's maker."
           },
           "contract_id": {
             "type": "string",
@@ -609,13 +656,18 @@
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
       },
+      "annotations": {
+        "title": "Search NYCEDC contracts",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
       "execution": {
         "taskSupport": "forbidden"
       }
     },
     {
       "name": "search_nycha_contracts",
-      "description": "Search NYCHA (New York City Housing Authority) contracts (Checkbook domain Contracts_NYCHA). These are separate from citywide contracts and are reported at release / line-item granularity (purchase-order releases, funding source, program/project). Filter by fiscal year, vendor, purchase-order type, responsibility center, contract type, industry, amount, and date ranges (including approved date). Results carry a year field only when you filter by fiscal_year; without fiscal_year they carry no year or fiscal-year field. When the year matters, filter by fiscal_year (one call per year). start_date, end_date, and approved_date are per record.",
+      "description": "Search NYCHA (New York City Housing Authority) contracts (Checkbook domain Contracts_NYCHA). These are separate from citywide contracts and are reported at release / line-item granularity (purchase-order releases, funding source, program/project). Filter by fiscal year, vendor, purchase-order type, responsibility center, contract type, industry, amount, and date ranges (including approved date). Results carry a year field only when you filter by fiscal_year; without fiscal_year they carry no year or fiscal-year field. fiscal_year alone (or no filter) is refused: Checkbook NYC sends no rows for it. start_date, end_date, and approved_date are per record.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -625,7 +677,7 @@
           },
           "vendor_name": {
             "type": "string",
-            "description": "Vendor name (contains match)"
+            "description": "Vendor name (contains match). The vendor may be a reseller, not the product's maker."
           },
           "vendor_code": {
             "type": "string",
@@ -715,6 +767,89 @@
         },
         "additionalProperties": false,
         "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Search NYCHA contracts",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "whats_changed",
+      "title": "What's changed",
+      "description": "What has changed in this server, its data and its website, newest first, from the project's WHATS-CHANGED.md: new tools and pages, new data, data fixes, and corrections when BetaNYC published something wrong. Each correction says what to re-check if you used the old numbers. Call this before relying on a figure you got from this server earlier, or when a user asks whether something was fixed. Filter with since (YYYY-MM-DD; also keeps older entries that have an update on or after that date) and tag (Site, Data, MCP or Correction).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Only changes on or after this date, YYYY-MM-DD"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Only changes with this tag: Site, Data, MCP or Correction (any case; answers use these spellings). Correction lists every correction."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Most entries to return (default 10, max 50)"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "What's changed",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "about_betanyc",
+      "title": "About BetaNYC and this server",
+      "description": "Who built this server and how to reach them: BetaNYC, a project of the Fund for the City of New York. Returns what BetaNYC is, links to its events, newsletter and donation page, where to report a bug in this server or ask for a new feature (this server's GitHub issues), and this server's name and version.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "About BetaNYC and this server",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "execution": {
+        "taskSupport": "forbidden"
+      }
+    },
+    {
+      "name": "about_data",
+      "title": "Where this server's data comes from",
+      "description": "Where this server's data comes from and how far to trust it. For each kind of data: who publishes it and a link, whether it is an official record (only data its publisher published and BetaNYC did not modify is; data BetaNYC modified or produced is not), how it was gathered, what BetaNYC did to it (for example cleaned it, matched it to addresses, joined it with other data, or counted it), how current it is on this server, what it covers and what is missing, the terms of use and the credit line to print, where to check a figure at the official record, where to report an error (to BetaNYC when BetaNYC modified or produced the data, to the publisher for the original records, and to this server's issues for a bug), which tools use it, and corrections that touched it. Call it whenever someone asks where an answer comes from, how current or accurate it is, or how to check or cite it. topic narrows it to one kind of data, or to the data behind one tool (give the tool's name). For who built this server, use about_betanyc. Topics on this server: spending, contracts, budget, payroll, revenue, nycedc-contracts, nycha-contracts, smart-search.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "One kind of data (a source id), or a tool name for the data behind that tool. Any case. Default: all."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      },
+      "annotations": {
+        "title": "Where this server's data comes from",
+        "readOnlyHint": true,
+        "openWorldHint": false
       },
       "execution": {
         "taskSupport": "forbidden"

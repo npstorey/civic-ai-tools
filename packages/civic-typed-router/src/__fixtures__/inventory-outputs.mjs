@@ -1,8 +1,8 @@
 // Everything a consumer reads from a router built over an inventory document,
 // by name: the instrument the byte-for-byte check against the published
-// router uses (`unmoved.test.ts`, `nyc-sources.test.ts`). The same function
-// runs over a published package, 0.13.2 or 0.15.0
-// (`capture-inventory-outputs.mjs`, which writes
+// router uses (`unmoved.test.ts`, `nyc-sources.test.ts`,
+// `published-0.16.0.test.ts`). The same function runs over a published
+// package, 0.13.2, 0.15.0 or 0.16.0 (`capture-inventory-outputs.mjs`, which writes
 // `inventory-outputs-<version>.json`), and over this package's source.
 //
 // Pure: the caller passes the router module, the document and the kinds.
@@ -17,11 +17,12 @@ export const FROZEN_INVENTORIES = Object.freeze({
 });
 
 /** Each published router whose outputs are held, and the inventory versions
- *  they are over. Version 2026-12-28.1 names one tools file, frozen beside it
- *  (`inventories/tools/`). */
+ *  they are over. Versions 2026-12-28.1 and 2026-12-29.1 name tools files,
+ *  frozen beside them (`inventories/tools/`). */
 export const PUBLISHED_OVER = Object.freeze({
   '0.13.2': FROZEN_INVENTORIES,
   '0.15.0': Object.freeze({ '2026-12-28.1': '612f255eb4071a852058eac30616b243b8b1fc33312e1f93bb9c9a32bd8a89db' }),
+  '0.16.0': Object.freeze({ '2026-12-29.1': '3c81ab11d34fe21e2393d66d75606751588ba48b53c4c798a922fa9c30092ace' }),
 });
 
 const TODAY = '2026-12-27';
@@ -57,6 +58,13 @@ const CONFIGURATIONS = {
 /** 0.15.0's one configuration more: every source on, the U.S. Census server
  *  too, whose switch only `readManifestEnv` reads. */
 export const CENSUS_ON = Object.freeze({ 'census on': (r, manifest) => r.readManifestEnv(manifest, { ...ON, CENSUS_HOSTING: 'sandbox' }) });
+
+/** 0.16.0's one configuration more again: NYC 311, the NYC Council and the NY
+ *  Data Registry on too. */
+export const EVERY_SOURCE_ON = Object.freeze({
+  ...CENSUS_ON,
+  'every source on': (r, manifest) => r.readManifestEnv(manifest, { ...ON, CENSUS_HOSTING: 'sandbox', NYC_311_HOSTING: 'sandbox', NYC_COUNCIL_HOSTING: 'sandbox', NY_DATA_REGISTRY_HOSTING: 'sandbox' }),
+});
 
 /** The selections a run may make: none, and a reader's own list. */
 const SELECTIONS = { all: undefined, picked: ['socrata', 'data-commons', 'nyc-checkbook', 'chicago-socrata'] };

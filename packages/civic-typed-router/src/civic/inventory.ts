@@ -25,8 +25,8 @@
 //   - `socrata`: the Socrata server, and packs over it (City Record);
 //   - `mcp-remote`: Google Data Commons and Boston OpenContext;
 //   - `npm-package`: the three sources an instance runs from a pinned
-//     package, with no guidance (none of the three servers sends any); and,
-//     since 0.14.0, any source whose tools are data (below);
+//     package, NYC Checkbook with this package's guidance and the other two
+//     with none; and, since 0.14.0, any source whose tools are data (below);
 //   - `ckan` (since 0.11.0): the hosted CKAN server. Through 0.11.0 it
 //     declared no tools and took packs (Boston), each a portal with
 //     `server_url` fixed; since 0.12.0 it offers seven of its own tools,
@@ -77,11 +77,13 @@ import { toolsFromFile, type CivicToolsFiles } from './tools-file.ts';
  *  from data, which this list does not hold (hub issue 379). Version 12,
  *  `2026-12-28.2`, adds three more such sources, `nyc-311`, `nyc-council` and
  *  `ny-data-registry`, and a sentence to the Socrata server's description
- *  (hub issue 409). */
+ *  (hub issue 409). Version 13, `2026-12-29.1`, changes no entry of this list.
+ *  Version 14, `2026-12-31.1`, moves NYC Checkbook's pin to version 1.9.0 of
+ *  its package and gives its entry guidance (hub issue 419). */
 export const CIVIC_INVENTORY = Object.freeze({
   id: 'civic',
-  version: '2026-12-28.2',
-  hash: '7a8e502301639b59a3cf9fe8dcced93269c993a985a3cedbfcd66dab774ad9e3',
+  version: '2026-12-31.1',
+  hash: 'ac371514d3d7f9a7ddc262072a1602a437be00409597864f9cd6523eacfe83f3',
 });
 
 /** What the civic inventory's entries carry for the prompt frame: strings
@@ -168,7 +170,7 @@ function checkGuidanceRef(entry: InventoryServerEntry, expected: string): void {
   }
 }
 
-/** The guidance of a source whose server sends none. */
+/** The guidance of a source that has none. */
 const NO_GUIDANCE: GuidanceEntry<CivicGuidanceContext> = Object.freeze({
   async fetchText() {
     return '';
@@ -404,8 +406,7 @@ const npmPackageKind = (toolsFiles: CivicToolsFiles): EntryKind<CivicManifestEnt
     if (stated !== mirroredPackage(source)) {
       throw new InventoryLoadError(entry.alias, 'hostings', `the mirror is ${mirroredPackage(source)}'s tools/list; the entry pins ${stated || 'no package'}`);
     }
-    checkGuidanceRef(entry, 'none');
-    return { tools: source.tools, guidance: NO_GUIDANCE, ...promptOf(undefined, promptStringsOf(entry)) };
+    return codeFrom(source, entry, source === NYC_CHECKBOOK_ENTRY ? 'embedded' : 'none');
   },
 });
 

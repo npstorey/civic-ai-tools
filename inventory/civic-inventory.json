@@ -1,8 +1,8 @@
 {
   "schema": "civic-inventory/4",
   "id": "civic",
-  "version": "2026-12-29.1",
-  "note": "Version 13 (hub issue 411): version 12's entries, with the logging lines of four of them changed, each new line from the holder's own page: BetaNYC in NYC 311 (nyc-311), Granicus and the New York City Council in the Council's server (nyc-council), GitHub in the NY Data Registry (ny-data-registry), and one line for the City of New York in NYC 311 and City Record's dedicated server (nyc-record-server). Every other entry is unchanged. Portal names, owners, places and types come in part from dataportals-registry by Dateno (Common Data Index), https://github.com/datenoio/dataportals-registry, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. This project selected and changed the data.",
+  "version": "2026-12-31.1",
+  "note": "Version 14 (hub issue 419): version 13's entries, with one of them changed. NYC Checkbook (nyc-checkbook) pins version 1.9.0 of its package, whose 13 tools its toolsRef states, and its guidance is the router's text (embedded). Every other entry is unchanged. Portal names, owners, places and types come in part from dataportals-registry by Dateno (Common Data Index), https://github.com/datenoio/dataportals-registry, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. This project selected and changed the data.",
   "entries": [
     {
       "kind": "server",
@@ -351,8 +351,8 @@
       "sourceId": "nyc-checkbook",
       "displayName": "NYC Checkbook MCP Server",
       "description": "New York City government spending as the Comptroller's Checkbook NYC publishes it: contracts (citywide, NYCHA and NYCEDC), payments to vendors, budget and revenue figures by agency and fiscal year, and payroll by agency and title. Covers New York City only. Does not hold the adopted budget's text, Council discretionary awards, or employee names.",
-      "freshness": "Live: every call queries Checkbook NYC as it stands, and the server spaces its requests at least 1.1 seconds apart.",
-      "freshnessSource": "The publisher's README for version 1.6.3, \"API notes and limits\" (github.com/BetaNYC/nyc-checkbook-mcp): every outbound request goes to the Checkbook NYC API, rate-limited to one request per second and spaced at least 1.1 seconds apart.",
+      "freshness": "Live: every record comes from Checkbook NYC at the time of the call, and the server spaces its requests at least 1.1 seconds apart.",
+      "freshnessSource": "The publisher's README for version 1.9.0, \"API notes and limits\" (github.com/BetaNYC/nyc-checkbook-mcp): the Checkbook NYC API takes one request per second from an IP address, and the server sends one at a time, each at least 1.1 seconds after the previous one finished.",
       "configuration": {
         "addressVariable": "NYC_CHECKBOOK_HOSTING",
         "requirement": "optional"
@@ -362,8 +362,8 @@
           "variant": "sandbox",
           "kind": "npm-package",
           "package": "@betanyc/nyc-checkbook-mcp",
-          "version": "1.6.3",
-          "commit": "f013a276e37e218e93c069c585d54dc3b4e3ee00",
+          "version": "1.9.0",
+          "commit": "67c43d507f2137668d2880bcd6ee43202fe98dfe",
           "outbound": [
             "www.checkbooknyc.com"
           ],
@@ -411,7 +411,19 @@
         "addedOn": "2026-11-06",
         "from": "hand",
         "by": "the router's manifest at 0.6.0, its data fields copied as they stand; serverType, place, categories and authentication from S1's benchmark/inventories/7.json; api, in version 3, read from its hosting variant's outbound list",
-        "sourceUrl": "packages/civic-typed-router/src/civic/nyc-checkbook.ts"
+        "sourceUrl": "packages/civic-typed-router/src/civic/nyc-checkbook.ts",
+        "read": [
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 419, from the server's tools/list at version 1.9.0, captured on 2026-12-31, and that version's README",
+            "readOn": "2026-12-31",
+            "changed": [
+              "freshnessSource",
+              "guidanceRef",
+              "hostings",
+              "toolsRef"
+            ]
+          }
+        ]
       },
       "toolsRef": {
         "toolNames": [
@@ -424,13 +436,16 @@
           "search_revenue",
           "get_agency_spending",
           "search_nycedc_contracts",
-          "search_nycha_contracts"
+          "search_nycha_contracts",
+          "whats_changed",
+          "about_betanyc",
+          "about_data"
         ],
-        "sha256": "8533854573290f09f70c9aa4ded251a7e6a36752076c77b7ceb2663b8cbf3a1f",
+        "sha256": "552484055f5dec42714cb2cf2e421bc0d5c70355f1616102f30f8ba118cf4860",
         "fixture": "packages/civic-typed-router/src/__fixtures__/nyc-checkbook-tools.json"
       },
       "guidanceRef": {
-        "kind": "none"
+        "kind": "embedded"
       }
     },
     {

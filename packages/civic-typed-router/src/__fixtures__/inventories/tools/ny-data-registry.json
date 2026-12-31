@@ -1,0 +1,420 @@
+{
+  "schema": "civic-tools/1",
+  "package": "@betanyc/ny-data-registry-mcp",
+  "version": "0.5.0",
+  "tools": [
+    {
+      "name": "find_sources",
+      "description": "Find New York open data portals and sources (state, county, city, agency, library, nonprofit) in BetaNYC's registry by topic, name or place. Returns each source's portal URL, platform family, API type, dataset count, status and last-verified date. Searches portal names and notes, not dataset titles (use search_datasets for datasets). Default status filter is 'live'.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Free text, e.g. 'health', 'parcels', 'Erie County', 'transit'"
+          },
+          "place": {
+            "type": "string",
+            "description": "County, city, NYC borough or region, e.g. 'Erie County', 'Buffalo', 'Brooklyn', 'Capital Region'"
+          },
+          "tier": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "description": "1 statewide portals, 2 state agencies/authorities, 3 local government, 4 nonprofit/academic"
+          },
+          "platform_family": {
+            "type": "string",
+            "enum": [
+              "socrata",
+              "arcgis-hub",
+              "arcgis-enterprise",
+              "arcgis-server",
+              "ckan",
+              "geoblacklight",
+              "custom-api",
+              "none"
+            ]
+          },
+          "has_api": {
+            "type": "boolean",
+            "description": "Only sources with (true) or without (false) a queryable API"
+          },
+          "key_required": {
+            "type": "string",
+            "enum": [
+              "Y",
+              "N",
+              "UNCONFIRMED",
+              "—"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "live",
+              "no-portal",
+              "UNCONFIRMED",
+              "dead",
+              "any"
+            ],
+            "description": "Default 'live'. Use 'any' to include no-portal, dead and UNCONFIRMED rows"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Default 10"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "list_sources_for_place",
+      "description": "Everything the registry knows for one New York place (county, one of the 62 cities, an NYC borough, or a region): its own portal(s), sources for cities inside it, regional sources, and statewide sources that cover it. Says plainly whether the place has a portal, was checked and has none ('no-portal-exists'), or is not in the registry ('not-in-registry', which means unchecked, not absent).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "place": {
+            "type": "string",
+            "description": "e.g. 'Erie County', 'Syracuse', 'Queens', 'NYC', 'North Country'"
+          },
+          "include_statewide": {
+            "type": "boolean",
+            "description": "List the statewide sources too (default true)"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Most rows in each list (own, within, regional, statewide). Default 25"
+          }
+        },
+        "required": [
+          "place"
+        ]
+      }
+    },
+    {
+      "name": "how_to_query",
+      "description": "How to get data from one registry source: its endpoint (copied verbatim, never guessed), API type, whether a key is needed and which env var holds it, an example request, and which MCP server to hand off to (the `socrata` MCP with the right domain, or the matching @betanyc MCP). Flags UNCONFIRMED, undocumented, gated, dead and no-portal rows.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "description": "From find_sources / list_sources_for_place results"
+          },
+          "registry_id": {
+            "type": "string",
+            "description": "Government body id from BetaNYC/ny-gov-web-registry. Several sources can share one; then the reply lists them"
+          },
+          "entity": {
+            "type": "string",
+            "description": "Entity name, e.g. 'NYS Department of Health'"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "When several rows match: most to list. Default 25"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "When several rows match: skip this many (next_offset)"
+          }
+        }
+      }
+    },
+    {
+      "name": "registry_info",
+      "description": "Registry row counts by status, tier and platform family, and how many rows carry a registry_id; which copy of the master list of government bodies (BetaNYC/ny-gov-web-registry) is loaded and which row ids it lacks; when the registry was generated and where this copy came from (bundled or refreshed from GitHub Pages); unmapped platform strings; and the harvested index's size and last harvest date. index_status says how old the index is, whether automatic updates are on (and if not, which setting turned them off), and what the last update check found.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "search_datasets",
+      "description": "Search dataset titles, descriptions, tags and column names across the harvested Socrata and ArcGIS portals in New York (needs the harvested index). Filter by topic, place, portal, platform family, download format (csv, geojson, shapefile, kml, api, xlsx) or last-updated date. topic is one of 24 shared topics (list_topics), assigned from each dataset's own categories, tags and department; a dataset can have several. Give a query, a topic, or both; a topic alone lists that topic, most-viewed first. Rows carry their topic ids. One call gives the whole answer. total_matches is the true number of matching datasets. When they all fit, the reply lists them. When they do not, the reply counts every match by portal (auto_grouped: true; top titles when room; groups_size_note says what was cut), lists the best-ranked rows that fit, and writes every match to a CSV (export.path, export.rows; also a resource_link). Use group_by to summarize by entity, county or platform_family instead. Rows are compact (id, name, portal, type, update date, link, formats); detail: 'full' adds description, API endpoint, views, column count and, for Socrata, the domain + 4x4 to hand to the `socrata` MCP. Replies aim for about 20 KB. Each reply also lists registry portals the index does not search, so no result is not proof of no data. When the index is more than 14 days old (NY_DATA_INDEX_STALE_DAYS), the reply carries index_note saying so and how to update it.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "e.g. 'rodent', 'tax parcels', 'lead service lines'. Optional when topic is given"
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "environment",
+              "government",
+              "transportation",
+              "landuse",
+              "water",
+              "education",
+              "boundaries",
+              "finance",
+              "recreation",
+              "health",
+              "economy",
+              "utilities",
+              "safety",
+              "buildings",
+              "basemaps",
+              "demographics",
+              "social",
+              "housing",
+              "property",
+              "quality_of_life",
+              "climate",
+              "elections",
+              "agriculture",
+              "sanitation"
+            ],
+            "description": "One of the 24 shared topics (list_topics has names and counts), e.g. 'housing', 'transportation', 'elections'"
+          },
+          "place": {
+            "type": "string",
+            "description": "County, city, borough or region. Statewide portals are always included"
+          },
+          "portal": {
+            "type": "string",
+            "description": "source_id, registry_id (every site of that government) or part of a portal name"
+          },
+          "platform_family": {
+            "type": "string",
+            "enum": [
+              "socrata",
+              "arcgis-hub",
+              "arcgis-enterprise",
+              "arcgis-server",
+              "ckan",
+              "geoblacklight",
+              "custom-api",
+              "none"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "description": "csv, json, geojson, shapefile, kml, api, arcgis, xlsx, geopackage, pdf"
+          },
+          "updated_since": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Most rows to list in the reply. Default 10. More matches than this are summarized by portal and written to the CSV. Not with group_by"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5000,
+            "description": "Rarely needed: skip this many ranked rows to page by hand (next_offset). Turns off the auto-summary and the automatic CSV. Not with group_by"
+          },
+          "detail": {
+            "type": "string",
+            "enum": [
+              "compact",
+              "full"
+            ],
+            "description": "'compact' (default) or 'full'. Not with group_by"
+          },
+          "group_by": {
+            "type": "string",
+            "enum": [
+              "portal",
+              "entity",
+              "county",
+              "platform_family"
+            ],
+            "description": "Group every match by portal, entity, county or platform_family, with counts and top titles per group, instead of a page of results"
+          },
+          "top_per_group": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10,
+            "description": "Titles listed per group with group_by. Default 3"
+          },
+          "export": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "always",
+              "never"
+            ],
+            "description": "'auto' (default): write the CSV of every match when the reply cannot list them all. 'always' or 'never'"
+          }
+        }
+      }
+    },
+    {
+      "name": "list_topics",
+      "description": "The 24 shared topics for New York open data, with how many datasets and portals each has in the harvested index, and the share of datasets with at least one topic. Topics are built from the categories, tags and departments the portals already use; a dataset can have several. Use a topic id with search_datasets. Also links the crosswalk (each portal label and its topics), published with every index.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "portal": {
+            "type": "string",
+            "description": "source_id, registry_id or part of a portal name"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_dataset_columns",
+      "description": "Column names, field names, types and descriptions for one dataset from the index, plus every distribution (format + URL), license, publisher, extent and per-field provenance (portal vs derived here). With standard 'croissant' (read by AI and ML tools) or 'dcat-us' (DCAT-US 3.0, read by government catalogs and data.gov), returns the dataset's description in that standard instead, with which required fields the portal did not give. A license is never inferred; with none, a terms page may be linked, labeled 'terms page, not a license'.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "description": "dataset_id from search_datasets, a Socrata 4x4, an ArcGIS item id, or the dataset URL"
+          },
+          "standard": {
+            "type": "string",
+            "enum": [
+              "croissant",
+              "dcat-us"
+            ],
+            "description": "Return the description as Croissant 1.1 ('croissant') or DCAT-US 3.0 ('dcat-us') instead of the column list"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "description": "Most columns to list. Default 100"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Skip this many columns (columns_shown.next_offset)"
+          }
+        },
+        "required": [
+          "dataset"
+        ]
+      }
+    },
+    {
+      "name": "find_joinable",
+      "description": "Datasets that share a join key with this one, grouped by key: BBL, BIN, borough, community district, council district, census tract, SWIS, FIPS, ZIP. Uses a curated key-column map, not raw column-name equality.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "dataset": {
+            "type": "string",
+            "description": "dataset_id, Socrata 4x4, ArcGIS item id or URL"
+          },
+          "column": {
+            "type": "string",
+            "description": "Limit to one key (a field name in the dataset, or a key label like 'BBL')"
+          },
+          "limit_per_key": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Datasets listed per key. Default 10"
+          }
+        },
+        "required": [
+          "dataset"
+        ]
+      }
+    },
+    {
+      "name": "whats_new",
+      "description": "Datasets added, changed or removed in the index since a date, and datasets whose portal says they were updated since then. Optional portal filter. For changes to this server itself (new tools, fixes, corrections), use whats_changed instead.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "since": {
+            "type": "string",
+            "description": "YYYY-MM-DD"
+          },
+          "portal": {
+            "type": "string",
+            "description": "source_id, registry_id (every site of that government) or part of a portal name"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "Most rows in each list. Default 50"
+          }
+        },
+        "required": [
+          "since"
+        ]
+      }
+    },
+    {
+      "name": "whats_changed",
+      "description": "What has changed in this server, its data and its website, newest first, from the project's WHATS-CHANGED.md: new tools and pages, new data, data fixes, and corrections when BetaNYC published something wrong. Each correction says what to re-check if you used the old numbers. Call this before relying on a figure you got from this server earlier, or when a user asks whether something was fixed. Filter with since (YYYY-MM-DD; also keeps older entries that have an update on or after that date) and tag (Site, Data, MCP or Correction).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Only changes on or after this date, YYYY-MM-DD"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Only changes with this tag: Site, Data, MCP or Correction (any case; answers use these spellings). Correction lists every correction."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Most entries to return (default 10, max 50)"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "about_betanyc",
+      "description": "Who built this server and how to reach them: BetaNYC, a project of the Fund for the City of New York. Returns what BetaNYC is, links to its events, newsletter and donation page, where to report a bug in this server or ask for a new feature (this server's GitHub issues), and this server's name and version.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "about_data",
+      "description": "Where this server's data comes from and how far to trust it. For each kind of data: who publishes it and a link, whether it is an official record (only data its publisher published and BetaNYC did not modify is; data BetaNYC modified or produced is not), how it was gathered, what BetaNYC did to it (for example cleaned it, matched it to addresses, joined it with other data, or counted it), how current it is on this server, what it covers and what is missing, the terms of use and the credit line to print, where to check a figure at the official record, where to report an error (to BetaNYC when BetaNYC modified or produced the data, to the publisher for the original records, and to this server's issues for a bug), which tools use it, and corrections that touched it. Call it whenever someone asks where an answer comes from, how current or accurate it is, or how to check or cite it. topic narrows it to one kind of data, or to the data behind one tool (give the tool's name). For who built this server, use about_betanyc. Topics on this server: portal-registry, portal-check, government-bodies, places, portal-catalogs, catalog-health-data-ny, catalog-nys-gis-clearinghouse, catalog-open-ny, catalog-adirondack-park-agency, catalog-dec-gis-services, catalog-environmental-bond-act, catalog-nysdec-arcgis-online, catalog-ny-geographic-information-gateway, catalog-nysdot-gis, catalog-nys-elevation-data, catalog-nys-geohub, catalog-nys-its-gis-services, catalog-nys-orthoimagery, catalog-nys-parks-arcgis-online, catalog-albany-county, catalog-columbia-county, catalog-greene-county, catalog-warren-county, catalog-washington-county, catalog-cayuga-county, catalog-city-of-syracuse, catalog-city-of-utica, catalog-cortland-county, catalog-oswego-county, catalog-dutchess-county, catalog-orange-county, catalog-sullivan-county, catalog-ulster-county, catalog-city-of-mount-vernon, catalog-nassau-county, catalog-nyc-open-data, catalog-nyc-dcp-mapping, catalog-nycmaphub, catalog-putnam-county, catalog-suffolk-county, catalog-westchester-county, catalog-city-of-watertown, catalog-essex-county, catalog-broome-county, catalog-city-of-ithaca, catalog-otsego-county, catalog-steuben-county, catalog-tioga-county, catalog-tompkins-county, catalog-cattaraugus-county, catalog-chautauqua-county, catalog-city-of-buffalo, catalog-city-of-rochester, catalog-genesee-county, catalog-livingston-county, catalog-monroe-county, catalog-ontario-county, catalog-wayne-county, catalog-wyoming-county, catalog-yates-county, catalog-suny-cortland, catalog-syracuse-university, catalog-lehman-bronx-information-portal, catalog-cornell-cugir, catalog-university-of-rochester, hand-kept, topics, coverage, join-keys, standard-descriptions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "A source id, or any tool's name for the data behind it. Any case. Default: a short list of all sources; \"all\": each in full."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

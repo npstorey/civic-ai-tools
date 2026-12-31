@@ -38,7 +38,7 @@ const SCRIPT_FILE = fileURLToPath(import.meta.url);
 const SCRIPT_REPO_PATH = 'packages/civic-typed-router/src/__fixtures__/pin-nyc-checkbook-tools.mjs';
 
 const PACKAGE = '@betanyc/nyc-checkbook-mcp';
-const VERSION = '1.6.3';
+const VERSION = '1.9.0';
 const FIXTURE_NAME = 'nyc-checkbook-tools.json';
 const SERVER_LABEL = 'NYC Checkbook';
 /** The server's environment: empty. */

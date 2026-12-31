@@ -342,6 +342,13 @@ test("A0.3: the tools' hash is S1's definition: each server entry's toolsRef.sha
     else if (item.sourceId === 'data-commons') {
       assert.notEqual(item.toolsRef!.sha256, s1?.toolsRef.sha256, `${item.sourceId}: the v2 tools are not S1's`);
       assert.equal(s1?.toolsRef.sha256, OLD_TOOLS_SHA256, `${item.sourceId}: S1's hash is the v1 pair's`);
+    }
+    // NYC Checkbook's pin moved from 1.6.3 to 1.9.0 (version 14, hub issue
+    // 419): S1's hash is the capture of 1.6.3's.
+    else if (item.sourceId === 'nyc-checkbook') {
+      const old: { tools: { name: string; description: string; inputSchema: Record<string, unknown> }[] } = JSON.parse(readFileSync(join(FIXTURES, 'nyc-checkbook-tools-1.6.3.json'), 'utf8'));
+      assert.notEqual(item.toolsRef!.sha256, s1?.toolsRef.sha256, `${item.sourceId}: 1.9.0's tools are not S1's`);
+      assert.equal(s1?.toolsRef.sha256, toolsSha256(old.tools.map((tool) => ({ type: 'function', function: { name: tool.name, description: tool.description, parameters: tool.inputSchema } }))), `${item.sourceId}: S1's hash is 1.6.3's`);
     } else assert.equal(item.toolsRef!.sha256, s1?.toolsRef.sha256, `${item.sourceId}: the same hash as S1's 7.json`);
   }
 });
