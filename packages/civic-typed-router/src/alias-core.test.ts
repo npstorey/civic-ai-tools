@@ -161,7 +161,7 @@ test('names (d): the names in view are unchanged by normalization', () => {
   // Since 0.3.0 the civic manifest holds the fifth source's five itself
   // (alias `nyc_charter`); through 0.2.0 this test added a stub for them.
   // Since 0.6.0 it holds the three hosted sources' after them, named from
-  // their committed captures: Checkbook's 10 and NYS Open Legislation's 24.
+  // their committed captures: Checkbook's 13 and NYS Open Legislation's 24.
   // Since 0.8.0 City Record is a pack over the Socrata server with two,
   // `get_data` and `fetch` (0.6.0 and 0.7.0 held its server's seven).
   // Since 0.11.0 Boston OpenContext's alias is `boston_opencontext`. Since

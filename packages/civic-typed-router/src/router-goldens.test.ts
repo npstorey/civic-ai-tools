@@ -40,7 +40,7 @@
 // stated delta below (`HOSTED`, `PACK`), never by a looser comparison:
 //   - `mcpTools` (and so replay's tools and the bare `mcpToolsFor`) is the
 //     golden array with the four entries' schemas appended, in manifest
-//     order (Charter's five, then 10, the pack's 2 and 24);
+//     order (Charter's five, then 13, the pack's 2 and 24);
 //   - the tool-to-source facts gain each hosted name no earlier source has
 //     (the pack's `get_data` and `fetch` are Socrata's names already);
 //     `search` stays Socrata's;
@@ -451,9 +451,9 @@ function checkFacts(router: CivicRouter): void {
   const newNames = hostedNewNames(goldenNames);
   // Every hosted name but `search` (which Charter and NYS Open Legislation
   // share with Socrata) is new, and none of the pack's (Socrata's `get_data`
-  // and `fetch`): 4 + 10 + 0 + 23; and the hosted CKAN server's seven
+  // and `fetch`): 4 + 13 + 0 + 23; and the hosted CKAN server's seven
   // (0.12.0; in 0.11.0, the Boston CKAN pack's six).
-  assert.equal(newNames.length, 44);
+  assert.equal(newNames.length, 47);
   for (const [tool, sourceId] of newNames) {
     assert.ok(!facts.sourceIdForToolName.some((f) => f.tool === tool), `fact: "${tool}" is a name no golden source has`);
     assert.equal(router.sourceIdForToolName(tool), sourceId, `fact: the source of tool "${tool}", ${sourceId}'s`);

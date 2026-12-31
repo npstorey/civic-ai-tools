@@ -12,6 +12,11 @@
 //       sources are offered, so each states the condition itself.
 //   C4  The Census source's own words state that it has no recent city
 //       population estimates.
+//   418 A listed Census source can be unavailable for a question: a reader
+//       can decline it. The words say to use Data Commons then, before Data
+//       Commons is loaded (the directory) and after (its rule, its preamble
+//       entry and its guidance). And the guidance's worked example asks for
+//       no Census figure, which the same words send to the Census source.
 //
 // The files are read here, by the test; the router reads none.
 
@@ -40,6 +45,7 @@ import {
   type InventoryDocument,
   type InventoryServerEntry,
 } from './index.ts';
+import { DATA_COMMONS_RULE_WITH_CENSUS, DECLINED_SENTENCE, USE_WHEN_ENDING, WORKED_EXAMPLE } from './__fixtures__/data-commons-words.mjs';
 import { REPOSITORY_TOOLS_FILES } from './__fixtures__/repository-tools.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -84,7 +90,6 @@ test('C1: the inventory loads with its tools files, the Census source not held; 
 
 const CENSUS_RULE =
   '- **U.S. Census Bureau figures** (population, income, poverty, housing, educational attainment, commuting, health insurance coverage) for U.S. geographies → the U.S. Census Bureau source.';
-const DATA_COMMONS_RULE_WITH_CENSUS = '- **Labor, health, environment, education outcomes** for any geography, **and international series** → Data Commons.';
 /** Every rule line as it stood before the Census source, by the source it routes to. */
 const RULES_BEFORE = {
   'boston-opencontext': '- **Boston civic questions** → Boston OpenContext. Boston is not on Socrata.',
@@ -244,4 +249,84 @@ test('C3: the join steps, which name Data Commons on other lines, name no one so
 test("C4: the Census source's guidance and description state that it has no recent city population estimates", () => {
   assert.match(censusGuidance(), /Recent city population estimates are not available from this source/);
   assert.match(censusEntry().description, /Does not hold recent city population estimates/);
+});
+
+// --- Hub issue 418 ---------------------------------------------------------------
+
+/** The prompts a model reads with the Census source offered: the directory
+ *  (nothing loaded), the in-loop prompt with Data Commons loaded, and the
+ *  whole composition. */
+const promptsWithCensus = async (): Promise<Record<'directory' | 'loaded' | 'composed', string>> => {
+  const manifest = manifestFromInventory(FILE, KINDS);
+  const router = createCivicRouter(manifest);
+  const input = {
+    configured: readManifestEnv(manifest, { CENSUS_HOSTING: 'sandbox' }),
+    today: '2026-12-31',
+    publicationHost: null,
+    fetchPrompt: async () => '',
+    fetchInstructions: async () => null,
+  };
+  return {
+    directory: await router.aliasedInLoopSystemPrompt({ ...input, loaded: [] }),
+    loaded: await router.aliasedInLoopSystemPrompt({ ...input, loaded: ['data-commons'] }),
+    composed: await router.aliasedBuildSystemPrompt(input),
+  };
+};
+/** The one line of `text` that starts so. */
+const lineOf = (text: string, start: string): string => {
+  const found = text.split('\n').filter((line) => line.startsWith(start));
+  assert.equal(found.length, 1, `one line starts ${start}`);
+  return found[0]!;
+};
+/** The worked example of a Data Commons guidance: its question and steps. */
+const exampleOf = (text: string): string => {
+  const [, after] = text.split('\n### Worked example\n\n');
+  assert.ok(after, 'the text holds the worked example');
+  return after.split('\n\nGive ')[0]!;
+};
+const CONDITION_THEN_DATA_COMMONS = /use that source for Census figures(?: \(ACS, Decennial\))?; otherwise use Data Commons\./;
+
+test('418: with the Census source offered, the composed prompts send Census figures to it, and the worked example asks for no Census figure', async () => {
+  const { loaded, composed } = await promptsWithCensus();
+  for (const [name, prompt] of Object.entries({ loaded, composed })) {
+    assert.ok(rulesOf(prompt).includes(CENSUS_RULE), `${name}: the rule that sends Census figures to the Census source`);
+    const example = exampleOf(prompt);
+    assert.doesNotMatch(example, CENSUS_WORDS, `${name}: the example names no Census subject`);
+    assert.equal(example, WORKED_EXAMPLE.replaceAll('`', '').replace(/\b(resolve_entities|search_indicators|get_observations)\b/g, 'data_commons__$1'), name);
+  }
+  assert.equal(exampleOf(readDoc('data-commons')), WORKED_EXAMPLE, 'docs/skills/data-commons.md');
+});
+
+test('418: with the Census source listed and Data Commons not loaded, the directory says to use Data Commons when that source is unavailable for the question', async () => {
+  const { directory } = await promptsWithCensus();
+  assert.match(directory, /\n- `census`: /, 'the Census source is listed');
+  assert.ok(lineOf(directory, '- `data_commons`: ').includes(DECLINED_SENTENCE));
+});
+
+test('418: with the Census source listed and Data Commons loaded, its rule, its preamble entry and its guidance each say the same', async () => {
+  const { loaded, composed } = await promptsWithCensus();
+  for (const [name, prompt] of Object.entries({ loaded, composed })) {
+    const missing = Object.entries({
+      rule: rulesOf(prompt).includes(DATA_COMMONS_RULE_WITH_CENSUS),
+      'preamble entry': /^\d+\. \*\*Google Data Commons\*\*.*$/m.exec(prompt)?.[0].includes(DECLINED_SENTENCE),
+      'guidance, first paragraph': lineOf(prompt, 'Data Commons is a unified knowledge graph').endsWith(` ${DECLINED_SENTENCE}`),
+      'guidance, when to use': lineOf(prompt, '- **Use Data Commons when**').endsWith(` ${USE_WHEN_ENDING}`),
+    }).filter(([, said]) => !said);
+    assert.deepEqual(missing.map(([place]) => place), [], name);
+  }
+});
+
+test('418: each of the five texts that says "use that source for Census figures; otherwise use Data Commons" goes on to say what to do when that source is unavailable', () => {
+  const without: string[] = [];
+  let said = 0;
+  for (const [name, text] of Object.entries(TEXTS)) {
+    for (const line of text.split('\n')) {
+      const condition = CONDITION_THEN_DATA_COMMONS.exec(line);
+      if (!condition) continue;
+      if (line.slice(condition.index + condition[0].length).startsWith(` ${DECLINED_SENTENCE}`)) said += 1;
+      else without.push(name);
+    }
+  }
+  assert.deepEqual(without, []);
+  assert.equal(said, 5, "the guidance, its document, the preamble entry, and the code list's and the inventory's descriptions");
 });

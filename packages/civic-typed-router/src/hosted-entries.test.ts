@@ -48,6 +48,7 @@ import {
   type FunctionToolSchema,
   type McpRegistryEnv,
 } from './index.ts';
+import { CHECKBOOK_GUIDANCE } from './__fixtures__/checkbook-words.mjs';
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__');
 
@@ -61,7 +62,7 @@ interface Server {
   name: string;
   package: string;
   version: string;
-  /** The registry's `gitHead` for the version, read 2026-10-19. */
+  /** The registry's `gitHead` for the version. */
   gitHead: string;
   repository: string;
   switchVariable: string;
@@ -75,6 +76,10 @@ interface Server {
   holder: string;
   statementUrl: string;
   keyIn?: 'query';
+  /** The server sends `instructions` in its `initialize` result. */
+  sendsInstructions?: true;
+  /** The entry carries guidance, this package's own text. */
+  guided?: true;
 }
 
 const SERVERS: Server[] = [
@@ -83,17 +88,19 @@ const SERVERS: Server[] = [
     alias: 'nyc_checkbook',
     name: 'nyc-checkbook',
     package: '@betanyc/nyc-checkbook-mcp',
-    version: '1.6.3',
-    // One commit behind the repository's head: the pin is the registry's.
-    gitHead: 'f013a276e37e218e93c069c585d54dc3b4e3ee00',
+    version: '1.9.0',
+    gitHead: '67c43d507f2137668d2880bcd6ee43202fe98dfe',
     repository: 'https://github.com/BetaNYC/nyc-checkbook-mcp',
     switchVariable: 'NYC_CHECKBOOK_HOSTING',
     key: 'nycCheckbookHosting',
     outbound: ['www.checkbooknyc.com'],
-    toolCount: 10,
+    toolCount: 13,
     consentDefault: 'ask-first',
-    serverInfo: { name: 'nyc-checkbook-mcp', version: '1.6.3' },
+    serverInfo: { name: 'nyc-checkbook-mcp', version: '1.9.0' },
     environment: {},
+    // Sent since the pin moved to 1.9.0; the router does not use it.
+    sendsInstructions: true,
+    guided: true,
     holder: 'Office of the New York City Comptroller',
     statementUrl: 'https://comptroller.nyc.gov/privacy-policy/',
   },
@@ -223,7 +230,7 @@ for (const server of SERVERS) {
     assert.equal(meta.script.sha256, createHash('sha256').update(readFileSync(join(FIXTURES, script))).digest('hex'), 'captured by the committed script');
     const { initialize } = capture(server);
     assert.deepEqual(initialize.serverInfo, server.serverInfo);
-    assert.equal(initialize.instructions, null, 'the server sends no instructions');
+    assert.equal(initialize.instructions !== null, server.sendsInstructions === true, 'whether the server sends instructions');
     // The variant pins the same commit, in full.
     const [variant] = variantsOf(entryOf(server));
     assert.equal(variant?.commit, meta.gitHead);
@@ -246,7 +253,7 @@ for (const server of SERVERS) {
     assert.equal((entry as unknown as { publisher?: string }).publisher, 'BetaNYC');
   });
 
-  test(`${server.sourceId} entry: its guidance returns "" and calls neither fetcher`, async () => {
+  test(`${server.sourceId} entry: its guidance is ${server.guided ? "this package's text" : '""'}, and calls neither fetcher`, async () => {
     const calls: string[] = [];
     const text = await entryOf(server).guidance.fetchText({
       publicationHost: null,
@@ -259,7 +266,7 @@ for (const server of SERVERS) {
         return 'x';
       },
     });
-    assert.equal(text, '');
+    assert.equal(text, server.guided ? CHECKBOOK_GUIDANCE : '');
     assert.deepEqual(calls, []);
   });
 }
@@ -432,7 +439,7 @@ test('switches unset: every offered output is the manifest\'s without the two ho
   }
 });
 
-test('switch on: a hosted source adds its preamble entry, the count word and its citation, and no block; its tools are added in its order, in manifest order', async () => {
+test('switch on: a hosted source adds its preamble entry, the count word and its citation, and a block only where it has guidance; its tools are added in its order, in manifest order', async () => {
   const base = readMcpEnv({ SOCRATA_MCP_URL: SOCRATA });
   const pack = CIVIC_MANIFEST.find((entry) => entry.sourceId === PACK)!;
   const at = (sourceId: string): number => CIVIC_MANIFEST.findIndex((entry) => entry.sourceId === sourceId);
@@ -452,7 +459,7 @@ test('switch on: a hosted source adds its preamble entry, the count word and its
     assert.ok(setPrompt.includes(`\n${position}. **${entry.displayName}** — ${entry.description} Tools: ${exposed.join(', ')}.\n`), `${server.sourceId}: its preamble entry`);
     assert.ok(setPrompt.includes(entry.prompt!.citation!), `${server.sourceId}: its citation in the outro`);
     assert.deepEqual(set.calls, off.calls, `${server.sourceId}: no fetch for it`);
-    assert.equal(setPrompt.split(BLOCK_SEPARATOR).length, unsetPrompt.split(BLOCK_SEPARATOR).length, `${server.sourceId}: no block`);
+    assert.equal(setPrompt.split(BLOCK_SEPARATOR).length, unsetPrompt.split(BLOCK_SEPARATOR).length + (server.guided ? 1 : 0), `${server.sourceId}: ${server.guided ? 'one block' : 'no block'}`);
     const tools = civicRouter.aliasedOfferedMcpTools(civicRouter.aliasedMcpTools, on);
     const before = civicRouter.aliasedOfferedMcpTools(civicRouter.aliasedMcpTools, base).map((t) => t.function.name);
     const split = position === 3 ? before.findIndex((name) => name.startsWith('nyc_record__')) : before.length;
@@ -518,7 +525,7 @@ test('record names: each variant gives a purl and a component version as NYC Cha
     ];
   });
   assert.deepEqual(derived, [
-    ['pkg:npm/%40betanyc/nyc-checkbook-mcp@1.6.3', '1.6.3+f013a276e37e'],
+    ['pkg:npm/%40betanyc/nyc-checkbook-mcp@1.9.0', '1.9.0+67c43d507f21'],
     ['pkg:npm/%40betanyc/nys-openlegislation-mcp@2.4.0', '2.4.0+cc069c46d52b'],
   ]);
 });

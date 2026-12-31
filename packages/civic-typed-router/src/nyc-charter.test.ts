@@ -425,7 +425,7 @@ test('bare view, switch on: it cannot tell the two "search" tools apart by name,
   // objects: Socrata's, Charter's and the City Record pack's tools are the
   // vocabulary's, in order.
   const hostedOf06 = new Set(civicRouter.manifest.filter((e) => ['nyc-checkbook', 'nys-legislation'].includes(e.sourceId)).flatMap((e) => e.tools));
-  assert.equal(hostedOf06.size, 34);
+  assert.equal(hostedOf06.size, 37); // NYC Checkbook's 13 and NYS Open Legislation's 24
   const ckanServer = new Set(civicRouter.manifest.filter((e) => e.sourceId === 'ckan-server').flatMap((e) => e.tools));
   assert.equal(ckanServer.size, 7);
   assert.deepEqual(tools, civicRouter.mcpTools.filter((t) => !hostedOf06.has(t) && !ckanServer.has(t)));
