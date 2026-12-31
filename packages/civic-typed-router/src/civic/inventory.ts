@@ -79,11 +79,12 @@ import { toolsFromFile, type CivicToolsFiles } from './tools-file.ts';
  *  `ny-data-registry`, and a sentence to the Socrata server's description
  *  (hub issue 409). Version 13, `2026-12-29.1`, changes no entry of this list.
  *  Version 14, `2026-12-31.1`, moves NYC Checkbook's pin to version 1.9.0 of
- *  its package and gives its entry guidance (hub issue 419). */
+ *  its package and gives its entry guidance (hub issue 419), and adds a
+ *  sentence to the Data Commons server's description (hub issue 418). */
 export const CIVIC_INVENTORY = Object.freeze({
   id: 'civic',
   version: '2026-12-31.1',
-  hash: 'ac371514d3d7f9a7ddc262072a1602a437be00409597864f9cd6523eacfe83f3',
+  hash: '1d2ad2811ee7b1afa43bdf77ce911a5ba928b856b481a28998ce90463a37f0a5',
 });
 
 /** What the civic inventory's entries carry for the prompt frame: strings

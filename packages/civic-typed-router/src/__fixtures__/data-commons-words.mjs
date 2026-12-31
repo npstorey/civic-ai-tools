@@ -107,3 +107,28 @@ export function dataCommonsWordsBefore(bytes) {
   const held = DATA_COMMONS_WORDS.filter(({ after }) => bytes.includes(inJson(after)));
   return { bytes: held.reduce((out, { before, after }) => out.replaceAll(inJson(after), () => inJson(before)), bytes), places: [...new Set(held.map(({ place }) => place))] };
 }
+
+/** The outputs of `outputsOf` (`inventory-outputs.mjs`) that hold a changed
+ *  line, each with the texts it is from: `configurations`, by name; `ruled`,
+ *  those with the U.S. Census server on, whose rule the selection `all` alone
+ *  states (`picked` leaves that source out); and `described`, whether the
+ *  inventory read holds the changed description. */
+export function dataCommonsMoved(configurations, { ruled = [], described = false } = {}) {
+  const [guidance, entry, description, rule] = ['guidance', 'preamble entry', 'description', 'rule'].map((text) => `data-commons ${text}`);
+  const listed = described ? [description] : [];
+  return {
+    'entry: data-commons': [guidance, ...listed],
+    ...Object.fromEntries(
+      configurations.flatMap((configuration) =>
+        ['all', 'picked'].flatMap((selection) => {
+          const rules = selection === 'all' && ruled.includes(configuration) ? [rule] : [];
+          return [
+            [`${configuration}, ${selection}: prompt`, [guidance, entry, ...rules]],
+            [`${configuration}, ${selection}: in-loop prompt`, [guidance, entry, ...listed, ...rules]],
+            ...(described ? [[`${configuration}, ${selection}: directory`, listed]] : []),
+          ];
+        }),
+      ),
+    ),
+  };
+}

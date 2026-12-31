@@ -4,9 +4,9 @@ Universal guidance for querying federal and international statistical data throu
 
 ## Purpose and when to use
 
-Data Commons is a unified knowledge graph of aggregated statistics from authoritative sources: U.S. Census Bureau (ACS, Decennial), BLS, CDC, Department of Education, EPA, and many international statistical agencies. Use it for demographic, labor, health, education, and environment indicators — anything that answers "how many people / what share / what rate" for a place and a time. Where a U.S. Census Bureau source is listed, use that source for Census figures (ACS, Decennial); otherwise use Data Commons.
+Data Commons is a unified knowledge graph of aggregated statistics from authoritative sources: U.S. Census Bureau (ACS, Decennial), BLS, CDC, Department of Education, EPA, and many international statistical agencies. Use it for demographic, labor, health, education, and environment indicators — anything that answers "how many people / what share / what rate" for a place and a time. Where a U.S. Census Bureau source is listed, use that source for Census figures (ACS, Decennial); otherwise use Data Commons. If that source is unavailable for this question, use Data Commons for them and say so.
 
-- **Use Data Commons when** the question needs a BLS / CDC / NCES / EPA figure with an auditable source and vintage, or an ACS / Decennial figure when no U.S. Census Bureau source is listed.
+- **Use Data Commons when** the question needs a BLS / CDC / NCES / EPA figure with an auditable source and vintage, or an ACS / Decennial figure when no U.S. Census Bureau source is listed or the one listed is unavailable for this question.
 - **Use Socrata when** the question is about city operational data (311, permits, crime, inspections, licenses, payroll, violations) or data that changes daily.
 - **Use both when** equity questions need operational data joined against demographic context; where a U.S. Census Bureau source is listed, take Census figures from that source. See *Cross-source decision logic* below.
 
@@ -24,12 +24,12 @@ Data Commons exposes three tools:
 
 ### Worked example
 
-User: *"What was the median household income for Manhattan?"*
+User: *"What is the unemployment rate in Manhattan?"*
 
 1. Call `resolve_entities` with the qualified name "New York County, New York, United States" (Manhattan). Check the candidate's name and type: its DCID is `geoId/36061`.
-2. Call `search_indicators` with the query "median household income" and `entity_dcids` `["geoId/36061"]`. The response lists candidate variable DCIDs — typically `Median_Income_Household` and close relatives — kept to those with data for that county.
-3. Call `get_observations` with `variable_dcids` `["Median_Income_Household"]` and `entity_dcids` `["geoId/36061"]`, and no `date`, for the latest observation. The response gives the value, its date, and its `source_metadata`.
-4. Report the figure with its source (`import_name`, and `provenance_url` when present) and its vintage (e.g., 2020-2024).
+2. Call `search_indicators` with the query "unemployment rate" and `entity_dcids` `["geoId/36061"]`. The response lists candidate variable DCIDs, such as `UnemploymentRate_Person`, kept to those with data for that county.
+3. Call `get_observations` with `variable_dcids` `["UnemploymentRate_Person"]` and `entity_dcids` `["geoId/36061"]`, and no `date`, for the latest observation. The response gives the value, its date, and its `source_metadata`.
+4. Report the figure with its source (`import_name`, and `provenance_url` when present) and its date.
 
 Give `resolve_entities` every name fully qualified, with its type word and parent places ("Cook County, Illinois, United States", not "Cook"), and check each candidate's name and type before using its DCID. A row with an empty `dcid` means the name was not resolved.
 
