@@ -13,7 +13,10 @@
 //       when that source is listed or loaded, and Socrata's names 311 when
 //       NYC 311 is.
 //   C4  With the three switches off, every output is the published 0.15.0's,
-//       but for the words `__fixtures__/socrata-words.mjs` writes out.
+//       but for the words `__fixtures__/socrata-words.mjs` and
+//       `__fixtures__/data-commons-words.mjs` (hub issue 418) write out and
+//       NYC Checkbook's pin (`__fixtures__/checkbook-pin.mjs`): the frozen
+//       inventory is read as a copy with the pin this package carries.
 //   C5  No text a model reads sends NYC 311 questions to Socrata with no
 //       condition.
 //   C6  Every tool the three guidance texts name is in that source's file.
@@ -29,6 +32,8 @@ import { dirname, join } from 'node:path';
 
 import * as router from './index.ts';
 import { CENSUS_ON, bytesOf, outputsOf, PUBLISHED_OVER } from './__fixtures__/inventory-outputs.mjs';
+import { atNewPin, checkbookBefore, checkbookMoved } from './__fixtures__/checkbook-pin.mjs';
+import { dataCommonsMoved, dataCommonsWordsBefore } from './__fixtures__/data-commons-words.mjs';
 import { REPOSITORY_TOOLS_FILES } from './__fixtures__/repository-tools.mjs';
 import { SOCRATA_SENTENCE, SOCRATA_WORDS, socrataWordsBefore } from './__fixtures__/socrata-words.mjs';
 
@@ -219,6 +224,7 @@ const VERSION = '2026-12-28.1';
 type Hashes = Record<string, string>;
 const PUBLISHED: { version: string; inventories: Record<string, { released: Hashes }> } = readJson(SRC, '__fixtures__', 'inventory-outputs-0.15.0.json');
 const FROZEN: router.InventoryDocument = readJson(SRC, '__fixtures__', 'inventories', `${VERSION}.json`);
+const REPINNED = atNewPin(FROZEN);
 const CENSUS_FILE = { 'tools/us-census.json': readJson(SRC, '__fixtures__', 'inventories', 'tools', 'us-census.json') };
 
 const PREAMBLE_WORDS = 'socrata preamble entry';
@@ -228,18 +234,32 @@ const SELECTIONS = ['all', 'picked'];
 const named = (configurations: readonly string[], outputs: readonly string[], words: string[]): [string, string[]][] =>
   configurations.flatMap((configuration) => SELECTIONS.flatMap((selection) => outputs.map((output): [string, string[]] => [`${configuration}, ${selection}: ${output}`, words])));
 
-/** Each output's hash with the words of `socrata-words.mjs` put back into
- *  0.15.0's, and the outputs that held them, each with the texts they are
- *  from. */
-const readOutputs = (outputs: Record<string, unknown>): { hashes: Hashes; moved: Record<string, string[]> } => {
+/** The outputs that state NYC Checkbook's tools, pin or guidance. */
+const PIN_MOVED = checkbookMoved({ on: ['on', 'locked', 'census on'], off: ['unset'] });
+/** The outputs that hold a line of `data-commons-words.mjs`. */
+const DECLINED_MOVED = dataCommonsMoved(['unset', 'on', 'locked', 'census on'], { ruled: ['census on'] });
+
+/** Each output's hash with NYC Checkbook's tools and guidance put back to the
+ *  pin before and the words of `data-commons-words.mjs` and
+ *  `socrata-words.mjs` into 0.15.0's; the outputs that held a word of the
+ *  last, each with the texts they are from; those that held one of the first
+ *  (`declined`); and those that held something of the new pin (`pinned`),
+ *  each with what. */
+const readOutputs = (outputs: Record<string, unknown>): { hashes: Hashes; moved: Record<string, string[]>; declined: Record<string, string[]>; pinned: Record<string, string[]> } => {
   const hashes: Hashes = {};
   const moved: Record<string, string[]> = {};
+  const declined: Record<string, string[]> = {};
+  const pinned: Record<string, string[]> = {};
   for (const [name, value] of Object.entries(outputs)) {
-    const { bytes, places } = socrataWordsBefore(bytesOf(value));
+    const checkbook = checkbookBefore(bytesOf(value), router);
+    const dataCommons = dataCommonsWordsBefore(checkbook.bytes);
+    const { bytes, places } = socrataWordsBefore(dataCommons.bytes);
     hashes[name] = router.sha256Hex(bytes);
     if (places.length > 0) moved[name] = places;
+    if (dataCommons.places.length > 0) declined[name] = dataCommons.places;
+    if (checkbook.places.length > 0) pinned[name] = checkbook.places;
   }
-  return { hashes, moved };
+  return { hashes, moved, declined, pinned };
 };
 const differing = (a: Hashes, b: Hashes): string[] => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((name) => a[name] !== b[name]).sort();
 
@@ -259,12 +279,14 @@ test('C4: the words that move are one sentence, in two texts, and nothing else',
   assert.equal(entryOf('socrata').description, description!.after, "Socrata's description in the inventory");
 });
 
-test("C4: over inventory 2026-12-28.1, every output is the published 0.15.0's, byte for byte, but for the sentence in Socrata's preamble entry", async () => {
+test("C4: over inventory 2026-12-28.1, every output is the published 0.15.0's, byte for byte, but for the sentence in Socrata's preamble entry, the Data Commons words and NYC Checkbook's pin", async () => {
   assert.equal(PUBLISHED.version, '0.15.0');
   assert.equal(router.sha256Hex(router.canonicalJson(FROZEN)), PUBLISHED_OVER['0.15.0']![VERSION]);
-  const { hashes, moved } = readOutputs(await outputsOf(router, FROZEN, router.civicKinds({ toolsFiles: CENSUS_FILE }), CENSUS_ON));
+  const { hashes, moved, declined, pinned } = readOutputs(await outputsOf(router, REPINNED, router.civicKinds({ toolsFiles: CENSUS_FILE }), CENSUS_ON));
   assert.deepEqual(differing(PUBLISHED.inventories[VERSION]!.released, hashes), []);
   assert.deepEqual(moved, Object.fromEntries(named(CONFIGURATIONS, ['prompt', 'in-loop prompt'], [PREAMBLE_WORDS])));
+  assert.deepEqual(declined, DECLINED_MOVED);
+  assert.deepEqual(pinned, PIN_MOVED);
 });
 
 /** With the three entries in the inventory and their switches off, the only
@@ -288,12 +310,12 @@ const EXCEPTIONS = [
   ...CONFIGURATIONS.flatMap((configuration) => SELECTIONS.flatMap((selection) => ['withheld names', 'sources offered'].map((name) => `${configuration}, ${selection}: ${name}`))),
 ];
 
-test("C4: with the three sources in the inventory and switched off, every output is 0.15.0's but for the sentence, and the named exceptions, each by its stated delta", async () => {
-  const at = FROZEN.entries.findIndex((entry) => entry.sourceId === 'us-census') + 1;
-  const entries = FROZEN.entries.map((entry) => (entry.sourceId === 'socrata' ? entryOf('socrata') : entry));
-  const doc = { ...FROZEN, entries: [...entries.slice(0, at), ...IDS.map(entryOf), ...entries.slice(at)] };
+test("C4: with the three sources in the inventory and switched off, every output is 0.15.0's but for the sentence, the Data Commons words, NYC Checkbook's pin, and the named exceptions, each by its stated delta", async () => {
+  const at = REPINNED.entries.findIndex((entry) => entry.sourceId === 'us-census') + 1;
+  const entries = REPINNED.entries.map((entry) => (entry.sourceId === 'socrata' ? entryOf('socrata') : entry));
+  const doc = { ...REPINNED, entries: [...entries.slice(0, at), ...IDS.map(entryOf), ...entries.slice(at)] };
   const outputs = await outputsOf(router, doc, router.civicKinds({ toolsFiles: { ...REPOSITORY_TOOLS_FILES, ...CENSUS_FILE } }), CENSUS_ON);
-  const { hashes, moved } = readOutputs(outputs);
+  const { hashes, moved, declined, pinned } = readOutputs(outputs);
   assert.deepEqual(differing(PUBLISHED.inventories[VERSION]!.released, hashes), [...EXCEPTIONS].sort());
   assert.deepEqual(moved, {
     'entry: socrata': [DESCRIPTION_WORDS],
@@ -303,11 +325,13 @@ test("C4: with the three sources in the inventory and switched off, every output
       ...named(CONFIGURATIONS, ['in-loop prompt'], [PREAMBLE_WORDS, DESCRIPTION_WORDS]),
     ]),
   });
+  assert.deepEqual(declined, DECLINED_MOVED);
+  assert.deepEqual(pinned, PIN_MOVED);
 
-  // The case above is 0.15.0's but for the sentence, so its values stand for
-  // 0.15.0's here.
-  const before = await outputsOf(router, FROZEN, router.civicKinds({ toolsFiles: CENSUS_FILE }), CENSUS_ON);
-  const civicBefore = router.createCivicRouter(router.manifestFromInventory(FROZEN, router.civicKinds({ toolsFiles: CENSUS_FILE })));
+  // The case above is 0.15.0's but for the words and the pin, the same on both
+  // sides, so its values stand for 0.15.0's here.
+  const before = await outputsOf(router, REPINNED, router.civicKinds({ toolsFiles: CENSUS_FILE }), CENSUS_ON);
+  const civicBefore = router.createCivicRouter(router.manifestFromInventory(REPINNED, router.civicKinds({ toolsFiles: CENSUS_FILE })));
   const civicNow = router.createCivicRouter(router.manifestFromInventory(doc, router.civicKinds({ toolsFiles: { ...REPOSITORY_TOOLS_FILES, ...CENSUS_FILE } })));
   const was = <T>(name: string) => before[name] as T;
   const is = <T>(name: string) => outputs[name] as T;

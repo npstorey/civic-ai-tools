@@ -2,6 +2,47 @@
 
 Factual record of what changed per published version.
 
+## 0.17.0 — 2027-01-02
+
+NYC Checkbook moves to `@betanyc/nyc-checkbook-mcp` 1.9.0 (hub issue 419), and
+two gaps in the Data Commons words close (hub issue 418); the inventory moves
+to version 14 (`2026-12-31.1`). `CIVIC_MANIFEST` still holds eight sources.
+
+- **What a consumer that changes nothing sees.** NYC Checkbook's tool
+  descriptions, three more tools after its ten (`whats_changed`,
+  `about_betanyc`, `about_data`), guidance for it, which was empty, and its
+  `freshness` and `freshnessSource`: the first now says that every record
+  comes from Checkbook NYC at the time of the call, since those three tools
+  send no request. In
+  Data Commons' words: another worked example, one sentence more in its
+  `description`, preamble entry and guidance, one more in its rule where a
+  U.S. Census Bureau source is offered, and a longer ending to one guidance
+  line. What follows from the description in `searchSources`, which ranks over
+  the descriptions: Data Commons' place moves for some queries, and for a few
+  the first hit changes. One is worse: for the most common restaurant
+  inspection violations in New York City, Data Commons moves from second to
+  first, and it does not hold them. No other change. `src/published-0.16.0.test.ts` holds
+  every other byte to the published 0.16.0's over inventory version 13
+  (`2026-12-29.1`), with NYC Checkbook's pin moved in a copy.
+- **Agency codes.** The descriptions give 056 for the Police Department and
+  040 for the Department of Education, where 1.6.3's gave 040 for the first
+  and 002 for the Department of Finance. The guidance, this package's own
+  text, gives 836 for Finance and twelve more.
+- **`spending_category`** of `search_spending` is one of `cc`, `c`, `p`, `o`
+  and `ta`; it was free text. No other input's shape changed.
+- **Data Commons.** The new sentences say to use Data Commons for Census
+  figures when the U.S. Census Bureau source is unavailable for the question,
+  and to say so. The worked example asks for an unemployment rate, in place of
+  a household income. The hub's `docs/skills/data-commons.md` changes with it.
+- **`CIVIC_INVENTORY`** names version 14, `2026-12-31.1`, and its hash.
+- **Taking it.** This version and inventory `2026-12-31.1` go together: this
+  version refuses an inventory that pins NYC Checkbook at 1.6.3, and 0.16.0
+  refuses one that pins it at 1.9.0. The outbound host is unchanged. After a
+  refusal or a bot-check page from Checkbook NYC the 1.9.0 server sends
+  nothing more until it is restarted: a consumer that keeps one running
+  restarts it after a wait, or says that the source is unavailable.
+- **Exports, signatures and runtime dependencies** (none) are 0.16.0's.
+
 ## 0.16.0 — 2026-12-29
 
 The words that say which source answers for New York City 311, the New York

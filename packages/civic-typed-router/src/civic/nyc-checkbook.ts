@@ -2,15 +2,18 @@
 // from a pinned package, rather than one it calls at a configured address.
 //
 // The server is BetaNYC's `@betanyc/nyc-checkbook-mcp` on npm. It serves over
-// stdio only, and every tool call it answers is a request to the Checkbook NYC
-// API, the New York City Comptroller's financial transparency service, at one
-// host: `www.checkbooknyc.com` (its `dist/checkbook.js` at 1.6.3; no key, and
-// requests spaced at least 1.1 seconds apart, process-wide). The instance runs
-// the pinned version in a sandbox it creates, behind a bridge from stdio to
-// HTTP, with that one host as the sandbox's outbound allowance; that host is
-// the consumer's, not this package's.
+// stdio only. Nine of its 13 tools send requests to the Checkbook NYC API, the
+// New York City Comptroller's financial transparency service, at one host:
+// `www.checkbooknyc.com` (its README at 1.9.0; no key, one request at a time,
+// process-wide, each at least 1.1 seconds after the previous one finished).
+// `smart_search` is off, and sends nothing, unless an environment variable
+// turns it on; `whats_changed`, `about_betanyc` and `about_data` never
+// send a request. The instance runs the pinned version in a sandbox it
+// creates, behind a bridge from stdio to HTTP, with that one host as the
+// sandbox's outbound allowance; that host is the consumer's, not this
+// package's.
 //
-// The 10 schemas below are the server's own, as its `tools/list` returns
+// The 13 schemas below are the server's own, as its `tools/list` returns
 // them at the pinned version: captured by
 // `src/__fixtures__/pin-nyc-checkbook-tools.mjs` into
 // `src/__fixtures__/nyc-checkbook-tools.json`, and held equal to it by
@@ -21,16 +24,20 @@
 // text the router does not own, so the aliased view gives their descriptions
 // the anchored rewrite, as it does a server's instructions.
 //
-// The source sends no guidance: its `initialize` result carries no
-// `instructions` and it serves no prompt, so its guidance entry returns ''
-// and calls neither fetcher. Offering it never wakes it.
+// Its guidance is this package's own text (`NYC_CHECKBOOK_GUIDANCE`), so its
+// guidance entry calls neither fetcher, and offering it never wakes it. The
+// server serves no prompt. At 1.9.0 its `initialize` result carries
+// `instructions`, which the capture records and the router does not use.
 
+import { BARE_VIEW } from '../core/alias.ts';
 import type { FunctionToolSchema, NpmPackageVariant, SourceHosting } from '../core/types.ts';
 import type { CivicManifestEntry } from './context.ts';
 import { HOSTING_SANDBOX, NYC_CHECKBOOK_HOSTING_VARIABLE } from './env.ts';
 
+const SOURCE_ID = 'nyc-checkbook';
+
 /** The server's tool names, in the order its `tools/list` returns them. */
-export const NYC_CHECKBOOK_TOOL_NAMES: readonly string[] = ['smart_search', 'search_contracts', 'get_contract', 'search_spending', 'search_budget', 'search_payroll', 'search_revenue', 'get_agency_spending', 'search_nycedc_contracts', 'search_nycha_contracts'];
+export const NYC_CHECKBOOK_TOOL_NAMES: readonly string[] = ['smart_search', 'search_contracts', 'get_contract', 'search_spending', 'search_budget', 'search_payroll', 'search_revenue', 'get_agency_spending', 'search_nycedc_contracts', 'search_nycha_contracts', 'whats_changed', 'about_betanyc', 'about_data'];
 
 /** The server's tool schemas at the pinned version, as function tools: each
  *  `inputSchema` is the tool's `parameters`, unchanged. */
@@ -66,7 +73,7 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
     "type": "function",
     "function": {
       "name": "search_contracts",
-      "description": "Search NYC registered and pending contracts with structured filters. Filter by agency, vendor_code, contract ID, date range, amount range, industry, MWBE category, and more. NOTE: the contracts API has NO vendor-name filter — vendors are filtered only by vendor_code. To find contracts by vendor NAME, use search_spending (payee_name) for checks paid to a named vendor. Many contracts are held by resellers, so a product/software name may not match the contract's own vendor. KNOWN API LIMITATION: registered revenue contracts (category 'revenue') with fiscal_year return no rows from Checkbook NYC (a match count, no records), so the tool refuses that combination without sending a request; omit fiscal_year and filter by dates instead.",
+      "description": "Search NYC registered and pending contracts with structured filters. Filter by agency, vendor_code, contract ID, date range, amount range, industry, MWBE category, and more. No vendor-name filter (vendor_code only). To find contracts by vendor name: search_spending payee_name, then its contract_id. KNOWN API LIMITATION: registered revenue contracts (category 'revenue') with fiscal_year return no rows from Checkbook NYC (a match count, no records), so the tool refuses that combination without sending a request; omit fiscal_year and filter by dates instead.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -87,7 +94,7 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
               "all"
             ],
             "default": "expense",
-            "description": "Contract category (default: expense). Record field names follow the API's own domain and differ by shape: registered expense/all use prime_contract_* names (prime_contract_id, prime_contract_purpose, ...); registered revenue and every pending search use plain names (contract_id, purpose, agency, ...). Records are returned as the API sends them, not normalized."
+            "description": "Contract category (default: expense). Fields: registered expense/all use prime_contract_*; registered revenue and pending use plain names (contract_id, purpose)."
           },
           "fiscal_year": {
             "type": "string",
@@ -95,11 +102,11 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
           },
           "agency_code": {
             "type": "string",
-            "description": "3-digit agency code, e.g. '858' for OTI/DoITT, '002' for DoF"
+            "description": "3-digit agency code, e.g. '056' for NYPD, '040' for Education"
           },
           "vendor_name": {
             "type": "string",
-            "description": "NOT SUPPORTED as a contracts filter — the Checkbook API has no vendor-name parameter and no name→code lookup. Supplying this returns actionable guidance (use vendor_code, or search_spending with payee_name for name search). Prefer vendor_code."
+            "description": "NOT SUPPORTED: no vendor-name filter. Use vendor_code. To find contracts by vendor name: search_spending payee_name, then its contract_id."
           },
           "vendor_code": {
             "type": "string",
@@ -207,7 +214,7 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
     "type": "function",
     "function": {
       "name": "get_contract",
-      "description": "Look up a single NYC contract by its contract ID. Returns full contract details. Use this after finding a contract ID via search_contracts or search_spending. Field names follow status/category, as in search_contracts: registered expense uses prime_contract_* names, registered revenue and pending use plain names (contract_id, purpose, ...).",
+      "description": "Look up a single NYC contract by its contract ID. Returns full contract details. Use this after finding a contract ID via search_contracts or search_spending. Fields: registered expense/all use prime_contract_*; registered revenue and pending use plain names (contract_id, purpose).",
       "parameters": {
         "type": "object",
         "properties": {
@@ -256,11 +263,11 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
           },
           "agency_code": {
             "type": "string",
-            "description": "3-digit agency code"
+            "description": "3-digit agency code, e.g. '056' for NYPD, '040' for Education"
           },
           "payee_name": {
             "type": "string",
-            "description": "Payee (vendor) name"
+            "description": "Payee (vendor) name. The way to find a vendor's contracts: read contract_id from the checks."
           },
           "contract_id": {
             "type": "string",
@@ -288,7 +295,14 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
           },
           "spending_category": {
             "type": "string",
-            "description": "'c' for capital, 'e' for expense"
+            "enum": [
+              "cc",
+              "c",
+              "p",
+              "o",
+              "ta"
+            ],
+            "description": "cc Capital Contracts, c Contracts, p Payroll, o Others, ta Trust & Agency; omit for all"
           },
           "mwbe_category": {
             "type": "string",
@@ -327,7 +341,7 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
           },
           "agency_code": {
             "type": "string",
-            "description": "3-digit agency code"
+            "description": "3-digit agency code, e.g. '056' for NYPD, '040' for Education"
           },
           "department_code": {
             "type": "string",
@@ -360,7 +374,7 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
     "type": "function",
     "function": {
       "name": "search_payroll",
-      "description": "Search NYC payroll records by agency, job title, pay frequency, pay date, or amount range. Requires fiscal_year or calendar_year. NOTE: the Checkbook NYC API does not expose employee names — payroll data is aggregated by agency/title/pay date. There is no employee-name search.",
+      "description": "Search NYC payroll records by agency, job title, pay frequency, pay date, or amount range. Requires fiscal_year or calendar_year. NOTE: no employee names, and no search by name. Each row is one unnamed payment; several can share an agency, title and pay date, so one is not the group's total.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -374,7 +388,7 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
           },
           "agency_code": {
             "type": "string",
-            "description": "3-digit agency code, e.g. '846' for Parks"
+            "description": "3-digit agency code, e.g. '056' for NYPD, '040' for Education"
           },
           "title": {
             "type": "string",
@@ -437,7 +451,7 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
           },
           "agency_code": {
             "type": "string",
-            "description": "3-digit agency code"
+            "description": "3-digit agency code, e.g. '056' for NYPD, '040' for Education"
           },
           "revenue_category": {
             "type": "string",
@@ -488,7 +502,7 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
         "properties": {
           "agency_code": {
             "type": "string",
-            "description": "3-digit agency code, e.g. '858' for OTI/DoITT, '040' for NYPD"
+            "description": "3-digit agency code, e.g. '056' for NYPD, '040' for Education"
           },
           "fiscal_year": {
             "type": "string",
@@ -531,7 +545,7 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
           },
           "vendor_name": {
             "type": "string",
-            "description": "Prime vendor name (first 3 characters matched)"
+            "description": "Prime vendor name (first 3 characters matched). The vendor may be a reseller, not the product's maker."
           },
           "contract_id": {
             "type": "string",
@@ -612,7 +626,7 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
     "type": "function",
     "function": {
       "name": "search_nycha_contracts",
-      "description": "Search NYCHA (New York City Housing Authority) contracts (Checkbook domain Contracts_NYCHA). These are separate from citywide contracts and are reported at release / line-item granularity (purchase-order releases, funding source, program/project). Filter by fiscal year, vendor, purchase-order type, responsibility center, contract type, industry, amount, and date ranges (including approved date). Results carry a year field only when you filter by fiscal_year; without fiscal_year they carry no year or fiscal-year field. When the year matters, filter by fiscal_year (one call per year). start_date, end_date, and approved_date are per record.",
+      "description": "Search NYCHA (New York City Housing Authority) contracts (Checkbook domain Contracts_NYCHA). These are separate from citywide contracts and are reported at release / line-item granularity (purchase-order releases, funding source, program/project). Filter by fiscal year, vendor, purchase-order type, responsibility center, contract type, industry, amount, and date ranges (including approved date). Results carry a year field only when you filter by fiscal_year; without fiscal_year they carry no year or fiscal-year field. fiscal_year alone (or no filter) is refused: Checkbook NYC sends no rows for it. start_date, end_date, and approved_date are per record.",
       "parameters": {
         "type": "object",
         "properties": {
@@ -622,7 +636,7 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
           },
           "vendor_name": {
             "type": "string",
-            "description": "Vendor name (contains match)"
+            "description": "Vendor name (contains match). The vendor may be a reseller, not the product's maker."
           },
           "vendor_code": {
             "type": "string",
@@ -714,18 +728,88 @@ export const NYC_CHECKBOOK_TOOLS: readonly FunctionToolSchema[] = [
         "$schema": "http://json-schema.org/draft-07/schema#"
       }
     }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "whats_changed",
+      "description": "What has changed in this server, its data and its website, newest first, from the project's WHATS-CHANGED.md: new tools and pages, new data, data fixes, and corrections when BetaNYC published something wrong. Each correction says what to re-check if you used the old numbers. Call this before relying on a figure you got from this server earlier, or when a user asks whether something was fixed. Filter with since (YYYY-MM-DD; also keeps older entries that have an update on or after that date) and tag (Site, Data, MCP or Correction).",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Only changes on or after this date, YYYY-MM-DD"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Only changes with this tag: Site, Data, MCP or Correction (any case; answers use these spellings). Correction lists every correction."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Most entries to return (default 10, max 50)"
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "about_betanyc",
+      "description": "Who built this server and how to reach them: BetaNYC, a project of the Fund for the City of New York. Returns what BetaNYC is, links to its events, newsletter and donation page, where to report a bug in this server or ask for a new feature (this server's GitHub issues), and this server's name and version.",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "about_data",
+      "description": "Where this server's data comes from and how far to trust it. For each kind of data: who publishes it and a link, whether it is an official record (only data its publisher published and BetaNYC did not modify is; data BetaNYC modified or produced is not), how it was gathered, what BetaNYC did to it (for example cleaned it, matched it to addresses, joined it with other data, or counted it), how current it is on this server, what it covers and what is missing, the terms of use and the credit line to print, where to check a figure at the official record, where to report an error (to BetaNYC when BetaNYC modified or produced the data, to the publisher for the original records, and to this server's issues for a bug), which tools use it, and corrections that touched it. Call it whenever someone asks where an answer comes from, how current or accurate it is, or how to check or cite it. topic narrows it to one kind of data, or to the data behind one tool (give the tool's name). For who built this server, use about_betanyc. Topics on this server: spending, contracts, budget, payroll, revenue, nycedc-contracts, nycha-contracts, smart-search.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "One kind of data (a source id), or a tool name for the data behind that tool. Any case. Default: all."
+          }
+        },
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
   }
 ];
 
-/** The pinned package: version 1.6.3, whose registry metadata states the
- *  commit below as its `gitHead`. That commit is one behind the head of the
- *  publisher's repository (the later commit changes no code); the pin is the
- *  registry's. It may reach the Checkbook NYC API's one host. */
+/** The source's guidance (since inventory version 2026-12-31.1): this
+ *  package's own text, not the server's. The aliased view gives its one tool
+ *  name the anchored rewrite. */
+const NYC_CHECKBOOK_GUIDANCE = `## NYC Checkbook
+
+**Agency codes** have three digits: Police \`056\`, Education \`040\`, Finance \`836\`, Fire \`057\`, Homeless Services \`071\`, Correction \`072\`, Small Business Services \`801\`, Environmental Protection \`826\`, Transportation \`841\`, Parks \`846\`, Citywide Administrative Services \`856\`, Technology and Innovation \`858\`, the Mayoralty \`002\`. For any other agency, call \`search_budget\` with a likely \`agency_code\` and \`page_size\` 1, and read the agency it returns. Before you report a figure from a search by \`agency_code\`, check that the agency in the returned rows is the one asked about.
+
+**Fiscal years** run July 1 to June 30 and are named for the year they end: 2025 is July 2024 to June 2025.
+
+If a result says that Checkbook NYC has blocked or limited requests, do not call these tools again. Say what could not be checked.`;
+
+/** The pinned package: version 1.9.0, whose registry metadata states the
+ *  commit below as its `gitHead`. It may reach the Checkbook NYC API's one
+ *  host. */
 export const NYC_CHECKBOOK_HOSTING: SourceHosting = {
   kind: 'npm-package',
   package: '@betanyc/nyc-checkbook-mcp',
-  version: '1.6.3',
-  commit: 'f013a276e37e218e93c069c585d54dc3b4e3ee00',
+  version: '1.9.0',
+  commit: '67c43d507f2137668d2880bcd6ee43202fe98dfe',
   outbound: ['www.checkbooknyc.com'],
 };
 
@@ -755,22 +839,23 @@ export const NYC_CHECKBOOK_SANDBOX_VARIANT: NpmPackageVariant = {
 
 /**
  * The NYC Checkbook source. Its `id` is the package name and repository
- * address: the publisher has not listed the server in the MCP Registry
- * (searched 2026-10-19). Optional, and switched on by `NYC_CHECKBOOK_HOSTING`
+ * address, given when the server was not in the MCP Registry (searched
+ * 2026-10-19); its README at 1.9.0 says that each release from 1.6.4 is also
+ * published there, as `io.github.BetaNYC/nyc-checkbook-mcp`. Optional, and switched on by `NYC_CHECKBOOK_HOSTING`
  * rather than configured with an address: a run is offered it only while the
  * switch is on.
  */
 export const NYC_CHECKBOOK_ENTRY: CivicManifestEntry = {
   id: '@betanyc/nyc-checkbook-mcp@https://github.com/BetaNYC/nyc-checkbook-mcp',
   alias: 'nyc_checkbook',
-  sourceId: 'nyc-checkbook',
+  sourceId: SOURCE_ID,
   displayName: 'NYC Checkbook MCP Server',
   description:
     "New York City government spending as the Comptroller's Checkbook NYC publishes it: contracts (citywide, NYCHA and NYCEDC), payments to vendors, budget and revenue figures by agency and fiscal year, and payroll by agency and title. Covers New York City only. Does not hold the adopted budget's text, Council discretionary awards, or employee names.",
   freshness:
-    'Live: every call queries Checkbook NYC as it stands, and the server spaces its requests at least 1.1 seconds apart.',
+    'Live: every record comes from Checkbook NYC at the time of the call, and the server spaces its requests at least 1.1 seconds apart.',
   freshnessSource:
-    "The publisher's README for version 1.6.3, \"API notes and limits\" (github.com/BetaNYC/nyc-checkbook-mcp): every outbound request goes to the Checkbook NYC API, rate-limited to one request per second and spaced at least 1.1 seconds apart.",
+    "The publisher's README for version 1.9.0, \"API notes and limits\" (github.com/BetaNYC/nyc-checkbook-mcp): the Checkbook NYC API takes one request per second from an IP address, and the server sends one at a time, each at least 1.1 seconds after the previous one finished.",
   configuration: {
     addressVariable: NYC_CHECKBOOK_HOSTING_VARIABLE,
     requirement: 'optional',
@@ -778,8 +863,8 @@ export const NYC_CHECKBOOK_ENTRY: CivicManifestEntry = {
   tools: NYC_CHECKBOOK_TOOLS,
   toolNames: NYC_CHECKBOOK_TOOL_NAMES,
   guidance: {
-    async fetchText() {
-      return '';
+    async fetchText(_ctx, view = BARE_VIEW) {
+      return view.sourceText(SOURCE_ID, NYC_CHECKBOOK_GUIDANCE);
     },
   },
   prompt: {

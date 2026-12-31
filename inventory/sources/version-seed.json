@@ -1,9 +1,9 @@
 {
   "form": "civic-inventory-version-seed/1",
-  "version": "2026-12-29.1",
+  "version": "2026-12-31.1",
   "addedOn": "2026-12-10",
   "entries": "104",
-  "note": "Version 13 (hub issue 411): version 12's entries, with the logging lines of four of them changed, each new line from the holder's own page: BetaNYC in NYC 311 (nyc-311), Granicus and the New York City Council in the Council's server (nyc-council), GitHub in the NY Data Registry (ny-data-registry), and one line for the City of New York in NYC 311 and City Record's dedicated server (nyc-record-server). Every other entry is unchanged. Portal names, owners, places and types come in part from dataportals-registry by Dateno (Common Data Index), https://github.com/datenoio/dataportals-registry, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. This project selected and changed the data.",
+  "note": "Version 14 (hub issue 419): version 13's entries, with two of them changed. NYC Checkbook (nyc-checkbook) pins version 1.9.0 of its package, whose 13 tools its toolsRef states, and its guidance is the router's text (embedded); and the Data Commons server's description says what to do when a listed U.S. Census Bureau source is unavailable for a question (hub issue 418). Every other entry is unchanged. Portal names, owners, places and types come in part from dataportals-registry by Dateno (Common Data Index), https://github.com/datenoio/dataportals-registry, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. This project selected and changed the data.",
   "directory": {
     "path": "inventory/sources/socrata-portals.json",
     "file": "data/portals/socrata.json",

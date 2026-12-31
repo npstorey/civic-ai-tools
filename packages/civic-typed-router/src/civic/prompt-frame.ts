@@ -46,7 +46,7 @@ const PREAMBLE_ENTRIES: Record<SourceId, (view: SourceView) => string> = {
   socrata: (view) =>
     `**Socrata open data portals** — city operational data such as 311 requests, building permits, inspections, crime, housing violations, payroll, and licenses. Covers NYC, Chicago, SF, Seattle, LA, and hundreds of other portals — but not Boston. Where an NYC 311 source is listed, use that source for how to report a problem, one request's status and 311 requests in one New York City community or Council district; otherwise use this one for 311 data. Tools: ${toolsList(view, 'socrata', ['get_data'])}.`,
   'data-commons': (view) =>
-    `**Google Data Commons** — authoritative federal and international statistical data from the U.S. Census Bureau (ACS, Decennial), BLS, CDC, Department of Education, EPA, and other official agencies. Where a U.S. Census Bureau source is listed, use that source for Census figures; otherwise use Data Commons. Tools: ${toolsList(view, 'data-commons', ['resolve_entities', 'search_indicators', 'get_observations'])}.`,
+    `**Google Data Commons** — authoritative federal and international statistical data from the U.S. Census Bureau (ACS, Decennial), BLS, CDC, Department of Education, EPA, and other official agencies. Where a U.S. Census Bureau source is listed, use that source for Census figures; otherwise use Data Commons. If that source is unavailable for this question, use Data Commons for them and say so. Tools: ${toolsList(view, 'data-commons', ['resolve_entities', 'search_indicators', 'get_observations'])}.`,
   'boston-opencontext': (view) =>
     `**Boston OpenContext** — the City of Boston's CKAN-native open-data MCP, fronting data.boston.gov. 311, permits, crime, inspections, property, elections, schools, parcels, and neighborhoods for Boston specifically. Tools: ${toolsList(view, 'boston-opencontext', ['ckan__search_datasets', 'ckan__get_dataset', 'ckan__query_data', 'ckan__get_schema', 'ckan__execute_sql', 'ckan__aggregate_data'])}.`,
 };
@@ -79,10 +79,11 @@ type ListedRuleSourceId = (typeof LISTED_RULE_SOURCES)[number];
  *  Since 0.12.0 the CKAN server's Boston rule leads (in 0.11.0, the Boston
  *  pack's), and Boston OpenContext's is stated only when the server is not
  *  offered. Since 0.15.0, with the U.S. Census server offered, Census figures
- *  are its, and Data Commons' rule names what is left. Since 0.16.0 NYC 311,
- *  the NYC Council and the NY Data Registry have a rule each, and with NYC 311
- *  offered Socrata's rule names the 311 analysis left to it. With none of
- *  these offered every rule line is 0.10.0's. */
+ *  are its, and Data Commons' rule names what is left, and (since hub issue
+ *  418) Census figures too when that source is unavailable for a question.
+ *  Since 0.16.0 NYC 311, the NYC Council and the NY Data Registry have a rule
+ *  each, and with NYC 311 offered Socrata's rule names the 311 analysis left
+ *  to it. With none of these offered every rule line is 0.10.0's. */
 const PREAMBLE_RULES: ReadonlyArray<{ routesTo?: RuleSourceId; when?: RuleSourceId; unless?: RuleSourceId; text: string }> = [
   { routesTo: 'ckan-server', text: CKAN_BOSTON_RULE },
   { routesTo: 'boston-opencontext', unless: 'ckan-server', text: '- **Boston civic questions** → Boston OpenContext. Boston is not on Socrata.' },
@@ -92,7 +93,7 @@ const PREAMBLE_RULES: ReadonlyArray<{ routesTo?: RuleSourceId; when?: RuleSource
   { routesTo: 'nyc-council', text: '- **New York City Council bills, votes, meetings and members** → the NYC Council source.' },
   { routesTo: 'ny-data-registry', text: "- **Which portal publishes a New York dataset** → the NY Data Registry, then the portal's own source for the data itself." },
   { routesTo: 'us-census', text: '- **U.S. Census Bureau figures** (population, income, poverty, housing, educational attainment, commuting, health insurance coverage) for U.S. geographies → the U.S. Census Bureau source.' },
-  { routesTo: 'data-commons', when: 'us-census', text: '- **Labor, health, environment, education outcomes** for any geography, **and international series** → Data Commons.' },
+  { routesTo: 'data-commons', when: 'us-census', text: '- **Labor, health, environment, education outcomes** for any geography, **and international series** → Data Commons. **U.S. Census Bureau figures too, if the U.S. Census Bureau source is unavailable for this question.**' },
   { routesTo: 'data-commons', unless: 'us-census', text: '- **Demographics, poverty, income, education, health, labor, environment** for any geography → Data Commons.' },
   { text: '- **Multi-source equity questions** that join operational data against demographic context → plan a multi-step analysis, attribute each figure to its source, and mind geography alignment (Boston neighborhoods and city council districts are not standard census geographies — state the mismatch rather than silently imputing).' },
 ];

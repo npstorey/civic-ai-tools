@@ -222,7 +222,7 @@ test('selection: a source left out of the selection is left out of the prompt, t
     // pack's): no CKAN address.
     ...exposedOf('ckan-server'),
   ]);
-  assert.equal(HOSTED_OF_06.flatMap(exposedOf).length, 34);
+  assert.equal(HOSTED_OF_06.flatMap(exposedOf).length, 37); // NYC Checkbook's 13 and NYS Open Legislation's 24
   assert.equal(exposedOf('ckan-server').length, 7);
   assert.match(civicRouter.portalLockGuidance('data.cityofnewyork.us', ALL_CONFIGURED, selection), /\(Data Commons\) is separate/);
 

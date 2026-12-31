@@ -16,6 +16,15 @@
 // words, so any other difference in it fails; so does a changed line in an
 // output not named, and a named output with no changed line.
 //
+// NYC Checkbook's pin moved too (hub issue 419), and the loader refuses the
+// frozen inventories, which pin the version before. Each is read as a copy
+// with the new pin, and each output compared with that source's tools and
+// guidance put back (`__fixtures__/checkbook-pin.mjs`), in the outputs
+// `checkbookMoved` names and no other. The Data Commons texts changed once
+// more (hub issue 418): those lines are put back too
+// (`__fixtures__/data-commons-words.mjs`), in the outputs `dataCommonsMoved`
+// names and no other.
+//
 //   1. as released: no output differs but in those words;
 //   2. with the invented entry naming no tools file: held, as in 0.13.2, and
 //      no output differs but in those words;
@@ -34,6 +43,8 @@ import { dirname, join } from 'node:path';
 import * as router from './index.ts';
 import { EXAMPLE_ALIAS, EXAMPLE_SOURCE_ID, EXAMPLE_TOOLS_PATH, exampleFunctionTools, exampleHeldEntry, exampleToolsFile, withExample } from './__fixtures__/example-source.mjs';
 import { censusWordsBefore } from './__fixtures__/census-words.mjs';
+import { atNewPin, checkbookBefore, checkbookMoved } from './__fixtures__/checkbook-pin.mjs';
+import { dataCommonsMoved, dataCommonsWordsBefore } from './__fixtures__/data-commons-words.mjs';
 import { socrataWordsBefore } from './__fixtures__/socrata-words.mjs';
 import { bytesOf, FROZEN_INVENTORIES, outputsOf } from './__fixtures__/inventory-outputs.mjs';
 
@@ -43,20 +54,30 @@ const PUBLISHED: { version: string; inventories: Record<string, { released: Hash
   readFileSync(join(FIXTURES, 'inventory-outputs-0.13.2.json'), 'utf8'),
 );
 const frozen = (version: string): router.InventoryDocument => JSON.parse(readFileSync(join(FIXTURES, 'inventories', `${version}.json`), 'utf8'));
-/** Each output's hash with the changed lines of `census-words.mjs` and
- *  `socrata-words.mjs` put back into 0.13.2's words, and the outputs that held
- *  one, each with the texts its lines are from. */
-const readOutputs = (outputs: Record<string, unknown>): { hashes: Hashes; moved: Record<string, string[]> } => {
+const repinned = (version: string): router.InventoryDocument => atNewPin(frozen(version));
+/** Each output's hash with NYC Checkbook's tools and guidance put back to the
+ *  pin before, and the changed lines of `data-commons-words.mjs`,
+ *  `census-words.mjs` and `socrata-words.mjs` into 0.13.2's words; the
+ *  outputs that held a line of the last two, each with the texts they are
+ *  from; those that held one of the first (`declined`); and those that held
+ *  something of the new pin (`pinned`), each with what. */
+const readOutputs = (outputs: Record<string, unknown>): { hashes: Hashes; moved: Record<string, string[]>; declined: Record<string, string[]>; pinned: Record<string, string[]> } => {
   const hashes: Hashes = {};
   const moved: Record<string, string[]> = {};
+  const declined: Record<string, string[]> = {};
+  const pinned: Record<string, string[]> = {};
   for (const [name, value] of Object.entries(outputs)) {
-    const census = censusWordsBefore(bytesOf(value));
+    const checkbook = checkbookBefore(bytesOf(value), router);
+    const dataCommons = dataCommonsWordsBefore(checkbook.bytes);
+    const census = censusWordsBefore(dataCommons.bytes);
     const socrata = socrataWordsBefore(census.bytes);
     const places = [...census.places, ...socrata.places];
     hashes[name] = router.sha256Hex(socrata.bytes);
     if (places.length > 0) moved[name] = places;
+    if (dataCommons.places.length > 0) declined[name] = dataCommons.places;
+    if (checkbook.places.length > 0) pinned[name] = checkbook.places;
   }
-  return { hashes, moved };
+  return { hashes, moved, declined, pinned };
 };
 /** The names whose value differs, or that one side lacks. */
 const differing = (a: Hashes, b: Hashes): string[] => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((name) => a[name] !== b[name]);
@@ -86,6 +107,11 @@ const WORDS_MOVED: Record<string, string[]> = {
     ]),
   ),
 };
+
+/** The outputs that state NYC Checkbook's tools, pin or guidance. */
+const PIN_MOVED = checkbookMoved({ on: ['on', 'locked'], off: ['unset'] });
+/** The outputs that hold a line of `data-commons-words.mjs`. */
+const DECLINED_MOVED = dataCommonsMoved(CONFIGURATIONS);
 
 /** Case 3's exceptions: every output that differs from 0.13.2's when an
  *  entry 0.13.2 held loads from data, by name. */
@@ -118,35 +144,42 @@ test('the frozen inventories are the released ones, and the fixture covers each'
 for (const version of Object.keys(FROZEN_INVENTORIES)) {
   const published = PUBLISHED.inventories[version]!;
 
-  test(`inventory ${version}, as released: every output is the published 0.13.2's, byte for byte, but for the named words`, async () => {
-    const { hashes, moved } = readOutputs(await outputsOf(router, frozen(version)));
+  test(`inventory ${version}, as released: every output is the published 0.13.2's, byte for byte, but for the named words and NYC Checkbook's pin`, async () => {
+    const { hashes, moved, declined, pinned } = readOutputs(await outputsOf(router, repinned(version)));
     assert.ok(Object.keys(hashes).length > 100, 'a control: the outputs were read');
     assert.deepEqual(differing(published.released, hashes), []);
     assert.deepEqual(moved, WORDS_MOVED);
+    assert.deepEqual(declined, DECLINED_MOVED);
+    assert.deepEqual(pinned, PIN_MOVED);
     // Supplying a tools file no entry names moves nothing either.
-    const supplied = readOutputs(await outputsOf(router, frozen(version), router.civicKinds({ toolsFiles: { [EXAMPLE_TOOLS_PATH]: exampleToolsFile() } })));
+    const supplied = readOutputs(await outputsOf(router, repinned(version), router.civicKinds({ toolsFiles: { [EXAMPLE_TOOLS_PATH]: exampleToolsFile() } })));
     assert.deepEqual(differing(published.released, supplied.hashes), []);
     assert.deepEqual(supplied.moved, WORDS_MOVED);
   });
 
-  test(`inventory ${version}, with an invented entry that names no tools file: held, and every output is 0.13.2's but for the named words`, async () => {
-    const outputs = await outputsOf(router, withExample(frozen(version), router, exampleHeldEntry(router)));
-    const { hashes, moved } = readOutputs(outputs);
+  test(`inventory ${version}, with an invented entry that names no tools file: held, and every output is 0.13.2's but for the named words and NYC Checkbook's pin`, async () => {
+    const outputs = await outputsOf(router, withExample(repinned(version), router, exampleHeldEntry(router)));
+    const { hashes, moved, declined, pinned } = readOutputs(outputs);
     assert.deepEqual(differing(published.withHeldExample, hashes), []);
     assert.deepEqual(moved, WORDS_MOVED);
+    assert.deepEqual(declined, DECLINED_MOVED);
+    assert.deepEqual(pinned, PIN_MOVED);
     assert.ok((outputs['held entries'] as router.HeldEntry[]).some((held) => held.sourceId === EXAMPLE_SOURCE_ID));
   });
 
   test(`inventory ${version}, with the invented entry loaded from data: the outputs that differ from 0.13.2's are the named exceptions, each by its stated delta`, async () => {
     const kinds = router.civicKinds({ toolsFiles: { [EXAMPLE_TOOLS_PATH]: exampleToolsFile() } });
-    const loaded = await outputsOf(router, withExample(frozen(version), router), kinds);
-    const { hashes, moved } = readOutputs(loaded);
+    const loaded = await outputsOf(router, withExample(repinned(version), router), kinds);
+    const { hashes, moved, declined, pinned } = readOutputs(loaded);
     assert.deepEqual(differing(published.withHeldExample, hashes).sort(), [...EXCEPTIONS].sort());
     assert.deepEqual(moved, WORDS_MOVED);
+    assert.deepEqual(declined, DECLINED_MOVED);
+    assert.deepEqual(pinned, PIN_MOVED);
 
-    // The held case above is 0.13.2's but for the named words, and none of
-    // them is in an exception, so its values stand for 0.13.2's here.
-    const before = await outputsOf(router, withExample(frozen(version), router, exampleHeldEntry(router)));
+    // The held case above is 0.13.2's but for the named words, none of them in
+    // an exception, and NYC Checkbook's pin, the same on both sides; so its
+    // values stand for 0.13.2's here.
+    const before = await outputsOf(router, withExample(repinned(version), router, exampleHeldEntry(router)));
     const was = <T>(name: string) => before[name] as T;
     const is = <T>(name: string) => loaded[name] as T;
     assert.deepEqual(is('held entries'), was<router.HeldEntry[]>('held entries').filter((held) => held.sourceId !== EXAMPLE_SOURCE_ID));
