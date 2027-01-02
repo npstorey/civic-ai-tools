@@ -3,12 +3,14 @@
 //
 //   - the entry and its `sandbox` variant (package, version, commit; no
 //     address);
-//   - its schemas are the committed capture's, and its five aliased names pass
-//     the startup checks;
+//   - its schemas are the committed capture's, and its eight aliased names
+//     (five through 0.17.0) pass the startup checks;
+//   - the capture's `get_section` answers hold the text of code sections that
+//     0.3.1 returned as a heading (hub issue 420);
 //   - the switch: `readMcpEnv` reads `NYC_CHARTER_HOSTING` as on only for
 //     `sandbox` after trimming, and `configuredAddresses` never has a key for
 //     the source;
-//   - switched on: the offered tools gain exactly its five, and the prompt
+//   - switched on: the offered tools gain exactly its eight, and the prompt
 //     gains exactly one preamble entry, the count word and one outro citation,
 //     and no block: its guidance calls no fetcher;
 //   - the tool-to-source index and dispatch for a bare `search`.
@@ -36,6 +38,7 @@ import {
   type FunctionToolSchema,
   type McpRegistryEnv,
 } from './index.ts';
+import { CHARTER_FRESHNESS } from './__fixtures__/state-charter-words.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FIXTURE_FILE = join(HERE, '__fixtures__', 'nyc-charter-tools.json');
@@ -53,6 +56,8 @@ interface CharterFixture {
   initialize: { serverInfo: { name: string; version: string }; instructions: string | null };
   tools: { name: string; description: string; inputSchema: Record<string, unknown> }[];
   getVersion: { lines: string[] };
+  /** Since 0.8.4 (hub issue 420): the capture's `get_section` calls. */
+  getSection?: { arguments: { citation: string; max_chars?: number }; lines: string[] }[];
 }
 
 const fixture: CharterFixture = JSON.parse(readFileSync(FIXTURE_FILE, 'utf8'));
@@ -63,8 +68,8 @@ const FIXTURE_TOOLS: FunctionToolSchema[] = fixture.tools.map((tool) => ({
   function: { name: tool.name, description: tool.description, parameters: tool.inputSchema },
 }));
 
-const FIVE = ['search', 'get_section', 'list_titles', 'get_title', 'get_version'];
-const EXPOSED_FIVE = FIVE.map((name) => `nyc_charter__${name}`);
+const EIGHT = ['search', 'get_section', 'list_titles', 'get_title', 'get_version', 'whats_changed', 'about_betanyc', 'about_data'];
+const EXPOSED_EIGHT = EIGHT.map((name) => `nyc_charter__${name}`);
 
 /** The entry, found by its source id. */
 function charter(): CivicManifestEntry {
@@ -126,15 +131,15 @@ test('charter entry: the sandbox variant carries the package, the version and th
   });
   assert.deepEqual(Object.keys(hosting!).sort(), ['commit', 'kind', 'logging', 'outbound', 'package', 'runsAt', 'variant', 'version']);
   for (const key of ['package', 'version', 'commit'] as const) assert.equal(typeof hosting![key], 'string', `${key} is a string`);
-  assert.equal(hosting!.version, '0.3.1');
+  assert.equal(hosting!.version, '0.8.4');
   assert.match(hosting!.commit as string, /^[0-9a-f]{40}$/);
   // What a record derives from it (owner's ruling a2; P4 states the version).
   // The purl encodes the scope and the name each on its own: the `/` between
   // them stays, so encoding the whole package name (`%2F`) is not the purl.
   const purl = `pkg:npm/${(hosting!.package as string).split('/').map(encodeURIComponent).join('/')}@${hosting!.version}`;
   assert.notEqual(`pkg:npm/${encodeURIComponent(hosting!.package as string)}@${hosting!.version}`, purl);
-  assert.equal(purl, 'pkg:npm/%40betanyc/nyc-charter-laws-rules@0.3.1');
-  assert.equal(`${hosting!.version}+${(hosting!.commit as string).slice(0, 12)}`, '0.3.1+b784cb763ec0');
+  assert.equal(purl, 'pkg:npm/%40betanyc/nyc-charter-laws-rules@0.8.4');
+  assert.equal(`${hosting!.version}+${(hosting!.commit as string).slice(0, 12)}`, '0.8.4+378a112b1c89');
   // No address anywhere in it, and none of the three remote entries carries
   // an npm-package variant.
   assert.doesNotMatch(JSON.stringify(hosting), /https?:|url|address|endpoint|port/i);
@@ -143,52 +148,89 @@ test('charter entry: the sandbox variant carries the package, the version and th
   }
 });
 
-test('charter entry: the five aliased names pass checkToolNames; nyc_charter__get_section is 24 characters', () => {
+test('charter entry: the eight aliased names pass checkToolNames; nyc_charter__get_section is 24 characters', () => {
   assert.doesNotThrow(() => checkToolNames(CIVIC_MANIFEST));
   const exposed = [...civicRouter.dispatchMap.values()].filter((t) => t.sourceId === 'nyc-charter');
-  assert.deepEqual(exposed.map((t) => t.exposedName), EXPOSED_FIVE);
-  assert.deepEqual(exposed.map((t) => t.upstreamName), FIVE);
+  assert.deepEqual(exposed.map((t) => t.exposedName), EXPOSED_EIGHT);
+  assert.deepEqual(exposed.map((t) => t.upstreamName), EIGHT);
   assert.ok(exposed.every((t) => !t.normalized), 'no name needed normalizing');
   assert.equal('nyc_charter__get_section'.length, 24);
   assert.equal(exposed.find((t) => t.upstreamName === 'get_section')!.exposedName.length, 24);
-  assert.ok(toolNamesMatchSchemas(charter()), 'the routing list and the schemas name the same five');
-  assert.deepEqual(charter().toolNames, FIVE, 'the routing list is in the server\'s order');
+  assert.ok(toolNamesMatchSchemas(charter()), 'the routing list and the schemas name the same eight');
+  assert.deepEqual(charter().toolNames, EIGHT, 'the routing list is in the server\'s order');
 });
 
 test('charter entry: the shipped schemas are the committed capture\'s, as function tools, byte for byte', () => {
   const entry = charter();
   assert.deepEqual(entry.tools, FIXTURE_TOOLS);
   assert.equal(JSON.stringify(entry.tools), JSON.stringify(FIXTURE_TOOLS), 'and in the same key order');
-  assert.deepEqual(fixture.tools.map((t) => t.name), FIVE, 'the capture lists the five in this order');
+  assert.deepEqual(fixture.tools.map((t) => t.name), EIGHT, 'the capture lists the eight in this order');
   assert.equal(entry.toolsFor, undefined, 'the server owns the text: the aliased view rewrites it, anchored');
 });
 
 test('charter capture: the fixture records the pinned version, its gitHead, the date, the rendering packages, and its script', () => {
   const meta = fixture._meta;
   assert.equal(meta.package, '@betanyc/nyc-charter-laws-rules');
-  assert.equal(meta.version, '0.3.1');
-  assert.equal(meta.gitHead, 'b784cb763ec0d953139eef4ed366e8ec4de72625');
+  assert.equal(meta.version, '0.8.4');
+  assert.equal(meta.gitHead, '378a112b1c89b1c3931a64cd92a5dce83d8e5cc6');
   assert.match(meta.captureDate, /^\d{4}-\d{2}-\d{2}$/);
   assert.deepEqual(Object.keys(meta.resolved).sort(), ['@modelcontextprotocol/sdk', 'zod']);
   for (const version of Object.values(meta.resolved)) assert.match(version, /^\d+\.\d+\.\d+$/);
   assert.equal(meta.script.path, 'packages/civic-typed-router/src/__fixtures__/pin-nyc-charter-tools.mjs');
   assert.equal(meta.script.sha256, createHash('sha256').update(readFileSync(SCRIPT_FILE)).digest('hex'), 'captured by the committed script');
-  // The server reports the pinned version, and sends no instructions.
-  assert.deepEqual(fixture.initialize.serverInfo, { name: 'nyc-charter-laws-rules', version: '0.3.1' });
-  assert.equal(fixture.initialize.instructions, null);
+  // The server reports the pinned version. It sends instructions since the pin
+  // moved to 0.8.4; the router does not use them.
+  assert.deepEqual(fixture.initialize.serverInfo, { name: 'nyc-charter-laws-rules', version: '0.8.4' });
+  assert.equal(typeof fixture.initialize.instructions, 'string');
 });
 
 test('charter entry: the freshness line states the pinned version and the currency get_version reported at capture', () => {
   const entry = charter();
-  assert.match(entry.freshness, /version 0\.3\.1/);
+  assert.equal(entry.freshness, CHARTER_FRESHNESS);
+  assert.match(entry.freshness, /version 0\.8\.4/);
+  // The three currency lines; the source of each document follows them.
   const lines = fixture.getVersion.lines;
-  assert.equal(lines.length, 3);
-  assert.match(lines[0]!, /^NYC Charter: +Current through Local Law 2026\/147, enacted September 12, 2026,/);
-  assert.match(lines[1]!, /^Administrative Code: +Current through Local Law 2026\/147, enacted September 12, 2026,/);
-  assert.match(lines[2]!, /^Rules of NYC: +Current through rules effective October 4, 2026\./);
-  assert.match(entry.freshness, /Local Law 2026\/147, enacted September 12, 2026/);
-  assert.match(entry.freshness, /rules effective October 4, 2026/);
-  assert.match(entry.freshnessSource ?? '', /releases\/tag\/v0\.3\.1/, 'the citation is the publisher\'s release page');
+  assert.equal(lines[3], '');
+  assert.match(lines[0]!, /^NYC Charter: +Current through Local Law 2026\/178, enacted December 12, 2026,/);
+  assert.match(lines[1]!, /^Administrative Code: +Current through Local Law 2026\/178, enacted December 12, 2026,/);
+  assert.match(lines[2]!, /^Rules of NYC: +Current through rules effective December 10, 2026\./);
+  assert.match(entry.freshness, /Local Law 2026\/178, enacted December 12, 2026/);
+  assert.match(entry.freshness, /rules effective December 10, 2026/);
+  assert.match(entry.freshnessSource ?? '', /releases\/tag\/v0\.8\.4/, 'the citation is the publisher\'s release page');
+});
+
+/** The capture's answer for one citation: its lines. */
+const sectionOf = (citation: string): string[] => {
+  const call = fixture.getSection?.find((made) => made.arguments.citation === citation);
+  assert.ok(call, `the capture holds a get_section answer for ${citation}`);
+  return call.lines;
+};
+
+// At 0.3.1 FC 102, EC 80 and BC 722 came back as a heading with no text, and
+// BC 602 as another code's section, EBC 602 (hub issue 420).
+for (const [citation, title, heading, first, last] of [
+  ['FC 102', 'Title 29: New York City Fire Code', 'Applicability', /^102\.1 Design and installation provisions\. /, '102.9'],
+  ['EC 80', 'Title 28: New York City Construction Codes', 'General', /^80\.1 Title\. This code shall be known /, '80.4'],
+  ['BC 602', 'Title 28: New York City Construction Codes', 'Construction Classification', /^602\.1 General\. Buildings and structures /, '602.4.3'],
+] as const) {
+  test(`charter capture: get_section gives the text of ${citation}, whole`, () => {
+    const lines = sectionOf(citation);
+    assert.equal(lines[0], `[ADMIN_CODE] Section ${citation} (matched in corpus: admin_code; in ${title})`);
+    assert.equal(lines[1], `Section ${citation}: ${heading}`);
+    assert.match(lines[3]!, first);
+    const text = lines.slice(3).join('\n');
+    assert.ok(text.includes(last), `it runs on to ${last}`);
+    assert.doesNotMatch(text, /Showing characters/, 'in one part');
+  });
+}
+
+test('charter capture: get_section gives BC 722, which is long, in parts, each with the offset of the next', () => {
+  const lines = sectionOf('BC 722');
+  assert.equal(lines[1], 'Section BC 722: Calculated Fire Resistance');
+  const [, end, length, offset] = /^Showing characters 1 to (\d+) of (\d+)\. Call again with offset (\d+) for the next part\.$/.exec(lines[3]!) ?? [];
+  assert.equal(offset, end);
+  assert.ok(Number(length) > 80000, 'the whole section is far longer than the part');
+  assert.match(lines[5]!, /^722\.1 General\. The provisions of this section contain procedures /);
 });
 
 // --- The switch ------------------------------------------------------------------------
@@ -267,7 +309,7 @@ test('switch: sourcesOffered gives nyc-charter not-configured with the switch of
  *  Charter in the manifest. */
 const PACK_TWO = ['nyc_record__get_data', 'nyc_record__fetch'];
 
-test('switch on: the aliased offered tools gain exactly Charter\'s five, after the sources before it, in its order', () => {
+test('switch on: the aliased offered tools gain exactly Charter\'s eight, after the sources before it, in its order', () => {
   for (const boston of [true, false]) {
     const off = civicRouter.aliasedOfferedMcpTools(civicRouter.aliasedMcpToolsFor(undefined), env(undefined, boston));
     const on = civicRouter.aliasedOfferedMcpTools(civicRouter.aliasedMcpToolsFor(undefined), env('sandbox', boston));
@@ -277,17 +319,17 @@ test('switch on: the aliased offered tools gain exactly Charter\'s five, after t
     assert.equal(off.length, boston ? 14 : 8);
     assert.deepEqual(names(off).slice(-2), PACK_TWO, 'the pack\'s two close the offer');
     const before = off.length - PACK_TWO.length;
-    assert.deepEqual(names(on), [...names(off).slice(0, before), ...EXPOSED_FIVE, ...PACK_TWO], `Boston ${boston ? 'set' : 'unset'}: the five follow the sources before Charter`);
+    assert.deepEqual(names(on), [...names(off).slice(0, before), ...EXPOSED_EIGHT, ...PACK_TWO], `Boston ${boston ? 'set' : 'unset'}: the eight follow the sources before Charter`);
     assert.equal(JSON.stringify(on.slice(0, before)), JSON.stringify(off.slice(0, before)), 'the tools before them are unchanged');
     assert.equal(JSON.stringify(on.slice(-2)), JSON.stringify(off.slice(-2)), 'and the pack\'s after them');
-    // Positions: 12-16 with Boston set, 6-10 without.
-    assert.deepEqual(EXPOSED_FIVE.map((n) => names(on).indexOf(n)), boston ? [12, 13, 14, 15, 16] : [6, 7, 8, 9, 10]);
+    // Positions: 12-19 with Boston set, 6-13 without.
+    assert.deepEqual(EXPOSED_EIGHT.map((n) => names(on).indexOf(n)), boston ? [12, 13, 14, 15, 16, 17, 18, 19] : [6, 7, 8, 9, 10, 11, 12, 13]);
   }
-  // The five are the fixture's schemas under their exposed names.
+  // The eight are the fixture's schemas under their exposed names.
   const on = civicRouter.aliasedOfferedMcpTools(civicRouter.aliasedMcpToolsFor(undefined), env('sandbox'));
-  const five = on.slice(12, 17);
-  assert.deepEqual(five.map((t) => t.function.parameters), FIXTURE_TOOLS.map((t) => t.function.parameters));
-  assert.deepEqual(five.map((t) => t.function.description), FIXTURE_TOOLS.map((t) => t.function.description), 'no anchored name in them to rewrite');
+  const eight = on.slice(12, 20);
+  assert.deepEqual(eight.map((t) => t.function.parameters), FIXTURE_TOOLS.map((t) => t.function.parameters));
+  assert.deepEqual(eight.map((t) => t.function.description), FIXTURE_TOOLS.map((t) => t.function.description), 'no anchored name in them to rewrite');
 });
 
 /** Fetchers that log each call. */
@@ -322,7 +364,7 @@ test('switch on: the prompt differs from the same configuration unset in exactly
     const on = recording();
     const unset = await build(off.input(env(undefined)));
     const set = await build(on.input(env('sandbox')));
-    const tools = (view === 'bare' ? FIVE : EXPOSED_FIVE).join(', ');
+    const tools = (view === 'bare' ? EIGHT : EXPOSED_EIGHT).join(', ');
     // Offered unset: Socrata, Data Commons, Boston OpenContext and the City
     // Record pack (since 0.8.0); Charter goes in before the pack.
     const expected = unset
@@ -384,13 +426,14 @@ test('switch on: Charter\'s guidance returns "" and calls neither fetcher', asyn
 
 // --- A bare `search`: the index and dispatch ----------------------------------------------
 
-test('index: sourceIdForToolName("search") is socrata under every configuration; Charter\'s other four are its own', () => {
+test('index: sourceIdForToolName("search") is socrata under every configuration; Charter\'s other seven are its own, the three NYC Checkbook lists too among them', () => {
   for (const value of [undefined, 'sandbox']) {
     // The index takes no configuration; the reading is passed to show it does not matter.
     void env(value);
     assert.equal(civicRouter.sourceIdForToolName('search'), 'socrata');
   }
-  for (const name of FIVE.slice(1)) assert.equal(civicRouter.sourceIdForToolName(name), 'nyc-charter', name);
+  // The index keeps the first declarer, and Charter is before NYC Checkbook.
+  for (const name of EIGHT.slice(1)) assert.equal(civicRouter.sourceIdForToolName(name), 'nyc-charter', name);
   assert.equal(civicRouter.sourceForAliasedName('nyc_charter__search')?.sourceId, 'nyc-charter');
 });
 
@@ -425,7 +468,7 @@ test('bare view, switch on: it cannot tell the two "search" tools apart by name,
   // objects: Socrata's, Charter's and the City Record pack's tools are the
   // vocabulary's, in order.
   const hostedOf06 = new Set(civicRouter.manifest.filter((e) => ['nyc-checkbook', 'nys-legislation'].includes(e.sourceId)).flatMap((e) => e.tools));
-  assert.equal(hostedOf06.size, 37); // NYC Checkbook's 13 and NYS Open Legislation's 24
+  assert.equal(hostedOf06.size, 45); // NYC Checkbook's 13 and NYS Open Legislation's 32
   const ckanServer = new Set(civicRouter.manifest.filter((e) => e.sourceId === 'ckan-server').flatMap((e) => e.tools));
   assert.equal(ckanServer.size, 7);
   assert.deepEqual(tools, civicRouter.mcpTools.filter((t) => !hostedOf06.has(t) && !ckanServer.has(t)));

@@ -134,14 +134,14 @@ test('hosting variants: Socrata, Data Commons and Boston OpenContext each have o
   assert.equal(variants('nyc-record'), variants('socrata'), 'the pack\'s variants are its base\'s, the same array');
 });
 
-test('hosting variants: NYC Charter has one npm-package variant, sandbox, in the instance\'s sandbox, with 0.3.0\'s package, version and commit and no outbound host', () => {
+test('hosting variants: NYC Charter has one npm-package variant, sandbox, in the instance\'s sandbox, with its package, its pinned version and commit (0.3.1 through router 0.17.0) and no outbound host', () => {
   const [variant] = variants('nyc-charter');
   assert.ok(variant);
   assert.deepEqual(variant, {
     kind: 'npm-package',
     package: '@betanyc/nyc-charter-laws-rules',
-    version: '0.3.1',
-    commit: 'b784cb763ec0d953139eef4ed366e8ec4de72625',
+    version: '0.8.4',
+    commit: '378a112b1c89b1c3931a64cd92a5dce83d8e5cc6',
     outbound: [],
     variant: 'sandbox',
     runsAt: 'instance-sandbox',

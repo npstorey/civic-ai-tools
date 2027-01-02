@@ -130,11 +130,9 @@ test('C2: the loader refuses an inventory that pins 1.6.3', () => {
   assert.deepEqual(refusal((entry) => Object.assign(entry.hostings[0]!, OLD_PIN)), [ALIAS, 'hostings']);
 });
 
-test('C2: the loader refuses an inventory that says the source has no guidance, and still takes none for the other two sources in code', () => {
+test('C2: the loader refuses an inventory that says the source has no guidance, and still takes none for the Charter, whose code has none (NYS Open Legislation has its own since hub issue 420)', () => {
   assert.deepEqual(refusal((entry) => (entry.guidanceRef = { kind: 'none' })), [ALIAS, 'guidanceRef.kind']);
   assert.equal(refusal(() => {}), 'loaded', 'a control: the file as it is');
-  for (const id of ['nyc-charter', 'nys-legislation']) {
-    const entry = FILE.entries.find((e) => e.sourceId === id) as unknown as FileEntry;
-    assert.deepEqual(entry.guidanceRef, { kind: 'none' }, id);
-  }
+  const charter = FILE.entries.find((e) => e.sourceId === 'nyc-charter') as unknown as FileEntry;
+  assert.deepEqual(charter.guidanceRef, { kind: 'none' });
 });

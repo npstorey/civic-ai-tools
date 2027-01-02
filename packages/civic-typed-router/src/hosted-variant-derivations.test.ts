@@ -15,13 +15,14 @@ import assert from 'node:assert/strict';
 
 import { CIVIC_MANIFEST } from './index.ts';
 
-/** 0.3.0's `NYC_CHARTER_HOSTING`, as router 0.3.0 shipped it (hub 51eb833,
- *  `src/civic/nyc-charter.ts:167-173`). */
+/** 0.3.0's `NYC_CHARTER_HOSTING`, in the form router 0.3.0 shipped it (hub
+ *  51eb833, `src/civic/nyc-charter.ts:167-173`), at today's pin: it was 0.3.1
+ *  through router 0.17.0 (hub issue 420). */
 const HOSTING_0_3_0 = Object.freeze({
   kind: 'npm-package',
   package: '@betanyc/nyc-charter-laws-rules',
-  version: '0.3.1',
-  commit: 'b784cb763ec0d953139eef4ed366e8ec4de72625',
+  version: '0.8.4',
+  commit: '378a112b1c89b1c3931a64cd92a5dce83d8e5cc6',
   outbound: Object.freeze([] as string[]),
 });
 
@@ -96,22 +97,22 @@ test('hosted variant: the derived values, stated', () => {
   const variant = sandboxVariant();
   const derived = derive(variant, charter().alias);
   assert.equal(derived.catalogType, 'npm-package');
-  assert.equal(derived.purl, 'pkg:npm/%40betanyc/nyc-charter-laws-rules@0.3.1');
-  assert.equal(derived.componentVersion, '0.3.1+b784cb763ec0');
-  assert.equal(derived.pinKey, '@betanyc/nyc-charter-laws-rules@0.3.1');
+  assert.equal(derived.purl, 'pkg:npm/%40betanyc/nyc-charter-laws-rules@0.8.4');
+  assert.equal(derived.componentVersion, '0.8.4+378a112b1c89');
+  assert.equal(derived.pinKey, '@betanyc/nyc-charter-laws-rules@0.8.4');
   assert.deepEqual(JSON.parse(derived.pinPackageJson), {
     name: 'civic-source-pin',
     private: true,
-    dependencies: { '@betanyc/nyc-charter-laws-rules': '0.3.1' },
+    dependencies: { '@betanyc/nyc-charter-laws-rules': '0.8.4' },
   });
-  assert.deepEqual(derived.bridgeConfigInputs, { package: '@betanyc/nyc-charter-laws-rules', version: '0.3.1' });
+  assert.deepEqual(derived.bridgeConfigInputs, { package: '@betanyc/nyc-charter-laws-rules', version: '0.8.4' });
   assert.deepEqual(variant.outbound, []);
   assert.equal(derived.networkPolicy, 'deny-all');
   assert.deepEqual(JSON.parse(derived.installedMarker), {
     package: '@betanyc/nyc-charter-laws-rules',
-    version: '0.3.1',
-    commit: 'b784cb763ec0d953139eef4ed366e8ec4de72625',
+    version: '0.8.4',
+    commit: '378a112b1c89b1c3931a64cd92a5dce83d8e5cc6',
   });
-  assert.deepEqual(derived.sandboxNameInputs, ['nyc_charter', '0.3.1']);
-  assert.equal(derived.notebookPackage, '`@betanyc/nyc-charter-laws-rules@0.3.1`');
+  assert.deepEqual(derived.sandboxNameInputs, ['nyc_charter', '0.8.4']);
+  assert.equal(derived.notebookPackage, '`@betanyc/nyc-charter-laws-rules@0.8.4`');
 });
