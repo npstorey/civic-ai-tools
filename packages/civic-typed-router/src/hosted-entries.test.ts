@@ -49,6 +49,7 @@ import {
   type McpRegistryEnv,
 } from './index.ts';
 import { CHECKBOOK_GUIDANCE } from './__fixtures__/checkbook-words.mjs';
+import { STATE_GUIDANCE, STATE_TOOLS_LEFT_OUT } from './__fixtures__/state-charter-words.mjs';
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__');
 
@@ -78,8 +79,10 @@ interface Server {
   keyIn?: 'query';
   /** The server sends `instructions` in its `initialize` result. */
   sendsInstructions?: true;
-  /** The entry carries guidance, this package's own text. */
-  guided?: true;
+  /** The entry's guidance, this package's own text; absent, it has none. */
+  guidance?: string;
+  /** The tools of the capture the entry does not hold; absent, it holds all. */
+  leftOut?: readonly string[];
 }
 
 const SERVERS: Server[] = [
@@ -100,7 +103,7 @@ const SERVERS: Server[] = [
     environment: {},
     // Sent since the pin moved to 1.9.0; the router does not use it.
     sendsInstructions: true,
-    guided: true,
+    guidance: CHECKBOOK_GUIDANCE,
     holder: 'Office of the New York City Comptroller',
     statementUrl: 'https://comptroller.nyc.gov/privacy-policy/',
   },
@@ -109,19 +112,22 @@ const SERVERS: Server[] = [
     alias: 'nys_legislation',
     name: 'nys-legislation',
     package: '@betanyc/nys-openlegislation-mcp',
-    version: '2.4.0',
-    gitHead: 'cc069c46d52b939275f9dcac3d72b2dd011531d3',
+    version: '4.2.0',
+    gitHead: 'f036cee22368d20fe4a092fff2feba123cba6285',
     repository: 'https://github.com/BetaNYC/nys-openlegislation-mcp',
     switchVariable: 'NYS_LEGISLATION_HOSTING',
     key: 'nysLegislationHosting',
     outbound: ['legislation.nysenate.gov'],
-    toolCount: 24,
+    // The server's whole list; the entry holds 32 of them.
+    toolCount: 36,
+    leftOut: STATE_TOOLS_LEFT_OUT,
     consentDefault: 'ask-first',
-    // The server reports 2.3.0 in `initialize` (its `src/index.ts`); the
-    // package is 2.4.0.
-    serverInfo: { name: 'nys-openlegislation-mcp', version: '2.3.0' },
+    serverInfo: { name: 'nys-openlegislation-mcp', version: '4.2.0' },
     // A placeholder, so the server starts: it is not a key.
     environment: { NYS_LEGISLATION_API_KEY: 'placeholder-not-a-key' },
+    // Sent since the pin moved to 4.2.0; the router does not use it.
+    sendsInstructions: true,
+    guidance: STATE_GUIDANCE,
     holder: 'New York State Senate',
     statementUrl: 'https://www.nysenate.gov/privacy-policy',
     keyIn: 'query',
@@ -148,9 +154,10 @@ interface Capture {
 const fixtureText = (server: Server): string => readFileSync(join(FIXTURES, `${server.name}-tools.json`), 'utf8');
 const capture = (server: Server): Capture => JSON.parse(fixtureText(server));
 
-/** The capture's tools as the function tools a manifest entry carries. */
+/** The capture's tools but the ones left out, as the function tools a manifest
+ *  entry carries, in the server's order. */
 const captureTools = (server: Server): FunctionToolSchema[] =>
-  capture(server).tools.map((tool) => ({ type: 'function', function: { name: tool.name, description: tool.description, parameters: tool.inputSchema } }));
+  capture(server).tools.filter((tool) => !server.leftOut?.includes(tool.name)).map((tool) => ({ type: 'function', function: { name: tool.name, description: tool.description, parameters: tool.inputSchema } }));
 
 function entryOf(server: Server): CivicManifestEntry {
   const entry = CIVIC_MANIFEST.find((candidate) => candidate.sourceId === server.sourceId);
@@ -202,13 +209,17 @@ test('hosted entries: the manifest holds eight entries, the three of 0.6.0 after
 });
 
 for (const server of SERVERS) {
-  test(`${server.sourceId} entry: its schemas are its committed capture's, as function tools, byte for byte, and its routing list is the server's order`, () => {
+  const leftOut = server.leftOut ?? [];
+  test(`${server.sourceId} entry: its schemas are its committed capture's${leftOut.length ? `, but for the ${leftOut.length} left out` : ''}, as function tools, byte for byte, and its routing list is the server's order`, () => {
     const entry = entryOf(server);
+    const listed = capture(server).tools.map((t) => t.name);
+    assert.equal(listed.length, server.toolCount, `the capture is the server's whole list of ${server.toolCount} tools`);
+    assert.deepEqual(listed.filter((name) => leftOut.includes(name)), leftOut, 'it holds the tools left out');
     const tools = captureTools(server);
-    assert.equal(tools.length, server.toolCount, `the capture lists ${server.toolCount} tools`);
+    assert.equal(tools.length, server.toolCount - leftOut.length);
     assert.deepEqual(entry.tools, tools);
     assert.equal(JSON.stringify(entry.tools), JSON.stringify(tools), 'and in the same key order');
-    assert.deepEqual(entry.toolNames, capture(server).tools.map((t) => t.name), 'the routing list is in the server\'s order');
+    assert.deepEqual(entry.toolNames, listed.filter((name) => !leftOut.includes(name)), 'the routing list is in the server\'s order');
     assert.ok(toolNamesMatchSchemas(entry), 'the routing list and the schemas name the same tools');
     assert.equal(entry.toolsFor, undefined, 'the server owns the text: the aliased view rewrites it, anchored');
   });
@@ -244,7 +255,7 @@ for (const server of SERVERS) {
     assert.doesNotThrow(() => JSON.parse(text));
   });
 
-  test(`${server.sourceId} entry: its id is the package name and repository address (not listed in the MCP Registry), and its switch is its configuration variable`, () => {
+  test(`${server.sourceId} entry: its id is the package name and repository address (not its MCP Registry name), and its switch is its configuration variable`, () => {
     const entry = entryOf(server);
     assert.equal(entry.id, `${server.package}@${server.repository}`);
     assert.deepEqual([entry.alias, entry.configuration.addressVariable, entry.configuration.requirement], [server.alias, server.switchVariable, 'optional']);
@@ -253,7 +264,7 @@ for (const server of SERVERS) {
     assert.equal((entry as unknown as { publisher?: string }).publisher, 'BetaNYC');
   });
 
-  test(`${server.sourceId} entry: its guidance is ${server.guided ? "this package's text" : '""'}, and calls neither fetcher`, async () => {
+  test(`${server.sourceId} entry: its guidance is ${server.guidance ? "this package's text" : '""'}, and calls neither fetcher`, async () => {
     const calls: string[] = [];
     const text = await entryOf(server).guidance.fetchText({
       publicationHost: null,
@@ -266,7 +277,7 @@ for (const server of SERVERS) {
         return 'x';
       },
     });
-    assert.equal(text, server.guided ? CHECKBOOK_GUIDANCE : '');
+    assert.equal(text, server.guidance ?? '');
     assert.deepEqual(calls, []);
   });
 }
@@ -459,7 +470,7 @@ test('switch on: a hosted source adds its preamble entry, the count word and its
     assert.ok(setPrompt.includes(`\n${position}. **${entry.displayName}** — ${entry.description} Tools: ${exposed.join(', ')}.\n`), `${server.sourceId}: its preamble entry`);
     assert.ok(setPrompt.includes(entry.prompt!.citation!), `${server.sourceId}: its citation in the outro`);
     assert.deepEqual(set.calls, off.calls, `${server.sourceId}: no fetch for it`);
-    assert.equal(setPrompt.split(BLOCK_SEPARATOR).length, unsetPrompt.split(BLOCK_SEPARATOR).length + (server.guided ? 1 : 0), `${server.sourceId}: ${server.guided ? 'one block' : 'no block'}`);
+    assert.equal(setPrompt.split(BLOCK_SEPARATOR).length, unsetPrompt.split(BLOCK_SEPARATOR).length + (server.guidance ? 1 : 0), `${server.sourceId}: ${server.guidance ? 'one block' : 'no block'}`);
     const tools = civicRouter.aliasedOfferedMcpTools(civicRouter.aliasedMcpTools, on);
     const before = civicRouter.aliasedOfferedMcpTools(civicRouter.aliasedMcpTools, base).map((t) => t.function.name);
     const split = position === 3 ? before.findIndex((name) => name.startsWith('nyc_record__')) : before.length;
@@ -526,7 +537,7 @@ test('record names: each variant gives a purl and a component version as NYC Cha
   });
   assert.deepEqual(derived, [
     ['pkg:npm/%40betanyc/nyc-checkbook-mcp@1.9.0', '1.9.0+67c43d507f21'],
-    ['pkg:npm/%40betanyc/nys-openlegislation-mcp@2.4.0', '2.4.0+cc069c46d52b'],
+    ['pkg:npm/%40betanyc/nys-openlegislation-mcp@4.2.0', '4.2.0+f036cee22368'],
   ]);
 });
 

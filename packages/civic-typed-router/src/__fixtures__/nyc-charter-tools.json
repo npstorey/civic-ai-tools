@@ -1,20 +1,20 @@
 {
   "_meta": {
-    "description": "The NYC Charter, Laws and Rules MCP server's tool schemas, as its tools/list returns them at the pinned version, and its get_version currency lines at the same capture. The router's NYC Charter entry carries the same schemas as code.",
+    "description": "The NYC Charter, Laws and Rules MCP server's tool schemas, as its tools/list returns them at the pinned version, and its get_version currency lines and four code sections from get_section at the same capture. The router's NYC Charter entry carries the same schemas as code.",
     "package": "@betanyc/nyc-charter-laws-rules",
-    "version": "0.3.1",
-    "gitHead": "b784cb763ec0d953139eef4ed366e8ec4de72625",
-    "integrity": "sha512-F4U1stFAODsih4NUtTCGkVP8vDzdMJsVbtkrZcDVj3RWMgp0gX1BoGyOM4Le1Js9D9Wo+6S7TTYOgz2yDPRGSw==",
+    "version": "0.8.4",
+    "gitHead": "378a112b1c89b1c3931a64cd92a5dce83d8e5cc6",
+    "integrity": "sha512-m5fxOY1AeHgMvBODyz35oV/AeHhA1BLh0lgkdH/+IfjyGZS2pLj1a5gz5VW/pqn6QYosHjqsLIx4YhjoWZpyvA==",
     "repository": "git+https://github.com/BetaNYC/nyc-charter-laws-rules.git",
     "bin": "dist/index.js",
     "script": {
       "path": "packages/civic-typed-router/src/__fixtures__/pin-nyc-charter-tools.mjs",
-      "sha256": "51893a567f3942307d53809ab22d94018e04842a4b5ff41284cc79b2b8be3279"
+      "sha256": "0a154879379a20dd9564d48ee4bf6e4a846d87b67aebb1d1ce3714453c1c829f"
     },
-    "captureDate": "2026-10-16",
-    "node": "v22.23.1",
+    "captureDate": "2027-01-01",
+    "node": "v22.23.4",
     "resolved": {
-      "@modelcontextprotocol/sdk": "1.32.1",
+      "@modelcontextprotocol/sdk": "1.32.3",
       "zod": "3.25.76"
     },
     "install": "npm install --ignore-scripts into a fresh directory under the OS temporary directory; the server started over stdio with an empty environment"
@@ -24,23 +24,24 @@
     "protocolVersion": "2025-06-18",
     "serverInfo": {
       "name": "nyc-charter-laws-rules",
-      "version": "0.3.1"
+      "version": "0.8.4"
     },
     "capabilities": {
       "tools": {}
     },
-    "instructions": null
+    "instructions": "---\n⚠️ **This information is for research and informational purposes only and does not constitute legal advice.** NYC laws and rules are amended frequently — always verify the current text at https://codelibrary.amlegal.com/codes/newyorkcity/latest/overview before acting on any information. For the latest rules information, see https://rules.cityofnewyork.us. For legal matters, consult a licensed attorney.\n\n**Official disclaimer from American Legal Publishing:** The Codes and other documents that appear on this site may not yet reflect the most current legislation or rules adopted by the City. In addition, certain textual errors and omissions may temporarily exist, resulting from problems in the source database provided to American Legal and from which this website was created. Although these errors and omissions are being corrected, any user discovering any such error is invited to contact the publisher at NYC.editor@amlegal.com or 800-445-5588 and/or the NYC Law Department at NYCCodeRulesCharter@law.nyc.gov.\n\nBuilt by BetaNYC (https://beta.nyc). Feedback and improvements welcome — file a GitHub issue at https://github.com/BetaNYC/nyc-charter-laws-rules.\n\nWhen someone asks where an answer's data comes from, how current or accurate it is, whether it is official, or how to check, cite, or correct it, call about_data (with a topic for one kind of data or one tool) and answer from it, naming the source and its publisher. about_data gives each source one of three answers on whether it is official. \"Publisher: … BetaNYC did not modify it.\" means it is the publisher's own record. \"BetaNYC modified this data\" means this copy is not the official record; say what BetaNYC did, name the official record and give its link. \"BetaNYC produced this\" means BetaNYC built or collected it, and it is not an official record either. Never call data official when BetaNYC modified or produced it. For who built this server, call about_betanyc; for recent fixes and corrections, call whats_changed."
   },
   "tools": [
     {
       "name": "search",
-      "description": "Search across the NYC Charter, Administrative Code, and Rules of the City of New York by keyword or phrase. Results are relevance-ranked: heading matches rank above citation matches, which rank above body-text matches, and whole-word matches rank above substring matches. For informational purposes only. Not legal advice. Verify against official sources at codelibrary.amlegal.com before relying on any result.",
+      "title": "Search the law text",
+      "description": "Keyword search across the NYC Charter, Administrative Code, and Rules of the City of New York. This is keyword matching, not a question-answering engine: short keyword queries work best (e.g. 'sidewalk shed', 'water tank inspection'), not full questions. An empty query is an error. A query or term of 3 or fewer letters and digits matches whole words only ('x' is not the x in 'wax'). The query is first matched as an exact phrase (quotes around the whole query are removed first); results are relevance-ranked, with heading matches above citation matches above body-text matches, and whole-word matches above substring matches. If the phrase matches nothing, question words and common words are dropped and sections containing the remaining terms are returned, ranked so rare words and words in a heading count most; the response's first line says when this happened and which terms were used. Each snippet is the text around the first match.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "query": {
             "type": "string",
-            "description": "Search term or phrase"
+            "description": "Keywords or an exact phrase (short keyword queries work best)"
           },
           "corpus": {
             "type": "string",
@@ -53,25 +54,33 @@
             "description": "Which document to search (default: all)"
           },
           "limit": {
-            "type": "number",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
             "description": "Max results to return (default 10, max 50)"
           }
         },
-        "additionalProperties": false,
         "required": [
           "query"
-        ]
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Search the law text",
+        "readOnlyHint": true,
+        "openWorldHint": false
       }
     },
     {
       "name": "get_section",
-      "description": "Retrieve a specific section by its citation (e.g. '§ 259', 'Section 259', '11-602.1', 'Chapter 11'). Input is normalized (with or without '§', any case). Pass 'corpus' to disambiguate when the same citation exists in multiple documents (e.g. charter 'Chapter 3' vs a rules chapter); if multiple sections still match, a disambiguation list is returned. For informational purposes only. Not legal advice. Verify against official sources at codelibrary.amlegal.com before relying on any result.",
+      "title": "Get a section",
+      "description": "Retrieve a specific section by its citation (e.g. '§ 259', 'Section 259', '11-602.1', 'Chapter 11'). Input is normalized (with or without '§', any case). Pass 'corpus' to disambiguate when the same citation exists in multiple documents (e.g. charter 'Chapter 3' vs a rules chapter); if multiple sections still match, a disambiguation list is returned. Each title of the Rules restarts its numbers, so name the title: '15 RCNY § 1-01' or 'Title 15 § 1-01' ('24 RCNY Health Code § 81.08'); a bare '§ 1-01' lists every title's, each labeled with its title. A citation may name its book ('NYC Charter § 1133', 'Admin. Code § 27-506'); then only that book is looked in. Code sections: 'FC 102', 'RS 18-1'. A code may be named in words ('Building Code 722.2.1.1.4'); a bare code number ('722.2.1.1.4') is looked for in every code. A part of a section ('§ 1133(b)(1)', 'Section FC 102.4(1)') returns the whole section; the first line names the part. Long text comes in parts, long lists in pages of 25; the answer gives the offset for the next.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "citation": {
             "type": "string",
-            "description": "Section citation or heading"
+            "description": "Section citation or heading; a Rules citation with its title ('15 RCNY § 1-01'); may name its book ('NYC Charter § 1133') or a part ('§ 1133(b)(1)')"
           },
           "corpus": {
             "type": "string",
@@ -81,17 +90,38 @@
               "rules"
             ],
             "description": "Which document to look in (default: all three)"
+          },
+          "max_chars": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 100000,
+            "description": "Most characters of text per answer (default 20000, 1000 to 100000); longer text comes in parts"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Where to start: characters into a section's text, or matches into a list (default 0)"
+          },
+          "id": {
+            "type": "string",
+            "description": "The '[id …]' a list gives, to get one of several records that share a citation"
           }
         },
-        "additionalProperties": false,
         "required": [
           "citation"
-        ]
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get a section",
+        "readOnlyHint": true,
+        "openWorldHint": false
       }
     },
     {
       "name": "list_titles",
-      "description": "List the top-level chapters or titles of a document. For informational purposes only. Not legal advice. Verify against official sources at codelibrary.amlegal.com before relying on any result.",
+      "title": "List chapters or titles",
+      "description": "List a document's chapters in order, each with its heading. Administrative Code chapters show their section range, since several share a number: 'Chapter 1 (§ 3-101 to § 3-196)'. Rules chapters are listed by title, each title named before its chapters: 'Title 15, Chapter 18'; a chapter with no number, such as the Health Code, by its name: 'Title 24, New York City Health Code'.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -103,17 +133,34 @@
               "rules"
             ],
             "description": "Which document to list"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Max titles to return (default 200, max 1000)"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many to skip, to get the next page (default 0)"
           }
         },
-        "additionalProperties": false,
         "required": [
           "corpus"
-        ]
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List chapters or titles",
+        "readOnlyHint": true,
+        "openWorldHint": false
       }
     },
     {
       "name": "get_title",
-      "description": "Retrieve chapter/title records matching an identifier (whole-token match: 'Chapter 1' does not match 'Chapter 10'). Note: the index is flat — deep hierarchy (every section nested within a title) is not indexed, so this returns matching chapter/title-level records, not full title contents. For informational purposes only. Not legal advice. Verify against official sources at codelibrary.amlegal.com before relying on any result.",
+      "title": "Get a chapter or title",
+      "description": "List a chapter's sections in order: its heading, then each section's citation and heading (get_section gives the text). 'Chapter 70' gives every chapter with that number. Administrative Code and Rules: 'Title 24' gives every record in that title, chapter by chapter, including chapters with no number such as the Health Code ('Title 16' is not 16-A); 'Title 15, Chapter 18' gives only its Chapter 18. Any label list_titles gives works, such as 'Title 24, New York City Health Code' or 'Chapter 1 (§ 3-101 to § 3-196)'; a chapter name several titles share ('Appendix A') needs its title. Numbers match whole: 'Chapter 1' is not 'Chapter 10' or 'Chapter 1-A'.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -128,31 +175,860 @@
           },
           "title": {
             "type": "string",
-            "description": "Chapter or title identifier (e.g. 'Chapter 11')"
+            "description": "A chapter ('Chapter 11'), or in the Administrative Code and the Rules a title ('Title 6') or both ('Title 15, Chapter 18'), or any label list_titles gives ('Title 24, New York City Health Code')"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Max records to return (default 200, max 1000)"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many to skip, to get the next page (default 0)"
           }
         },
-        "additionalProperties": false,
         "required": [
           "corpus",
           "title"
-        ]
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Get a chapter or title",
+        "readOnlyHint": true,
+        "openWorldHint": false
       }
     },
     {
       "name": "get_version",
-      "description": "Return the currency date for each document — how current the Charter, Administrative Code, and Rules are. Each corpus updates on its own schedule. Always call this tool before answering legal questions so responses are grounded in the correct version of the law. For informational purposes only. Not legal advice. Verify against official sources at codelibrary.amlegal.com before relying on any result.",
+      "title": "How current the text is",
+      "description": "Return the currency date for each document — how current the Charter, Administrative Code, and Rules are. Each corpus updates on its own schedule. Always call this tool before answering legal questions so responses are grounded in the correct version of the law.",
       "inputSchema": {
         "type": "object",
         "properties": {},
         "additionalProperties": false
+      },
+      "annotations": {
+        "title": "How current the text is",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "whats_changed",
+      "title": "What's changed",
+      "description": "What has changed in this server, its data and its website, newest first, from the project's WHATS-CHANGED.md: new tools and pages, new data, data fixes, and corrections when BetaNYC published something wrong. Each correction says what to re-check if you used the old numbers. Call this before relying on a figure you got from this server earlier, or when a user asks whether something was fixed. Filter with since (YYYY-MM-DD; also keeps older entries that have an update on or after that date) and tag (Site, Data, MCP or Correction).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Only changes on or after this date, YYYY-MM-DD"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Only changes with this tag: Site, Data, MCP or Correction (any case; answers use these spellings). Correction lists every correction."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Most entries to return (default 10, max 50)"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "version"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "description": "Where to read the full history"
+          },
+          "history_begins": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "since": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tag": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "since",
+              "tag",
+              "limit"
+            ]
+          },
+          "total_matching": {
+            "type": "integer"
+          },
+          "returned": {
+            "type": "integer"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD, the day the change went live"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Link to this entry"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Site",
+                      "Data",
+                      "MCP",
+                      "Correction"
+                    ]
+                  }
+                },
+                "summary": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "if_you_used_the_old_numbers": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "For corrections: what to re-check and how"
+                },
+                "who_it_affects": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mcp_version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "more_detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "updates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "text"
+                    ]
+                  }
+                },
+                "links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text",
+                      "url"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "date",
+                "title",
+                "url",
+                "tags",
+                "summary",
+                "if_you_used_the_old_numbers",
+                "who_it_affects",
+                "mcp_version",
+                "more_detail",
+                "updates",
+                "links"
+              ]
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "server",
+          "source",
+          "history_begins",
+          "filters",
+          "total_matching",
+          "returned",
+          "entries",
+          "note"
+        ]
+      },
+      "annotations": {
+        "title": "What's changed",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "about_betanyc",
+      "title": "About BetaNYC and this server",
+      "description": "Who built this server and how to reach them: BetaNYC, a project of the Fund for the City of New York. Returns what BetaNYC is, links to its events, newsletter and donation page, where to report a bug in this server or ask for a new feature (this server's GitHub issues), and this server's name and version.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "repository": {
+                "type": "string"
+              },
+              "shared_module_version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "version",
+              "repository",
+              "shared_module_version"
+            ]
+          },
+          "built_by": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string"
+          },
+          "history": {
+            "type": "string"
+          },
+          "support": {
+            "type": "string"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "website": {
+                "type": "string"
+              },
+              "about": {
+                "type": "string"
+              },
+              "history": {
+                "type": "string"
+              },
+              "events": {
+                "type": "string"
+              },
+              "newsletter": {
+                "type": "string"
+              },
+              "get_involved": {
+                "type": "string"
+              },
+              "donate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "website",
+              "about",
+              "history",
+              "events",
+              "newsletter",
+              "get_involved",
+              "donate"
+            ]
+          },
+          "bugs_and_requests": {
+            "type": "object",
+            "properties": {
+              "issues": {
+                "type": "string"
+              },
+              "new_issue": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issues",
+              "new_issue"
+            ]
+          },
+          "whats_changed": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "server",
+          "built_by",
+          "about",
+          "history",
+          "support",
+          "links",
+          "bugs_and_requests",
+          "whats_changed"
+        ]
+      },
+      "annotations": {
+        "title": "About BetaNYC and this server",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "about_data",
+      "title": "Where this server's data comes from",
+      "description": "Where this server's data comes from and how far to trust it. For each kind of data: who publishes it and a link, whether it is an official record (only data its publisher published and BetaNYC did not modify is; data BetaNYC modified or produced is not), how it was gathered, what BetaNYC did to it (for example cleaned it, matched it to addresses, joined it with other data, or counted it), how current it is on this server, what it covers and what is missing, the terms of use and the credit line to print, where to check a figure at the official record, where to report an error (to BetaNYC when BetaNYC modified or produced the data, to the publisher for the original records, and to this server's issues for a bug), which tools use it, and corrections that touched it. Call it whenever someone asks where an answer comes from, how current or accurate it is, or how to check or cite it. topic narrows it to one kind of data, or to the data behind one tool (give the tool's name). For who built this server, use about_betanyc. Topics on this server: charter, admin-code, rules.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "One kind of data (a source id), or a tool name for the data behind that tool. Any case. Default: all."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "version"
+            ]
+          },
+          "source_file": {
+            "type": "string",
+            "description": "DATA-SOURCES.json on GitHub"
+          },
+          "topic": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topic": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "what": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "publisher": {
+                  "type": "string"
+                },
+                "source_url": {
+                  "type": "string"
+                },
+                "official": {
+                  "type": "boolean",
+                  "description": "The source is an official publisher's record (false: BetaNYC produced it)"
+                },
+                "figures_official": {
+                  "type": "boolean",
+                  "description": "True only when the source is official and BetaNYC did not modify it. False means this copy is not the official record, because BetaNYC modified it or produced it"
+                },
+                "how_gathered": {
+                  "type": "string"
+                },
+                "changed_by_betanyc": {
+                  "type": "object",
+                  "properties": {
+                    "changed": {
+                      "type": "boolean"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "detail": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "changed",
+                    "steps",
+                    "detail"
+                  ]
+                },
+                "as_of": {
+                  "type": "string",
+                  "description": "How current this data is on this server"
+                },
+                "as_of_status": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "read",
+                    "copied",
+                    "not-fetched",
+                    "unavailable",
+                    "unreadable"
+                  ],
+                  "description": "read: a checked date from this server. unavailable: none given. unreadable: given, but not a usable date"
+                },
+                "update_frequency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "coverage": {
+                  "type": "object",
+                  "properties": {
+                    "start": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "end": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "geography": {
+                      "type": "string"
+                    },
+                    "known_gaps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end",
+                    "geography",
+                    "known_gaps"
+                  ]
+                },
+                "terms": {
+                  "type": "object",
+                  "properties": {
+                    "license_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "license_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "terms_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "credit_line": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "license_name",
+                    "license_url",
+                    "terms_url",
+                    "credit_line"
+                  ]
+                },
+                "verify_at": {
+                  "type": "string"
+                },
+                "report_errors": {
+                  "type": "object",
+                  "properties": {
+                    "in_the_data": {
+                      "type": "string",
+                      "description": "The publisher's page for data errors"
+                    },
+                    "in_the_data_email": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "in_the_data_name": {
+                      "type": "string",
+                      "description": "Who handles reports at in_the_data: the publisher, the organization named in the file when someone else runs the route (for example a city's open data team), or BetaNYC"
+                    },
+                    "in_the_data_handled_by": {
+                      "type": "string",
+                      "enum": [
+                        "publisher",
+                        "betanyc"
+                      ],
+                      "description": "Who fixes errors at in_the_data: the publisher, or BetaNYC when the route is BetaNYC's own"
+                    },
+                    "in_these_figures": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "When BetaNYC modified or produced the data: where to report an error in it to BetaNYC (this server's issues). Null for data its publisher published and BetaNYC did not modify"
+                    },
+                    "in_this_server": {
+                      "type": "string",
+                      "description": "This server's GitHub issues"
+                    }
+                  },
+                  "required": [
+                    "in_the_data",
+                    "in_the_data_email",
+                    "in_the_data_name",
+                    "in_the_data_handled_by",
+                    "in_these_figures",
+                    "in_this_server"
+                  ]
+                },
+                "tools": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "caveats": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "corrections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "title": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "title",
+                      "url"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "topic",
+                "title",
+                "what",
+                "source",
+                "publisher",
+                "source_url",
+                "official",
+                "figures_official",
+                "how_gathered",
+                "changed_by_betanyc",
+                "as_of",
+                "as_of_status",
+                "update_frequency",
+                "coverage",
+                "terms",
+                "verify_at",
+                "report_errors",
+                "tools",
+                "caveats",
+                "corrections"
+              ]
+            }
+          },
+          "catalog": {
+            "type": "object",
+            "properties": {
+              "data_json": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "croissant_json": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "data_json",
+              "croissant_json"
+            ]
+          },
+          "who_built_this": {
+            "type": "string",
+            "description": "Call about_betanyc for who built this server"
+          },
+          "contact_email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "BetaNYC's monitored address for questions and error reports about this data, from DATA-SOURCES.json. Null when the file names none yet"
+          },
+          "left_out": {
+            "type": "array",
+            "description": "Sources in the file that this server cannot show, and why",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topic": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "newer-feature",
+                    "errors"
+                  ]
+                }
+              },
+              "required": [
+                "topic",
+                "reason"
+              ]
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "server",
+          "source_file",
+          "topic",
+          "topics",
+          "sources",
+          "catalog",
+          "who_built_this",
+          "contact_email",
+          "left_out",
+          "note"
+        ]
+      },
+      "annotations": {
+        "title": "Where this server's data comes from",
+        "readOnlyHint": true,
+        "openWorldHint": false
       }
     }
   ],
   "getVersion": {
     "lines": [
-      "NYC Charter:           Current through Local Law 2026/147, enacted September 12, 2026, (856 sections; indexed 2026-09-17T11:10:53.649Z)",
-      "Administrative Code:   Current through Local Law 2026/147, enacted September 12, 2026, (12616 sections; indexed 2026-09-17T11:11:02.630Z)",
-      "Rules of NYC:          Current through rules effective October 4, 2026. (8713 sections; indexed 2026-10-06T11:11:25.208Z)"
+      "NYC Charter:           Current through Local Law 2026/178, enacted December 12, 2026, (858 sections; indexed 2026-12-15T11:08:07.459Z)",
+      "Administrative Code:   Current through Local Law 2026/178, enacted December 12, 2026, (13000 sections; indexed 2026-12-15T11:08:31.995Z)",
+      "Rules of NYC:          Current through rules effective December 10, 2026. (8816 sections; indexed 2026-12-23T11:06:59.105Z)",
+      "",
+      "Source: New York City Charter, bulk XML download (American Legal Publishing). As of 2026-12-15T11:08:07.459Z (the date of the copy this server answers from). Link: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1",
+      "The publisher's own \"current through\" line for it, as given: \"Current through Local Law 2026/178, enacted December 12, 2026,\"",
+      "Source: New York City Administrative Code, bulk XML download (American Legal Publishing). As of 2026-12-15T11:08:31.995Z (the date of the copy this server answers from). Link: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-1",
+      "The publisher's own \"current through\" line for it, as given: \"Current through Local Law 2026/178, enacted December 12, 2026,\"",
+      "Source: Rules of the City of New York, bulk XML download (American Legal Publishing). As of 2026-12-23T11:06:59.105Z (the date of the copy this server answers from). Link: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCrules/0-0-0-1",
+      "The publisher's own \"current through\" line for it, as given: \"Current through rules effective December 10, 2026.\""
     ]
-  }
+  },
+  "getSection": [
+    {
+      "arguments": {
+        "citation": "FC 102"
+      },
+      "lines": [
+        "[ADMIN_CODE] Section FC 102 (matched in corpus: admin_code; in Title 29: New York City Fire Code)",
+        "Section FC 102: Applicability",
+        "",
+        "102.1 Design and installation provisions. The design and installation provisions of this code shall apply to: 1. Facilities established and conditions arising on or after the effective date of this code. 2. Facilities and conditions not lawfully existing prior to the effective date of this code. 3. Facilities and conditions lawfully existing prior to the effective date of this code, except as otherwise provided in FC 102.3, 102.4 and 102.5. 102.2 Operational and maintenance provisions. The operational and maintenance provisions of this code, including permit and certification requirements, shall apply to all facilities, operations, conditions, uses and occupancies, regardless of when they were established or arose. 102.2.1 Existing permits and certificates continued. Permits and certificates for facilities, operations, conditions, uses and occupancies issued pursuant to the New York City Fire Prevention Code and in effect on the effective date of this code shall remain in effect until they expire unless sooner revoked or suspended in accordance with this code. Renewal of such permits and certificates shall be in accordance with the provisions of this code. 102.2.2 New permits and certificates. Whenever this code is amended or a rule is promulgated to require a permit or certificate for a facility, operation, condition, use or occupancy, and no permit or certificate was previously required therefor pursuant to this code or the rules, such facility, operation, condition, use or occupancy may be continued without such permit or certificate for a period of 1 year from the effective date of such amendment or rule, except as may otherwise be provided by such amendment or rule. 102.3 Lawfully existing conditions as of June 30, 2008. Except as otherwise provided in FC 102.5, the following conditions, which were lawfully existing on June 30, 2008, but which would not be allowed or approved under the fire code enacted effective as of July 1, 2008, may be continued in compliance with the requirements of the New York City Fire Prevention Code and other laws, rules, regulations and permit conditions that existed when such conditions were lawfully allowed or approved and as such requirements may be amended from time to time: 1. The facilities that may be maintained on a premises, and the design and installation of such facilities; 2. The materials that may be manufactured, stored, handled or used in or on a premises, and the conditions of such manufacturing, storage, handling and/or use; and 3. The operations that may be conducted and/or the conditions under which such operation may be conducted. 102.4 Lawfully existing conditions as of the date of fire code amendments. Except as otherwise provided in FC 102.5, the following conditions lawfully arising on or after July 1, 2008, and lawfully existing on the effective date of an amendment to this code, which would not be allowed or approved under such amendment, may be continued in compliance with the provisions of this code existing prior to such amendment, and other applicable laws, rules and regulations, and the terms and conditions of any permits and other approvals, applicable at the time such facility was lawfully allowed or approved, and as such provisions may be amended from time to time: 1. The facilities that may be maintained on a premises, and the design and installation of such facilities; 2. The materials that may be manufactured, stored, handled or used in or on premises, and the conditions of such manufacturing, storage, handling and/or use; and 3. The operations that may be conducted and/or the conditions under which such operation may be conducted. 102.5 Fire code compliance of lawfully existing conditions. A lawfully existing condition, as set forth in FC 102.3 and 102.4, shall, notwithstanding the provisions of such sections, comply with the requirements of this code under the following circumstances: 1. When specifically required by this code. 2. When the commissioner determines such facility or condition constitutes a life safety hazard. 3. When the part of the building, structure, facility or premises in which the lawfully existing condition exists undergoes a change in use or occupancy. 4. When the part of the building, structure, facility or premises in which the lawfully existing condition exists undergoes alteration, whether made voluntarily, or as a result of damage, deterioration or other cause. 102.6 Relationship with other applicable codes, standards and rules. 102.6.1 Referenced codes. Any codes or other provisions of law referenced in this code, including those referenced in FC Chapter 80, shall be considered part of the requirements of this code to the prescribed extent of each such reference. Where differences or inconsistencies arise between the provisions of this code and any other code or provision of law referenced in this code, the more restrictive provision shall govern. 102.6.1.1 Construction codes and Electrical Code references. References in this code to the construction codes or the Electrical Code shall not be deemed to be a grant of authority to the commissioner to enforce such codes, provided, however, that the department may require proof of compliance with the requirements of such codes in connection with permit issuance, plan approval or other department approval or authorization. 102.6.2 Appendices and referenced standards. Any appendix to this code and any referenced standard in FC Chapter 80 shall be considered part of the requirements of this code to the prescribed extent of each such reference. The provisions of any appendix or referenced standard may be amended by the commissioner pursuant to the rule making process set forth in the charter. Where differences or inconsistencies arise between the referenced standards, the provisions of this code or any rules promulgated thereunder, the provisions of this code or such rules shall govern. 102.6.3 Rules. The commissioner may promulgate rules in accordance with the charter and this code. 102.7 Subjects not regulated by this code. Where no applicable fire safety or other safety standards or requirements are set forth in this code, or applicable laws, codes, rules or regulations enforced by the commissioner, facilities, operations and conditions in a building, structure, facility or other premises shall comply with nationally recognized fire safety or other safety standards of the particular industry, as approved. Nothing herein shall derogate from the authority of the commissioner to determine compliance with the requirements of the codes, standards, or rules for those facilities, operations and conditions within such buildings, structures, facilities or other premises within the commissioner's jurisdiction or responsibility. 102.8 Matters not adequately provided for in this code. Requirements that are essential for fire safety in an existing or proposed building, structure, or premises, or in connection with the regulation of any material, operation or facility, which are not specifically provided for by this code may be established by the commissioner. 102.9 Internal references and inconsistent provisions. Where one chapter, section or other provision of this code requires compliance with or otherwise references another chapter, section or other provision of this code, such reference shall be construed in a manner that harmonizes the various provisions and furthers the purpose of this code. Where British and metric units of measurement conflict, the British units shall govern.",
+        "",
+        "BetaNYC modified this data: converted by BetaNYC from the publisher's bulk XML files: line breaks are collapsed, so tables run together; the publisher's editing markers are removed and character codes decoded; math signs and Greek letters set in the old Symbol font are changed to the characters the font shows (³ to ≥) where BetaNYC has checked them; citations are worked out by BetaNYC from headings and can be wrong or cut short. This copy should not be considered the official record. As of 2026-12-15T11:08:31.995Z (the date of the copy this server answers from). Official record: New York City Administrative Code, bulk XML download (American Legal Publishing), https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-1",
+        "The publisher's own \"current through\" line for it, as given: \"Current through Local Law 2026/178, enacted December 12, 2026,\"",
+        "",
+        "⚠️ Not legal advice. Verify at https://codelibrary.amlegal.com/codes/newyorkcity/latest/overview."
+      ]
+    },
+    {
+      "arguments": {
+        "citation": "EC 80"
+      },
+      "lines": [
+        "[ADMIN_CODE] Section EC 80 (matched in corpus: admin_code; in Title 28: New York City Construction Codes)",
+        "Section EC 80: General",
+        "",
+        "80.1 Title. This code shall be known and may be cited as the “ New York City Electrical Code ,” “NYCEC” or “EC.” All section numbers in this code shall be deemed to be preceded by the designation “EC.” 80.2 Scope. The provisions of this code shall apply to the installation, alteration, maintenance, repair, or demolition of electric wires and wiring apparatus and other appliances used or to be used for the transmission of electricity for electric light, heat, power, signaling, communication, alarm, or data transmission. 80.3 Intent. The purpose of this code is to provide minimum standards to safeguard life or limb, health, property, public welfare, and the environment by regulating and controlling the design, construction, installation, quality of materials, location, operation, and maintenance or use of electrical systems. 80.4 Severability. If a section, subsection, sentence, clause, or phrase of this code is for any reason held to be unconstitutional, such decision shall not affect the validity of the remaining portions of this code.",
+        "",
+        "BetaNYC modified this data: converted by BetaNYC from the publisher's bulk XML files: line breaks are collapsed, so tables run together; the publisher's editing markers are removed and character codes decoded; math signs and Greek letters set in the old Symbol font are changed to the characters the font shows (³ to ≥) where BetaNYC has checked them; citations are worked out by BetaNYC from headings and can be wrong or cut short. This copy should not be considered the official record. As of 2026-12-15T11:08:31.995Z (the date of the copy this server answers from). Official record: New York City Administrative Code, bulk XML download (American Legal Publishing), https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-1",
+        "The publisher's own \"current through\" line for it, as given: \"Current through Local Law 2026/178, enacted December 12, 2026,\"",
+        "",
+        "⚠️ Not legal advice. Verify at https://codelibrary.amlegal.com/codes/newyorkcity/latest/overview."
+      ]
+    },
+    {
+      "arguments": {
+        "citation": "BC 602"
+      },
+      "lines": [
+        "[ADMIN_CODE] Section BC 602 (matched in corpus: admin_code; in Title 28: New York City Construction Codes)",
+        "Section BC 602: Construction Classification",
+        "",
+        "602.1 General. Buildings and structures erected or to be erected, altered or extended in height or area shall be classified in one of the five construction types defined in Sections 602.2 through 602.5. The building elements shall have a fire-resistance rating not less than that specified in Table 601 and exterior walls shall have a fire-resistance rating not less than that specified in Table 602. Where required to have a fire-resistance rating by Table 601, building elements shall comply with the applicable provisions of Section 703.2. The protection of openings, ducts and air transfer openings in building elements shall not be required unless required by other provisions of this code. Buildings constructed or altered inside the fire district shall further comply with Appendix D. 602.1.1 Minimum requirements. A building or portion thereof shall not be required to conform to the details of a type of construction higher than that type which meets the minimum requirements based on occupancy even though certain features of such a building actually conform to a higher type of construction. Classification shall be that of the minimum requirement unless all of the requirements for the higher type of construction are met. Exception: Portions of buildings that cantilever over an adjacent building or tax lot shall also comply with the fire-resistance ratings of Section 705.12. 602.2 Types I and II. Types I and II construction are those types of construction in which the building elements listed in Table 601 are of noncombustible materials, except as permitted in Section 603 and elsewhere in this code. 602.3 Type III. Type III construction is that type of construction in which the exterior walls are of noncombustible materials and the interior building elements are of any material permitted by this code. Fire-retardant-treated wood framing complying with Section 2303.2 shall be permitted within exterior wall assemblies of a 2-hour rating or less. Exceptions: 1. In Group I-1, R- 1, and R-2 occupancies, all exterior walls, fire walls, exit passageways, and shaft enclosures shall be noncombustible. 2. In Group F occupancies subject to Section 270(1) of the New York State Labor Law, all exterior wall assemblies and all structural elements shall meet the requirements for a \"fireproof building\" as such term is defined in Section 264 of such law. 3. Inside the fire district, exterior load-bearing walls shall be constructed of noncombustible material. 4. Inside the fire district, exterior nonload-bearing walls may be constructed with fire-retardant-treated wood complying with Section 2303.2 where the building is equipped throughout with an automatic sprinkler system in accordance with Sections 903.3.1.1 through 903.3.1.3, unless otherwise prohibited by Exception 1 or 2 above. 602.4 Type IV. Type IV construction is that type of construction in which the exterior walls are of noncombustible materials or other materials permitted by Section 602.4.1 or 602.4.2, and the interior building elements are of solid wood, glue-laminated timber, heavy timber (HT), structural composite lumber (SCL), or cross-laminated timber (CLT) without concealed spaces. The minimum dimensions for permitted materials including solid timber, glued-laminated timber, SCL, and CLT and details of Type IV construction shall comply with the provisions of Section 2304.11 and this section. Interior walls and partitions not less than 1-hour fire-resistance rating or heavy timber complying with Section 2304.11.2.2 shall be permitted. Buildings of Type IV construction utilizing SCL or CLT shall be equipped throughout with an automatic sprinkler system where required by Section 903.2.13. In buildings of Type IV construction utilizing SCL or CLT, a fire watch shall be maintained in accordance with Section 901.7.2 of the New York City Fire Code and Section 3303.3 of this code. Exceptions: 1. In Group I-1, R-1, and R-2 occupancies, all exterior walls, fire walls, exit passageways, and shaft enclosures shall be noncombustible. 2. In Group F occupancies subject to Section 270(1) of the New York State Labor Law, all exterior wall assemblies and all structural elements shall meet the requirements for a \"fireproof building\" as defined in Section 264 of such law. 3. Inside the fire district, exterior load-bearing walls shall be constructed of noncombustible material. 4. Inside the fire district, exterior nonbearing walls may be constructed with fire-retardant-treated wood complying with Section 2303.2 where the building is equipped throughout with an automatic sprinkler system in accordance with Sections 903.3.1.1 through 903.3.1.3, unless otherwise prohibited by Exception 1 or 2 above. 5. Inside the fire district, exterior nonbearing walls are permitted to be constructed with cross-laminated timber (CLT) complying with Section 602.4.2 of this code, unless otherwise prohibited by Exception 1 or 2 above. (Am. L.L. 2023/077, 6/11/2023, eff. 6/11/2023) Editor's note: For related unconsolidated provisions, see Appendix A at L.L. 2023/077. 602.4.1 Fire-retardant-treated wood in exterior walls. Fire-retardant-treated wood framing and sheathing complying with Section 2303.2 shall be permitted within exterior wall assemblies not less than 6 inches (152.4 mm) in thickness with a 2-hour rating or less. 602.4.2 Cross-laminated timber in exterior walls. Cross-laminated timber (CLT) complying with Section 2303.1.4 shall be permitted within exterior wall assemblies not less than 6 inches (152.4 mm) in thickness with a 2-hour rating or less, provided the exterior surface of the cross-laminated timber (CLT) is protected by one of the following: 1. Fire-retardant-treated wood sheathing complying with Section 2303.2 and not less than 15/32 inch (11.9 mm) thick; 2. Type X gypsum board not less than 5/8 inch (15.9 mm) thick; or 3. A noncombustible material. 602.4.3 Exterior structural members. Where a horizontal separation of 20 feet (6096 mm) or more is provided, wood columns and arches conforming to heavy timber sizes in accordance with Section 2304.11 shall be permitted to be used externally. Exception: Where prohibited by Exceptions 1, 2 or 3 of Section 602.4. 602.5 Type V. Type V construction is that type of construction in which the structural elements, exterior walls and interior walls are of any materials permitted by this code. Type V construction shall not be permitted inside the fire district unless otherwise permitted by Section D105.1. Exception: In Group F occupancies subject to Section 270(1) of the New York State Labor Law, all exterior wall assemblies and all structural elements shall meet the requirements for a \"fireproof building\" as defined in Section 264 of such law.",
+        "",
+        "BetaNYC modified this data: converted by BetaNYC from the publisher's bulk XML files: line breaks are collapsed, so tables run together; the publisher's editing markers are removed and character codes decoded; math signs and Greek letters set in the old Symbol font are changed to the characters the font shows (³ to ≥) where BetaNYC has checked them; citations are worked out by BetaNYC from headings and can be wrong or cut short. This copy should not be considered the official record. As of 2026-12-15T11:08:31.995Z (the date of the copy this server answers from). Official record: New York City Administrative Code, bulk XML download (American Legal Publishing), https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-1",
+        "The publisher's own \"current through\" line for it, as given: \"Current through Local Law 2026/178, enacted December 12, 2026,\"",
+        "",
+        "⚠️ Not legal advice. Verify at https://codelibrary.amlegal.com/codes/newyorkcity/latest/overview."
+      ]
+    },
+    {
+      "arguments": {
+        "citation": "BC 722",
+        "max_chars": 1000
+      },
+      "lines": [
+        "[ADMIN_CODE] Section BC 722 (matched in corpus: admin_code; in Title 28: New York City Construction Codes)",
+        "Section BC 722: Calculated Fire Resistance",
+        "",
+        "Showing characters 1 to 997 of 83475. Call again with offset 997 for the next part.",
+        "",
+        "722.1 General. The provisions of this section contain procedures by which the fire resistance of specific materials or combinations of materials is established by calculations. These procedures apply only to the information contained in this section and shall not be otherwise used. The calculated fire resistance of concrete, concrete masonry and clay masonry assemblies shall be permitted in accordance with ACI 216.1/TMS 216. The calculated fire resistance of steel assemblies shall be permitted in accordance with Chapter 5 of ASCE 29. The calculated fire resistance of exposed wood members and wood decking shall be permitted in accordance with Chapter 16 of ANSI/AWC National Design Specification for Wood Construction (NDS). 722.1.1 Definitions. The following terms are defined in Chapter 2 of this code: CERAMIC FIBER BLANKET. CONCRETE, CARBONATE AGGREGATE. CONCRETE, CELLULAR. CONCRETE, LIGHTWEIGHT AGGREGATE. CONCRETE, PERLITE. CONCRETE, SAND-LIGHTWEIGHT. CONCRETE, SILICEOUS AGGREGATE. ",
+        "",
+        "BetaNYC modified this data: converted by BetaNYC from the publisher's bulk XML files: line breaks are collapsed, so tables run together; the publisher's editing markers are removed and character codes decoded; math signs and Greek letters set in the old Symbol font are changed to the characters the font shows (³ to ≥) where BetaNYC has checked them; citations are worked out by BetaNYC from headings and can be wrong or cut short. This copy should not be considered the official record. As of 2026-12-15T11:08:31.995Z (the date of the copy this server answers from). Official record: New York City Administrative Code, bulk XML download (American Legal Publishing), https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCadmin/0-0-0-1",
+        "The publisher's own \"current through\" line for it, as given: \"Current through Local Law 2026/178, enacted December 12, 2026,\"",
+        "",
+        "⚠️ Not legal advice. Verify at https://codelibrary.amlegal.com/codes/newyorkcity/latest/overview."
+      ]
+    }
+  ]
 }

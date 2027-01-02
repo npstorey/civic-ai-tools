@@ -6,9 +6,9 @@ Guidance for querying Boston civic open data through the OpenContext MCP server 
 
 - **Use Boston OpenContext** for Boston civic data on `data.boston.gov` — 311 requests, permits, crime, inspections, property records, elections, schools, parcels, parking, neighborhoods.
 - **Use Socrata** for other cities (NYC, Chicago, SF, Seattle, LA). Boston is not on Socrata.
-- **For Boston demographics** (ACS / Census figures), use a U.S. Census Bureau source where one is listed, otherwise Data Commons; for BLS figures, use Data Commons. In Data Commons: Suffolk County (`geoId/25025`), Boston city (`geoId/2507000`), or tracts. Don't go hunting for demographic tables on Analyze Boston.
+- **For Boston demographics** (ACS / Census figures), use a U.S. Census Bureau source where one is listed and available, otherwise Data Commons; for BLS figures, use Data Commons. In Data Commons: Suffolk County (`geoId/25025`), Boston city (`geoId/2507000`), or tracts. Don't go hunting for demographic tables on Analyze Boston.
 
-When a question mixes operational and demographic data ("311 noise per capita by neighborhood"), plan a multi-source analysis: operational counts from OpenContext, population denominator from a U.S. Census Bureau source where one is listed, otherwise from Data Commons, at tract level. State the geography caveat — neighborhoods and council districts are not standard census geographies.
+When a question mixes operational and demographic data ("311 noise per capita by neighborhood"), plan a multi-source analysis: operational counts from OpenContext, population denominator from a U.S. Census Bureau source where one is listed and available, otherwise from Data Commons, at tract level. State the geography caveat — neighborhoods and council districts are not standard census geographies.
 
 ## CKAN vs Socrata — the one-screen summary
 

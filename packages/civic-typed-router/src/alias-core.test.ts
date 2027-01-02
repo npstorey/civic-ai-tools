@@ -32,6 +32,7 @@ import {
   type FunctionToolSchema,
   type ManifestEntry,
 } from './index.ts';
+import { STATE_TOOLS_LEFT_OUT } from './__fixtures__/state-charter-words.mjs';
 
 const tool = (name: string): FunctionToolSchema => ({ type: 'function', function: { name } });
 
@@ -57,7 +58,8 @@ function civicStub(sourceId: string, alias: string, names: string[]): CivicManif
   return { ...(entry(sourceId, alias, names) as CivicManifestEntry), guidance: { fetchText: async () => '' } };
 }
 
-/** The publisher-bundled server R7 hosts: five tools, one of them `search`. */
+/** The publisher-bundled server R7 hosts: the five tools it had through its
+ *  version 0.3.1, one of them `search`. */
 const CHARTER_TOOLS = ['search', 'get_section', 'list_titles', 'get_title', 'get_version'];
 
 /** Run `fn`, expecting a `ToolNameError`; return its message. */
@@ -162,6 +164,8 @@ test('names (d): the names in view are unchanged by normalization', () => {
   // (alias `nyc_charter`); through 0.2.0 this test added a stub for them.
   // Since 0.6.0 it holds the three hosted sources' after them, named from
   // their committed captures: Checkbook's 13 and NYS Open Legislation's 24.
+  // Since hub issue 420, Charter has eight, and NYS Open Legislation 32 of
+  // the 36 in its capture.
   // Since 0.8.0 City Record is a pack over the Socrata server with two,
   // `get_data` and `fetch` (0.6.0 and 0.7.0 held its server's seven).
   // Since 0.11.0 Boston OpenContext's alias is `boston_opencontext`. Since
@@ -189,10 +193,13 @@ test('names (d): the names in view are unchanged by normalization', () => {
     'nyc_charter__list_titles',
     'nyc_charter__get_title',
     'nyc_charter__get_version',
+    'nyc_charter__whats_changed',
+    'nyc_charter__about_betanyc',
+    'nyc_charter__about_data',
     ...capturedNames('nyc-checkbook-tools.json').map((name) => `nyc_checkbook__${name}`),
     'nyc_record__get_data',
     'nyc_record__fetch',
-    ...capturedNames('nys-legislation-tools.json').map((name) => `nys_legislation__${name}`),
+    ...capturedNames('nys-legislation-tools.json').filter((name) => !STATE_TOOLS_LEFT_OUT.includes(name)).map((name) => `nys_legislation__${name}`),
     'ckan__ckan_package_search',
     'ckan__ckan_find_relevant_datasets',
     'ckan__ckan_package_show',
@@ -202,7 +209,7 @@ test('names (d): the names in view are unchanged by normalization', () => {
     'ckan__ckan_status_show',
   ];
   assert.deepEqual([...map.keys()], expected);
-  assert.deepEqual([...map.values()].filter((t) => t.sourceId === 'nyc-charter').map((t) => t.upstreamName), CHARTER_TOOLS);
+  assert.deepEqual([...map.values()].filter((t) => t.sourceId === 'nyc-charter').map((t) => t.upstreamName), [...CHARTER_TOOLS, 'whats_changed', 'about_betanyc', 'about_data']);
   for (const target of map.values()) {
     assert.equal(target.exposedName, `${target.alias}__${target.upstreamName}`, `${target.exposedName} is not normalized`);
     assert.equal(target.normalized, false);

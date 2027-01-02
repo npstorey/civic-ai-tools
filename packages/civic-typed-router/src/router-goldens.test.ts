@@ -40,7 +40,7 @@
 // stated delta below (`HOSTED`, `PACK`), never by a looser comparison:
 //   - `mcpTools` (and so replay's tools and the bare `mcpToolsFor`) is the
 //     golden array with the four entries' schemas appended, in manifest
-//     order (Charter's five, then 13, the pack's 2 and 24);
+//     order (Charter's eight, then 13, the pack's 2 and 32);
 //   - the tool-to-source facts gain each hosted name no earlier source has
 //     (the pack's `get_data` and `fetch` are Socrata's names already);
 //     `search` stays Socrata's;
@@ -108,8 +108,10 @@ import {
   type CivicRouter,
   type McpRegistryEnv,
 } from './index.ts';
+import { censusAvailableNow } from './__fixtures__/census-available-words.mjs';
 import { CENSUS_WORDS, censusWordsNow } from './__fixtures__/census-words.mjs';
 import { SOCRATA_WORDS, socrataWordsNow } from './__fixtures__/socrata-words.mjs';
+import { STATE_TOOLS_LEFT_OUT } from './__fixtures__/state-charter-words.mjs';
 import { dataCommonsV2Names, dataCommonsV2Prompt, dataCommonsV2Tools, OLD_TOOL_NAMES } from './__fixtures__/data-commons-v2-delta.mjs';
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__', 'app-goldens.json');
@@ -173,14 +175,15 @@ const goldens: Goldens = JSON.parse(readFileSync(FIXTURE, 'utf8'));
 /** One hosted source, as the goldens' facts now include it: its routing list
  *  and its bare schemas, both from its committed capture (as function
  *  tools). */
-const hostedSource = (sourceId: string, fixture: string) => {
+const hostedSource = (sourceId: string, fixture: string, leftOut: readonly string[] = []) => {
   const capture: { tools: { name: string; description: string; inputSchema: unknown }[] } = JSON.parse(
     readFileSync(join(dirname(fileURLToPath(import.meta.url)), '__fixtures__', fixture), 'utf8'),
   );
+  const held = capture.tools.filter((t) => !leftOut.includes(t.name));
   return {
     sourceId,
-    toolNames: capture.tools.map((t) => t.name),
-    tools: capture.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } })),
+    toolNames: held.map((t) => t.name),
+    tools: held.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } })),
   };
 };
 
@@ -209,7 +212,7 @@ const HOSTED_SOURCES = [
   hostedSource('nyc-charter', 'nyc-charter-tools.json'),
   hostedSource('nyc-checkbook', 'nyc-checkbook-tools.json'),
   PACK,
-  hostedSource('nys-legislation', 'nys-legislation-tools.json'),
+  hostedSource('nys-legislation', 'nys-legislation-tools.json', STATE_TOOLS_LEFT_OUT),
   CKAN_SERVER,
 ];
 
@@ -249,14 +252,15 @@ const hostedNewNames = (goldenNames: readonly string[]): [string, string][] => {
  *  Commons spans, pinned, replaced by the entry's own
  *  (`__fixtures__/data-commons-v2-delta.mjs`).
  *  The capture's own words are otherwise unchanged but for Boston
- *  OpenContext's guidance, whose changed lines (hub issue 379) are put into
- *  the words `__fixtures__/census-words.mjs` states, and for Socrata's
+ *  OpenContext's guidance, whose changed lines (hub issues 379 and 420) are
+ *  put into the words `__fixtures__/census-words.mjs`, and after it
+ *  `__fixtures__/census-available-words.mjs`, states, and for Socrata's
  *  preamble entry, which gains the sentence `__fixtures__/socrata-words.mjs`
  *  states (hub issue 409). */
 const DATA_COMMONS_V2 = {
   tools: (output: string): string => dataCommonsV2Tools(output, DATA_COMMONS_ENTRY.tools),
   prompt: (capture: { output: string; publicationHost: string | null }): string =>
-    dataCommonsV2Prompt(socrataWordsNow(censusWordsNow(capture.output, ['boston-opencontext guidance'])), capture.publicationHost, {
+    dataCommonsV2Prompt(socrataWordsNow(censusAvailableNow(censusWordsNow(capture.output, ['boston-opencontext guidance']), ['boston-opencontext guidance'])), capture.publicationHost, {
       entry: civicPreambleEntry('data-commons'),
       skill: dataCommonsSkill(capture.publicationHost),
     }),
@@ -451,9 +455,10 @@ function checkFacts(router: CivicRouter): void {
   const newNames = hostedNewNames(goldenNames);
   // Every hosted name but `search` (which Charter and NYS Open Legislation
   // share with Socrata) is new, and none of the pack's (Socrata's `get_data`
-  // and `fetch`): 4 + 13 + 0 + 23; and the hosted CKAN server's seven
-  // (0.12.0; in 0.11.0, the Boston CKAN pack's six).
-  assert.equal(newNames.length, 47);
+  // and `fetch`): 7 + 10 + 0 + 28 (three names of NYC Checkbook's and three of
+  // NYS Open Legislation's are Charter's, `whats_changed` among them); and the
+  // hosted CKAN server's seven (0.12.0; in 0.11.0, the Boston CKAN pack's six).
+  assert.equal(newNames.length, 52);
   for (const [tool, sourceId] of newNames) {
     assert.ok(!facts.sourceIdForToolName.some((f) => f.tool === tool), `fact: "${tool}" is a name no golden source has`);
     assert.equal(router.sourceIdForToolName(tool), sourceId, `fact: the source of tool "${tool}", ${sourceId}'s`);

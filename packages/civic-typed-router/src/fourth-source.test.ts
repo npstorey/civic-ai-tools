@@ -212,6 +212,9 @@ test('selection: a source left out of the selection is left out of the prompt, t
     'nyc_charter__list_titles',
     'nyc_charter__get_title',
     'nyc_charter__get_version',
+    'nyc_charter__whats_changed',
+    'nyc_charter__about_betanyc',
+    'nyc_charter__about_data',
     // So are the two hosted sources of 0.6.0; the City Record pack between
     // them is offered and not selected.
     ...exposedOf('nyc-checkbook'),
@@ -222,7 +225,7 @@ test('selection: a source left out of the selection is left out of the prompt, t
     // pack's): no CKAN address.
     ...exposedOf('ckan-server'),
   ]);
-  assert.equal(HOSTED_OF_06.flatMap(exposedOf).length, 37); // NYC Checkbook's 13 and NYS Open Legislation's 24
+  assert.equal(HOSTED_OF_06.flatMap(exposedOf).length, 45); // NYC Checkbook's 13 and NYS Open Legislation's 32
   assert.equal(exposedOf('ckan-server').length, 7);
   assert.match(civicRouter.portalLockGuidance('data.cityofnewyork.us', ALL_CONFIGURED, selection), /\(Data Commons\) is separate/);
 

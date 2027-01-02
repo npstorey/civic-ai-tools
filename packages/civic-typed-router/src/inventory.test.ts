@@ -80,8 +80,10 @@ import {
 } from './index.ts';
 import { REPOSITORY_TOOLS_FILES } from './__fixtures__/repository-tools.mjs';
 import { HUNDRED, hundredInventory } from './__fixtures__/hundred-inventory.mjs';
+import { censusAvailableNow } from './__fixtures__/census-available-words.mjs';
 import { censusWordsNow } from './__fixtures__/census-words.mjs';
 import { socrataWordsNow } from './__fixtures__/socrata-words.mjs';
+import { STATE_TOOLS_LEFT_OUT } from './__fixtures__/state-charter-words.mjs';
 import { dataCommonsV2Names, dataCommonsV2Prompt, dataCommonsV2Tools, OLD_TOOLS_SHA256 } from './__fixtures__/data-commons-v2-delta.mjs';
 
 const SRC = dirname(fileURLToPath(import.meta.url));
@@ -326,6 +328,9 @@ test("A0.3: each entry's tools hash to its toolsRef.sha256 (toolsSha256), with i
   }
 });
 
+/** The sources whose package moved since S1, each with the version S1 read. */
+const PINS_BEFORE: Record<string, string> = { 'nyc-checkbook': '1.6.3', 'nyc-charter': '0.3.1', 'nys-legislation': '2.4.0' };
+
 test("A0.3: the tools' hash is S1's definition: each server entry's toolsRef.sha256 equals benchmark/inventories/7.json's", () => {
   const seven: { entries: { sourceId: string; toolsRef: { sha256: string } }[] } = JSON.parse(
     readFileSync(join(REPO, 'benchmark', 'inventories', '7.json'), 'utf8'),
@@ -343,12 +348,15 @@ test("A0.3: the tools' hash is S1's definition: each server entry's toolsRef.sha
       assert.notEqual(item.toolsRef!.sha256, s1?.toolsRef.sha256, `${item.sourceId}: the v2 tools are not S1's`);
       assert.equal(s1?.toolsRef.sha256, OLD_TOOLS_SHA256, `${item.sourceId}: S1's hash is the v1 pair's`);
     }
-    // NYC Checkbook's pin moved from 1.6.3 to 1.9.0 (version 14, hub issue
-    // 419): S1's hash is the capture of 1.6.3's.
-    else if (item.sourceId === 'nyc-checkbook') {
-      const old: { tools: { name: string; description: string; inputSchema: Record<string, unknown> }[] } = JSON.parse(readFileSync(join(FIXTURES, 'nyc-checkbook-tools-1.6.3.json'), 'utf8'));
-      assert.notEqual(item.toolsRef!.sha256, s1?.toolsRef.sha256, `${item.sourceId}: 1.9.0's tools are not S1's`);
-      assert.equal(s1?.toolsRef.sha256, toolsSha256(old.tools.map((tool) => ({ type: 'function', function: { name: tool.name, description: tool.description, parameters: tool.inputSchema } }))), `${item.sourceId}: S1's hash is 1.6.3's`);
+    // Three pins moved: NYC Checkbook's from 1.6.3 to 1.9.0 (version 14, hub
+    // issue 419), and NYC Charter's from 0.3.1 to 0.8.4 and NYS Open
+    // Legislation's from 2.4.0 to 4.2.0 (version 15, hub issue 420). S1's hash
+    // is the earlier capture's.
+    else if (item.sourceId in PINS_BEFORE) {
+      const before = PINS_BEFORE[item.sourceId]!;
+      const old: { tools: { name: string; description: string; inputSchema: Record<string, unknown> }[] } = JSON.parse(readFileSync(join(FIXTURES, `${item.sourceId}-tools-${before}.json`), 'utf8'));
+      assert.notEqual(item.toolsRef!.sha256, s1?.toolsRef.sha256, `${item.sourceId}: the new version's tools are not S1's`);
+      assert.equal(s1?.toolsRef.sha256, toolsSha256(old.tools.map((tool) => ({ type: 'function', function: { name: tool.name, description: tool.description, parameters: tool.inputSchema } }))), `${item.sourceId}: S1's hash is ${before}'s`);
     } else assert.equal(item.toolsRef!.sha256, s1?.toolsRef.sha256, `${item.sourceId}: the same hash as S1's 7.json`);
   }
 });
@@ -453,10 +461,12 @@ const HOSTED = ['nyc-charter', 'nyc-checkbook', PACK_ID, 'nys-legislation', CKAN
   const capture: { tools: { name: string; description: string; inputSchema: unknown }[] } = JSON.parse(
     readFileSync(join(FIXTURES, `${sourceId}-tools.json`), 'utf8'),
   );
+  // NYS Open Legislation's entry leaves out four of its capture's tools.
+  const held = capture.tools.filter((t) => sourceId !== 'nys-legislation' || !STATE_TOOLS_LEFT_OUT.includes(t.name));
   return {
     sourceId,
-    toolNames: capture.tools.map((t) => t.name),
-    tools: capture.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } })),
+    toolNames: held.map((t) => t.name),
+    tools: held.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.inputSchema } })),
   };
 });
 const HOSTED_NAMES = HOSTED.flatMap((s) => s.toolNames);
@@ -466,14 +476,15 @@ const WITHHELD_HOSTED_NAMES = HOSTED.filter((s) => s.sourceId !== PACK_ID).flatM
  *  states it: each golden output with its Data Commons spans, pinned,
  *  replaced by the entry's own (`__fixtures__/data-commons-v2-delta.mjs`).
  *  The capture's own words are otherwise unchanged but for Boston
- *  OpenContext's guidance, whose changed lines (hub issue 379) are put into
- *  the words `__fixtures__/census-words.mjs` states, and for Socrata's
+ *  OpenContext's guidance, whose changed lines (hub issues 379 and 420) are
+ *  put into the words `__fixtures__/census-words.mjs`, and after it
+ *  `__fixtures__/census-available-words.mjs`, states, and for Socrata's
  *  preamble entry, which gains the sentence `__fixtures__/socrata-words.mjs`
  *  states (hub issue 409). */
 const DATA_COMMONS_V2 = {
   tools: (output: string): string => dataCommonsV2Tools(output, DATA_COMMONS_ENTRY.tools),
   prompt: (capture: { output: string; publicationHost: string | null }): string =>
-    dataCommonsV2Prompt(socrataWordsNow(censusWordsNow(capture.output, ['boston-opencontext guidance'])), capture.publicationHost, {
+    dataCommonsV2Prompt(socrataWordsNow(censusAvailableNow(censusWordsNow(capture.output, ['boston-opencontext guidance']), ['boston-opencontext guidance'])), capture.publicationHost, {
       entry: civicPreambleEntry('data-commons'),
       skill: dataCommonsSkill(capture.publicationHost),
     }),
@@ -686,7 +697,7 @@ test('manifestFromInventory refuses, naming the alias and the field: an unknown 
   refused('boston-opencontext', (e) => ((e.toolsRef as { sha256: string }).sha256 = '0'.repeat(64)), /: boston_opencontext: toolsRef\.sha256: is 0{64}; the kind's schemas hash to 5942af35/);
   refused('nyc-charter', (e) => (e.toolsRef as { toolNames: string[] }).toolNames.pop(), /: nyc_charter: toolsRef\.toolNames: names /);
   // A source a kind has no code for is held since 0.13.0, not refused (S6a A1-3, `loader-at-scale.test.ts`).
-  refused('nys-legislation', (e) => ((e.hostings as { version: string }[])[0]!.version = '2.5.0'), /: nys_legislation: hostings: the mirror is @betanyc\/nys-openlegislation-mcp@2\.4\.0's tools\/list/);
+  refused('nys-legislation', (e) => ((e.hostings as { version: string }[])[0]!.version = '2.5.0'), /: nys_legislation: hostings: the mirror is @betanyc\/nys-openlegislation-mcp@4\.2\.0's tools\/list/);
   refused('socrata', (e) => (e.guidanceRef = { kind: 'none' }), /: socrata: guidanceRef\.kind: is "none"; this source's guidance is prompt/);
   refused('data-commons', (e) => ((e.prompt as Record<string, unknown>).preambleEntry = 'text'), /: data_commons: prompt\.preambleEntry: /);
 });

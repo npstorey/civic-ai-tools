@@ -17,6 +17,9 @@
 //       Commons is loaded (the directory) and after (its rule, its preamble
 //       entry and its guidance). And the guidance's worked example asks for
 //       no Census figure, which the same words send to the Census source.
+//   420 The seven guidance lines that send Census figures to a Census source,
+//       of Data Commons, the CKAN server and Boston OpenContext, do so where
+//       that source is listed and available.
 //
 // The files are read here, by the test; the router reads none.
 
@@ -45,6 +48,7 @@ import {
   type InventoryDocument,
   type InventoryServerEntry,
 } from './index.ts';
+import { CENSUS_AVAILABLE_WORDS } from './__fixtures__/census-available-words.mjs';
 import { DATA_COMMONS_RULE_WITH_CENSUS, DECLINED_SENTENCE, USE_WHEN_ENDING, WORKED_EXAMPLE } from './__fixtures__/data-commons-words.mjs';
 import { REPOSITORY_TOOLS_FILES } from './__fixtures__/repository-tools.mjs';
 
@@ -329,4 +333,30 @@ test('418: each of the five texts that says "use that source for Census figures;
   }
   assert.deepEqual(without, []);
   assert.equal(said, 5, "the guidance, its document, the preamble entry, and the code list's and the inventory's descriptions");
+});
+
+// --- Hub issue 420 ---------------------------------------------------------------
+
+test('420: seven guidance lines gain the words "and available" after "listed", once each, and change in nothing else', () => {
+  assert.deepEqual(
+    CENSUS_AVAILABLE_WORDS.map(({ place }) => place),
+    [...Array(3).fill('data-commons guidance'), ...Array(2).fill('ckan-server guidance'), ...Array(2).fill('boston-opencontext guidance')],
+  );
+  for (const { before, after } of CENSUS_AVAILABLE_WORDS) {
+    assert.equal(before.split('is listed').length, 2, `one condition: ${before}`);
+    assert.equal(after, before.replace('is listed', 'is listed and available'));
+  }
+});
+
+test('420: each of the seven lines, in the guidance and in its document, sends Census figures to a Census source where one is listed and available', () => {
+  const places = { 'data-commons guidance': ['the Data Commons guidance', 'docs/skills/data-commons.md'], 'ckan-server guidance': ['the CKAN guidance', 'docs/skills/ckan.md'], 'boston-opencontext guidance': ['the Boston OpenContext guidance', 'docs/skills/boston.md'] };
+  const not: string[] = [];
+  for (const { place, before, after } of CENSUS_AVAILABLE_WORDS) {
+    for (const name of places[place as keyof typeof places]) {
+      // Boston OpenContext's document marks its place ids as code.
+      const lines = TEXTS[name]!.split('\n').map((line) => (place === 'boston-opencontext guidance' ? line.replaceAll('`', '') : line));
+      if (lines.includes(before) || lines.filter((line) => line === after).length !== 1) not.push(`${name}: ${after}`);
+    }
+  }
+  assert.deepEqual(not, []);
 });

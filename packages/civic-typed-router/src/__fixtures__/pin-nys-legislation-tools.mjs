@@ -42,7 +42,7 @@ const SCRIPT_FILE = fileURLToPath(import.meta.url);
 const SCRIPT_REPO_PATH = 'packages/civic-typed-router/src/__fixtures__/pin-nys-legislation-tools.mjs';
 
 const PACKAGE = '@betanyc/nys-openlegislation-mcp';
-const VERSION = '2.4.0';
+const VERSION = '4.2.0';
 const FIXTURE_NAME = 'nys-legislation-tools.json';
 const SERVER_LABEL = 'NYS Open Legislation';
 /** The server's environment: one fixed PLACEHOLDER key, so the server

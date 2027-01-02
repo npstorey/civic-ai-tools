@@ -840,10 +840,10 @@ export const NYC_CHECKBOOK_SANDBOX_VARIANT: NpmPackageVariant = {
 /**
  * The NYC Checkbook source. Its `id` is the package name and repository
  * address, given when the server was not in the MCP Registry (searched
- * 2026-10-19); its README at 1.9.0 says that each release from 1.6.4 is also
- * published there, as `io.github.BetaNYC/nyc-checkbook-mcp`. Optional, and switched on by `NYC_CHECKBOOK_HOSTING`
- * rather than configured with an address: a run is offered it only while the
- * switch is on.
+ * 2026-10-19), and does not change; it is listed there as
+ * `io.github.BetaNYC/nyc-checkbook-mcp` (read on 2027-01-01). Optional, and
+ * switched on by `NYC_CHECKBOOK_HOSTING` rather than configured with an
+ * address: a run is offered it only while the switch is on.
  */
 export const NYC_CHECKBOOK_ENTRY: CivicManifestEntry = {
   id: '@betanyc/nyc-checkbook-mcp@https://github.com/BetaNYC/nyc-checkbook-mcp',

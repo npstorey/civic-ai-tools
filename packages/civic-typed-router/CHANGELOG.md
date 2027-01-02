@@ -2,6 +2,58 @@
 
 Factual record of what changed per published version.
 
+## 0.18.0 — 2027-01-03
+
+State legislation moves to `@betanyc/nys-openlegislation-mcp` 4.2.0 and NYC
+Charter to `@betanyc/nyc-charter-laws-rules` 0.8.4 (hub issue 420); the
+inventory moves to version 15 (`2027-01-01.1`). `CIVIC_MANIFEST` still holds
+eight sources.
+
+- **What a consumer that changes nothing sees.** The two sources' pins, tools
+  and tool descriptions; guidance for the State source, which was empty; the
+  State source's `description`, which says "Senate votes" where it said
+  "votes"; the `freshness` and `freshnessSource` of both; and two words in
+  seven guidance lines of three other sources (below). What follows from the
+  description in `searchSources`, which ranks over the descriptions: for two
+  of the twelve queries the test reads, "votes in the City Council" and "What
+  is the time limit for a building permit in New York City?", the State source
+  is one place lower, and the other sources keep their order. No other change.
+  `src/published-0.17.0.test.ts` holds every other byte to the published
+  0.17.0's over inventory version 14 (`2026-12-31.1`), with the two pins moved
+  in a copy.
+- **Votes.** For a bill that is, or has been, in the Assembly, the State
+  source's answer now says that it holds the Senate's votes only and, for an A
+  or S print number, links the Assembly's page for the bill. An empty list does
+  not mean that the Assembly did not vote. The guidance says to give that link
+  if the result has one.
+- **Code sections.** Sections of the building, fire and electrical codes that
+  0.3.1 returned as a heading come back with their text, long ones in parts.
+  `src/nyc-charter.test.ts` holds what the server returned for four of them.
+- **Tools.** The State entry holds 32 of its server's 36 tools; it held 24. It
+  leaves out `find_district`, `get_bill_lobbying` and
+  `get_legislature_schedule`, which need a local copy of data, and
+  `find_bill_video`, whose vote counts the publisher corrected in a later
+  version. The Charter entry holds all eight; it held five. No tool is gone
+  from either, and every new input of a tool they had is optional. State's
+  `get_bill` gives a bill's text only with `full_text`. Both sources and NYC
+  Checkbook now have `whats_changed`, `about_betanyc` and `about_data`, so a
+  call to one by its bare name is refused as ambiguous when two of the three
+  sources are offered.
+- **Census figures.** Seven guidance lines now say "listed and available":
+  three of Data Commons, two of the CKAN server and two of Boston OpenContext.
+  The hub's `docs/skills/data-commons.md`, `ckan.md` and `boston.md` change
+  with them.
+- **Registry names.** The inventory's entries for the State source, NYC Charter
+  and NYC Checkbook state their servers' names in the MCP Registry
+  (`registry.name`), as read on 2027-01-01. No `id` changes, and nothing in
+  this package reads the names.
+- **`CIVIC_INVENTORY`** names version 15, `2027-01-01.1`, and its hash.
+- **Taking it.** This version and inventory `2027-01-01.1` go together: this
+  version refuses an inventory that pins the State source at 2.4.0 or NYC
+  Charter at 0.3.1, and 0.17.0 refuses one that pins either at its new
+  version. Outbound hosts and keys are unchanged.
+- **Exports, signatures and runtime dependencies** (none) are 0.17.0's.
+
 ## 0.17.0 — 2027-01-02
 
 NYC Checkbook moves to `@betanyc/nyc-checkbook-mcp` 1.9.0 (hub issue 419), and
