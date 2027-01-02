@@ -100,6 +100,7 @@ A directory of MCP servers for accessing civic and public data. Servers marked *
 |--------|------------|-----------|------------|--------|-------|
 | [GovCon MCP](https://glama.ai/mcp/servers/ezbiz-services/gov-con) | SAM.gov + USAspending + FPDS | stdio | [@ezbiz-services](https://github.com/ezbiz-services) | Active | Contracts, agency spending, competitor analysis, small business set-asides. |
 | [GovTribe MCP](https://blog.govtribe.com/govtribe-mcp-server-connect-govtribe-to-your-ai-tools) | GovTribe platform | stdio | [@GovTribe](https://github.com/GovTribe) | Active | Commercial. Opportunities, awards, IDVs, contract vehicles, vendors, forecasts. |
+| [BidAuthor Public GovCon MCP](https://github.com/Sapelo-AI/bidauthor-govcon-mcp) | SAM.gov, federal/state/local/school/utility procurement portals, bid tabulations, contract awards, and 48 CFR FAR/DFARS | http | [@Sapelo-AI](https://github.com/Sapelo-AI) | Active | Hosted zero-auth Streamable HTTP endpoint at https://api.bidauthor.com/mcp/public (16 read-only tools covering open federal and SLED bids, bid tabulations, contract awards, contractor profiles, recompetes, set-asides, federal contract vehicles, PSC codes, and FAR/DFARS references). Public benchmark datasets are published under CC BY 4.0 at https://bidauthor.com/research-data. |
 
 ## International Government Servers
 
