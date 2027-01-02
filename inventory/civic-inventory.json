@@ -1,8 +1,8 @@
 {
   "schema": "civic-inventory/4",
   "id": "civic",
-  "version": "2026-12-31.1",
-  "note": "Version 14 (hub issue 419): version 13's entries, with two of them changed. NYC Checkbook (nyc-checkbook) pins version 1.9.0 of its package, whose 13 tools its toolsRef states, and its guidance is the router's text (embedded); and the Data Commons server's description says what to do when a listed U.S. Census Bureau source is unavailable for a question (hub issue 418). Every other entry is unchanged. Portal names, owners, places and types come in part from dataportals-registry by Dateno (Common Data Index), https://github.com/datenoio/dataportals-registry, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. This project selected and changed the data.",
+  "version": "2027-01-01.1",
+  "note": "Version 15 (hub issue 420): version 14's entries, with two of them changed. NYS Open Legislation (nys-legislation) pins version 4.2.0 of its package and offers 32 of its 36 tools, which its toolsRef states, and its guidance is the router's text (embedded); and NYC Charter, Laws and Rules (nyc-charter) pins version 0.8.4 of its package, whose eight tools its toolsRef states. Every other entry is unchanged. Portal names, owners, places and types come in part from dataportals-registry by Dateno (Common Data Index), https://github.com/datenoio/dataportals-registry, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. This project selected and changed the data.",
   "entries": [
     {
       "kind": "server",
@@ -286,8 +286,8 @@
       "sourceId": "nyc-charter",
       "displayName": "NYC Charter, Laws and Rules MCP Server",
       "description": "New York City's own law: the full text of the New York City Charter, the Administrative Code and the Rules of the City of New York, by section, with title and chapter listings and keyword search. Covers New York City only. Holds no court decisions, no New York State or federal law, and no bills still in progress.",
-      "freshness": "Pinned to version 0.3.1 of the publisher's package and the index it bundles: the Charter and the Administrative Code are current through Local Law 2026/147, enacted September 12, 2026, and the Rules through rules effective October 4, 2026.",
-      "freshnessSource": "The publisher's release page for v0.3.1 (github.com/BetaNYC/nyc-charter-laws-rules/releases/tag/v0.3.1), and the currency lines the 0.3.1 server's get_version tool returned at capture (src/__fixtures__/nyc-charter-tools.json, getVersion).",
+      "freshness": "Pinned to version 0.8.4 of the publisher's package and the index it bundles: the Charter and the Administrative Code are current through Local Law 2026/178, enacted December 12, 2026, and the Rules through rules effective December 10, 2026.",
+      "freshnessSource": "The publisher's release page for v0.8.4 (github.com/BetaNYC/nyc-charter-laws-rules/releases/tag/v0.8.4), and the currency lines the 0.8.4 server's get_version tool returned at capture (src/__fixtures__/nyc-charter-tools.json, getVersion).",
       "configuration": {
         "addressVariable": "NYC_CHARTER_HOSTING",
         "requirement": "optional"
@@ -297,8 +297,8 @@
           "variant": "sandbox",
           "kind": "npm-package",
           "package": "@betanyc/nyc-charter-laws-rules",
-          "version": "0.3.1",
-          "commit": "b784cb763ec0d953139eef4ed366e8ec4de72625",
+          "version": "0.8.4",
+          "commit": "378a112b1c89b1c3931a64cd92a5dce83d8e5cc6",
           "outbound": [],
           "runsAt": "instance-sandbox",
           "logging": [
@@ -334,7 +334,19 @@
         "addedOn": "2026-11-06",
         "from": "hand",
         "by": "the router's manifest at 0.6.0, its data fields copied as they stand; serverType, place, categories and authentication from S1's benchmark/inventories/7.json; api, in version 3, read from its hosting variant, outbound []",
-        "sourceUrl": "packages/civic-typed-router/src/civic/nyc-charter.ts"
+        "sourceUrl": "packages/civic-typed-router/src/civic/nyc-charter.ts",
+        "read": [
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 420, from the server's tools/list and get_version at version 0.8.4, captured on 2027-01-01, and that version's release page",
+            "readOn": "2027-01-01",
+            "changed": [
+              "freshness",
+              "freshnessSource",
+              "hostings",
+              "toolsRef"
+            ]
+          }
+        ]
       },
       "toolsRef": {
         "toolNames": [
@@ -342,9 +354,12 @@
           "get_section",
           "list_titles",
           "get_title",
-          "get_version"
+          "get_version",
+          "whats_changed",
+          "about_betanyc",
+          "about_data"
         ],
-        "sha256": "ec5168ccc6f566ac264773a7d5561e9dd4cd161365034b9955dcc44e9dafa8ec",
+        "sha256": "1160f1523b45d660a7d648ea250efa525596724742a38464baf81ee79b7f12d5",
         "fixture": "packages/civic-typed-router/src/__fixtures__/nyc-charter-tools.json"
       },
       "guidanceRef": {
@@ -549,9 +564,9 @@
       "alias": "nys_legislation",
       "sourceId": "nys-legislation",
       "displayName": "NYS Open Legislation MCP Server",
-      "description": "New York State's legislature through the Senate's Open Legislation API: bills and resolutions since 2009 with their text, status, votes and updates, the State's consolidated laws by section, Senate and Assembly members, committees and their meetings, floor calendars, agendas, and floor and hearing transcripts. Covers New York State only. Does not hold New York City's own law (the Charter, the Administrative Code or the Rules) or federal law.",
-      "freshness": "Live: every call queries the Senate's Open Legislation API as it stands.",
-      "freshnessSource": "The publisher's README for version 2.4.0, \"Local corpus (optional)\" (github.com/BetaNYC/nys-openlegislation-mcp): \"By default the server queries the live NYS Open Legislation API on every request\"; the package ships no local corpus.",
+      "description": "New York State's legislature through the Senate's Open Legislation API: bills and resolutions since 2009 with their text, status, Senate votes and updates, the State's consolidated laws by section, Senate and Assembly members, committees and their meetings, floor calendars, agendas, and floor and hearing transcripts. Covers New York State only. Does not hold New York City's own law (the Charter, the Administrative Code or the Rules) or federal law.",
+      "freshness": "Live: every record comes from the Senate's Open Legislation API at the time of the call.",
+      "freshnessSource": "The publisher's README for version 4.2.0, \"Local corpus (optional)\" (github.com/BetaNYC/nys-openlegislation-mcp): \"By default the server queries the live NYS Open Legislation API on every request\"; the package ships no local corpus.",
       "configuration": {
         "addressVariable": "NYS_LEGISLATION_HOSTING",
         "requirement": "optional"
@@ -561,8 +576,8 @@
           "variant": "sandbox",
           "kind": "npm-package",
           "package": "@betanyc/nys-openlegislation-mcp",
-          "version": "2.4.0",
-          "commit": "cc069c46d52b939275f9dcac3d72b2dd011531d3",
+          "version": "4.2.0",
+          "commit": "f036cee22368d20fe4a092fff2feba123cba6285",
           "outbound": [
             "legislation.nysenate.gov"
           ],
@@ -610,7 +625,21 @@
         "addedOn": "2026-11-06",
         "from": "hand",
         "by": "the router's manifest at 0.6.0, its data fields copied as they stand; serverType, place, categories and authentication from S1's benchmark/inventories/7.json; api, in version 3, read from its hosting variant's outbound list",
-        "sourceUrl": "packages/civic-typed-router/src/civic/nys-legislation.ts"
+        "sourceUrl": "packages/civic-typed-router/src/civic/nys-legislation.ts",
+        "read": [
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 420, from the server's tools/list at version 4.2.0, captured on 2027-01-01, and that version's README; toolsRef states 32 of the server's 36 tools, leaving out get_legislature_schedule, get_bill_lobbying, find_bill_video and find_district",
+            "readOn": "2027-01-01",
+            "changed": [
+              "description",
+              "freshness",
+              "freshnessSource",
+              "guidanceRef",
+              "hostings",
+              "toolsRef"
+            ]
+          }
+        ]
       },
       "toolsRef": {
         "toolNames": [
@@ -624,6 +653,9 @@
           "get_law_section",
           "list_members",
           "get_member",
+          "get_member_bills",
+          "get_member_profile",
+          "search_remarks",
           "search_members",
           "list_committees",
           "get_committee",
@@ -636,14 +668,19 @@
           "get_floor_transcript",
           "list_hearing_transcripts",
           "get_hearing_transcript",
+          "find_bill_discussion",
+          "find_video_by_date",
           "get_updates",
-          "search"
+          "search",
+          "whats_changed",
+          "about_betanyc",
+          "about_data"
         ],
-        "sha256": "81dc325fe4ad1ec02c92fa4806ffdf168dab5c65a698a0650e87b0fa45aacad4",
+        "sha256": "2afe5fbd5b07f8d0f7fae2a04236ee4a3f8dc65bcba0bea950696417d27e83ba",
         "fixture": "packages/civic-typed-router/src/__fixtures__/nys-legislation-tools.json"
       },
       "guidanceRef": {
-        "kind": "none"
+        "kind": "embedded"
       }
     },
     {

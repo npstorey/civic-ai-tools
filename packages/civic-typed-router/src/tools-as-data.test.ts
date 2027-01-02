@@ -58,11 +58,13 @@ import {
   withExample,
 } from './__fixtures__/example-source.mjs';
 import { atNewPin } from './__fixtures__/checkbook-pin.mjs';
+import { atNewStateAndCharterPins } from './__fixtures__/state-charter-pin.mjs';
 
 const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), '__fixtures__');
-// The frozen file pins NYC Checkbook at 1.6.3, which the loader refuses: it is
-// read as a copy with the pin this package carries.
-const FILE: InventoryDocument = atNewPin(JSON.parse(readFileSync(join(FIXTURES, 'inventories', '2026-12-27.1.json'), 'utf8')));
+// The frozen file pins the earlier versions of NYC Checkbook, NYS Open
+// Legislation and NYC Charter, which the loader refuses: it is read as a copy
+// with the pins this package carries.
+const FILE: InventoryDocument = atNewStateAndCharterPins(atNewPin(JSON.parse(readFileSync(join(FIXTURES, 'inventories', '2026-12-27.1.json'), 'utf8'))));
 const HASHES = { toolsSha256, sha256Hex };
 /** Any member, for a test that changes one to a wrong value. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

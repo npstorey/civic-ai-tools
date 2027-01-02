@@ -3,10 +3,11 @@
 // PUBLISHED router (`inventory-outputs.mjs`) over each inventory frozen for its
 // version (`PUBLISHED_OVER`), as the hub released it and with the invented
 // entry of `example-source.mjs` held. `src/unmoved.test.ts` holds this
-// package's source to 0.13.2's, `src/nyc-sources.test.ts` to 0.15.0's and
-// `src/published-0.16.0.test.ts` to 0.16.0's. From 0.15.0 on, the package is
+// package's source to 0.13.2's, `src/nyc-sources.test.ts` to 0.15.0's,
+// `src/published-0.16.0.test.ts` to 0.16.0's and
+// `src/published-0.17.0.test.ts` to 0.17.0's. From 0.15.0 on, the package is
 // given the tools files its inventory names, and more configurations: with
-// the U.S. Census server on, and in 0.16.0 with every source on.
+// the U.S. Census server on, and from 0.16.0 on with every source on.
 //
 //   npm pack @typedstandards/civic-typed-router@<version>   (in an empty directory)
 //   tar xzf typedstandards-civic-typed-router-<version>.tgz
@@ -34,7 +35,7 @@ if (!tarball || !unpacked || (flag !== undefined && (flag !== '--out' || !out)))
 const { name, version } = JSON.parse(readFileSync(join(unpacked, 'package.json'), 'utf8'));
 const router = await import(pathToFileURL(resolve(unpacked, 'dist', 'index.js')).href);
 if (!Object.hasOwn(PUBLISHED_OVER, version)) throw new Error(`no inventory is frozen for ${version}`);
-const MORE = { '0.15.0': CENSUS_ON, '0.16.0': EVERY_SOURCE_ON }[version];
+const MORE = { '0.15.0': CENSUS_ON, '0.16.0': EVERY_SOURCE_ON, '0.17.0': EVERY_SOURCE_ON }[version];
 /** The frozen tools files `doc` names, under their paths. */
 const toolsFilesOf = (doc) =>
   Object.fromEntries(doc.entries.flatMap(({ toolsRef }) => (toolsRef?.file ? [[toolsRef.file, JSON.parse(readFileSync(join(HERE, 'inventories', toolsRef.file), 'utf8'))]] : [])));

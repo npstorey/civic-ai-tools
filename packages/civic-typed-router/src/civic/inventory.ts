@@ -25,8 +25,9 @@
 //   - `socrata`: the Socrata server, and packs over it (City Record);
 //   - `mcp-remote`: Google Data Commons and Boston OpenContext;
 //   - `npm-package`: the three sources an instance runs from a pinned
-//     package, NYC Checkbook with this package's guidance and the other two
-//     with none; and, since 0.14.0, any source whose tools are data (below);
+//     package, NYC Checkbook and NYS Open Legislation with this package's
+//     guidance and NYC Charter with none; and, since 0.14.0, any source whose
+//     tools are data (below);
 //   - `ckan` (since 0.11.0): the hosted CKAN server. Through 0.11.0 it
 //     declared no tools and took packs (Boston), each a portal with
 //     `server_url` fixed; since 0.12.0 it offers seven of its own tools,
@@ -80,11 +81,15 @@ import { toolsFromFile, type CivicToolsFiles } from './tools-file.ts';
  *  (hub issue 409). Version 13, `2026-12-29.1`, changes no entry of this list.
  *  Version 14, `2026-12-31.1`, moves NYC Checkbook's pin to version 1.9.0 of
  *  its package and gives its entry guidance (hub issue 419), and adds a
- *  sentence to the Data Commons server's description (hub issue 418). */
+ *  sentence to the Data Commons server's description (hub issue 418).
+ *  Version 15, `2027-01-01.1`, moves NYS Open Legislation's pin to version
+ *  4.2.0 of its package, offers 32 of that server's 36 tools and gives the
+ *  entry guidance, and moves NYC Charter's pin to version 0.8.4 of its
+ *  package (hub issue 420). */
 export const CIVIC_INVENTORY = Object.freeze({
   id: 'civic',
-  version: '2026-12-31.1',
-  hash: '1d2ad2811ee7b1afa43bdf77ce911a5ba928b856b481a28998ce90463a37f0a5',
+  version: '2027-01-01.1',
+  hash: '5139672002271808691bdd7f1fcb5e566e0118efeb95b958c03c55e015ef7c0f',
 });
 
 /** What the civic inventory's entries carry for the prompt frame: strings
@@ -407,7 +412,7 @@ const npmPackageKind = (toolsFiles: CivicToolsFiles): EntryKind<CivicManifestEnt
     if (stated !== mirroredPackage(source)) {
       throw new InventoryLoadError(entry.alias, 'hostings', `the mirror is ${mirroredPackage(source)}'s tools/list; the entry pins ${stated || 'no package'}`);
     }
-    return codeFrom(source, entry, source === NYC_CHECKBOOK_ENTRY ? 'embedded' : 'none');
+    return codeFrom(source, entry, source === NYC_CHARTER_ENTRY ? 'none' : 'embedded');
   },
 });
 

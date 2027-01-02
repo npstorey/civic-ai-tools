@@ -99,17 +99,25 @@ describe('the capture', { concurrency: 4 }, () => {
   });
 
   // A source in the router's code has its capture beside the router's tests; a
-  // source whose tools are data has its tools file, the one its entry names.
+  // source whose tools are data has its tools file, the one its entry names. A
+  // capture may hold tools its entry does not offer, each one named in the
+  // entry's provenance: the hash is then of the capture less those.
   test("the hash of each committed capture or tools file of a packaged server is the inventory's", () => {
     const held = readJson(path.join(REPO, 'inventory/civic-inventory.json')).entries.filter((e) => e.serverType === 'npm-package');
     assert.ok(held.length > 0, 'the inventory holds packaged servers');
-    const fixtures = path.join(REPO, 'packages/civic-typed-router/src/__fixtures__');
-    const hashes = fs.readdirSync(fixtures).filter((n) => n.endsWith('-tools.json')).map((n) => readJson(path.join(fixtures, n)).tools).filter(Array.isArray).map(toolsSha256);
+    const partial = [];
     for (const entry of held) {
-      const { file, sha256 } = entry.toolsRef;
-      if (file === undefined) assert.ok(hashes.includes(sha256), `${entry.id}: no committed capture has its hash`);
-      else assert.equal(toolsSha256(readJson(path.join(REPO, 'inventory', file)).tools), sha256, `${entry.id}: its tools file has its hash`);
+      const { file, fixture, sha256, toolNames } = entry.toolsRef;
+      if (file === undefined) {
+        const { tools } = readJson(path.join(REPO, fixture));
+        const leftOut = tools.map((t) => t.name).filter((name) => !toolNames.includes(name));
+        const stated = (entry.provenance.read ?? []).filter((r) => r.changed.includes('toolsRef')).at(-1)?.by ?? '';
+        for (const name of leftOut) assert.ok(stated.includes(name), `${entry.id}: its provenance does not name ${name}`);
+        if (leftOut.length > 0) partial.push(`${entry.sourceId} ${leftOut.length}`);
+        assert.equal(toolsSha256(tools.filter((t) => toolNames.includes(t.name))), sha256, `${entry.id}: its capture, less the tools left out, has its hash`);
+      } else assert.equal(toolsSha256(readJson(path.join(REPO, 'inventory', file)).tools), sha256, `${entry.id}: its tools file has its hash`);
     }
+    assert.deepEqual(partial, ['nys-legislation 4'], 'the one source that offers part of its list');
   });
 
   test('a banner on stdout is counted and passed over', async () => {

@@ -61,13 +61,17 @@ test('manifest: eight entries, each carrying identity, alias, configuration, sch
   }
 });
 
-test('manifest: three bare names are shared, search (Socrata, NYC Charter and NYS Open Legislation), and get_data and fetch (Socrata and the City Record pack); every exposed name is unique', () => {
-  // Through 0.2.0 no two sources shared a bare name. The exposed names, the
-  // router's key, are unique, and the startup checks run over them.
+test('manifest: six bare names are shared, search (Socrata, NYC Charter and NYS Open Legislation), get_data and fetch (Socrata and the City Record pack), and whats_changed, about_betanyc and about_data (NYC Charter, NYC Checkbook and NYS Open Legislation); every exposed name is unique', () => {
+  // Through 0.2.0 no two sources shared a bare name; through 0.17.0, three
+  // names were shared. The exposed names, the router's key, are unique, and
+  // the startup checks run over them.
   assert.deepEqual(findDuplicateToolNames(CIVIC_MANIFEST), [
     { tool: 'get_data', sourceIds: ['socrata', 'nyc-record'] },
     { tool: 'search', sourceIds: ['socrata', 'nyc-charter', 'nys-legislation'] },
     { tool: 'fetch', sourceIds: ['socrata', 'nyc-record'] },
+    { tool: 'whats_changed', sourceIds: ['nyc-charter', 'nyc-checkbook', 'nys-legislation'] },
+    { tool: 'about_betanyc', sourceIds: ['nyc-charter', 'nyc-checkbook', 'nys-legislation'] },
+    { tool: 'about_data', sourceIds: ['nyc-charter', 'nyc-checkbook', 'nys-legislation'] },
   ]);
   assert.throws(() => assertUniqueToolNames(CIVIC_MANIFEST), /Duplicate tool name "get_data"/);
   assert.doesNotThrow(() => createCivicRouter(CIVIC_MANIFEST));

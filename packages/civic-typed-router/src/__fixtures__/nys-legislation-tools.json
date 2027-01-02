@@ -2,19 +2,19 @@
   "_meta": {
     "description": "The NYS Open Legislation MCP server's tool schemas, as its tools/list returns them at the pinned version. The router's NYS Open Legislation entry carries the same schemas as code.",
     "package": "@betanyc/nys-openlegislation-mcp",
-    "version": "2.4.0",
-    "gitHead": "cc069c46d52b939275f9dcac3d72b2dd011531d3",
-    "integrity": "sha512-AiGomGLYJr9YQ34cYCEUN846STb3sQOb0co1W02bCQ5YoZvwhCTvMT3lh7m1zpPVanjVlyyrvxpamp85j+wlCw==",
+    "version": "4.2.0",
+    "gitHead": "f036cee22368d20fe4a092fff2feba123cba6285",
+    "integrity": "sha512-F0xfxlDmbvZhFLUOLYKKjlui9HFADoU8hgysQPMgXbYybcg7hGGOjUlRsd5zBMueA+IBRdZe26E+L74j+UHbuQ==",
     "repository": "git+https://github.com/BetaNYC/nys-openlegislation-mcp.git",
     "bin": "dist/index.js",
     "script": {
       "path": "packages/civic-typed-router/src/__fixtures__/pin-nys-legislation-tools.mjs",
-      "sha256": "7e669d19a8be8ebdd5b8fb87dc560ca4771a35a8bb45ea103c11260ee00a6ecd"
+      "sha256": "68cdb7c9ecc08f5c0976a59c1f2284bf682a2e946f34dfc663c69a038e3c9ba7"
     },
-    "captureDate": "2026-10-19",
-    "node": "v22.23.1",
+    "captureDate": "2027-01-01",
+    "node": "v22.23.4",
     "resolved": {
-      "@modelcontextprotocol/sdk": "1.32.1",
+      "@modelcontextprotocol/sdk": "1.32.3",
       "zod": "3.25.76"
     },
     "install": "npm install --ignore-scripts into a fresh directory under the OS temporary directory; the server started over stdio with an environment of one variable, NYS_LEGISLATION_API_KEY, set to a placeholder that is not a key",
@@ -32,28 +32,28 @@
     "protocolVersion": "2025-06-18",
     "serverInfo": {
       "name": "nys-openlegislation-mcp",
-      "version": "2.3.0"
+      "version": "4.2.0"
     },
     "capabilities": {
       "tools": {}
     },
-    "instructions": null
+    "instructions": "New York State legislation, laws, members, committees, calendars, agendas and transcripts, from the New York State Senate's Open Legislation API, by BetaNYC. A session year is the odd year a two-year session starts: the 2025 session covers 2025 and 2026. Search terms use ElasticSearch syntax: AND, OR, NOT, \"phrase quotes\", wildcards (environ*) and fields (title:\"climate\" AND sponsor:Krueger). Lists take limit (each tool gives its default and maximum) and offset, the number of results to skip; each list answer says which results it shows and the offset for the next page. Long text comes in parts: pass betanyc.text_page.next_text_offset as text_offset for the next. Every data answer ends with its source, a link and how current it is. When someone asks where an answer's data comes from, how current or accurate it is, whether it is official, or how to check, cite, or correct it, call about_data (with a topic for one kind of data or one tool) and answer from it, naming the source and its publisher. about_data gives each source one of three answers on whether it is official. \"Publisher: … BetaNYC did not modify it.\" means it is the publisher's own record. \"BetaNYC modified this data\" means this copy is not the official record; say what BetaNYC did, name the official record and give its link. \"BetaNYC produced this\" means BetaNYC built or collected it, and it is not an official record either. Never call data official when BetaNYC modified or produced it. For who built this server, call about_betanyc; for recent fixes and corrections, call whats_changed."
   },
   "tools": [
     {
       "name": "search_bills",
-      "description": "Search NYS legislation by keyword using ElasticSearch syntax. Searches bill titles, summaries, and full text. Supports boolean operators (AND, OR, NOT), phrase quotes, wildcards, and field targeting (e.g. title:\"climate\" AND sponsor:Krueger). Optionally filter by session year (odd-numbered years: 2023, 2025, etc.).",
+      "description": "Search NYS bills and resolutions by keyword (ElasticSearch syntax). The Senate's search matches any unquoted word, so put a phrase in double quotes; a hyphenated word such as e-commerce is one phrase; a leading - means NOT. A local copy, if any, answers first, searching titles, summaries and sponsor names only, and says how it read the term; otherwise the Senate's search covers whole bills, full text included.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
         "properties": {
           "term": {
             "type": "string",
-            "description": "Search term or ElasticSearch query string"
+            "description": "Search term, phrases in double quotes: \"congestion pricing\""
           },
           "session_year": {
             "type": "number",
-            "description": "Legislative session year (odd-numbered, e.g. 2025). Omit to search all sessions (all sessions in the local corpus, when it answers)."
+            "description": "Session year (odd year, e.g. 2025). Omit to search all sessions (all sessions in the local corpus, when it answers)."
           },
           "limit": {
             "type": "number",
@@ -61,17 +61,22 @@
           },
           "offset": {
             "type": "number",
-            "description": "Pagination offset (default 0)"
+            "description": "Results to skip (default 0)"
           }
         },
         "required": [
           "term"
         ]
+      },
+      "annotations": {
+        "title": "Search bills",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "get_bill",
-      "description": "Get a specific NYS bill by print number and session year. Print numbers are in the format S1234 (Senate) or A1234 (Assembly). Returns full bill details including status, sponsor, summary, actions, and votes.",
+      "description": "Get a specific NYS bill by print number and session year. Gives status, sponsor, summary, actions, amendments, the active version's memo, Senate vote counts; text only with full_text. An Assembly bill's memo is from nyassembly.gov if the local copy has it, else betanyc.note links it.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -82,24 +87,41 @@
           },
           "session_year": {
             "type": "number",
-            "description": "Session year (odd-numbered, e.g. 2025). Defaults to current session."
+            "description": "Session year (odd year, e.g. 2025). Defaults to the current session."
+          },
+          "full_text": {
+            "type": "boolean",
+            "description": "true: the active version's text instead of the record (default false)"
+          },
+          "text_offset": {
+            "type": "number",
+            "description": "With full_text: where the text part starts (default 0)"
+          },
+          "memo_offset": {
+            "type": "number",
+            "description": "Gives only the sponsor's memo, from this character"
           }
         },
         "required": [
           "print_no"
         ]
+      },
+      "annotations": {
+        "title": "Get bill",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "list_bills",
-      "description": "List bills introduced in a given NYS legislative session year, in order of introduction.",
+      "description": "List the bills in a NYS legislative session year. Live, earliest published first (the API's order); from the local copy, newest published first. Each answer says whose order it is.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
         "properties": {
           "session_year": {
             "type": "number",
-            "description": "Session year (odd-numbered, e.g. 2025). Defaults to current session."
+            "description": "Session year (odd year, e.g. 2025). Defaults to the current session."
           },
           "limit": {
             "type": "number",
@@ -107,14 +129,19 @@
           },
           "offset": {
             "type": "number",
-            "description": "Pagination offset (default 0)"
+            "description": "Results to skip (default 0)"
           }
         }
+      },
+      "annotations": {
+        "title": "List bills",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "get_bill_votes",
-      "description": "Get all recorded votes on a specific NYS bill, including committee and floor votes. Returns each member's vote grouped by vote code (AYE, NAY, EXC, ABS, etc.). These are the `votes` from the bill record; a bill with no recorded votes returns an empty list.",
+      "description": "Get the Senate committee and floor votes on a NYS bill, members grouped by vote code (AYE, NAY, EXC, etc.), plus Assembly votes from nyassembly.gov if the local copy has them (chamber ASSEMBLY, site codes); else betanyc.note links them. An empty list is not \"no votes\".",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -125,12 +152,17 @@
           },
           "session_year": {
             "type": "number",
-            "description": "Session year (odd-numbered, e.g. 2025). Defaults to current session."
+            "description": "Session year (odd year, e.g. 2025). Defaults to the current session."
           }
         },
         "required": [
           "print_no"
         ]
+      },
+      "annotations": {
+        "title": "Get bill votes",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
@@ -154,44 +186,67 @@
           },
           "offset": {
             "type": "number",
-            "description": "Pagination offset (default 0)"
+            "description": "Results to skip (default 0)"
           }
         },
         "required": [
           "from",
           "to"
         ]
+      },
+      "annotations": {
+        "title": "Get bill updates",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "list_laws",
-      "description": "List all law bodies in New York State — the Consolidated Laws, the NYC Administrative Code, the state Constitution, and other codified bodies. Returns law IDs and names.",
+      "description": "List the law bodies in the API: the State's Consolidated Laws, unconsolidated laws, court acts, the Senate and Assembly rules, and the State Constitution. Returns law IDs, names and types. New York City's Administrative Code is not among them.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
         "properties": {}
+      },
+      "annotations": {
+        "title": "List laws",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "get_law_tree",
-      "description": "Get the hierarchical table of contents for a specific NYS law body. Use list_laws to find the law ID (e.g. 'EDN' for Education Law, 'LAB' for Labor Law). Returns the document tree with titles and location IDs for each section.",
+      "description": "Get the hierarchical table of contents for a specific NYS law body. Law IDs come from list_laws. Returns the document tree with titles and location IDs for each section. Big laws show top levels; open a node with betanyc.documents_not_shown by its location_id.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
         "properties": {
           "law_id": {
             "type": "string",
-            "description": "Law body identifier, e.g. 'EDN' (Education), 'LAB' (Labor), 'ENV' (Environmental). Use list_laws to find IDs."
+            "description": "Law body ID, e.g. 'EDN'"
+          },
+          "location_id": {
+            "type": "string",
+            "description": "Start at this document, e.g. 'A125' (default: the top)"
+          },
+          "depth": {
+            "type": "number",
+            "description": "Levels to show (default: as many as fit)"
           }
         },
         "required": [
           "law_id"
         ]
+      },
+      "annotations": {
+        "title": "Get law tree",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "get_law_section",
-      "description": "Get the text of a specific section within an NYS law body. Use get_law_tree to find the location ID for the section you need.",
+      "description": "Get the text of a specific section within an NYS law body. Use get_law_tree to find the location ID for the section you need. The record's nysenate_url is a verified citation link for SECTION and ARTICLE documents and null for other types: cite it when present, never build one by hand.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -203,17 +258,26 @@
           "location_id": {
             "type": "string",
             "description": "Section location ID from the law tree, e.g. 'A1S1' or '701'"
+          },
+          "text_offset": {
+            "type": "number",
+            "description": "Where the text part starts (default 0)"
           }
         },
         "required": [
           "law_id",
           "location_id"
         ]
+      },
+      "annotations": {
+        "title": "Get law section",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "list_members",
-      "description": "List all members of the NYS Senate or Assembly for a given session year. Returns member IDs, names, districts, and contact information.",
+      "description": "List Senate or Assembly members for a session, or who held a district, as summaries: ID, names, district, sessions served, incumbent (if current; false: left; betanyc.left_out says when the record lacks it). Contact: get_member.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -228,25 +292,34 @@
           },
           "session_year": {
             "type": "number",
-            "description": "Session year (odd-numbered, e.g. 2025). Defaults to current session."
+            "description": "Session year (odd year, e.g. 2025). Defaults to the current session."
+          },
+          "district": {
+            "type": "number",
+            "description": "Who held this district, oldest first"
           },
           "limit": {
             "type": "number",
-            "description": "Max results (default 100)"
+            "description": "Max results (default 100, max 200)"
           },
           "offset": {
             "type": "number",
-            "description": "Pagination offset (default 0)"
+            "description": "Results to skip (default 0)"
           }
         },
         "required": [
           "chamber"
         ]
+      },
+      "annotations": {
+        "title": "List members",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "get_member",
-      "description": "Get a specific NYS legislator by their member ID. Returns full profile including name, district, contact info, and party. Errors if the member sits in the other chamber from `chamber`.",
+      "description": "Get a specific NYS legislator by their member ID. Live, returns the member's full and short name, district, chamber, sessions served and, under person, name parts and an email address; the API has no party, phone or office address. Notes when the record is from another session. Errors if the member sits in the other chamber from `chamber`.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -265,18 +338,170 @@
           },
           "session_year": {
             "type": "number",
-            "description": "Session year (odd-numbered, e.g. 2025). Defaults to current session."
+            "description": "Session year (odd year, e.g. 2025). Defaults to the current session."
           }
         },
         "required": [
           "member_id",
           "chamber"
         ]
+      },
+      "annotations": {
+        "title": "Get member",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_member_bills",
+      "description": "Bills a member sponsored, co-sponsored or multi-sponsored (Assembly) in a session, with status and link. Co- and multi-sponsors need the live API.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "member_id": {
+            "type": "number",
+            "description": "Member ID (list_members, search_members)"
+          },
+          "chamber": {
+            "type": "string",
+            "enum": [
+              "senate",
+              "assembly"
+            ]
+          },
+          "session_year": {
+            "type": "number",
+            "description": "Session year (odd year, e.g. 2025). Defaults to the current session."
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "sponsor",
+              "cosponsor",
+              "multisponsor"
+            ],
+            "description": "Default sponsor"
+          },
+          "include_resolutions": {
+            "type": "boolean",
+            "description": "Default false"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Max results (default 25, max 100)"
+          },
+          "offset": {
+            "type": "number",
+            "description": "Results to skip (default 0)"
+          }
+        },
+        "required": [
+          "member_id",
+          "chamber"
+        ]
+      },
+      "annotations": {
+        "title": "Get member bills",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_member_profile",
+      "description": "One member in one call: names, seats and sessions served, committees, counts of bills sponsored and co-sponsored, and links. Each part names its source.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "member_id": {
+            "type": "number",
+            "description": "Member ID (list_members, search_members)"
+          },
+          "chamber": {
+            "type": "string",
+            "enum": [
+              "senate",
+              "assembly"
+            ]
+          },
+          "session_year": {
+            "type": "number",
+            "description": "Session year (odd year, e.g. 2025). Defaults to the current session."
+          }
+        },
+        "required": [
+          "member_id",
+          "chamber"
+        ]
+      },
+      "annotations": {
+        "title": "Get member profile",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "search_remarks",
+      "description": "What a member said: their own turns in Senate floor and hearing transcripts (Assembly floor: local copy), optionally on a topic, as passages with the transcript to open.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "member_id": {
+            "type": "number",
+            "description": "Member ID (list_members, search_members)"
+          },
+          "chamber": {
+            "type": "string",
+            "enum": [
+              "senate",
+              "assembly"
+            ]
+          },
+          "session_year": {
+            "type": "number",
+            "description": "Session year (odd year, e.g. 2025). Defaults to the current session."
+          },
+          "topic": {
+            "type": "string",
+            "description": "Words every passage holds"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "floor",
+              "hearing"
+            ],
+            "description": "Default both"
+          },
+          "until": {
+            "type": "string",
+            "description": "Last day, YYYY-MM-DD"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Max results (default 10, max 25)"
+          },
+          "offset": {
+            "type": "number",
+            "description": "Results to skip (default 0)"
+          }
+        },
+        "required": [
+          "member_id",
+          "chamber"
+        ]
+      },
+      "annotations": {
+        "title": "Search remarks",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "search_members",
-      "description": "Search for NYS legislators by name. Every result carries `chamber`, and `fullName` where known (a locally served member who has never prime-sponsored a bill has none), so similar names can be told apart. Optionally filter by chamber or session year. Served from the local corpus when present (substring match on short and full name, works without an API key); otherwise, or when nothing matches locally, from the live API, where ElasticSearch field queries such as 'districtCode:20' also work.",
+      "description": "Search for NYS legislators by name. Every result carries `chamber`, and `fullName` where known (a local member who never sponsored a bill has none), so similar names can be told apart. Optionally filter by chamber or session year. A local copy, when present, matches short and full names; the live API also takes field queries such as 'districtCode:20'.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -295,25 +520,30 @@
           },
           "session_year": {
             "type": "number",
-            "description": "Session year (odd-numbered, e.g. 2025). Defaults to current session."
+            "description": "Session year (odd year, e.g. 2025). Defaults to the current session."
           },
           "limit": {
             "type": "number",
-            "description": "Max results (default 25)"
+            "description": "Max results (default 25, max 100)"
           },
           "offset": {
             "type": "number",
-            "description": "Pagination offset (default 0)"
+            "description": "Results to skip (default 0)"
           }
         },
         "required": [
           "term"
         ]
+      },
+      "annotations": {
+        "title": "Search members",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "list_committees",
-      "description": "List all committees in the NYS Senate or Assembly for a given session year.",
+      "description": "List a chamber's committees for a session year. Assembly: current ones, from BetaNYC's copy of nyassembly.gov.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -328,25 +558,30 @@
           },
           "session_year": {
             "type": "number",
-            "description": "Session year (odd-numbered, e.g. 2025). Defaults to current session."
+            "description": "Session year (odd year, e.g. 2025). Defaults to the current session."
           },
           "limit": {
             "type": "number",
-            "description": "Max results (default 100)"
+            "description": "Max results (default 100, max 200)"
           },
           "offset": {
             "type": "number",
-            "description": "Pagination offset (default 0)"
+            "description": "Results to skip (default 0)"
           }
         },
         "required": [
           "chamber"
         ]
+      },
+      "annotations": {
+        "title": "List committees",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "get_committee",
-      "description": "Get details for a specific NYS committee — chair, meeting schedule, location, and subcommittees.",
+      "description": "Get a committee: chair, members, Senate schedule. Assembly: from BetaNYC's copy of nyassembly.gov.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -365,18 +600,23 @@
           },
           "session_year": {
             "type": "number",
-            "description": "Session year (odd-numbered, e.g. 2025). Defaults to current session."
+            "description": "Session year (odd year, e.g. 2025). Defaults to the current session."
           }
         },
         "required": [
           "committee_name",
           "chamber"
         ]
+      },
+      "annotations": {
+        "title": "Get committee",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "get_committee_meetings",
-      "description": "Get the meeting history and upcoming meetings for a specific NYS committee, including bills considered at each meeting.",
+      "description": "List a committee's meetings in a session, earliest first. Senate bills and votes: get_agenda with agendaId. Assembly: agendas and hearings BetaNYC kept from nyassembly.gov.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -395,21 +635,57 @@
           },
           "session_year": {
             "type": "number",
-            "description": "Session year (odd-numbered, e.g. 2025). Defaults to current session."
+            "description": "Session year (odd year, e.g. 2025). Defaults to the current session."
           },
           "limit": {
             "type": "number",
-            "description": "Max results (default 25)"
+            "description": "Max results (default 25, max 100)"
           },
           "offset": {
             "type": "number",
-            "description": "Pagination offset (default 0)"
+            "description": "Results to skip (default 0)"
           }
         },
         "required": [
           "committee_name",
           "chamber"
         ]
+      },
+      "annotations": {
+        "title": "Get committee meetings",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_legislature_schedule",
+      "description": "Days ahead or past: session days, public hearings (both chambers), Assembly agendas and floor calendars. From BetaNYC's copy of nyassembly.gov. One date: is the Legislature in session?",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "First day, YYYY-MM-DD (default today)"
+          },
+          "days": {
+            "type": "number",
+            "description": "Days from date (default 14, max 31; 1 for one day)"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Max results (default 50, max 200)"
+          },
+          "offset": {
+            "type": "number",
+            "description": "Results to skip (default 0)"
+          }
+        }
+      },
+      "annotations": {
+        "title": "Get legislature schedule",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
@@ -425,18 +701,23 @@
           },
           "limit": {
             "type": "number",
-            "description": "Max results (default 50)"
+            "description": "Max results (default 50, max 200)"
           },
           "offset": {
             "type": "number",
-            "description": "Pagination offset (default 0)"
+            "description": "Results to skip (default 0)"
           }
         }
+      },
+      "annotations": {
+        "title": "List calendars",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "get_calendar",
-      "description": "Get a specific Senate floor calendar by year and calendar number. Returns active lists and supplemental calendars showing bills scheduled for floor votes.",
+      "description": "Get a specific Senate floor calendar by year and calendar number. Returns active lists and supplemental calendars showing bills scheduled for floor votes. Too big: see betanyc.cut.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -448,17 +729,30 @@
           "calendar_no": {
             "type": "number",
             "description": "Calendar number within the year"
+          },
+          "section": {
+            "type": "string",
+            "description": "One section, e.g. THIRD_READING or active_list"
+          },
+          "offset": {
+            "type": "number",
+            "description": "Entries to skip per list"
           }
         },
         "required": [
           "year",
           "calendar_no"
         ]
+      },
+      "annotations": {
+        "title": "Get calendar",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "list_agendas",
-      "description": "List committee agendas for a given year. Agendas show committee meeting schedules and which bills were considered.",
+      "description": "List Senate committee agendas for a year (no Assembly ones). Rows are summaries; get_agenda has the bills.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -469,18 +763,23 @@
           },
           "limit": {
             "type": "number",
-            "description": "Max results (default 50)"
+            "description": "Max results (default 50, max 200)"
           },
           "offset": {
             "type": "number",
-            "description": "Pagination offset (default 0)"
+            "description": "Results to skip (default 0)"
           }
         }
+      },
+      "annotations": {
+        "title": "List agendas",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "get_agenda",
-      "description": "Get a specific committee agenda by year and agenda number. Returns committee meetings, bills considered, and vote records.",
+      "description": "Get a specific Senate committee agenda by year and agenda number. Returns committee meetings, bills considered, and the Senate committees' vote records. Too big: see betanyc.cut.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -492,17 +791,30 @@
           "agenda_no": {
             "type": "number",
             "description": "Agenda number within the year"
+          },
+          "committee": {
+            "type": "string",
+            "description": "One committee, e.g. Judiciary"
+          },
+          "offset": {
+            "type": "number",
+            "description": "Bills and votes to skip per list"
           }
         },
         "required": [
           "year",
           "agenda_no"
         ]
+      },
+      "annotations": {
+        "title": "Get agenda",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "list_floor_transcripts",
-      "description": "List NYS Senate floor session transcripts for a given year.",
+      "description": "List floor transcripts for a year: Senate, or Assembly from a local copy.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -511,37 +823,65 @@
             "type": "number",
             "description": "Year of the transcripts (e.g. 2025). Defaults to current year."
           },
+          "chamber": {
+            "type": "string",
+            "enum": [
+              "senate",
+              "assembly"
+            ]
+          },
           "limit": {
             "type": "number",
-            "description": "Max results (default 50)"
+            "description": "Max results (default 50, max 200)"
           },
           "offset": {
             "type": "number",
-            "description": "Pagination offset (default 0)"
+            "description": "Results to skip (default 0)"
           }
         }
+      },
+      "annotations": {
+        "title": "List floor transcripts",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "get_floor_transcript",
-      "description": "Get a specific NYS Senate floor session transcript by its datetime. Use list_floor_transcripts to find datetime values.",
+      "description": "Get one floor transcript; date_time from list_floor_transcripts.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
         "properties": {
           "date_time": {
             "type": "string",
-            "description": "Session datetime, ISO-8601 format: 'YYYY-MM-DDTHH:MM:SS'"
+            "description": "Senate: 'YYYY-MM-DDTHH:MM:SS'. Assembly: 'YYYY-MM-DD'"
+          },
+          "chamber": {
+            "type": "string",
+            "enum": [
+              "senate",
+              "assembly"
+            ]
+          },
+          "text_offset": {
+            "type": "number",
+            "description": "Where the text part starts (default 0)"
           }
         },
         "required": [
           "date_time"
         ]
+      },
+      "annotations": {
+        "title": "Get floor transcript",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "list_hearing_transcripts",
-      "description": "List NYS Senate public hearing transcripts for a given year.",
+      "description": "List public hearing transcripts for a year. Most Assembly hearings are not in the API.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -552,35 +892,178 @@
           },
           "limit": {
             "type": "number",
-            "description": "Max results (default 50)"
+            "description": "Max results (default 50, max 200)"
           },
           "offset": {
             "type": "number",
-            "description": "Pagination offset (default 0)"
+            "description": "Results to skip (default 0)"
           }
         }
+      },
+      "annotations": {
+        "title": "List hearing transcripts",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "get_hearing_transcript",
-      "description": "Get a specific NYS Senate public hearing transcript by its filename. Use list_hearing_transcripts to find filenames.",
+      "description": "Get one NYS Senate public hearing transcript; filename from list_hearing_transcripts.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
         "properties": {
           "filename": {
             "type": "string",
-            "description": "Hearing transcript filename (from list_hearing_transcripts)"
+            "description": "Filename or id, from list_hearing_transcripts"
+          },
+          "text_offset": {
+            "type": "number",
+            "description": "Where the text part starts (default 0)"
           }
         },
         "required": [
           "filename"
         ]
+      },
+      "annotations": {
+        "title": "Get hearing transcript",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "get_bill_lobbying",
+      "description": "Who registered to lobby on a NYS bill: lobbyist, client, people lobbied and contract period, from COELIG's lobbyist registrations on data.ny.gov (se5j-cmbb), 2019 on. Local copy only. Filings that describe a topic in words, not a bill number, are not found, so an empty answer is not \"no one lobbied\".",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "print_no": {
+            "type": "string",
+            "description": "Bill print number, e.g. 'S4265' or 'A1234'; any version matches"
+          },
+          "session_year": {
+            "type": "number",
+            "description": "Session year (odd year, e.g. 2025). Defaults to the current session."
+          },
+          "limit": {
+            "type": "number",
+            "description": "Max filings (default 20, max 50)"
+          },
+          "offset": {
+            "type": "number",
+            "description": "Filings to skip (default 0)"
+          }
+        },
+        "required": [
+          "print_no"
+        ]
+      },
+      "annotations": {
+        "title": "Get bill lobbying",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "find_bill_discussion",
+      "description": "What was said about a bill, by its Senate or Assembly number: passages from Senate floor and hearing transcripts, and links to the Assembly floor transcripts and video where it was taken up. Every event's video: find_bill_video.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "print_no": {
+            "type": "string",
+            "description": "Senate or Assembly print number, e.g. S6953 or A11560"
+          },
+          "session_year": {
+            "type": "number",
+            "description": "Session year (odd year, e.g. 2025). Defaults to current session."
+          }
+        },
+        "required": [
+          "print_no"
+        ]
+      },
+      "annotations": {
+        "title": "Find bill discussion",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "find_bill_video",
+      "description": "Where a bill came up in either house, by its Senate or Assembly number, with video: each committee meeting, floor session and hearing, oldest first, with date, place, the record and a video link (time-stamped where known) or where the video lives. Senate floor sessions list moments: where the bill was read in the transcript (page:line, status, vote, speakers).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "print_no": {
+            "type": "string",
+            "description": "Senate or Assembly print number, e.g. S6953 or A11560"
+          },
+          "session_year": {
+            "type": "number",
+            "description": "Session year (odd year, e.g. 2025). Defaults to current session."
+          },
+          "offset": {
+            "type": "number",
+            "description": "Events to skip"
+          }
+        },
+        "required": [
+          "print_no"
+        ]
+      },
+      "annotations": {
+        "title": "Find bill video",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "find_video_by_date",
+      "description": "One day's floor sessions, committee meetings and hearings in both chambers, each with its record and video link, or where the video lives.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "The day, YYYY-MM-DD"
+          },
+          "chamber": {
+            "type": "string",
+            "enum": [
+              "senate",
+              "assembly"
+            ],
+            "description": "One chamber only (optional)"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "floor_session",
+              "committee_meeting",
+              "public_hearing"
+            ],
+            "description": "One kind only (optional)"
+          }
+        },
+        "required": [
+          "date"
+        ]
+      },
+      "annotations": {
+        "title": "Find video by date",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "get_updates",
-      "description": "Get aggregate updates across all NYS Open Legislation content types for a date range. Useful for polling what changed — new bills, amendments, votes, agendas, etc. Optionally restrict to one content type via content_type: bills, agendas, calendars, laws.",
+      "description": "Get updates across NYS Open Legislation content types for a date range; content_type picks one: bills, agendas, calendars, laws.",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
@@ -599,7 +1082,7 @@
               "processed",
               "published"
             ],
-            "description": "Which timestamp the date range filters on: 'processed' (when Open Legislation processed the change) or 'published' (when the source data was published). Not a content-type filter — use content_type for that. (optional)"
+            "description": "Which time the range filters on: 'processed' (by Open Legislation) or 'published' (by the source); not a content filter (optional)"
           },
           "content_type": {
             "type": "string",
@@ -613,33 +1096,38 @@
           },
           "limit": {
             "type": "number",
-            "description": "Max results (default 50)"
+            "description": "Max results (default 50, max 500)"
           },
           "offset": {
             "type": "number",
-            "description": "Pagination offset (default 0)"
+            "description": "Results to skip (default 0)"
           }
         },
         "required": [
           "from",
           "to"
         ]
+      },
+      "annotations": {
+        "title": "Get updates",
+        "readOnlyHint": true,
+        "openWorldHint": true
       }
     },
     {
       "name": "search",
-      "description": "Full-text search within one NYS Open Legislation content type using ElasticSearch syntax. The upstream API has no unified search endpoint — each content type is searched separately, so this tool searches a single type per call (defaults to bills). Supported types: bills, laws, agendas, calendars, transcripts, hearings. Supports boolean operators (AND, OR, NOT), phrase quotes, wildcards, and field targeting. To search resolutions, use type 'bills' (they share the bills index).",
+      "description": "Full-text search within one NYS Open Legislation content type. Supported types: bills, laws, agendas, calendars, transcripts, hearings. Resolutions are under type 'bills'. Results of type laws carry nysenate_url (SECTION and ARTICLE only, otherwise null).",
       "inputSchema": {
         "additionalProperties": false,
         "type": "object",
         "properties": {
           "term": {
             "type": "string",
-            "description": "Search query (e.g. 'minimum wage', 'climate AND emissions', 'title:\"housing\"')"
+            "description": "Unquoted words match any of them; quote a phrase (e.g. '\"minimum wage\"', 'climate AND emissions', 'title:\"housing\"')"
           },
           "type": {
             "type": "string",
-            "description": "Content type to search: bills (default), laws, agendas, calendars, transcripts, hearings. One type per call.",
+            "description": "Content type (default bills)",
             "enum": [
               "bills",
               "laws",
@@ -651,7 +1139,7 @@
           },
           "session_year": {
             "type": "number",
-            "description": "Filter bills to a specific session year (optional)"
+            "description": "Bills: session year (odd year, e.g. 2025). Agendas, calendars, transcripts, hearings: calendar year. Not for laws."
           },
           "limit": {
             "type": "number",
@@ -659,12 +1147,775 @@
           },
           "offset": {
             "type": "number",
-            "description": "Pagination offset (default 0)"
+            "description": "Results to skip (default 0)"
           }
         },
         "required": [
           "term"
         ]
+      },
+      "annotations": {
+        "title": "Search",
+        "readOnlyHint": true,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "find_district",
+      "description": "Which NYS Senate and Assembly districts hold a point (lat and lon; no address lookup), from the State's district shapes in the local copy (current plan only). Gives each seat's members from the Senate's data and the State layer's name, party, office and edit date; says when they disagree and which is older.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object",
+        "properties": {
+          "lat": {
+            "type": "number",
+            "description": "Latitude in degrees, e.g. 40.7128"
+          },
+          "lon": {
+            "type": "number",
+            "description": "Longitude in degrees, e.g. -74.006"
+          }
+        },
+        "required": [
+          "lat",
+          "lon"
+        ]
+      },
+      "annotations": {
+        "title": "Find district",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "whats_changed",
+      "title": "What's changed",
+      "description": "What has changed in this server, its data and its website, newest first, from the project's WHATS-CHANGED.md: new tools and pages, new data, data fixes, and corrections when BetaNYC published something wrong. Each correction says what to re-check if you used the old numbers. Call this before relying on a figure you got from this server earlier, or when a user asks whether something was fixed. Filter with since (YYYY-MM-DD; also keeps older entries that have an update on or after that date) and tag (Site, Data, MCP or Correction).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Only changes on or after this date, YYYY-MM-DD"
+          },
+          "tag": {
+            "type": "string",
+            "description": "Only changes with this tag: Site, Data, MCP or Correction (any case; answers use these spellings). Correction lists every correction."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Most entries to return (default 10, max 50)"
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "version"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "description": "Where to read the full history"
+          },
+          "history_begins": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "since": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tag": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "limit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "since",
+              "tag",
+              "limit"
+            ]
+          },
+          "total_matching": {
+            "type": "integer"
+          },
+          "returned": {
+            "type": "integer"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD, the day the change went live"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Link to this entry"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "Site",
+                      "Data",
+                      "MCP",
+                      "Correction"
+                    ]
+                  }
+                },
+                "summary": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "if_you_used_the_old_numbers": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "For corrections: what to re-check and how"
+                },
+                "who_it_affects": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mcp_version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "more_detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "updates": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "text"
+                    ]
+                  }
+                },
+                "links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "text",
+                      "url"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "date",
+                "title",
+                "url",
+                "tags",
+                "summary",
+                "if_you_used_the_old_numbers",
+                "who_it_affects",
+                "mcp_version",
+                "more_detail",
+                "updates",
+                "links"
+              ]
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "server",
+          "source",
+          "history_begins",
+          "filters",
+          "total_matching",
+          "returned",
+          "entries",
+          "note"
+        ]
+      },
+      "annotations": {
+        "title": "What's changed",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "about_betanyc",
+      "title": "About BetaNYC and this server",
+      "description": "Who built this server and how to reach them: BetaNYC, a project of the Fund for the City of New York. Returns what BetaNYC is, links to its events, newsletter and donation page, where to report a bug in this server or ask for a new feature (this server's GitHub issues), and this server's name and version.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "repository": {
+                "type": "string"
+              },
+              "shared_module_version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "version",
+              "repository",
+              "shared_module_version"
+            ]
+          },
+          "built_by": {
+            "type": "string"
+          },
+          "about": {
+            "type": "string"
+          },
+          "history": {
+            "type": "string"
+          },
+          "support": {
+            "type": "string"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "website": {
+                "type": "string"
+              },
+              "about": {
+                "type": "string"
+              },
+              "history": {
+                "type": "string"
+              },
+              "events": {
+                "type": "string"
+              },
+              "newsletter": {
+                "type": "string"
+              },
+              "get_involved": {
+                "type": "string"
+              },
+              "donate": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "website",
+              "about",
+              "history",
+              "events",
+              "newsletter",
+              "get_involved",
+              "donate"
+            ]
+          },
+          "bugs_and_requests": {
+            "type": "object",
+            "properties": {
+              "issues": {
+                "type": "string"
+              },
+              "new_issue": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "issues",
+              "new_issue"
+            ]
+          },
+          "whats_changed": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "server",
+          "built_by",
+          "about",
+          "history",
+          "support",
+          "links",
+          "bugs_and_requests",
+          "whats_changed"
+        ]
+      },
+      "annotations": {
+        "title": "About BetaNYC and this server",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "about_data",
+      "title": "Where this server's data comes from",
+      "description": "Where this server's data comes from and how far to trust it. For each kind of data: who publishes it and a link, whether it is an official record (only data its publisher published and BetaNYC did not modify is; data BetaNYC modified or produced is not), how it was gathered, what BetaNYC did to it (for example cleaned it, matched it to addresses, joined it with other data, or counted it), how current it is on this server, what it covers and what is missing, the terms of use and the credit line to print, where to check a figure at the official record, where to report an error (to BetaNYC when BetaNYC modified or produced the data, to the publisher for the original records, and to this server's issues for a bug), which tools use it, and corrections that touched it. Call it whenever someone asks where an answer comes from, how current or accurate it is, or how to check or cite it. topic narrows it to one kind of data, or to the data behind one tool (give the tool's name). For who built this server, use about_betanyc. Topics on this server: live, corpus, districts, lobbying, nyassembly, assembly-transcripts, assembly-site, assembly-captions, machine-transcripts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "One kind of data (a source id), or a tool name for the data behind that tool. Any case. Default: all."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "server": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "version"
+            ]
+          },
+          "source_file": {
+            "type": "string",
+            "description": "DATA-SOURCES.json on GitHub"
+          },
+          "topic": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topic": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "what": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "publisher": {
+                  "type": "string"
+                },
+                "source_url": {
+                  "type": "string"
+                },
+                "official": {
+                  "type": "boolean",
+                  "description": "The source is an official publisher's record (false: BetaNYC produced it)"
+                },
+                "figures_official": {
+                  "type": "boolean",
+                  "description": "True only when the source is official and BetaNYC did not modify it. False means this copy is not the official record, because BetaNYC modified it or produced it"
+                },
+                "how_gathered": {
+                  "type": "string"
+                },
+                "changed_by_betanyc": {
+                  "type": "object",
+                  "properties": {
+                    "changed": {
+                      "type": "boolean"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "detail": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "changed",
+                    "steps",
+                    "detail"
+                  ]
+                },
+                "as_of": {
+                  "type": "string",
+                  "description": "How current this data is on this server"
+                },
+                "as_of_status": {
+                  "type": "string",
+                  "enum": [
+                    "live",
+                    "read",
+                    "copied",
+                    "not-fetched",
+                    "unavailable",
+                    "unreadable"
+                  ],
+                  "description": "read: a checked date from this server. unavailable: none given. unreadable: given, but not a usable date"
+                },
+                "update_frequency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "coverage": {
+                  "type": "object",
+                  "properties": {
+                    "start": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "end": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "geography": {
+                      "type": "string"
+                    },
+                    "known_gaps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "start",
+                    "end",
+                    "geography",
+                    "known_gaps"
+                  ]
+                },
+                "terms": {
+                  "type": "object",
+                  "properties": {
+                    "license_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "license_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "terms_url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "credit_line": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "license_name",
+                    "license_url",
+                    "terms_url",
+                    "credit_line"
+                  ]
+                },
+                "verify_at": {
+                  "type": "string"
+                },
+                "report_errors": {
+                  "type": "object",
+                  "properties": {
+                    "in_the_data": {
+                      "type": "string",
+                      "description": "The publisher's page for data errors"
+                    },
+                    "in_the_data_email": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "in_the_data_name": {
+                      "type": "string",
+                      "description": "Who handles reports at in_the_data: the publisher, the organization named in the file when someone else runs the route (for example a city's open data team), or BetaNYC"
+                    },
+                    "in_the_data_handled_by": {
+                      "type": "string",
+                      "enum": [
+                        "publisher",
+                        "betanyc"
+                      ],
+                      "description": "Who fixes errors at in_the_data: the publisher, or BetaNYC when the route is BetaNYC's own"
+                    },
+                    "in_these_figures": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "When BetaNYC modified or produced the data: where to report an error in it to BetaNYC (this server's issues). Null for data its publisher published and BetaNYC did not modify"
+                    },
+                    "in_this_server": {
+                      "type": "string",
+                      "description": "This server's GitHub issues"
+                    }
+                  },
+                  "required": [
+                    "in_the_data",
+                    "in_the_data_email",
+                    "in_the_data_name",
+                    "in_the_data_handled_by",
+                    "in_these_figures",
+                    "in_this_server"
+                  ]
+                },
+                "tools": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "caveats": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "corrections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "title": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "title",
+                      "url"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "topic",
+                "title",
+                "what",
+                "source",
+                "publisher",
+                "source_url",
+                "official",
+                "figures_official",
+                "how_gathered",
+                "changed_by_betanyc",
+                "as_of",
+                "as_of_status",
+                "update_frequency",
+                "coverage",
+                "terms",
+                "verify_at",
+                "report_errors",
+                "tools",
+                "caveats",
+                "corrections"
+              ]
+            }
+          },
+          "catalog": {
+            "type": "object",
+            "properties": {
+              "data_json": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "croissant_json": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "data_json",
+              "croissant_json"
+            ]
+          },
+          "who_built_this": {
+            "type": "string",
+            "description": "Call about_betanyc for who built this server"
+          },
+          "contact_email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "BetaNYC's monitored address for questions and error reports about this data, from DATA-SOURCES.json. Null when the file names none yet"
+          },
+          "left_out": {
+            "type": "array",
+            "description": "Sources in the file that this server cannot show, and why",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topic": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "newer-feature",
+                    "errors"
+                  ]
+                }
+              },
+              "required": [
+                "topic",
+                "reason"
+              ]
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "server",
+          "source_file",
+          "topic",
+          "topics",
+          "sources",
+          "catalog",
+          "who_built_this",
+          "contact_email",
+          "left_out",
+          "note"
+        ]
+      },
+      "annotations": {
+        "title": "Where this server's data comes from",
+        "readOnlyHint": true,
+        "openWorldHint": false
       }
     }
   ]

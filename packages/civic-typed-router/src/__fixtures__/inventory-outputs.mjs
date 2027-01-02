@@ -1,8 +1,9 @@
 // Everything a consumer reads from a router built over an inventory document,
 // by name: the instrument the byte-for-byte check against the published
 // router uses (`unmoved.test.ts`, `nyc-sources.test.ts`,
-// `published-0.16.0.test.ts`). The same function runs over a published
-// package, 0.13.2, 0.15.0 or 0.16.0 (`capture-inventory-outputs.mjs`, which writes
+// `published-0.16.0.test.ts`, `published-0.17.0.test.ts`). The same function
+// runs over a published package, 0.13.2, 0.15.0, 0.16.0 or 0.17.0
+// (`capture-inventory-outputs.mjs`, which writes
 // `inventory-outputs-<version>.json`), and over this package's source.
 //
 // Pure: the caller passes the router module, the document and the kinds.
@@ -17,12 +18,13 @@ export const FROZEN_INVENTORIES = Object.freeze({
 });
 
 /** Each published router whose outputs are held, and the inventory versions
- *  they are over. Versions 2026-12-28.1 and 2026-12-29.1 name tools files,
- *  frozen beside them (`inventories/tools/`). */
+ *  they are over. Versions 2026-12-28.1, 2026-12-29.1 and 2026-12-31.1 name
+ *  tools files, frozen beside them (`inventories/tools/`). */
 export const PUBLISHED_OVER = Object.freeze({
   '0.13.2': FROZEN_INVENTORIES,
   '0.15.0': Object.freeze({ '2026-12-28.1': '612f255eb4071a852058eac30616b243b8b1fc33312e1f93bb9c9a32bd8a89db' }),
   '0.16.0': Object.freeze({ '2026-12-29.1': '3c81ab11d34fe21e2393d66d75606751588ba48b53c4c798a922fa9c30092ace' }),
+  '0.17.0': Object.freeze({ '2026-12-31.1': '1d2ad2811ee7b1afa43bdf77ce911a5ba928b856b481a28998ce90463a37f0a5' }),
 });
 
 const TODAY = '2026-12-27';
@@ -59,7 +61,7 @@ const CONFIGURATIONS = {
  *  too, whose switch only `readManifestEnv` reads. */
 export const CENSUS_ON = Object.freeze({ 'census on': (r, manifest) => r.readManifestEnv(manifest, { ...ON, CENSUS_HOSTING: 'sandbox' }) });
 
-/** 0.16.0's one configuration more again: NYC 311, the NYC Council and the NY
+/** 0.16.0's and 0.17.0's one configuration more again: NYC 311, the NYC Council and the NY
  *  Data Registry on too. */
 export const EVERY_SOURCE_ON = Object.freeze({
   ...CENSUS_ON,

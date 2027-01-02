@@ -22,10 +22,12 @@
 //     serves the index bundled in the package and makes no network request
 //     (its `dist/corpus.js` reads files only).
 //   - One session: `initialize`, `notifications/initialized`, `tools/list`,
-//     and one `tools/call` of `get_version`, whose currency lines are the
-//     source of the entry's `freshness` line. The footer the server appends to
-//     every tool result (a disclaimer and the publisher's contact lines) is
-//     cut at its first `---` line and not recorded.
+//     one `tools/call` of `get_version`, whose currency lines are the source
+//     of the entry's `freshness` line, and one of `get_section` for each of
+//     four code sections (hub issue 420). A footer that starts with a `---`
+//     line (the full disclaimer, and in 0.3.1 the publisher's contact lines)
+//     is cut there and not recorded; the one-line disclaimer that follows a
+//     later answer is recorded.
 //   - The fixture holds no clock reading but the date given, no path of the
 //     temporary directory and no timing, so two runs with the same
 //     `--capture-date` on the same Node are byte-identical.
@@ -41,7 +43,12 @@ const SCRIPT_FILE = fileURLToPath(import.meta.url);
 const SCRIPT_REPO_PATH = 'packages/civic-typed-router/src/__fixtures__/pin-nyc-charter-tools.mjs';
 
 const PACKAGE = '@betanyc/nyc-charter-laws-rules';
-const VERSION = '0.3.1';
+const VERSION = '0.8.4';
+/** The `get_section` calls: four sections of the fire, electrical and building
+ *  codes. 0.3.1 returned a heading alone for three of them, and another code's
+ *  section for `BC 602`. The first three are read whole; `BC 722`, which is
+ *  long, in its first part only, at the smallest size the server gives. */
+const SECTIONS = [{ citation: 'FC 102' }, { citation: 'EC 80' }, { citation: 'BC 602' }, { citation: 'BC 722', max_chars: 1000 }];
 /** The packages that carry the schemas to the wire: the SDK serializes the
  *  server's tool table; zod parses each call's arguments. */
 const RENDERING_PACKAGES = ['@modelcontextprotocol/sdk', 'zod'];
@@ -180,6 +187,7 @@ async function main() {
       { method: 'notifications/initialized' },
       { id: 2, method: 'tools/list', params: {} },
       { id: 3, method: 'tools/call', params: { name: 'get_version', arguments: {} } },
+      ...SECTIONS.map((section, i) => ({ id: 4 + i, method: 'tools/call', params: { name: 'get_section', arguments: section } })),
     ]);
     const initialize = responses.get(1);
     const listed = responses.get(2);
@@ -187,11 +195,17 @@ async function main() {
     if (listed.nextCursor !== undefined) throw new Error('tools/list paginated; this script reads one page');
     const versionText = version.content?.[0]?.text;
     if (version.isError || typeof versionText !== 'string') throw new Error('get_version did not return text');
+    const sections = SECTIONS.map((section, i) => {
+      const result = responses.get(4 + i);
+      const text = result.content?.[0]?.text;
+      if (result.isError || typeof text !== 'string') throw new Error(`get_section did not return text for ${section.citation}`);
+      return { arguments: section, lines: withoutFooter(text).split('\n') };
+    });
 
     const fixture = {
       _meta: {
         description:
-          "The NYC Charter, Laws and Rules MCP server's tool schemas, as its tools/list returns them at the pinned version, and its get_version currency lines at the same capture. The router's NYC Charter entry carries the same schemas as code.",
+          "The NYC Charter, Laws and Rules MCP server's tool schemas, as its tools/list returns them at the pinned version, and its get_version currency lines and four code sections from get_section at the same capture. The router's NYC Charter entry carries the same schemas as code.",
         package: PACKAGE,
         version: VERSION,
         gitHead: view.gitHead,
@@ -213,6 +227,7 @@ async function main() {
       },
       tools: listed.tools,
       getVersion: { lines: withoutFooter(versionText).split('\n') },
+      getSection: sections,
     };
 
     const text = `${JSON.stringify(fixture, null, 2)}\n`;
