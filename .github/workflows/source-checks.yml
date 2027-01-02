@@ -1,0 +1,69 @@
+# Source checks: what the publishers of the pinned npm packages have said since our pins.
+#
+# It gates nothing: it has no trigger from a pull request or a push, so an outside
+# release cannot fail one. A red run means only that the check could not finish.
+#
+# TWO JOBS, so that the job that handles outside text cannot write. `read` fetches from
+# the npm registry and the website's public repository and hands over one JSON report.
+# `report` checks that report's form and writes one issue, "Source checks". It fetches no
+# outside text, and its token can write issues and nothing else. The report passes as a
+# job output, not as an artifact. No job installs a package, and no credential is stored.
+# Both scripts use only Node's own modules, so the runner's Node is enough.
+#
+# GitHub can delay or drop a scheduled run, and turns a schedule off after 60 days without
+# repository activity. The issue shows the time of the last full run.
+
+name: Source checks
+
+on:
+  schedule:
+    - cron: '17 13 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: source-checks
+  cancel-in-progress: false
+
+jobs:
+  read:
+    if: github.repository == 'npstorey/civic-ai-tools'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      report: ${{ steps.versions.outputs.report }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Read the registry and the website's pins
+        id: versions
+        run: |
+          node scripts/source-checks/versions.mjs --out "$RUNNER_TEMP/report.json"
+          echo "report=$(base64 -w0 "$RUNNER_TEMP/report.json")" >> "$GITHUB_OUTPUT"
+
+  report:
+    if: github.repository == 'npstorey/civic-ai-tools'
+    needs: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      # This job has no permission to read the repository, which is public: it fetches
+      # the same commit without a credential.
+      - name: Get this commit without a credential
+        run: |
+          git init --quiet .
+          git -c http.followRedirects=false fetch --quiet --depth 1 https://github.com/npstorey/civic-ai-tools.git "$GITHUB_SHA"
+          git checkout --quiet FETCH_HEAD
+
+      - name: Update the issue
+        run: node scripts/source-checks/report.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ needs.read.outputs.report }}
