@@ -2,7 +2,7 @@
   "schema": "civic-inventory/4",
   "id": "civic",
   "version": "2027-01-01.1",
-  "note": "Version 15 (hub issue 420): version 14's entries, with two of them changed. NYS Open Legislation (nys-legislation) pins version 4.2.0 of its package and offers 32 of its 36 tools, which its toolsRef states, and its guidance is the router's text (embedded); and NYC Charter, Laws and Rules (nyc-charter) pins version 0.8.4 of its package, whose eight tools its toolsRef states. Every other entry is unchanged. Portal names, owners, places and types come in part from dataportals-registry by Dateno (Common Data Index), https://github.com/datenoio/dataportals-registry, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. This project selected and changed the data.",
+  "note": "Version 15 (hub issue 420): version 14's entries, with three of them changed. NYS Open Legislation (nys-legislation) pins version 4.2.0 of its package and offers 32 of its 36 tools, which its toolsRef states, and its guidance is the router's text (embedded); and NYC Charter, Laws and Rules (nyc-charter) pins version 0.8.4 of its package, whose eight tools its toolsRef states. Those two entries and NYC Checkbook's (nyc-checkbook) state their servers' names in the MCP Registry, as read on 2027-01-01 (registry). Every other entry is unchanged. Portal names, owners, places and types come in part from dataportals-registry by Dateno (Common Data Index), https://github.com/datenoio/dataportals-registry, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. This project selected and changed the data.",
   "entries": [
     {
       "kind": "server",
@@ -330,6 +330,10 @@
       "categories": [
         "law-rules"
       ],
+      "registry": {
+        "name": "io.github.BetaNYC/nyc-charter-laws-rules",
+        "readOn": "2027-01-01"
+      },
       "provenance": {
         "addedOn": "2026-11-06",
         "from": "hand",
@@ -337,12 +341,13 @@
         "sourceUrl": "packages/civic-typed-router/src/civic/nyc-charter.ts",
         "read": [
           {
-            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 420, from the server's tools/list and get_version at version 0.8.4, captured on 2027-01-01, and that version's release page",
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 420, from the server's tools/list and get_version at version 0.8.4, captured on 2027-01-01, and that version's release page; registry from the saved output of a search of the MCP Registry's list of servers (registry.modelcontextprotocol.io/v0/servers) for nyc-charter-laws-rules on 2027-01-01",
             "readOn": "2027-01-01",
             "changed": [
               "freshness",
               "freshnessSource",
               "hostings",
+              "registry",
               "toolsRef"
             ]
           }
@@ -429,6 +434,10 @@
         "budget-finance",
         "payroll-workforce"
       ],
+      "registry": {
+        "name": "io.github.BetaNYC/nyc-checkbook-mcp",
+        "readOn": "2027-01-01"
+      },
       "provenance": {
         "addedOn": "2026-11-06",
         "from": "hand",
@@ -443,6 +452,13 @@
               "guidanceRef",
               "hostings",
               "toolsRef"
+            ]
+          },
+          {
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 420, from the saved output of a search of the MCP Registry's list of servers (registry.modelcontextprotocol.io/v0/servers) for nyc-checkbook-mcp on 2027-01-01",
+            "readOn": "2027-01-01",
+            "changed": [
+              "registry"
             ]
           }
         ]
@@ -621,6 +637,10 @@
         "legislation",
         "law-rules"
       ],
+      "registry": {
+        "name": "io.github.BetaNYC/nys-openlegislation-mcp",
+        "readOn": "2027-01-01"
+      },
       "provenance": {
         "addedOn": "2026-11-06",
         "from": "hand",
@@ -628,7 +648,7 @@
         "sourceUrl": "packages/civic-typed-router/src/civic/nys-legislation.ts",
         "read": [
           {
-            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 420, from the server's tools/list at version 4.2.0, captured on 2027-01-01, and that version's README; toolsRef states 32 of the server's 36 tools, leaving out get_legislature_schedule, get_bill_lobbying, find_bill_video and find_district",
+            "by": "an IMPL agent (Claude Opus 5.6) for hub issue 420, from the server's tools/list at version 4.2.0, captured on 2027-01-01, and that version's README; toolsRef states 32 of the server's 36 tools, leaving out get_legislature_schedule, get_bill_lobbying, find_bill_video and find_district; registry from the saved output of a search of the MCP Registry's list of servers (registry.modelcontextprotocol.io/v0/servers) for nys-openlegislation-mcp on 2027-01-01",
             "readOn": "2027-01-01",
             "changed": [
               "description",
@@ -636,6 +656,7 @@
               "freshnessSource",
               "guidanceRef",
               "hostings",
+              "registry",
               "toolsRef"
             ]
           }

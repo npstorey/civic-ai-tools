@@ -85,11 +85,12 @@ import { toolsFromFile, type CivicToolsFiles } from './tools-file.ts';
  *  Version 15, `2027-01-01.1`, moves NYS Open Legislation's pin to version
  *  4.2.0 of its package, offers 32 of that server's 36 tools and gives the
  *  entry guidance, and moves NYC Charter's pin to version 0.8.4 of its
- *  package (hub issue 420). */
+ *  package; those two entries and NYC Checkbook's state their servers' names
+ *  in the MCP Registry, which no code here reads (hub issue 420). */
 export const CIVIC_INVENTORY = Object.freeze({
   id: 'civic',
   version: '2027-01-01.1',
-  hash: '5139672002271808691bdd7f1fcb5e566e0118efeb95b958c03c55e015ef7c0f',
+  hash: 'bdaa8e1b233c03fde473d944e6de25b641d57d98fd59851154ed5b32da88ba74',
 });
 
 /** What the civic inventory's entries carry for the prompt frame: strings

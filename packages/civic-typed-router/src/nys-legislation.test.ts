@@ -14,6 +14,8 @@
 //       list a model is offered, and a call to one is refused.
 //   L1  The loader refuses an inventory that pins either source's old version,
 //       whose tools this package no longer carries.
+//   R1  The inventory states the two servers' names in the MCP Registry, and
+//       NYC Checkbook's, and no entry's `id` changes for it.
 //
 // `hosted-entries.test.ts` holds the State entry to its capture, schema for
 // schema, `nyc-charter.test.ts` the Charter's, and `inventory.test.ts` both to
@@ -202,4 +204,19 @@ for (const id of [ID, CHARTER] as const) {
 test('L1: the loader refuses an inventory that says the State source has no guidance, or that the Charter has some', () => {
   assert.deepEqual(refusal(ID, (entry) => (entry.guidanceRef = { kind: 'none' })), ['nys_legislation', 'guidanceRef.kind']);
   assert.deepEqual(refusal(CHARTER, (entry) => (entry.guidanceRef = { kind: 'embedded' })), ['nyc_charter', 'guidanceRef.kind']);
+});
+
+// --- R1 ----------------------------------------------------------------------------
+
+test('R1: three entries state their server\'s name in the MCP Registry, as read on 2027-01-01, and each id is still the package name and repository address', () => {
+  type Listed = { sourceId: string; id: string; registry?: Record<string, string>; provenance: { read?: { readOn: string; changed: string[] }[] } };
+  const entries = FILE.entries as unknown as Listed[];
+  const readOn = '2027-01-01';
+  for (const [sourceId, repository] of [[CHARTER, 'nyc-charter-laws-rules'], ['nyc-checkbook', 'nyc-checkbook-mcp'], [ID, 'nys-openlegislation-mcp']] as const) {
+    const entry = entries.find((e) => e.sourceId === sourceId)!;
+    assert.deepEqual(entry.registry, { name: `io.github.BetaNYC/${repository}`, readOn }, sourceId);
+    assert.equal(entry.id, `@betanyc/${repository}@https://github.com/BetaNYC/${repository}`, sourceId);
+    assert.equal(router.CIVIC_MANIFEST.find((e) => e.sourceId === sourceId)!.id, entry.id, `${sourceId}: the code's id`);
+    assert.deepEqual(entry.provenance.read?.filter(({ changed }) => changed.includes('registry')).map((read) => read.readOn), [readOn], `${sourceId}: one read of the registry`);
+  }
 });

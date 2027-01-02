@@ -255,7 +255,7 @@ for (const server of SERVERS) {
     assert.doesNotThrow(() => JSON.parse(text));
   });
 
-  test(`${server.sourceId} entry: its id is the package name and repository address (not listed in the MCP Registry), and its switch is its configuration variable`, () => {
+  test(`${server.sourceId} entry: its id is the package name and repository address (not its MCP Registry name), and its switch is its configuration variable`, () => {
     const entry = entryOf(server);
     assert.equal(entry.id, `${server.package}@${server.repository}`);
     assert.deepEqual([entry.alias, entry.configuration.addressVariable, entry.configuration.requirement], [server.alias, server.switchVariable, 'optional']);

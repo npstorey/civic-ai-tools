@@ -368,21 +368,21 @@ test('decoy (version 5): the CKAN server entry with no tools, and no pack naming
  *  Commons server's description, hub issue 379), version 12's one (the
  *  Socrata server's description, hub issue 409), version 14's two (NYC
  *  Checkbook's pin and guidance, hub issue 419, and the Data Commons server's
- *  description, hub issue 418) and version 15's two (NYC Charter's pin, and
- *  NYS Open Legislation's pin, guidance and words, hub issue 420), the
- *  eight's only reads. */
+ *  description, hub issue 418) and version 15's three (NYC Charter's pin, NYS
+ *  Open Legislation's pin, guidance and words, and those two's and NYC
+ *  Checkbook's MCP Registry names, hub issue 420), the eight's only reads. */
 const LATER_READS = {
   socrata: [['freshness'], ['categories'], ['description']],
   'nyc-record': [['freshness', 'freshnessSource']],
   'data-commons': [['toolsRef'], ['categories'], ['description'], ['description']],
   'boston-opencontext': [['categories']],
   'ckan-server': [['categories']],
-  'nyc-charter': [['freshness', 'freshnessSource', 'hostings', 'toolsRef']],
-  'nyc-checkbook': [['freshnessSource', 'guidanceRef', 'hostings', 'toolsRef']],
-  'nys-legislation': [['description', 'freshness', 'freshnessSource', 'guidanceRef', 'hostings', 'toolsRef']],
+  'nyc-charter': [['freshness', 'freshnessSource', 'hostings', 'registry', 'toolsRef']],
+  'nyc-checkbook': [['freshnessSource', 'guidanceRef', 'hostings', 'toolsRef'], ['registry']],
+  'nys-legislation': [['description', 'freshness', 'freshnessSource', 'guidanceRef', 'hostings', 'registry', 'toolsRef']],
 };
 
-test("S6a A1: version 6 is schema 4: its eight entries carry no generated column, and no read but version 8's two, version 9's one, version 10's four, version 11's one, version 12's one, version 14's two and version 15's two; a version-5 file (schema 3) fails the schema by name", () => {
+test("S6a A1: version 6 is schema 4: its eight entries carry no generated column, and no read but version 8's two, version 9's one, version 10's four, version 11's one, version 12's one, version 14's two and version 15's three; a version-5 file (schema 3) fails the schema by name", () => {
   const { inventory } = inputs();
   assert.equal(inventory.schema, 'civic-inventory/4');
   assert.equal(inputs().schema.$id, 'civic-inventory/4');

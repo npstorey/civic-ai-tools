@@ -285,9 +285,11 @@ export const NYC_CHARTER_SANDBOX_VARIANT: NpmPackageVariant = {
 
 /**
  * The NYC Charter, Laws and Rules source. Its `id` is the package name and
- * repository address: the publisher has not listed the server in the MCP
- * Registry. Optional, and switched on by `NYC_CHARTER_HOSTING` rather than
- * configured with an address: a run is offered it only while the switch is on.
+ * repository address, given before the server was listed in the MCP Registry,
+ * and does not change; it is listed there as
+ * `io.github.BetaNYC/nyc-charter-laws-rules` (read on 2027-01-01). Optional,
+ * and switched on by `NYC_CHARTER_HOSTING` rather than configured with an
+ * address: a run is offered it only while the switch is on.
  */
 export const NYC_CHARTER_ENTRY: CivicManifestEntry = {
   id: '@betanyc/nyc-charter-laws-rules@https://github.com/BetaNYC/nyc-charter-laws-rules',

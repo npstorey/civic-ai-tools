@@ -3,7 +3,7 @@
   "version": "2027-01-01.1",
   "addedOn": "2026-12-10",
   "entries": "104",
-  "note": "Version 15 (hub issue 420): version 14's entries, with two of them changed. NYS Open Legislation (nys-legislation) pins version 4.2.0 of its package and offers 32 of its 36 tools, which its toolsRef states, and its guidance is the router's text (embedded); and NYC Charter, Laws and Rules (nyc-charter) pins version 0.8.4 of its package, whose eight tools its toolsRef states. Every other entry is unchanged. Portal names, owners, places and types come in part from dataportals-registry by Dateno (Common Data Index), https://github.com/datenoio/dataportals-registry, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. This project selected and changed the data.",
+  "note": "Version 15 (hub issue 420): version 14's entries, with three of them changed. NYS Open Legislation (nys-legislation) pins version 4.2.0 of its package and offers 32 of its 36 tools, which its toolsRef states, and its guidance is the router's text (embedded); and NYC Charter, Laws and Rules (nyc-charter) pins version 0.8.4 of its package, whose eight tools its toolsRef states. Those two entries and NYC Checkbook's (nyc-checkbook) state their servers' names in the MCP Registry, as read on 2027-01-01 (registry). Every other entry is unchanged. Portal names, owners, places and types come in part from dataportals-registry by Dateno (Common Data Index), https://github.com/datenoio/dataportals-registry, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. This project selected and changed the data.",
   "directory": {
     "path": "inventory/sources/socrata-portals.json",
     "file": "data/portals/socrata.json",

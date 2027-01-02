@@ -2061,15 +2061,15 @@
       "Rules of the City of New York"
     ],
     "jurisdiction": "New York City",
-    "toolCount": 5,
-    "notes": "No API key required. Runs with no network: the section index ships in the npm package (22,185 sections in 0.3.1; the Charter and the Administrative Code current through Local Law 2026/147, the Rules through rules effective 2026-10-04, as its get_version tool reports). Since 2026-10-12 the publisher's daily refresh releases a patch version on npm whenever the law text changes (`release.yml` at b784cb7), so the npm package carries the refreshed index. Features a three-layer legal-disclaimer pattern (tool descriptions + response footer + get_version instruction) so responses cannot be returned without grounding caveats. serverInfo reports the package version (0.3.1). Published on npm as @betanyc/nyc-charter-laws-rules since 2026-05-21; latest release 0.3.1 (npm and GitHub, 2026-10-12; `gitHead` b784cb7). Five tools: search, get_section, list_titles, get_title, get_version. `@typedstandards/civic-typed-router` (from 0.3.0) carries it as the source `nyc-charter`, pinned at 0.3.1, which an instance runs itself when `NYC_CHARTER_HOSTING=sandbox` (verified 2026-10-16); since 0.4.0 the router carries it as the hosting variant `sandbox` (ADR-0036).",
+    "toolCount": 8,
+    "notes": "No API key required. Runs with no network: the section index ships in the npm package (22,674 sections in 0.8.4; the Charter and the Administrative Code current through Local Law 2026/178, the Rules through rules effective 2026-12-10, as its get_version tool reports). Since 2026-10-12 the publisher's daily refresh releases a patch version on npm whenever the law text changes, so the npm package carries the refreshed index. Features a three-layer legal-disclaimer pattern (server instructions + response footer + get_version instruction) so responses cannot be returned without grounding caveats. serverInfo reports the package version (0.8.4). Published on npm as @betanyc/nyc-charter-laws-rules since 2026-05-21; this row describes 0.8.4 (`gitHead` 378a112). Eight tools: search, get_section, list_titles, get_title, get_version, whats_changed, about_betanyc, about_data. `@typedstandards/civic-typed-router` (from 0.3.0) carries it as the source `nyc-charter`, pinned at 0.8.4 since 0.18.0, which an instance runs itself when `NYC_CHARTER_HOSTING=sandbox`; since 0.4.0 the router carries it as the hosting variant `sandbox` (ADR-0036).",
     "npmPackage": "@betanyc/nyc-charter-laws-rules",
     "license": "MIT",
     "programmingLanguage": "TypeScript",
     "apiKeyRequired": false,
     "verificationStatus": "community",
-    "dateModified": "2026-10-19",
-    "version": "0.3.1"
+    "dateModified": "2027-01-01",
+    "version": "0.8.4"
   },
   {
     "id": "nyc-checkbook-mcp",
@@ -2093,15 +2093,15 @@
       "Checkbook NYC API (NYC Comptroller)"
     ],
     "jurisdiction": "New York City",
-    "toolCount": 10,
-    "notes": "No API key required. Needs network: every tool calls the Checkbook NYC API, which the server paces to one request per second. tools/list returns 10 tools; smart_search stays disabled unless CHECKBOOK_ENABLE_SMART_SEARCH=1, and the README documents the other 9. Published on npm as @betanyc/nyc-checkbook-mcp since 2026-05-21; latest release 1.6.3 (npm, 2026-10-17; `gitHead` f013a27, one commit behind the repository's head, a commit that changes no code). `@typedstandards/civic-typed-router` (from 0.6.0) carries it as the source `nyc-checkbook`, pinned at 1.6.3 and switched off by default, which an instance runs itself when `NYC_CHECKBOOK_HOSTING=sandbox`; its sandbox may reach www.checkbooknyc.com only.",
+    "toolCount": 13,
+    "notes": "No API key required. Needs network: nine tools call the Checkbook NYC API, which the server paces to one request per second. tools/list returns 13 tools; whats_changed, about_betanyc and about_data send no request, and smart_search stays disabled unless CHECKBOOK_ENABLE_SMART_SEARCH=1. Published on npm as @betanyc/nyc-checkbook-mcp since 2026-05-21; this row describes 1.9.0 (`gitHead` 67c43d5). `@typedstandards/civic-typed-router` (from 0.6.0) carries it as the source `nyc-checkbook`, pinned at 1.9.0 since 0.17.0 and switched off by default, which an instance runs itself when `NYC_CHECKBOOK_HOSTING=sandbox`; its sandbox may reach www.checkbooknyc.com only.",
     "npmPackage": "@betanyc/nyc-checkbook-mcp",
     "license": "MIT",
     "programmingLanguage": "TypeScript",
     "apiKeyRequired": false,
     "verificationStatus": "community",
-    "dateModified": "2026-10-19",
-    "version": "1.6.3",
+    "dateModified": "2027-01-01",
+    "version": "1.9.0",
     "dataPlatform": [
       "custom-api"
     ]
@@ -2161,15 +2161,15 @@
       "NYS Open Legislation API (New York State Senate)"
     ],
     "jurisdiction": "New York State",
-    "toolCount": 24,
-    "notes": "Requires a free NYS_LEGISLATION_API_KEY. An optional local SQLite corpus, built with the key from a repository clone (the sync scripts are not in the npm package), enables local-only mode, which needs no network; 5 of the 24 tools have no local coverage (the README at 2.4.0). Without a key or a corpus the server exits at start; the key is sent in the request URL. Published on npm as @betanyc/nys-openlegislation-mcp since 2026-05-22; latest release 2.4.0 (npm, 2026-10-12; `gitHead` cc069c4); serverInfo reports version 2.3.0. `@typedstandards/civic-typed-router` (from 0.6.0) carries it as the source `nys-legislation`, pinned at 2.4.0 and switched off by default, which an instance runs itself when `NYS_LEGISLATION_HOSTING=sandbox` and supplies the key; its sandbox may reach legislation.nysenate.gov only.",
+    "toolCount": 36,
+    "notes": "Requires a free NYS_LEGISLATION_API_KEY. An optional local SQLite corpus (the sync scripts are not in the npm package; they need a repository clone) enables local-only mode, which needs no key and no network; 5 of the 36 tools have no local coverage (the README at 4.2.0), and find_district, get_bill_lobbying and get_legislature_schedule need a local copy of data. Without a key or a corpus the server exits at start; the key is sent in the request URL. Published on npm as @betanyc/nys-openlegislation-mcp since 2026-05-22; this row describes 4.2.0 (`gitHead` f036cee); serverInfo reports the package version (4.2.0). `@typedstandards/civic-typed-router` (from 0.6.0) carries it as the source `nys-legislation`, pinned at 4.2.0 since 0.18.0 and switched off by default, which an instance runs itself when `NYS_LEGISLATION_HOSTING=sandbox` and supplies the key; the router offers 32 of the 36 tools, and its sandbox may reach legislation.nysenate.gov only.",
     "npmPackage": "@betanyc/nys-openlegislation-mcp",
     "license": "MIT",
     "programmingLanguage": "TypeScript",
     "apiKeyRequired": true,
     "verificationStatus": "community",
-    "dateModified": "2026-10-19",
-    "version": "2.4.0",
+    "dateModified": "2027-01-01",
+    "version": "4.2.0",
     "dataPlatform": [
       "custom-api"
     ]

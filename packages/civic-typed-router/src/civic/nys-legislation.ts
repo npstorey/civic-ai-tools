@@ -1124,10 +1124,11 @@ export const NYS_LEGISLATION_SANDBOX_VARIANT: NpmPackageVariant = {
 
 /**
  * The NYS Open Legislation source. Its `id` is the package name and repository
- * address: the publisher has not listed the server in the MCP Registry
- * (searched 2026-10-19). Optional, and switched on by
- * `NYS_LEGISLATION_HOSTING` rather than configured with an address: a run is
- * offered it only while the switch is on.
+ * address, given when the server was not in the MCP Registry (searched
+ * 2026-10-19), and does not change; it is listed there as
+ * `io.github.BetaNYC/nys-openlegislation-mcp` (read on 2027-01-01). Optional,
+ * and switched on by `NYS_LEGISLATION_HOSTING` rather than configured with an
+ * address: a run is offered it only while the switch is on.
  */
 export const NYS_LEGISLATION_ENTRY: CivicManifestEntry = {
   id: '@betanyc/nys-openlegislation-mcp@https://github.com/BetaNYC/nys-openlegislation-mcp',
