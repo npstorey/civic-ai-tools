@@ -16,8 +16,9 @@ detail and incidents behind each line.
 
 ## Commands
 
-Run `npm ci` before believing red. Every command exits 0; test runs print `# fail 0` or `OK`. CI runs exactly this set and
-is credential-free: never add a `secrets.` reference or placeholder-credential `env:` block.
+Run `npm ci` before believing red. Every command exits 0; test runs print `# fail 0` or `OK`. `ci.yml` runs exactly this
+set and is credential-free: never add a `secrets.` reference or placeholder-credential `env:` block. The second workflow,
+`source-checks.yml`, runs daily, gates nothing and has no secret either.
 
 | Command | Also run |
 |---|---|
@@ -33,6 +34,7 @@ is credential-free: never add a `secrets.` reference or placeholder-credential `
 | `npm run check:verifier-subtype-set` | `check:verifier-subtype-set:self-test` |
 | `npm run check:gate-table` | |
 | `npm run check:inventory` | `check:inventory:self-test` |
+| `npm run check:source-checks` | |
 | `npm run check:onboarding` | |
 | `npm run check:benchmark` | |
 | `npm run check:skill-drift` | `check:skill-drift:self-test` |

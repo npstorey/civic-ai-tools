@@ -77,6 +77,10 @@ no output, exit 0
 
 `Inventory check passed.` — twin `check:inventory:self-test` → `# fail 0`
 
+### `npm run check:source-checks`
+
+`# fail 0` (the tests of the daily source checks in `scripts/source-checks/`; offline, against stand-ins for the npm registry and GitHub). See [Source checks](#source-checks)
+
 ### `npm run check:onboarding`
 
 `# fail 0`, then `OK` (the source onboarding kit in `scripts/onboarding/`: the probe's `node --test` suite, then the posture tools' `unittest` suite; offline, against local stand-ins)
@@ -106,10 +110,41 @@ main `567d735`, with a fresh clone and `npm ci`. What holds still is the invaria
 checker's own sentence), so that is what is written down; `scripts/agents-md-gate-table.test.mjs` fails if a count comes
 back to that table. Read a live total from the latest merge-ref run, never from this file.
 
-`.github/workflows/ci.yml` is the only workflow and runs exactly these commands (each checker's self-test immediately
-before its check). That agreement is guarded in both directions by the same test: a command in the Commands table that CI does
-not run, or a gate CI runs that the table does not name, fails it. The workflow is **credential-free by construction**
-— never add a `secrets.` reference or placeholder-credential `env:` block. `npm ci` before believing red.
+`.github/workflows/ci.yml` is the only workflow that gates a pull request, and it runs exactly these commands (each
+checker's self-test immediately before its check). That agreement is guarded in both directions by the same test: a
+command in the Commands table that CI does not run, or a gate CI runs that the table does not name, fails it. The workflow
+is **credential-free by construction** — never add a `secrets.` reference or placeholder-credential `env:` block. `npm ci` before believing red.
+
+## Source checks
+
+`.github/workflows/source-checks.yml` is the second workflow (civic-ai-tools#408). Once a day, or when started by hand, it
+reads what the publisher of each npm package the inventory pins has said since our pin, and rewrites one issue, "Source
+checks". It gates nothing, moves no pin and holds no secret.
+
+- **A finding** is a correction the publisher lists after the older of the two pins (here and on the website), a changed
+  licence, a higher runtime requirement or a deprecated pin. A newer version alone is a table row. A comment is added only
+  for a finding not seen before, and once more after 30 days. One that goes away and comes back keeps its first date and
+  is not told twice, as long as it could still apply; a moved pin ends that. A "by hand" that is away 30 days or more
+  after it was first seen is told as new when it returns, because the reason can be another one. Until then, and while it
+  stays open, a further reason gives no comment of its own.
+- **"Read this source by hand."** stands for every reason a person should judge, and the public output never says which:
+  not the issue, the log, the summary or the report between the jobs. Such a source shows none of its other results. To see
+  the reason, run `node scripts/source-checks/versions.mjs --explain` on your own machine; GitHub Actions refuses it. Do not
+  copy the reason into public text. A suspected weakness in someone's server goes to the owner, in private.
+- **To close a finding,** move the pin, or add it to `scripts/source-checks/accepted.json` with a reason and a date. The
+  reason is public, so for a "by hand" source write only that it was read. A correction is named by the whole name the issue shows, as in
+  `{ "finding": "correction|nyc_checkbook|1.8.0|1", "reason": "…", "date": "YYYY-MM-DD" }`. Any other kind is named
+  `<kind>|<alias>` and also needs `"through": "<version>"`: it holds until a release above that version.
+- **Accepting "by hand"** says that a person has read everything up to `through`, so read all of it first. What a release
+  did up to that version then no longer counts, and the source's other results come back. An accepted entry that the check
+  would not quote is left out, and nothing says so. A reason that is a state of the package (a pin that is missing or
+  altered, notes that cannot be read) stays: the source is still by hand, without a notice, until a newer release. With no
+  release to compare, as when the registry no longer has the package, an acceptance does not hold. So after
+  an acceptance, and only then, the public output can show which of these two groups a reason was in.
+- **While a source is by hand,** its earlier findings are hidden, not closed. They keep their dates and come back without a
+  second comment.
+- **Red** means only that the check could not finish. Do not edit the first line of the issue: it is the saved list of
+  findings already seen, and a run refuses any other form of it.
 
 ## MCP configuration
 

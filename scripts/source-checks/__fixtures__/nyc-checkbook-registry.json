@@ -1,0 +1,231 @@
+{
+ "name": "@betanyc/nyc-checkbook-mcp",
+ "dist-tags": {
+  "latest": "1.11.1"
+ },
+ "maintainers": [
+  {
+   "name": "betanyc_lab"
+  }
+ ],
+ "time": {
+  "1.6.3": "2026-10-17T04:25:33.338Z",
+  "1.6.4": "2026-11-09T20:48:55.249Z",
+  "1.7.0": "2026-11-14T02:24:58.381Z",
+  "1.8.0": "2026-11-19T18:48:05.891Z",
+  "1.9.0": "2026-12-23T19:52:09.321Z",
+  "1.10.0": "2026-12-28T20:28:57.774Z",
+  "1.11.0": "2026-12-30T04:02:25.057Z",
+  "1.11.1": "2026-12-31T13:12:30.968Z"
+ },
+ "versions": {
+  "1.6.3": {
+   "version": "1.6.3",
+   "license": "MIT",
+   "engines": {
+    "node": ">=18"
+   },
+   "gitHead": "f013a276e37e218e93c069c585d54dc3b4e3ee00",
+   "_npmUser": {
+    "name": "betanyc_lab"
+   },
+   "maintainers": [
+    {
+     "name": "betanyc_lab"
+    }
+   ],
+   "dist": {
+    "integrity": "sha512-y8x9pXM/UEPlmq3gWA0GAeWeBcyu9AdXwbTvo/kMiDkj5ByQjyoeCgPaLyDAi0wwtj1aJ0iJ3dmORoL6L6h4gg==",
+    "tarball": "https://registry.npmjs.org/@betanyc/nyc-checkbook-mcp/-/nyc-checkbook-mcp-1.6.3.tgz",
+    "attestations": {
+     "url": "https://registry.npmjs.org/-/npm/v1/attestations/@betanyc%2fnyc-checkbook-mcp@1.6.3",
+     "provenance": {
+      "predicateType": "https://slsa.dev/provenance/v1"
+     }
+    }
+   }
+  },
+  "1.6.4": {
+   "version": "1.6.4",
+   "license": "MIT",
+   "engines": {
+    "node": ">=18"
+   },
+   "gitHead": "cb84c1025eae449caa2dc81ed7baba9ec2c47a17",
+   "_npmUser": {
+    "name": "betanyc_lab"
+   },
+   "maintainers": [
+    {
+     "name": "betanyc_lab"
+    }
+   ],
+   "dist": {
+    "integrity": "sha512-XZk1kztNcfNcoZuzJKr63YkFVQLRPyi5moAPrzAuuf4frOVRXNRo8mRtYPBy19qUxA+Jv39V1y2lwq97xaZ8vg==",
+    "tarball": "https://registry.npmjs.org/@betanyc/nyc-checkbook-mcp/-/nyc-checkbook-mcp-1.6.4.tgz",
+    "attestations": {
+     "url": "https://registry.npmjs.org/-/npm/v1/attestations/@betanyc%2fnyc-checkbook-mcp@1.6.4",
+     "provenance": {
+      "predicateType": "https://slsa.dev/provenance/v1"
+     }
+    }
+   }
+  },
+  "1.7.0": {
+   "version": "1.7.0",
+   "license": "MIT",
+   "engines": {
+    "node": ">=18"
+   },
+   "gitHead": "d9134d4cc1b1ec8d69753201b9e3d435ef213cb3",
+   "_npmUser": {
+    "name": "betanyc_lab"
+   },
+   "maintainers": [
+    {
+     "name": "betanyc_lab"
+    }
+   ],
+   "dist": {
+    "integrity": "sha512-cbzhpj+tuyraA4xeNaUZspasaXzjU2It/yX6ufJkZwWuKpAjRxY5lZGZifjipFrEilzkPfHz+jcwPhFMZC1Rdw==",
+    "tarball": "https://registry.npmjs.org/@betanyc/nyc-checkbook-mcp/-/nyc-checkbook-mcp-1.7.0.tgz",
+    "attestations": {
+     "url": "https://registry.npmjs.org/-/npm/v1/attestations/@betanyc%2fnyc-checkbook-mcp@1.7.0",
+     "provenance": {
+      "predicateType": "https://slsa.dev/provenance/v1"
+     }
+    }
+   }
+  },
+  "1.8.0": {
+   "version": "1.8.0",
+   "license": "MIT",
+   "engines": {
+    "node": ">=18"
+   },
+   "gitHead": "21a7bc50173a07f72df383265087796e68114621",
+   "_npmUser": {
+    "name": "betanyc_lab"
+   },
+   "maintainers": [
+    {
+     "name": "betanyc_lab"
+    }
+   ],
+   "dist": {
+    "integrity": "sha512-HVRw+77/0q0cx0DjZMrf4PaNK1IYZSjs1juojBd8hnSRwi5PEXZTsnMIIw1TJjL7hnbRTCh8sIKfm8iRbbdKXw==",
+    "tarball": "https://registry.npmjs.org/@betanyc/nyc-checkbook-mcp/-/nyc-checkbook-mcp-1.8.0.tgz",
+    "attestations": {
+     "url": "https://registry.npmjs.org/-/npm/v1/attestations/@betanyc%2fnyc-checkbook-mcp@1.8.0",
+     "provenance": {
+      "predicateType": "https://slsa.dev/provenance/v1"
+     }
+    }
+   }
+  },
+  "1.9.0": {
+   "version": "1.9.0",
+   "license": "MIT",
+   "engines": {
+    "node": ">=18"
+   },
+   "gitHead": "67c43d507f2137668d2880bcd6ee43202fe98dfe",
+   "_npmUser": {
+    "name": "betanyc_lab"
+   },
+   "maintainers": [
+    {
+     "name": "betanyc_lab"
+    }
+   ],
+   "dist": {
+    "integrity": "sha512-9FVJbPa5PAw9e5T0YX7TCbDk8Ec/JU7FsetlpF5O4jt1+nh2leai/1HuVpO44GydCxiNOh01eNHEaXSebu2C4Q==",
+    "tarball": "https://registry.npmjs.org/@betanyc/nyc-checkbook-mcp/-/nyc-checkbook-mcp-1.9.0.tgz",
+    "attestations": {
+     "url": "https://registry.npmjs.org/-/npm/v1/attestations/@betanyc%2fnyc-checkbook-mcp@1.9.0",
+     "provenance": {
+      "predicateType": "https://slsa.dev/provenance/v1"
+     }
+    }
+   }
+  },
+  "1.10.0": {
+   "version": "1.10.0",
+   "license": "MIT",
+   "engines": {
+    "node": ">=18"
+   },
+   "gitHead": "a4fec70499c89a39a1b62f49345bbcd422082353",
+   "_npmUser": {
+    "name": "betanyc_lab"
+   },
+   "maintainers": [
+    {
+     "name": "betanyc_lab"
+    }
+   ],
+   "dist": {
+    "integrity": "sha512-9CJH8SH6UYIKf2yHe8FTFeOqmn42RSMa+y4eQNlj6cAL3K0CYDOaRx6zw+EcQXCPI9Y+z+Hu9aEaYBpeuyok5g==",
+    "tarball": "https://registry.npmjs.org/@betanyc/nyc-checkbook-mcp/-/nyc-checkbook-mcp-1.10.0.tgz",
+    "attestations": {
+     "url": "https://registry.npmjs.org/-/npm/v1/attestations/@betanyc%2fnyc-checkbook-mcp@1.10.0",
+     "provenance": {
+      "predicateType": "https://slsa.dev/provenance/v1"
+     }
+    }
+   }
+  },
+  "1.11.0": {
+   "version": "1.11.0",
+   "license": "MIT",
+   "engines": {
+    "node": ">=18"
+   },
+   "gitHead": "355901f9ceb619f321daac9d228436e90da3b76c",
+   "_npmUser": {
+    "name": "betanyc_lab"
+   },
+   "maintainers": [
+    {
+     "name": "betanyc_lab"
+    }
+   ],
+   "dist": {
+    "integrity": "sha512-WXovZojd5ZC8jxKNjSod1XrBD68Uwo4a41ZXS06rK9ICY/kNsobr9ZwovGXpKqYFj+61MgI7bc4aE3P/IvYYXQ==",
+    "tarball": "https://registry.npmjs.org/@betanyc/nyc-checkbook-mcp/-/nyc-checkbook-mcp-1.11.0.tgz",
+    "attestations": {
+     "url": "https://registry.npmjs.org/-/npm/v1/attestations/@betanyc%2fnyc-checkbook-mcp@1.11.0",
+     "provenance": {
+      "predicateType": "https://slsa.dev/provenance/v1"
+     }
+    }
+   }
+  },
+  "1.11.1": {
+   "version": "1.11.1",
+   "license": "MIT",
+   "engines": {
+    "node": ">=18"
+   },
+   "gitHead": "a35f5fa8147c4acc9266ad6120668e1dc18bb196",
+   "_npmUser": {
+    "name": "betanyc_lab"
+   },
+   "maintainers": [
+    {
+     "name": "betanyc_lab"
+    }
+   ],
+   "dist": {
+    "integrity": "sha512-cnKhWCYTY/N9zH7O3kFrbUp9vPdPjFTYFYUL65+FTkHTE9IrYAiPrGQ5Gcvq5E8paPKEaRU8gQIsiJ+3BGCm+A==",
+    "tarball": "https://registry.npmjs.org/@betanyc/nyc-checkbook-mcp/-/nyc-checkbook-mcp-1.11.1.tgz",
+    "attestations": {
+     "url": "https://registry.npmjs.org/-/npm/v1/attestations/@betanyc%2fnyc-checkbook-mcp@1.11.1",
+     "provenance": {
+      "predicateType": "https://slsa.dev/provenance/v1"
+     }
+    }
+   }
+  }
+ }
+}
