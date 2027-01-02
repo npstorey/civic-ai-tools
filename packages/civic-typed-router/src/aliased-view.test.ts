@@ -36,6 +36,7 @@ import {
   type CivicRouter,
   type McpRegistryEnv,
 } from './index.ts';
+import { censusAvailableNow } from './__fixtures__/census-available-words.mjs';
 import { censusWordsNow } from './__fixtures__/census-words.mjs';
 import { socrataWordsNow } from './__fixtures__/socrata-words.mjs';
 import { dataCommonsV2Prompt, dataCommonsV2Tools } from './__fixtures__/data-commons-v2-delta.mjs';
@@ -132,14 +133,15 @@ function aliasedToolsText(router: CivicRouter, capture: ToolsCapture, selection?
  *  applies it: each golden output with its Data Commons spans, pinned,
  *  replaced by the entry's own, in the bare view.
  *  The capture's own words are otherwise unchanged but for Boston
- *  OpenContext's guidance, whose changed lines (hub issue 379) are put into
- *  the words `__fixtures__/census-words.mjs` states, and for Socrata's
+ *  OpenContext's guidance, whose changed lines (hub issues 379 and 420) are
+ *  put into the words `__fixtures__/census-words.mjs`, and after it
+ *  `__fixtures__/census-available-words.mjs`, states, and for Socrata's
  *  preamble entry, which gains the sentence `__fixtures__/socrata-words.mjs`
  *  states (hub issue 409). */
 const DATA_COMMONS_V2 = {
   tools: (output: string): string => dataCommonsV2Tools(output, DATA_COMMONS_ENTRY.tools),
   prompt: (capture: { output: string; publicationHost: string | null }): string =>
-    dataCommonsV2Prompt(socrataWordsNow(censusWordsNow(capture.output, ['boston-opencontext guidance'])), capture.publicationHost, {
+    dataCommonsV2Prompt(socrataWordsNow(censusAvailableNow(censusWordsNow(capture.output, ['boston-opencontext guidance']), ['boston-opencontext guidance'])), capture.publicationHost, {
       entry: civicPreambleEntry('data-commons'),
       skill: dataCommonsSkill(capture.publicationHost),
     }),

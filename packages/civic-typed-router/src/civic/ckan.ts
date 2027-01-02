@@ -542,9 +542,9 @@ Guidance for querying open data on CKAN portals through seven tools of a hosted 
 - **Boston**: Analyze Boston, the City of Boston's portal, is \`https://data.boston.gov\`. Boston's city data is there, not on Socrata: 311 requests, permits, crime, inspections, property records, elections, schools, parcels, parking, neighborhoods.
 - **Another place**: pass the base URL of the CKAN portal that publishes its data. Do not guess an address: if you do not know a place's portal, say so. \`ckan_status_show\` tells you whether an address answers as a CKAN portal.
 - **Use Socrata** for cities whose portals run Socrata (NYC, Chicago, SF, Seattle, LA).
-- **For demographics** (ACS and Census figures), use a U.S. Census Bureau source where one is listed, otherwise Data Commons; for BLS figures, use Data Commons. A CKAN portal is not where demographic tables are. For Boston in Data Commons: Suffolk County (\`geoId/25025\`), Boston city (\`geoId/2507000\`), or tracts.
+- **For demographics** (ACS and Census figures), use a U.S. Census Bureau source where one is listed and available, otherwise Data Commons; for BLS figures, use Data Commons. A CKAN portal is not where demographic tables are. For Boston in Data Commons: Suffolk County (\`geoId/25025\`), Boston city (\`geoId/2507000\`), or tracts.
 
-When a question mixes operational and demographic data ("311 noise per capita by neighborhood"), plan a multi-source analysis: operational counts from the portal, the population denominator from a U.S. Census Bureau source where one is listed, otherwise from Data Commons. State the geography caveat when the portal's areas are not standard census geographies.
+When a question mixes operational and demographic data ("311 noise per capita by neighborhood"), plan a multi-source analysis: operational counts from the portal, the population denominator from a U.S. Census Bureau source where one is listed and available, otherwise from Data Commons. State the geography caveat when the portal's areas are not standard census geographies.
 
 ## CKAN and Socrata, side by side
 

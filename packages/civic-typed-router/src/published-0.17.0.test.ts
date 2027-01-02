@@ -1,6 +1,7 @@
 // Every output is the published 0.17.0's, byte for byte, but for what hub
 // issue 420 changes: NYS Open Legislation's and NYC Charter's tools and pins,
-// the State entry's guidance, and the changed lines of the two entries.
+// the State entry's guidance, the changed lines of the two entries, and two
+// words in seven guidance lines of three other sources.
 //
 // `__fixtures__/inventory-outputs-0.17.0.json` holds what the published
 // 0.17.0 tarball gives over inventory version 2026-12-31.1 (0.17.0's own),
@@ -9,8 +10,9 @@
 //   1. This package refuses that inventory as it was released: it pins the two
 //      sources' earlier versions.
 //   2. Over that inventory with the two new pins, every output is 0.17.0's but
-//      for the texts `__fixtures__/state-charter-pin.mjs` names, in the
-//      outputs it names. So no other source's output moves.
+//      for the texts `__fixtures__/state-charter-pin.mjs` names and the seven
+//      lines `__fixtures__/census-available-words.mjs` writes out, each in
+//      the outputs its file names. So nothing else of any source moves.
 //   3. Over that inventory with the changed `description` and `freshness`
 //      lines too, the same holds, with the prompts, directories and in-loop
 //      prompts that state them.
@@ -25,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import * as router from './index.ts';
+import { censusAvailableBefore, censusAvailableMoved } from './__fixtures__/census-available-words.mjs';
 import { bytesOf, EVERY_SOURCE_ON, outputsOf, PUBLISHED_OVER } from './__fixtures__/inventory-outputs.mjs';
 import { atNewStateAndCharterPins, stateAndCharterBefore, stateAndCharterMoved, withNewStateAndCharterWords } from './__fixtures__/state-charter-pin.mjs';
 
@@ -46,17 +49,24 @@ const OFF = ['unset'];
 const REPINNED = atNewStateAndCharterPins(FROZEN);
 const DESCRIBED = withNewStateAndCharterWords(REPINNED);
 
+/** The outputs that hold one of the seven changed guidance lines. */
+const AVAILABLE_MOVED = censusAvailableMoved({ on: ON, off: OFF });
+
 /** Each output's hash with every named text put back into 0.17.0's, and the
- *  outputs that held one, each with the texts it held. */
-const readOutputs = (outputs: Record<string, unknown>): { hashes: Hashes; moved: Record<string, string[]> } => {
+ *  outputs that held one, each with the texts it held: of the two pins and
+ *  entries (`moved`), and of the seven guidance lines (`available`). */
+const readOutputs = (outputs: Record<string, unknown>): { hashes: Hashes; moved: Record<string, string[]>; available: Record<string, string[]> } => {
   const hashes: Hashes = {};
   const moved: Record<string, string[]> = {};
+  const available: Record<string, string[]> = {};
   for (const [name, value] of Object.entries(outputs)) {
-    const { bytes, places } = stateAndCharterBefore(bytesOf(value), router);
+    const census = censusAvailableBefore(bytesOf(value));
+    const { bytes, places } = stateAndCharterBefore(census.bytes, router);
     hashes[name] = router.sha256Hex(bytes);
     if (places.length > 0) moved[name] = places;
+    if (census.places.length > 0) available[name] = census.places;
   }
-  return { hashes, moved };
+  return { hashes, moved, available };
 };
 
 test('inventory 2026-12-31.1 as released is refused: it pins NYC Charter at 0.3.1 and NYS Open Legislation at 2.4.0', () => {
@@ -75,18 +85,20 @@ test('inventory 2026-12-31.1 as released is refused: it pins NYC Charter at 0.3.
   assert.throws(() => router.manifestFromInventory(FROZEN, KINDS), router.InventoryLoadError);
 });
 
-test("over inventory 2026-12-31.1 with the two new pins, every output is the published 0.17.0's, byte for byte, but for the two sources' tools and pins and the State entry's guidance", async () => {
-  const { hashes, moved } = readOutputs(await outputsOf(router, REPINNED, KINDS, EVERY_SOURCE_ON));
+test("over inventory 2026-12-31.1 with the two new pins, every output is the published 0.17.0's, byte for byte, but for the two sources' tools and pins, the State entry's guidance and the seven guidance lines on Census figures", async () => {
+  const { hashes, moved, available } = readOutputs(await outputsOf(router, REPINNED, KINDS, EVERY_SOURCE_ON));
   assert.ok(Object.keys(hashes).length > 200, 'a control: the outputs were read');
   assert.deepEqual(Object.keys(hashes).sort(), Object.keys(RELEASED).sort());
   assert.deepEqual(Object.keys(hashes).filter((name) => hashes[name] !== RELEASED[name]), []);
   assert.deepEqual(moved, stateAndCharterMoved({ on: ON, off: OFF }));
+  assert.deepEqual(available, AVAILABLE_MOVED);
 });
 
 test("with the two entries' changed lines too, every output is 0.17.0's, byte for byte, but for the same texts and those lines, in the entries, the prompts, the directories and the in-loop prompts", async () => {
-  const { hashes, moved } = readOutputs(await outputsOf(router, DESCRIBED, KINDS, EVERY_SOURCE_ON));
+  const { hashes, moved, available } = readOutputs(await outputsOf(router, DESCRIBED, KINDS, EVERY_SOURCE_ON));
   assert.deepEqual(Object.keys(hashes).filter((name) => hashes[name] !== RELEASED[name]), [], 'the outputs\' four searches too');
   assert.deepEqual(moved, stateAndCharterMoved({ on: ON, off: OFF, described: true }));
+  assert.deepEqual(available, AVAILABLE_MOVED);
 });
 
 /** Nine sources a run may give as its search space. */

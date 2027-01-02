@@ -11,7 +11,8 @@
 // The pins of NYS Open Legislation and NYC Charter moved after 0.17.0 (hub
 // issue 420). The copies below have the new ones, and what they put in an
 // output is put back too (`__fixtures__/state-charter-pin.mjs`), in the outputs
-// it names and no other.
+// it names and no other. So are the two words that seven guidance lines gained
+// in the same issue (`__fixtures__/census-available-words.mjs`).
 //
 //   1. The loader refuses that inventory as released: it pins 1.6.3, whose
 //      tools this package no longer carries.
@@ -34,6 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 import * as router from './index.ts';
+import { censusAvailableBefore, censusAvailableMoved } from './__fixtures__/census-available-words.mjs';
 import { atNewPin, checkbookBefore, checkbookMoved } from './__fixtures__/checkbook-pin.mjs';
 import { dataCommonsMoved, dataCommonsWordsBefore, dataCommonsWordsNow } from './__fixtures__/data-commons-words.mjs';
 import { bytesOf, EVERY_SOURCE_ON, outputsOf, PUBLISHED_OVER } from './__fixtures__/inventory-outputs.mjs';
@@ -58,6 +60,9 @@ const RULED = ['census on', 'every source on'];
  *  pin, or the State entry's guidance, which moved after 0.17.0 (hub issue
  *  420). */
 const TWO_PINS_MOVED = stateAndCharterMoved({ on: ON, off: OFF });
+/** The outputs that hold one of the seven guidance lines of
+ *  `census-available-words.mjs`. */
+const AVAILABLE_MOVED = censusAvailableMoved({ on: ON, off: OFF });
 
 /** The frozen inventory at the new pins, and that copy with the changed
  *  description of Data Commons. */
@@ -69,23 +74,28 @@ const DESCRIBED: router.InventoryDocument = {
 
 /** Each output's hash with every named text put back into 0.16.0's, and the
  *  outputs that held one, each with the texts it held: of NYC Checkbook's pin
- *  (`pinned`), of the two other pins (`twoPinned`), and of the Data Commons
- *  words (`declined`). */
-const readOutputs = (outputs: Record<string, unknown>): { hashes: Hashes; pinned: Record<string, string[]>; twoPinned: Record<string, string[]>; declined: Record<string, string[]> } => {
+ *  (`pinned`), of the two other pins (`twoPinned`), of the Data Commons
+ *  words (`declined`), and of the seven guidance lines (`available`). */
+const readOutputs = (
+  outputs: Record<string, unknown>,
+): { hashes: Hashes; pinned: Record<string, string[]>; twoPinned: Record<string, string[]>; declined: Record<string, string[]>; available: Record<string, string[]> } => {
   const hashes: Hashes = {};
   const pinned: Record<string, string[]> = {};
   const twoPinned: Record<string, string[]> = {};
   const declined: Record<string, string[]> = {};
+  const available: Record<string, string[]> = {};
   for (const [name, value] of Object.entries(outputs)) {
-    const stateAndCharter = stateAndCharterBefore(bytesOf(value), router);
+    const census = censusAvailableBefore(bytesOf(value));
+    const stateAndCharter = stateAndCharterBefore(census.bytes, router);
     const checkbook = checkbookBefore(stateAndCharter.bytes, router);
     const dataCommons = dataCommonsWordsBefore(checkbook.bytes);
     hashes[name] = router.sha256Hex(dataCommons.bytes);
     if (checkbook.places.length > 0) pinned[name] = checkbook.places;
     if (dataCommons.places.length > 0) declined[name] = dataCommons.places;
     if (stateAndCharter.places.length > 0) twoPinned[name] = stateAndCharter.places;
+    if (census.places.length > 0) available[name] = census.places;
   }
-  return { hashes, pinned, twoPinned, declined };
+  return { hashes, pinned, twoPinned, declined, available };
 };
 /** The names whose value differs, or that one side lacks. */
 const differing = (a: Hashes, b: Hashes): string[] => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((name) => a[name] !== b[name]).sort();
@@ -104,9 +114,10 @@ test('inventory 2026-12-29.1 as released is refused: it pins NYC Checkbook at 1.
   refused(atNewStateAndCharterPins(FROZEN), 'nyc_checkbook');
 });
 
-test("over inventory 2026-12-29.1 with the new pins, every output is the published 0.16.0's, byte for byte, but for the three sources' tools, pins and guidance, and the Data Commons words", async () => {
-  const { hashes, pinned, twoPinned, declined } = readOutputs(await outputsOf(router, REPINNED, KINDS, EVERY_SOURCE_ON));
+test("over inventory 2026-12-29.1 with the new pins, every output is the published 0.16.0's, byte for byte, but for the three sources' tools, pins and guidance, the Data Commons words, and the seven guidance lines on Census figures", async () => {
+  const { hashes, pinned, twoPinned, declined, available } = readOutputs(await outputsOf(router, REPINNED, KINDS, EVERY_SOURCE_ON));
   assert.deepEqual(twoPinned, TWO_PINS_MOVED);
+  assert.deepEqual(available, AVAILABLE_MOVED);
   assert.ok(Object.keys(hashes).length > 200, 'a control: the outputs were read');
   assert.deepEqual(differing(RELEASED, hashes), []);
   assert.deepEqual(pinned, checkbookMoved({ on: ON, off: OFF }));
@@ -114,8 +125,9 @@ test("over inventory 2026-12-29.1 with the new pins, every output is the publish
 });
 
 test("with the changed description of Data Commons too, every output but the searches is 0.16.0's, byte for byte, but for the same words and that description, in the entry, the directories and the in-loop prompts", async () => {
-  const { hashes, pinned, twoPinned, declined } = readOutputs(await outputsOf(router, DESCRIBED, KINDS, EVERY_SOURCE_ON));
+  const { hashes, pinned, twoPinned, declined, available } = readOutputs(await outputsOf(router, DESCRIBED, KINDS, EVERY_SOURCE_ON));
   assert.deepEqual(twoPinned, TWO_PINS_MOVED);
+  assert.deepEqual(available, AVAILABLE_MOVED);
   assert.deepEqual(differing(RELEASED, hashes), [...OFF, ...ON].map((configuration) => `${configuration}: searches`).sort());
   assert.deepEqual(pinned, checkbookMoved({ on: ON, off: OFF }));
   assert.deepEqual(declined, dataCommonsMoved([...OFF, ...ON], { ruled: RULED, described: true }));

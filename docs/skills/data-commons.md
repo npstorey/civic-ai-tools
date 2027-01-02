@@ -8,7 +8,7 @@ Data Commons is a unified knowledge graph of aggregated statistics from authorit
 
 - **Use Data Commons when** the question needs a BLS / CDC / NCES / EPA figure with an auditable source and vintage, or an ACS / Decennial figure when no U.S. Census Bureau source is listed or the one listed is unavailable for this question.
 - **Use Socrata when** the question is about city operational data (311, permits, crime, inspections, licenses, payroll, violations) or data that changes daily.
-- **Use both when** equity questions need operational data joined against demographic context; where a U.S. Census Bureau source is listed, take Census figures from that source. See *Cross-source decision logic* below.
+- **Use both when** equity questions need operational data joined against demographic context; where a U.S. Census Bureau source is listed and available, take Census figures from that source. See *Cross-source decision logic* below.
 
 ## Three-tool workflow
 
@@ -89,11 +89,11 @@ To prevent silent wrong answers:
 
 ## Cross-source decision logic
 
-When a question touches both demographic data (a U.S. Census Bureau source where one is listed, otherwise Data Commons) and civic operational data (Socrata), plan the work before making tool calls:
+When a question touches both demographic data (a U.S. Census Bureau source where one is listed and available, otherwise Data Commons) and civic operational data (Socrata), plan the work before making tool calls:
 
 1. **Split the question.** Which part is demographic, which is operational?
 2. **Fetch operational data from Socrata** at the most specific geography it supports.
-3. **Fetch demographic data from a U.S. Census Bureau source where one is listed, otherwise from Data Commons**, at census tract, or the nearest supported geography.
+3. **Fetch demographic data from a U.S. Census Bureau source where one is listed and available, otherwise from Data Commons**, at census tract, or the nearest supported geography.
 4. **Join on tract DCID** (or the tract GEOID, from a U.S. Census Bureau source), not on mismatched place types. If a question cannot be answered at tract resolution (e.g., "by community district"), explain the geography gap rather than joining across mismatched units.
 5. **Attribute each number to its source in the output.** The reader should see at a glance which figures came from which source.
 
